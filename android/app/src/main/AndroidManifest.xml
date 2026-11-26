@@ -97,6 +97,17 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <receiver
+            android:name=".QuickAskWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_ask_widget_info" />
+        </receiver>
         <!-- WorkManager runs model downloads in a data-sync foreground service. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

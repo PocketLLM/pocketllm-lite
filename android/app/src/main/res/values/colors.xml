@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget colours. Fallbacks derived from the app's seed colour
+     (#6750A4). On Android 12+ values-v31 uses the system's dynamic colours. -->
+<resources>
+    <color name="widget_background">#EADDFF</color>
+    <color name="widget_foreground">#21005D</color>
+    <color name="widget_chip">#FFFFFF</color>
+</resources>
