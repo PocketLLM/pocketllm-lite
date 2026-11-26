@@ -20,8 +20,12 @@ void main() {
         f.uri.pathSegments.last: read(f),
   };
 
-  Set<String> placeholders(String text) =>
-      RegExp(r'\{(\w+)').allMatches(text).map((m) => m.group(1)!).toSet();
+  // A placeholder is `{name}` or the head of a plural/select, `{name, plural,`.
+  // Words that begin a plural branch (`one{Delete ...`) are not placeholders.
+  Set<String> placeholders(String text) => RegExp(r'\{(\w+)\s*(?:\}|,)')
+      .allMatches(text)
+      .map((m) => m.group(1)!)
+      .toSet();
 
   bool isMessage(String key) => !key.startsWith('@');
 

@@ -12,7 +12,7 @@ These supersede the matching lines below for builds from this branch.
 - **Long chats**: when a chat is longer than the model's 2048-token window, the oldest turns are left out of what the model sees (the newest message and the system prompt are always kept). The chat still shows every message and there is no on-screen marker yet for what the model no longer sees. The window is fixed at 2048; a per-device context planner is not built.
 - **Source chips** show the passages given to the model, not proof that the model used them.
 - **Accessibility**: automated checks exist for shared components only; no TalkBack session has been run (`docs/ACCESSIBILITY.md`).
-- **Localization**: only the screens listed in the plan are on the translation files; other screens are English. Non-English text is machine-drafted and unreviewed.
+- **Localization**: only the chat composer and menu, chat empty state, chat history and onboarding are on the translation files; settings and all other screens are English. Non-English text is machine-drafted and unreviewed, and has not been looked at on a phone (long words may not fit some buttons).
 - **Not feasible or not built**: Android Auto, Wear OS, speaker diarization, neural offline TTS, LAN sync, F-Droid (see `docs/V1_1_PLAN.md`).
 - **Licences**: `syncfusion_flutter_pdf` is under the Syncfusion community licence, which has eligibility conditions that the maintainer must confirm. Google ML Kit (OCR) is proprietary.
 

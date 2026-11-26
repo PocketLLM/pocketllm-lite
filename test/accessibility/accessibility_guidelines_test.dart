@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocketllm_lite/core/widgets/m3_empty_state.dart';
 import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/message_citation.dart';
 import 'package:pocketllm_lite/features/chat/presentation/dialogs/tool_confirmation_dialog.dart';
