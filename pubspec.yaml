@@ -59,6 +59,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   waveform_flutter: 1.2.0
+  path_drawing: ^1.0.1
 
 dev_dependencies:
   flutter_test:
