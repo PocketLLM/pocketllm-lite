@@ -1,3 +1,4 @@
+import 'context_fit.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -297,6 +298,12 @@ class LlamaCppInferenceService implements InferenceService {
 
   bool get hasLoadedModel => _engine != null;
 
+  int _lastDroppedTurns = 0;
+
+  /// How many of the oldest turns were left out of the last request because
+  /// they did not fit the context window. Zero when everything fit.
+  int get lastDroppedTurns => _lastDroppedTurns;
+
   @override
   Stream<ChatToken> chatStream(ChatRequest request) async* {
     if (_isGenerating) {
@@ -317,10 +324,20 @@ class LlamaCppInferenceService implements InferenceService {
     }
     _isGenerating = true;
     try {
+      // Leave room for the reply and the chat template's own tokens, then
+      // drop the oldest turns that do not fit.
+      final systemCost = estimateTokens(request.systemPrompt ?? '');
+      final budget = contextSize - request.maxTokens - systemCost - 64;
+      final fitted = fitToContext(
+        request.messages,
+        budget: budget < 256 ? 256 : budget,
+        cost: (m) => estimateTokens(m.content) + (m.images?.length ?? 0) * 600,
+      );
+      _lastDroppedTurns = fitted.droppedCount;
       final messages = <LlamaChatMessage>[
         if (request.systemPrompt?.isNotEmpty ?? false)
           LlamaChatMessage(role: 'system', content: request.systemPrompt!),
-        for (final message in request.messages) _toLlamaMessage(message),
+        for (final message in fitted.kept) _toLlamaMessage(message),
       ];
       LlamaGenerationUsage? usage;
       final stream = engine.create(
