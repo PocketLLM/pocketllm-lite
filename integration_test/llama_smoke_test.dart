@@ -28,7 +28,8 @@ void main() {
     final modelDir = Directory(p.join(documents.path, 'models', 'smoke-model'))
       ..createSync(recursive: true);
     final target = File(p.join(modelDir.path, 'smoke-model.gguf'));
-    if (!await target.exists() || await target.length() != await source.length()) {
+    if (!await target.exists() ||
+        await target.length() != await source.length()) {
       await source.copy(target.path);
     }
 

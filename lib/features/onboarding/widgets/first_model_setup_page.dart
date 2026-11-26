@@ -305,6 +305,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
                   progress == null
                       ? 'Starting…'
                       : '${progress.phase} · '
+                          '${(progress.fraction * 100).clamp(0, 100).toStringAsFixed(0)}% · '
                           '${progress.downloadedMb.toStringAsFixed(0)} of '
                           '${progress.totalMb.toStringAsFixed(0)} MB',
                   style: theme.textTheme.bodySmall,
@@ -442,6 +443,9 @@ class _DeviceSummary extends StatelessWidget {
   }
 }
 
+String _formatSize(int sizeMb) =>
+    sizeMb >= 1024 ? '${(sizeMb / 1024).toStringAsFixed(1)} GB' : '$sizeMb MB';
+
 class _ModelOptionTile extends StatelessWidget {
   final FirstModelOption option;
   final Future<void> Function(FirstModelOption option) onDownload;
@@ -459,10 +463,23 @@ class _ModelOptionTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 72),
         child: ListTile(
           title: Text(model.name),
-          subtitle: Text(
-            '${model.sizeMb} MB · $capabilities · '
-            '${option.recommendation.badge.label}, not yet load-tested on '
-            'this device',
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (model.description != null) ...[
+                Text(model.description!),
+                const SizedBox(height: 4),
+              ],
+              Text(
+                '${_formatSize(model.sizeMb)} · '
+                '${model.license ?? capabilities} · '
+                '${option.recommendation.badge.label}, not yet load-tested on '
+                'this device',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
           trailing: IconButton.filledTonal(
             tooltip: 'Download ${model.name}',

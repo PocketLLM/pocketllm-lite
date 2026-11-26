@@ -2,7 +2,10 @@ import 'core/localization/app_locale.dart';
 import 'l10n/app_localizations.dart';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router.dart';
@@ -28,6 +31,15 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // PulsoIcon's licence asks to be shipped with the app. Registering it here
+  // makes it appear on the Open-source licenses page.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['PulsoIcon (animated icons) and the icon sets it builds on'],
+      await rootBundle.loadString('third_party/pulsoicon/LICENSE'),
+    );
+  });
 
   cactus.CactusConfig.isTelemetryEnabled = false;
 

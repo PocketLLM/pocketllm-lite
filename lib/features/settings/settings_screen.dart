@@ -304,6 +304,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               ListTile(
+                title: const Text('Open-source licenses'),
+                leading: const Icon(Icons.gavel_outlined, size: 20),
+                trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'PocketLLM Lite',
+                  applicationVersion: _version,
+                ),
+              ),
+              ListTile(
                 title: const Text('Documentation & Setup'),
                 leading: const Icon(Icons.book_outlined, size: 20),
                 trailing: const Icon(Icons.chevron_right, size: 20),

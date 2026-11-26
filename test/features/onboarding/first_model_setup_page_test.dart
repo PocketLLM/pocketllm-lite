@@ -195,7 +195,13 @@ void main() {
     await tester.tap(find.byTooltip('Download Qwen3 0.6B'));
     await tester.pumpAndSettle();
     expect(find.text('Download Qwen3 0.6B?'), findsOneWidget);
-    expect(find.textContaining('Apache-2.0'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.textContaining('Apache-2.0'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Download'));
     await tester.pump();
     await tester.pump();

@@ -18,6 +18,7 @@ import '../providers/chat_provider.dart';
 import '../providers/draft_message_provider.dart';
 import '../providers/editing_message_provider.dart';
 import '../../../../core/providers.dart';
+import '../dialogs/report_response_dialog.dart';
 import 'three_dot_loading_indicator.dart';
 import '../providers/audio_provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -1210,6 +1211,32 @@ class _FocusedMenuOverlay extends ConsumerWidget {
                             .read(chatProvider.notifier)
                             .regenerateMessage(message);
                         Navigator.pop(context);
+                      },
+                    ),
+                  if (!isUser)
+                    _buildActionChip(
+                      context,
+                      Icons.flag_outlined,
+                      'Report response',
+                      () {
+                        final chat = ref.read(chatProvider);
+                        final index = chat.messages.indexOf(message);
+                        String? prompt;
+                        for (var i = index - 1; i >= 0; i--) {
+                          if (chat.messages[i].role == 'user') {
+                            prompt = chat.messages[i].content;
+                            break;
+                          }
+                        }
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+                        showReportResponseDialog(
+                          navigator.context,
+                          ref,
+                          response: message.content,
+                          modelName: chat.selectedModel,
+                          prompt: prompt,
+                        );
                       },
                     ),
                   _buildActionChip(
