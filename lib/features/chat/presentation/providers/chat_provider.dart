@@ -15,6 +15,7 @@ import '../../domain/models/skill.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../../../services/generation_pipeline.dart';
+import '../../../../services/inference_error_messages.dart';
 import '../../../../core/navigation.dart';
 
 const Object _chatStateUnset = Object();
@@ -648,7 +649,7 @@ class ChatNotifier extends Notifier<ChatState> {
       debugPrint('Inference Error: $e');
       final errorMessage = ChatMessage(
         role: 'assistant',
-        content: '⚠️ Error: $e',
+        content: '⚠️ ${friendlyInferenceError(e)}',
         timestamp: DateTime.now(),
       );
       state = state.copyWith(messages: [...state.messages, errorMessage]);

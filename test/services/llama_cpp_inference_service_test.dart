@@ -99,4 +99,29 @@ void main() {
     expect(metrics.completionTokens, 50);
     expect(metrics.promptTokens, 20);
   });
+
+  group('ThinkTagWrapper', () {
+    test('wraps reasoning in think tags and closes before the answer', () {
+      final wrapper = ThinkTagWrapper();
+      final out = StringBuffer()
+        ..write(wrapper.feed(thinking: 'Let me '))
+        ..write(wrapper.feed(thinking: 'think.'))
+        ..write(wrapper.feed(content: 'Answer'))
+        ..write(wrapper.feed(content: ' here.'))
+        ..write(wrapper.finish());
+      expect(out.toString(), '<think>Let me think.</think>Answer here.');
+    });
+
+    test('plain answers pass through untouched', () {
+      final wrapper = ThinkTagWrapper();
+      expect(wrapper.feed(content: 'Hello'), 'Hello');
+      expect(wrapper.finish(), '');
+    });
+
+    test('reasoning with no answer is still closed', () {
+      final wrapper = ThinkTagWrapper();
+      final out = wrapper.feed(thinking: 'hmm') + wrapper.finish();
+      expect(out, '<think>hmm</think>');
+    });
+  });
 }

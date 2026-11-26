@@ -17,7 +17,7 @@ void main() {
     addTearDown(() => root.delete(recursive: true));
     final archive = Archive()
       ..addFile(ArchiveFile(
-          'fixture/config.txt', 20, utf8.encode('precision=INT8\nvocab=1\n')))
+          'fixture/config.txt', 23, utf8.encode('precision=INT8\nvocab=1\n')))
       ..addFile(ArchiveFile('fixture/layer_0.weights', 4, const [1, 2, 3, 4]))
       ..addFile(
           ArchiveFile('__MACOSX/fixture/._config.txt', 4, const [0, 5, 22, 7]))
@@ -106,7 +106,7 @@ void main() {
       storage = _FakeStorage(root);
       final archive = Archive()
         ..addFile(ArchiveFile(
-            'fixture/config.txt', 20, utf8.encode('precision=INT8\nvocab=1\n')))
+            'fixture/config.txt', 23, utf8.encode('precision=INT8\nvocab=1\n')))
         ..addFile(ArchiveFile('fixture/layer_0.weights', 4, const [1, 2, 3, 4]))
         ..addFile(ArchiveFile(
             '__MACOSX/fixture/._config.txt', 4, const [0, 5, 22, 7]))

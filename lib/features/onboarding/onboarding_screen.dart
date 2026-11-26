@@ -333,6 +333,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     final storage = ref.read(storageServiceProvider);
     await storage.saveSetting(AppConstants.isFirstLaunchKey, false);
 
+    // People who already installed a model in the previous step know what to
+    // do next, so they go straight to chat. The privacy reminder is for people
+    // who skipped model setup.
+    final installedModel =
+        storage.getSetting(AppConstants.defaultModelKey) as String?;
+    if (installedModel != null && installedModel.isNotEmpty) {
+      if (mounted) context.go('/chat');
+      return;
+    }
+
     if (mounted) {
       final shouldGoToDocs = await showDialog<bool>(
         context: context,

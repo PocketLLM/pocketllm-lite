@@ -428,8 +428,13 @@ class ModelDownloadService {
       rethrow;
     } finally {
       _managedTokens.remove(taskId);
-      if (await stagingDirectory.exists()) {
-        await stagingDirectory.delete(recursive: true);
+      try {
+        if (await stagingDirectory.exists()) {
+          await stagingDirectory.delete(recursive: true);
+        }
+      } on FileSystemException {
+        // Cleanup is best effort. A locked staging folder must not hide the
+        // real reason the install failed.
       }
     }
   }
@@ -449,8 +454,10 @@ class ModelDownloadService {
     Directory destination,
   ) async {
     final input = InputFileStream(archiveFile.path);
+    Archive? decoded;
     try {
       final archive = ZipDecoder().decodeStream(input, verify: true);
+      decoded = archive;
       final names = archive
           .map((entry) => entry.name.replaceAll('\\', '/'))
           .where(
@@ -486,6 +493,9 @@ class ModelDownloadService {
         }
       }
     } finally {
+      // archive 4.x entries can keep their own file handles open, which on
+      // Windows blocks deleting the staging folder afterwards.
+      decoded?.clearSync();
       input.closeSync();
     }
   }

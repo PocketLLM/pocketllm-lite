@@ -49,6 +49,41 @@ File? pickPrimaryGguf(Iterable<File> files) {
   return candidates.first;
 }
 
+/// Turns llama.cpp's separate "thinking" and "content" deltas into one text
+/// stream with `<think>...</think>` around the reasoning, which is the form
+/// the chat pipeline already parses. Without this, a reasoning model's
+/// private thoughts would be shown as part of the answer.
+class ThinkTagWrapper {
+  bool _open = false;
+
+  /// Text to emit for one delta. Either argument may be null or empty.
+  String feed({String? thinking, String? content}) {
+    final out = StringBuffer();
+    if (thinking != null && thinking.isNotEmpty) {
+      if (!_open) {
+        out.write('<think>');
+        _open = true;
+      }
+      out.write(thinking);
+    }
+    if (content != null && content.isNotEmpty) {
+      if (_open) {
+        out.write('</think>');
+        _open = false;
+      }
+      out.write(content);
+    }
+    return out.toString();
+  }
+
+  /// Closes a reasoning block that never produced an answer.
+  String finish() {
+    if (!_open) return '';
+    _open = false;
+    return '</think>';
+  }
+}
+
 /// On-device inference for GGUF models through llama.cpp (llamadart).
 ///
 /// This is the maintained replacement for the archived Cactus runtime. Cactus
@@ -231,19 +266,19 @@ class LlamaCppInferenceService implements InferenceService {
           topP: request.topP,
         ),
       );
+      final thinkWrapper = ThinkTagWrapper();
       await for (final chunk in stream) {
         for (final choice in chunk.choices) {
-          final thinking = choice.delta.thinking;
-          if (thinking != null && thinking.isNotEmpty) {
-            yield ChatToken(text: thinking, isThinking: true);
-          }
-          final content = choice.delta.content;
-          if (content != null && content.isNotEmpty) {
-            yield ChatToken(text: content);
-          }
+          final text = thinkWrapper.feed(
+            thinking: choice.delta.thinking,
+            content: choice.delta.content,
+          );
+          if (text.isNotEmpty) yield ChatToken(text: text);
         }
         if (chunk.usage != null) usage = chunk.usage;
       }
+      final tail = thinkWrapper.finish();
+      if (tail.isNotEmpty) yield ChatToken(text: tail);
       if (usage != null) _lastMetrics = metricsFromUsage(usage);
     } catch (error, stackTrace) {
       await _log(error, stackTrace, 'GGUF inference failed');
