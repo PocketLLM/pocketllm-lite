@@ -1,3 +1,27 @@
+# PocketLLM Lite v1.0.42 — Sources You Can Open, Safer Tools, Vision
+
+## Highlights
+
+- **Source chips.** When a reply used your documents, tap a chip to read the exact passage (file, page or section). The chips show what the model was *given*; the sheet reminds you it may not have used it.
+- **Downloads that survive.** Model downloads run in an Android background worker, are verified (size, SHA-256, GGUF header), and pick up again on the next launch if the app was killed.
+- **Replies that survive.** A reply being written is saved as it goes and offered back if the app dies. Long chats no longer overflow the model: the oldest turns are left out of the prompt, never your latest message.
+- **Safer tools.** Every tool call is checked against its schema. Optional tools (timer, alarm, maps, dialer) are off until you switch each on in Settings, Tool permissions, and each call asks first.
+- **Look at a picture.** Vision models such as SmolVLM can read an image you attach.
+- **Quick ask widget** for your home screen, using your phone's colours.
+- **Skill packs.** Share your skills; imported ones arrive switched off.
+- **Prompt-injection hardening.** Text from documents, memories and search results is fenced as data.
+- **Cleaner licensing.** A GPL-3.0 dependency was removed, and a software bill of materials ships in `docs/`.
+
+## Please read
+
+- **Measured on one phone only** (Pixel 10): speeds for five models are in `docs/DEVICE_COMPATIBILITY.md`. Larger models and other phones are unmeasured.
+- **Not yet run on a physical phone:** thermal guard, keep-alive service, scanned-PDF OCR, voice mode, shortcuts and tile, widget, intent tools, vision, skill packs.
+- A background download was seen to resume after the app was killed on an emulator; that the resumed download finished and installed was not confirmed.
+- No TalkBack session has been run. Only some screens use the translation files; machine-drafted translations are unreviewed.
+- Not built: Android Auto, Wear OS, speaker diarization, LAN sync, F-Droid (see `docs/V1_1_PLAN.md`).
+
+---
+
 # PocketLLM Lite v1.0.41 — llama.cpp On-Device Engine, Verified Model Library
 
 ## Highlights
