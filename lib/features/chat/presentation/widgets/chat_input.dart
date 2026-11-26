@@ -24,6 +24,8 @@ import '../providers/audio_provider.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../../../services/remote_provider_registry.dart';
+import '../../../../core/widgets/pulso/pulso_icon.dart';
+import '../../../../core/widgets/pulso/pulso_icon_data.g.dart';
 
 class ChatInput extends ConsumerStatefulWidget {
   const ChatInput({super.key});
@@ -1145,7 +1147,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                   const SizedBox(width: 6),
                                   if (compactComposer) ...[
                                     _InputActionButton(
-                                      icon: Icons.add_circle_outline_rounded,
+                                      pulso: PulsoIcons.plus,
                                       tooltip: 'More message actions',
                                       onTap: () => _showCompactActions(
                                         supportsImageInput: supportsImageInput,
@@ -1158,7 +1160,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                     const SizedBox(width: 4),
                                   ] else ...[
                                     _InputActionButton(
-                                      icon: Icons.image_outlined,
+                                      pulso: PulsoIcons.image,
                                       tooltip: supportsImageInput
                                           ? 'Add Image'
                                           : 'Image input is not verified for this model',
@@ -1169,7 +1171,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                     ),
                                     const SizedBox(width: 4),
                                     _InputActionButton(
-                                      icon: Icons.attach_file_rounded,
+                                      pulso: PulsoIcons.paperclip,
                                       tooltip: 'Attach File',
                                       onTap: _pickFile,
                                       isDisabled: isGenerating,
@@ -1177,7 +1179,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                     ),
                                     const SizedBox(width: 4),
                                     _InputActionButton(
-                                      icon: Icons.bolt_rounded,
+                                      pulso: PulsoIcons.zap,
                                       tooltip: 'Templates',
                                       onTap: _showTemplates,
                                       isDisabled: isGenerating,
@@ -1188,9 +1190,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                 ],
                                 // 5. Voice Input Button (Always visible)
                                 _InputActionButton(
-                                  icon: isListening
-                                      ? Icons.mic_rounded
-                                      : Icons.mic_none_rounded,
+                                  pulso: isListening
+                                      ? PulsoIcons.micOff
+                                      : PulsoIcons.mic,
                                   tooltip: isListening
                                       ? 'Listening...'
                                       : 'Voice Input',
@@ -1255,7 +1257,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             .select((s) => s.useWebSearch),
                                       );
                                       return _InputActionButton(
-                                        icon: Icons.language_rounded,
+                                        pulso: PulsoIcons.globe,
                                         tooltip: useWebSearch
                                             ? 'Web Search Enabled'
                                             : 'Web Search Disabled',
@@ -1314,7 +1316,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                       return Padding(
                                         padding: const EdgeInsets.only(left: 4),
                                         child: _InputActionButton(
-                                          icon: Icons.auto_awesome_rounded,
+                                          pulso: PulsoIcons.wandSparkles,
                                           tooltip: 'Enhance Prompt',
                                           onTap: _enhancePrompt,
                                           isDisabled: isDisabled,
@@ -1403,17 +1405,18 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             child: child,
                                           ),
                                           child: isGenerating
-                                              ? Icon(
-                                                  Icons.stop_rounded,
+                                              ? PulsoIcon(
+                                                  PulsoIcons.square,
                                                   key: const ValueKey(
                                                     'stop_icon',
                                                   ),
                                                   color: colorScheme
                                                       .onErrorContainer,
                                                   size: 20,
+                                                  playOnAppear: true,
                                                 )
-                                              : Icon(
-                                                  Icons.send_rounded,
+                                              : PulsoIcon(
+                                                  PulsoIcons.send,
                                                   key: const ValueKey(
                                                     'send_icon',
                                                   ),
@@ -1423,7 +1426,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                                           .withValues(
                                                           alpha: 0.25,
                                                         ),
-                                                  size: 18,
+                                                  size: 20,
+                                                  playOnAppear: canSend,
                                                 ),
                                         ),
                                         padding: EdgeInsets.zero,
@@ -1617,8 +1621,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
 }
 
 /// Reusable M3 action button for the input toolbar
-class _InputActionButton extends StatelessWidget {
-  final IconData icon;
+class _InputActionButton extends StatefulWidget {
+  /// Material icon, used where no animated icon exists.
+  final IconData? icon;
+
+  /// Key of an animated PulsoIcon. Plays its motion when tapped.
+  final String? pulso;
   final String tooltip;
   final VoidCallback onTap;
   final bool isDisabled;
@@ -1627,34 +1635,52 @@ class _InputActionButton extends StatelessWidget {
   final Color? iconColor;
 
   const _InputActionButton({
-    required this.icon,
+    this.icon,
+    this.pulso,
     required this.tooltip,
     required this.onTap,
     required this.isDisabled,
     required this.colorScheme,
     this.isLoading = false,
     this.iconColor,
-  });
+  }) : assert(icon != null || pulso != null);
+
+  @override
+  State<_InputActionButton> createState() => _InputActionButtonState();
+}
+
+class _InputActionButtonState extends State<_InputActionButton> {
+  final _pulsoController = PulsoIconController();
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = widget.colorScheme;
+    final color = widget.iconColor ??
+        colorScheme.onSurfaceVariant.withValues(
+          alpha: widget.isDisabled ? 0.35 : 0.8,
+        );
     return Semantics(
-      label: tooltip,
+      label: widget.tooltip,
       button: true,
-      enabled: !isDisabled,
+      enabled: !widget.isDisabled,
       child: Tooltip(
-        message: tooltip,
+        message: widget.tooltip,
         child: Material(
           color: Colors.transparent,
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: isDisabled ? null : onTap,
+            onTap: widget.isDisabled
+                ? null
+                : () {
+                    _pulsoController.play();
+                    widget.onTap();
+                  },
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: isLoading
+                child: widget.isLoading
                     ? SizedBox(
                         width: 18,
                         height: 18,
@@ -1665,14 +1691,14 @@ class _InputActionButton extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Icon(
-                        icon,
-                        size: 20,
-                        color: iconColor ??
-                            colorScheme.onSurfaceVariant.withValues(
-                              alpha: isDisabled ? 0.35 : 0.8,
-                            ),
-                      ),
+                    : widget.pulso != null
+                        ? PulsoIcon(
+                            widget.pulso!,
+                            size: 20,
+                            color: color,
+                            controller: _pulsoController,
+                          )
+                        : Icon(widget.icon, size: 20, color: color),
               ),
             ),
           ),
