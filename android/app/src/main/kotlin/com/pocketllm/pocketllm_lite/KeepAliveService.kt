@@ -33,14 +33,19 @@ class KeepAliveService : Service() {
         val title = intent?.getStringExtra(EXTRA_TITLE) ?: "PocketLLM Lite"
         val text = intent?.getStringExtra(EXTRA_TEXT) ?: "Working in the background"
         val progress = intent?.getIntExtra(EXTRA_PROGRESS, -1) ?: -1
+        val kind = intent?.getStringExtra(EXTRA_KIND) ?: KIND_DOWNLOAD
         ensureChannel()
         val notification = buildNotification(title, text, progress)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            )
+            // A reply is short work with no data transfer, so on Android 14 and
+            // newer it uses the short-service type (no extra permission, ends
+            // after about three minutes). Downloads use the data-sync type.
+            val type = if (kind == KIND_REPLY && Build.VERSION.SDK_INT >= 34) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE
+            } else {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            }
+            startForeground(NOTIFICATION_ID, notification, type)
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
@@ -101,11 +106,15 @@ class KeepAliveService : Service() {
         const val EXTRA_TITLE = "title"
         const val EXTRA_TEXT = "text"
         const val EXTRA_PROGRESS = "progress"
+        const val EXTRA_KIND = "kind"
+        const val KIND_DOWNLOAD = "download"
+        const val KIND_REPLY = "reply"
         private const val CHANNEL_ID = "pocketllm_keep_alive"
         private const val NOTIFICATION_ID = 4101
 
-        fun start(context: Context, title: String, text: String, progress: Int) {
+        fun start(context: Context, title: String, text: String, progress: Int, kind: String) {
             val intent = Intent(context, KeepAliveService::class.java)
+                .putExtra(EXTRA_KIND, kind)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_TEXT, text)
                 .putExtra(EXTRA_PROGRESS, progress)

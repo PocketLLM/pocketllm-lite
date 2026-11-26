@@ -5,11 +5,14 @@ import 'package:pocketllm_lite/services/keep_alive_service.dart';
 class _FakeGateway implements KeepAliveGateway {
   final List<String> calls = [];
   bool failStart = false;
+  final List<KeepAliveKind> kinds = [];
 
   @override
-  Future<void> start(String title, String text, int progress) async {
+  Future<void> start(String title, String text, int progress,
+      {KeepAliveKind kind = KeepAliveKind.download}) async {
     if (failStart) throw PlatformException(code: 'refused');
     calls.add('start:$title|$text|$progress');
+    kinds.add(kind);
   }
 
   @override
@@ -82,5 +85,16 @@ void main() {
     lease.update('late', progress: 50);
     await Future<void>.delayed(Duration.zero);
     expect(gateway.calls, isEmpty);
+  });
+
+  test('a running download keeps the long service type over a short reply',
+      () async {
+    final reply =
+        await keepAlive.acquire('Reply', 'x', kind: KeepAliveKind.reply);
+    expect(gateway.kinds.last, KeepAliveKind.reply);
+    final download = await keepAlive.acquire('Download', 'x');
+    expect(gateway.kinds.last, KeepAliveKind.download);
+    await download.release();
+    await reply.release();
   });
 }

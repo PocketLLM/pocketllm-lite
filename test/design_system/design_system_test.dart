@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocketllm_lite/core/widgets/pulso/pulso_icon.dart';
 import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'package:pocketllm_lite/design_system/gallery/design_system_gallery_screen.dart';
 import 'package:pocketllm_lite/design_system/pages/app_pages.dart';

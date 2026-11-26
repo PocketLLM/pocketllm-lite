@@ -16,6 +16,7 @@ import 'features/sharing/providers/share_provider.dart';
 import 'core/providers.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/widgets/update_dialog.dart';
+import 'services/interrupted_reply_store.dart';
 import 'services/storage_service.dart';
 import 'services/error_log_service.dart';
 import 'services/update_service.dart';
@@ -48,6 +49,9 @@ void main() async {
 
   final storageService = StorageService();
   await storageService.init();
+  // A reply that was being written when the app last stopped is saved to its
+  // chat, so it is not lost.
+  await InterruptedReplyStore(storageService).recover();
   final backgroundTaskService = BackgroundTaskService();
   await backgroundTaskService.init();
   await const AppSecretService().migrateLegacySecrets(storageService);

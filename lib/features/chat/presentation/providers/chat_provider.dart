@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../dialogs/tool_confirmation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,8 @@ import '../../domain/models/skill.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../../../services/generation_pipeline.dart';
+import '../../../../services/interrupted_reply_store.dart';
+import '../../../../services/keep_alive_service.dart';
 import '../../../../services/thermal_guard.dart';
 import 'thermal_provider.dart';
 import '../../../../services/inference_error_messages.dart';
@@ -439,6 +442,7 @@ class ChatNotifier extends Notifier<ChatState> {
         },
       )..start();
     }
+    final replyStore = InterruptedReplyStore(ref.read(storageServiceProvider));
     state = state.copyWith(
       messages: baseMessages,
       currentSessionId: conversationId,
@@ -449,6 +453,18 @@ class ChatNotifier extends Notifier<ChatState> {
       lastTps: 0.0,
       lastTtftMs: 0,
     );
+
+    // Save the question now, before the model starts, so it survives a crash.
+    await _saveSession();
+
+    // An on-device reply keeps the app alive if the person switches apps.
+    final replyLease = isLocalModel
+        ? await ProcessKeepAlive.instance.acquire(
+            'PocketLLM is replying',
+            'Writing a reply on this phone',
+            kind: KeepAliveKind.reply,
+          )
+        : null;
 
     try {
       final messages = <ChatRequestMessage>[];
@@ -627,6 +643,14 @@ class ChatNotifier extends Notifier<ChatState> {
             lastTtftMs: timeToFirstTokenMs,
           );
           lastUiUpdateTime = now;
+          // Keep the partial reply on disk (throttled) in case the app dies.
+          unawaited(
+            replyStore.save(
+              sessionId: conversationId,
+              partial: mainContent,
+              thinking: thinking,
+            ),
+          );
         }
       }
 
@@ -694,6 +718,8 @@ class ChatNotifier extends Notifier<ChatState> {
         streamingThinkingContent: '',
       );
       _activeCancellation = null;
+      unawaited(replyStore.clear());
+      unawaited(replyLease?.release());
       _thermalWatcher?.stop();
       _thermalWatcher = null;
       _saveSession();

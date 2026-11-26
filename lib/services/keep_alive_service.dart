@@ -4,8 +4,13 @@ import 'package:flutter/services.dart';
 
 /// Talks to the Android foreground service that keeps the app process alive
 /// during a model download or a long generation.
+/// What the protected work is. A download needs the process for as long as the
+/// transfer takes; a reply is short.
+enum KeepAliveKind { download, reply }
+
 abstract class KeepAliveGateway {
-  Future<void> start(String title, String text, int progress);
+  Future<void> start(String title, String text, int progress,
+      {KeepAliveKind kind = KeepAliveKind.download});
   Future<void> stop();
 }
 
@@ -13,11 +18,13 @@ class MethodChannelKeepAliveGateway implements KeepAliveGateway {
   static const _channel = MethodChannel('pocketllm_lite/keepalive');
 
   @override
-  Future<void> start(String title, String text, int progress) =>
+  Future<void> start(String title, String text, int progress,
+          {KeepAliveKind kind = KeepAliveKind.download}) =>
       _channel.invokeMethod<void>('start', {
         'title': title,
         'text': text,
         'progress': progress,
+        'kind': kind.name,
       });
 
   @override
@@ -68,6 +75,7 @@ class ProcessKeepAlive {
   final Duration _minInterval;
   final DateTime Function() _clock;
   final Map<int, String> _titles = {};
+  final Map<int, KeepAliveKind> _kinds = {};
   int _nextId = 0;
   DateTime? _lastSent;
   int _lastProgress = -2;
@@ -75,9 +83,21 @@ class ProcessKeepAlive {
 
   int get activeLeases => _titles.length;
 
-  Future<KeepAliveLease> acquire(String title, String text) async {
+  /// The service type to use now: a running download needs the longer-lived
+  /// type, so it wins over a short reply.
+  KeepAliveKind get _effectiveKind =>
+      _kinds.values.contains(KeepAliveKind.download)
+          ? KeepAliveKind.download
+          : KeepAliveKind.reply;
+
+  Future<KeepAliveLease> acquire(
+    String title,
+    String text, {
+    KeepAliveKind kind = KeepAliveKind.download,
+  }) async {
     final id = _nextId++;
     _titles[id] = title;
+    _kinds[id] = kind;
     await _send(title, text, -1, force: true);
     return KeepAliveLease._(this, id, title);
   }
@@ -89,6 +109,7 @@ class ProcessKeepAlive {
 
   Future<void> _release(int id) async {
     _titles.remove(id);
+    _kinds.remove(id);
     if (_titles.isNotEmpty) return;
     _lastSent = null;
     _lastProgress = -2;
@@ -118,7 +139,7 @@ class ProcessKeepAlive {
     _lastProgress = progress;
     _lastText = text;
     try {
-      await _gateway.start(title, text, progress);
+      await _gateway.start(title, text, progress, kind: _effectiveKind);
     } catch (_) {
       // Refused by the system, no channel (not Android) or no Flutter binding
       // (plain Dart tests). The protected task continues unprotected.

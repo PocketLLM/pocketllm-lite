@@ -75,6 +75,7 @@ class MainActivity : FlutterActivity() {
                             call.argument<String>("title") ?: "PocketLLM Lite",
                             call.argument<String>("text") ?: "Working in the background",
                             call.argument<Int>("progress") ?: -1,
+                            call.argument<String>("kind") ?: KeepAliveService.KIND_DOWNLOAD,
                         )
                         result.success(null)
                     } catch (e: Exception) {

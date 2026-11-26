@@ -98,7 +98,7 @@
         <service
             android:name=".KeepAliveService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="dataSync|shortService" />
 
         <!-- FileProvider for OTA updates -->
         <provider
