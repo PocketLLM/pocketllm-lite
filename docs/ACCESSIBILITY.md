@@ -10,7 +10,7 @@ Flutter's own guidelines run on shared components and key widgets, in light and 
 - **Labelled tap targets**: every tappable thing has a name a screen reader can say.
 - **Text contrast** (WCAG 4.5:1 for normal text).
 
-Covered today: status banners, the empty state, source chips and their sheet's trigger, the model picker, and the tool-permission dialog. Several other tests also run widgets at 130% text scale on a small screen to catch overflow (`tool_confirmation_dialog_test`, `report_response_dialog_test`, `chat_top_bar_test`).
+Covered today: status banners, the empty state, source chips and their sheet's trigger, the model picker, and the tool-permission dialog. Other tests also run widgets at large text scale on a small screen to catch overflow (tool confirmation, model prerequisite dialog, chat top bar, first-model setup page, notes screen).
 
 To cover a new widget, add it to `_surfaces` in `test/accessibility/accessibility_guidelines_test.dart`.
 
