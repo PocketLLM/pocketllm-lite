@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
 import '../../domain/models/skill.dart';
+import '../dialogs/skill_pack_dialogs.dart';
 import '../../../../services/network_gateway.dart';
 import '../../../../services/network_policy_service.dart';
 
@@ -40,6 +41,19 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
             icon: const AppIcon(AppIcons.downloadRounded),
             tooltip: 'Install from GitHub',
             onPressed: () => _showGitHubInstallDialog(context),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Skill packs',
+            icon: const AppIcon(AppIcons.moreVertRounded),
+            onSelected: (value) {
+              if (value == 'import') importSkillPack(context, ref);
+              if (value == 'export') exportSkillPack(context, ref);
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                  value: 'import', child: Text('Import a skill pack')),
+              PopupMenuItem(value: 'export', child: Text('Export all skills')),
+            ],
           ),
         ],
       ),
