@@ -11,6 +11,7 @@ import 'model_bundle_validator.dart';
 import 'model_storage_service.dart';
 import '../core/domain/background_task.dart';
 import 'background_task_service.dart';
+import 'background_download_platform.dart';
 import 'keep_alive_service.dart';
 
 class ModelDownloadProgress {
@@ -35,6 +36,7 @@ class ModelDownloadService {
   final BackgroundTaskService? _tasks;
   final ModelStorageService _storage;
   final ProcessKeepAlive _keepAlive;
+  final BackgroundDownloadPlatform _background;
   final Map<String, CancelToken> _managedTokens = {};
 
   ModelDownloadService({
@@ -43,7 +45,9 @@ class ModelDownloadService {
     BackgroundTaskService? tasks,
     ModelStorageService? storage,
     ProcessKeepAlive? keepAlive,
+    BackgroundDownloadPlatform? background,
   })  : _tasks = tasks,
+        _background = background ?? MethodChannelBackgroundDownloadPlatform(),
         _keepAlive = keepAlive ?? ProcessKeepAlive.instance,
         _storage = storage ?? ModelStorageService.instance,
         _dio = dio ??
@@ -655,6 +659,30 @@ class ModelDownloadService {
         throw NetworkPolicyError(policy.reason ?? 'Model download blocked.');
       }
 
+      // On Android a public download runs in a WorkManager job, so it keeps
+      // going if the app is closed or killed. Authenticated downloads (a token
+      // for a gated repository) stay in the app: a token must not be written
+      // into WorkManager's database.
+      if (_background.isSupported && headers == null) {
+        await _runWorkerDownload(
+          workId: task?.id ?? 'gguf-$expectedFilename',
+          url: url,
+          partialPath: partialPath,
+          expectedSizeBytes: expectedSizeBytes,
+          title: 'Downloading $modelName',
+          token: token,
+          onProgress: onProgress,
+          task: task,
+        );
+        return await _installVerifiedGguf(
+          partialFile: partialFile,
+          targetFilePath: targetFilePath,
+          expectedSizeBytes: expectedSizeBytes,
+          expectedSha256: expectedSha256,
+          task: task,
+        );
+      }
+
       final remoteHeaders = <String, String>{...?headers};
       var supportsResume = false;
       String? validator;
@@ -729,34 +757,13 @@ class ModelDownloadService {
       if (response.statusCode != 200 && response.statusCode != 206) {
         throw Exception('Download failed status: ${response.statusCode}');
       }
-      if (expectedSizeBytes > 0 &&
-          await partialFile.length() != expectedSizeBytes) {
-        throw StateError('Downloaded file size does not match Hub metadata.');
-      }
-      if (expectedSha256?.trim().isNotEmpty == true) {
-        if (task != null) {
-          await _tasks!.report(task.id, phase: 'Verifying checksum');
-        }
-        final digest = await sha256.bind(partialFile.openRead()).first;
-        if (digest.toString().toLowerCase() !=
-            expectedSha256!.trim().toLowerCase()) {
-          throw StateError('Downloaded file checksum verification failed.');
-        }
-      }
-      if (!await _storage.isValidGGUFFile(partialPath)) {
-        throw StateError('Downloaded file is not a valid GGUF model.');
-      }
-      final target = File(targetFilePath);
-      if (await target.exists()) await target.delete();
-      await partialFile.rename(targetFilePath);
-      if (task != null) {
-        await _tasks!.complete(
-          task.id,
-          phase: 'Downloaded and verified',
-          destination: targetFilePath,
-        );
-      }
-      return targetFilePath;
+      return await _installVerifiedGguf(
+        partialFile: partialFile,
+        targetFilePath: targetFilePath,
+        expectedSizeBytes: expectedSizeBytes,
+        expectedSha256: expectedSha256,
+        task: task,
+      );
     } catch (error) {
       if (task != null) _managedTokens.remove(task.id);
       if (await partialFile.exists() &&
@@ -776,6 +783,229 @@ class ModelDownloadService {
       }
       rethrow;
     } finally {
+      await lease.release();
+    }
+  }
+
+  /// Checks a finished download byte for byte, then moves it into place.
+  /// Nothing is installed unless the size, the SHA-256 (when known) and the
+  /// GGUF header all match.
+  Future<String> _installVerifiedGguf({
+    required File partialFile,
+    required String targetFilePath,
+    required int expectedSizeBytes,
+    required String? expectedSha256,
+    required BackgroundTask? task,
+  }) async {
+    if (expectedSizeBytes > 0 &&
+        await partialFile.length() != expectedSizeBytes) {
+      throw StateError('Downloaded file size does not match Hub metadata.');
+    }
+    if (expectedSha256?.trim().isNotEmpty == true) {
+      if (task != null) {
+        await _tasks!.report(task.id, phase: 'Verifying checksum');
+      }
+      final digest = await sha256.bind(partialFile.openRead()).first;
+      if (digest.toString().toLowerCase() !=
+          expectedSha256!.trim().toLowerCase()) {
+        throw StateError('Downloaded file checksum verification failed.');
+      }
+    }
+    if (!await _storage.isValidGGUFFile(partialFile.path)) {
+      throw StateError('Downloaded file is not a valid GGUF model.');
+    }
+    final target = File(targetFilePath);
+    if (await target.exists()) await target.delete();
+    await partialFile.rename(targetFilePath);
+    if (task != null) {
+      await _tasks!.complete(
+        task.id,
+        phase: 'Downloaded and verified',
+        destination: targetFilePath,
+      );
+    }
+    return targetFilePath;
+  }
+
+  /// Starts (or re-attaches to) a background download and follows it until it
+  /// finishes, reporting progress. Throws if it fails or is cancelled.
+  Future<void> _runWorkerDownload({
+    required String workId,
+    required String url,
+    required String partialPath,
+    required int expectedSizeBytes,
+    required String title,
+    required CancelToken token,
+    required void Function(ModelDownloadProgress progress)? onProgress,
+    required BackgroundTask? task,
+    Duration pollInterval = const Duration(seconds: 1),
+  }) async {
+    await _background.enqueue(
+      id: workId,
+      url: url,
+      path: partialPath,
+      expectedSize: expectedSizeBytes,
+      title: title,
+    );
+    if (task != null) {
+      await _tasks!.report(
+        task.id,
+        phase: 'Downloading in the background',
+        metadata: {
+          'worker': true,
+          'workId': workId,
+          'partialPath': partialPath,
+        },
+      );
+    }
+    var lastTime = DateTime.now().millisecondsSinceEpoch;
+    var lastBytes = 0;
+    while (true) {
+      if (token.isCancelled) {
+        await _background.cancel(workId);
+        throw DioException.requestCancelled(
+          requestOptions: RequestOptions(path: url),
+          reason: 'User cancelled the download',
+        );
+      }
+      final status = await _background.status(workId);
+      switch (status.state) {
+        case BackgroundDownloadState.succeeded:
+          // Redirect hops happened inside the worker; record them so the audit
+          // log shows every host the download touched.
+          for (var i = 0; i < status.hops.length; i++) {
+            _networkPolicy.evaluateConnection(
+              uri: Uri.https(status.hops[i], '/'),
+              purpose: ConnectionPurpose.modelDownload,
+              trigger: 'model_download_worker_hop_$i',
+              infoSent: 'Requested model file path; no user content',
+            );
+          }
+          return;
+        case BackgroundDownloadState.failed:
+          throw StateError(status.error ?? 'The download failed.');
+        case BackgroundDownloadState.cancelled:
+          throw DioException.requestCancelled(
+            requestOptions: RequestOptions(path: url),
+            reason: 'The download was cancelled',
+          );
+        case BackgroundDownloadState.none:
+          throw StateError('The background download was lost.');
+        case BackgroundDownloadState.enqueued:
+        case BackgroundDownloadState.running:
+          final total = status.total > 0 ? status.total : expectedSizeBytes;
+          final progress =
+              total > 0 ? (status.bytes / total).clamp(0.0, 1.0) : 0.0;
+          final now = DateTime.now().millisecondsSinceEpoch;
+          final seconds = (now - lastTime) / 1000;
+          final speed = seconds > 0
+              ? ((status.bytes - lastBytes) / 1024 / 1024) / seconds
+              : 0.0;
+          lastTime = now;
+          lastBytes = status.bytes;
+          onProgress?.call(
+            ModelDownloadProgress(
+              progress: progress,
+              networkSpeed: speed < 0 ? 0 : speed,
+              timeRemaining: Duration.zero,
+              totalBytes: total > 0 ? total : 0,
+              downloadedBytes: status.bytes,
+            ),
+          );
+          if (task != null) {
+            unawaited(
+              _tasks!.report(
+                task.id,
+                phase: status.state == BackgroundDownloadState.enqueued
+                    ? 'Waiting for a connection'
+                    : 'Downloading in the background',
+                completedUnits: status.bytes,
+                totalUnits: total > 0 ? total : null,
+                progress: total > 0 ? progress : null,
+              ),
+            );
+          }
+      }
+      await Future<void>.delayed(pollInterval);
+    }
+  }
+
+  /// Picks up background downloads that were running when the app stopped.
+  ///
+  /// Android keeps the transfer going on its own. On the next start this
+  /// finds the tasks that were left "interrupted", asks the worker what became
+  /// of each one, and either installs the finished file (after the same
+  /// size, checksum and header checks) or follows the download to its end.
+  Future<void> resumeWorkerDownloads() async {
+    final tasks = _tasks;
+    if (tasks == null || !_background.isSupported) return;
+    for (final task in tasks.snapshot) {
+      if (task.type != BackgroundTaskType.modelDownload) continue;
+      if (task.metadata['worker'] != true) continue;
+      if (task.state != BackgroundTaskState.interrupted) continue;
+      final workId = task.metadata['workId'] as String?;
+      final partialPath = task.metadata['partialPath'] as String?;
+      final destination = task.destination;
+      if (workId == null || partialPath == null || destination == null) {
+        continue;
+      }
+      unawaited(_reattach(task, workId, partialPath, destination));
+    }
+  }
+
+  Future<void> _reattach(
+    BackgroundTask task,
+    String workId,
+    String partialPath,
+    String destination,
+  ) async {
+    final tasks = _tasks!;
+    final expectedSize =
+        (task.metadata['expectedSizeBytes'] as num?)?.toInt() ?? 0;
+    final expectedSha = task.metadata['expectedSha256'] as String?;
+    final lease = await _keepAlive.acquire(task.title, 'Resuming');
+    try {
+      final status = await _background.status(workId);
+      if (status.state == BackgroundDownloadState.none ||
+          status.state == BackgroundDownloadState.failed ||
+          status.state == BackgroundDownloadState.cancelled) {
+        return; // Leave it as interrupted; the person can retry.
+      }
+      await tasks.retry(task.id);
+      await tasks.start(task.id, phase: 'Resuming download');
+      final token = CancelToken();
+      _managedTokens[task.id] = token;
+      await _runWorkerDownload(
+        workId: workId,
+        url: task.source ?? '',
+        partialPath: partialPath,
+        expectedSizeBytes: expectedSize,
+        title: task.title,
+        token: token,
+        onProgress: (p) => lease.update(
+          '${(p.progress * 100).round()}%',
+          progress: (p.progress * 100).round(),
+        ),
+        task: tasks.find(task.id) ?? task,
+      );
+      await _installVerifiedGguf(
+        partialFile: File(partialPath),
+        targetFilePath: destination,
+        expectedSizeBytes: expectedSize,
+        expectedSha256: expectedSha,
+        task: tasks.find(task.id) ?? task,
+      );
+    } catch (error) {
+      if (tasks.find(task.id)?.state != BackgroundTaskState.cancelled) {
+        await tasks.fail(
+          task.id,
+          message: 'The model download did not finish.',
+          action: 'Retry from Model Store.',
+          details: error.toString(),
+        );
+      }
+    } finally {
+      _managedTokens.remove(task.id);
       await lease.release();
     }
   }

@@ -1,3 +1,4 @@
+import 'features/model_browser/providers/download_resume_provider.dart';
 import 'core/localization/app_locale.dart';
 import 'l10n/app_localizations.dart';
 import 'dart:ui';
@@ -136,6 +137,7 @@ class PocketLLMApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     ref.watch(shareCoordinatorProvider);
     ref.watch(launcherCoordinatorProvider);
+    ref.watch(downloadResumeProvider);
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(appLocaleProvider);
 

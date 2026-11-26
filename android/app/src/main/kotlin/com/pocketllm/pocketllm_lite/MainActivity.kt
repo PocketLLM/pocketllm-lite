@@ -12,7 +12,15 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.TimeUnit
 
 class MainActivity : FlutterActivity() {
     private val storageChannel = "pocketllm_lite/storage"
@@ -22,6 +30,7 @@ class MainActivity : FlutterActivity() {
     private val keepAliveChannel = "pocketllm_lite/keepalive"
     private val launcherChannel = "pocketllm_lite/launcher"
     private val pdfChannel = "pocketllm_lite/pdf"
+    private val downloadsChannel = "pocketllm_lite/downloads"
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
     private var shareMethodChannel: MethodChannel? = null
@@ -146,6 +155,67 @@ class MainActivity : FlutterActivity() {
             } catch (e: Exception) {
                 result.error("DEVICE_PROFILE_ERROR", e.localizedMessage, null)
             }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, downloadsChannel).setMethodCallHandler { call, result ->
+            val id = call.argument<String>("id")
+            if (id.isNullOrBlank()) {
+                result.error("DOWNLOAD_INPUT_ERROR", "A download id is required", null)
+                return@setMethodCallHandler
+            }
+            // WorkManager queries block, so they run off the main thread.
+            Thread {
+                try {
+                    val manager = WorkManager.getInstance(applicationContext)
+                    val reply: Any? = when (call.method) {
+                        "enqueue" -> {
+                            val data = workDataOf(
+                                ModelDownloadWorker.KEY_URL to call.argument<String>("url"),
+                                ModelDownloadWorker.KEY_PATH to call.argument<String>("path"),
+                                ModelDownloadWorker.KEY_EXPECTED_SIZE to (call.argument<Number>("expectedSize")?.toLong() ?: -1L),
+                                ModelDownloadWorker.KEY_TITLE to (call.argument<String>("title") ?: "Downloading model"),
+                            )
+                            val network = if (call.argument<Boolean>("wifiOnly") == true) {
+                                NetworkType.UNMETERED
+                            } else {
+                                NetworkType.CONNECTED
+                            }
+                            val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
+                                .setInputData(data)
+                                .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
+                                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
+                                .addTag("model-download")
+                                .build()
+                            manager.enqueueUniqueWork(id, ExistingWorkPolicy.KEEP, request)
+                            request.id.toString()
+                        }
+                        "status" -> {
+                            val info = manager.getWorkInfosForUniqueWork(id).get().lastOrNull()
+                            if (info == null) {
+                                mapOf("state" to "NONE")
+                            } else {
+                                mapOf(
+                                    "state" to info.state.name,
+                                    "bytes" to info.progress.getLong(ModelDownloadWorker.KEY_BYTES, info.outputData.getLong(ModelDownloadWorker.KEY_BYTES, 0L)),
+                                    "total" to info.progress.getLong(ModelDownloadWorker.KEY_TOTAL, -1L),
+                                    "error" to info.outputData.getString(ModelDownloadWorker.KEY_ERROR),
+                                    "hops" to (info.outputData.getStringArray(ModelDownloadWorker.KEY_HOPS)?.toList() ?: emptyList<String>()),
+                                )
+                            }
+                        }
+                        "cancel" -> {
+                            manager.cancelUniqueWork(id).result.get()
+                            null
+                        }
+                        else -> {
+                            runOnUiThread { result.notImplemented() }
+                            return@Thread
+                        }
+                    }
+                    runOnUiThread { result.success(reply) }
+                } catch (e: Exception) {
+                    runOnUiThread { result.error("DOWNLOAD_ERROR", e.localizedMessage, null) }
+                }
+            }.start()
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, pdfChannel).setMethodCallHandler { call, result ->
             val path = call.argument<String>("path")

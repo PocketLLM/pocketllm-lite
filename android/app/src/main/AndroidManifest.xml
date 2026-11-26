@@ -85,6 +85,11 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- WorkManager runs model downloads in a data-sync foreground service. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
         <service
             android:name=".NewChatTileService"
             android:exported="true"
