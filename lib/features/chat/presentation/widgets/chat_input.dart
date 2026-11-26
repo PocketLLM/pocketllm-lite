@@ -1,4 +1,5 @@
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -182,7 +183,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
             children: [
               const SizedBox(height: 16),
               Text(
-                'Attach Image',
+                AppLocalizations.of(context).chatInputAttachImageTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -193,7 +194,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                   AppIcons.cameraAltRounded,
                   color: theme.colorScheme.primary,
                 ),
-                title: const Text('Camera'),
+                title: Text(AppLocalizations.of(context).chatInputCamera),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
@@ -201,7 +202,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                   AppIcons.photoLibraryRounded,
                   color: theme.colorScheme.primary,
                 ),
-                title: const Text('Gallery'),
+                title: Text(AppLocalizations.of(context).chatInputGallery),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
               const SizedBox(height: 16),
@@ -251,7 +252,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('File too large. Limit to 200KB.'),
+            content: Text(AppLocalizations.of(context).chatInputFileTooLarge),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -286,7 +287,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Message too long. Please limit to ${AppConstants.maxInputLength} characters.',
+              AppLocalizations.of(context)
+                  .chatInputMessageTooLong(AppConstants.maxInputLength),
             ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
@@ -301,8 +303,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'The selected model has no verified image-input capability.',
+          content: Text(
+            AppLocalizations.of(context).chatInputNoImageCapability,
           ),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
@@ -329,29 +331,29 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                 AppIcons.cloudOffRounded,
                 color: Theme.of(dialogContext).colorScheme.error,
               ),
-              title: const Text('Ollama Not Connected'),
-              content: const Text(
-                'Please ensure Ollama is running and connected. '
-                'Check your setup and try again.',
+              title: Text(AppLocalizations.of(context)
+                  .chatInputOllamaNotConnectedTitle),
+              content: Text(
+                AppLocalizations.of(context).chatInputOllamaNotConnectedBody,
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context).cancel),
                 ),
                 FilledButton.tonal(
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     if (mounted) context.push('/settings');
                   },
-                  child: const Text('Settings'),
+                  child: Text(AppLocalizations.of(context).settings),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     if (mounted) context.push('/settings/docs');
                   },
-                  child: const Text('Setup Guide'),
+                  child: Text(AppLocalizations.of(context).chatInputSetupGuide),
                 ),
               ],
             ),
@@ -470,11 +472,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content:
-                  const Text('Cannot enhance prompt: Ollama not connected'),
+              content: Text(
+                AppLocalizations.of(context).chatInputCannotEnhance,
+              ),
               backgroundColor: Theme.of(context).colorScheme.error,
               action: SnackBarAction(
-                label: 'Settings',
+                label: AppLocalizations.of(context).settings,
                 textColor: Theme.of(context).colorScheme.onError,
                 onPressed: () => context.push('/settings'),
               ),
@@ -489,12 +492,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Select a Prompt Enhancer model in Settings first.',
+          content: Text(
+            AppLocalizations.of(context).chatInputSelectEnhancer,
           ),
           duration: const Duration(seconds: 3),
           action: SnackBarAction(
-            label: 'Settings',
+            label: AppLocalizations.of(context).settings,
             onPressed: () => context.push('/settings'),
           ),
         ),
@@ -531,9 +534,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Prompt enhanced!'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).chatInputPromptEnhanced),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -543,13 +546,13 @@ class _ChatInputState extends ConsumerState<ChatInput> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'Enhancement failed—check the selected model and runtime.',
+            content: Text(
+              AppLocalizations.of(context).chatInputEnhancementFailed,
             ),
             duration: const Duration(seconds: 3),
             backgroundColor: Theme.of(context).colorScheme.error,
             action: SnackBarAction(
-              label: 'Settings',
+              label: AppLocalizations.of(context).settings,
               textColor: Theme.of(context).colorScheme.onError,
               onPressed: () => context.push('/settings'),
             ),
@@ -573,22 +576,21 @@ class _ChatInputState extends ConsumerState<ChatInput> {
             AppIcons.languageRounded,
             color: Theme.of(dialogContext).colorScheme.primary,
           ),
-          title: const Text('Tavily API Key Required'),
-          content: const Text(
-            'Web Search requires a Tavily API Key. '
-            'Please go to Settings to configure it.',
+          title: Text(AppLocalizations.of(context).chatInputTavilyKeyTitle),
+          content: Text(
+            AppLocalizations.of(context).chatInputTavilyKeyBody,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 context.push('/settings');
               },
-              child: const Text('Settings'),
+              child: Text(AppLocalizations.of(context).settings),
             ),
           ],
         ),
@@ -612,33 +614,36 @@ class _ChatInputState extends ConsumerState<ChatInput> {
           children: [
             ListTile(
               leading: const AppIcon(AppIcons.imageOutlined),
-              title: const Text('Add image'),
+              title: Text(AppLocalizations.of(context).chatInputAddImage),
               subtitle: Text(
                 supportsImageInput
-                    ? 'Choose a camera or gallery image'
-                    : 'Unavailable: selected model has no verified vision support',
+                    ? AppLocalizations.of(context).chatInputChooseImageSource
+                    : AppLocalizations.of(context).chatInputNoVisionSupport,
               ),
               enabled: supportsImageInput && !isGenerating,
               onTap: () => Navigator.pop(sheetContext, 'image'),
             ),
             ListTile(
               leading: const AppIcon(AppIcons.attachFileRounded),
-              title: const Text('Attach text file'),
+              title: Text(AppLocalizations.of(context).chatInputAttachTextFile),
               enabled: !isGenerating,
               onTap: () => Navigator.pop(sheetContext, 'file'),
             ),
             ListTile(
               leading: const AppIcon(AppIcons.boltRounded),
-              title: const Text('Use prompt template'),
+              title:
+                  Text(AppLocalizations.of(context).chatInputUsePromptTemplate),
               enabled: !isGenerating,
               onTap: () => Navigator.pop(sheetContext, 'template'),
             ),
             ListTile(
               leading: const AppIcon(AppIcons.autoAwesomeRounded),
-              title: const Text('Enhance prompt'),
+              title: Text(AppLocalizations.of(context).chatInputEnhancePrompt),
               subtitle: hasEnhancer
                   ? null
-                  : const Text('Select an enhancer model in Settings first'),
+                  : Text(
+                      AppLocalizations.of(context).chatInputSelectEnhancerHint,
+                    ),
               enabled: hasEnhancer && !isGenerating && !_isEnhancing,
               onTap: () => Navigator.pop(sheetContext, 'enhance'),
             ),
@@ -875,7 +880,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Editing message',
+                                  AppLocalizations.of(context)
+                                      .chatInputEditingMessage,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: colorScheme.onPrimaryContainer,
                                     fontWeight: FontWeight.w600,
@@ -971,7 +977,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 6),
                                   child: Semantics(
-                                    label: 'Attached file ${attachment.name}',
+                                    label: AppLocalizations.of(context)
+                                        .chatInputAttachedFile(attachment.name),
                                     child: InputChip(
                                       avatar: AppIcon(
                                         AppIcons.descriptionOutlined,
@@ -1071,8 +1078,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                   null,
                               decoration: InputDecoration(
                                 hintText: _isEnhancing
-                                    ? 'Enhancing your prompt...'
-                                    : 'Message Pocket LLM...',
+                                    ? AppLocalizations.of(context)
+                                        .chatInputHintEnhancing
+                                    : AppLocalizations.of(context)
+                                        .chatInputHintMessage,
                                 hintStyle: TextStyle(
                                   color: _isEnhancing
                                       ? colorScheme.primary
@@ -1106,11 +1115,14 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                 if (!isListening) ...[
                                   // 1. Beautiful Persona Picker Button (from screenshot)
                                   Semantics(
-                                    label: 'Select Persona',
+                                    label: AppLocalizations.of(context)
+                                        .chatInputSelectPersona,
                                     button: true,
                                     child: Tooltip(
-                                      message:
-                                          'Active Persona: ${activePersona.name}',
+                                      message: AppLocalizations.of(context)
+                                          .chatInputActivePersona(
+                                        activePersona.name,
+                                      ),
                                       child: Material(
                                         color: Colors.transparent,
                                         shape: const CircleBorder(),
@@ -1147,7 +1159,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                   if (compactComposer) ...[
                                     _InputActionButton(
                                       icon: AppIcons.add,
-                                      tooltip: 'More message actions',
+                                      tooltip: AppLocalizations.of(context)
+                                          .chatInputMoreActions,
                                       onTap: () => _showCompactActions(
                                         supportsImageInput: supportsImageInput,
                                         isGenerating: isGenerating,
@@ -1161,8 +1174,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                     _InputActionButton(
                                       icon: AppIcons.photo,
                                       tooltip: supportsImageInput
-                                          ? 'Add Image'
-                                          : 'Image input is not verified for this model',
+                                          ? AppLocalizations.of(context)
+                                              .chatInputAddImageTitle
+                                          : AppLocalizations.of(context)
+                                              .chatInputImageNotVerified,
                                       onTap: _pickImage,
                                       isDisabled:
                                           isGenerating || !supportsImageInput,
@@ -1171,7 +1186,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                     const SizedBox(width: 4),
                                     _InputActionButton(
                                       icon: AppIcons.attach,
-                                      tooltip: 'Attach File',
+                                      tooltip: AppLocalizations.of(context)
+                                          .chatInputAttachFile,
                                       onTap: _pickFile,
                                       isDisabled: isGenerating,
                                       colorScheme: colorScheme,
@@ -1179,7 +1195,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                     const SizedBox(width: 4),
                                     _InputActionButton(
                                       icon: AppIcons.quickPrompts,
-                                      tooltip: 'Templates',
+                                      tooltip: AppLocalizations.of(context)
+                                          .chatInputTemplates,
                                       onTap: _showTemplates,
                                       isDisabled: isGenerating,
                                       colorScheme: colorScheme,
@@ -1193,8 +1210,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                       ? AppIcons.micOff
                                       : AppIcons.mic,
                                   tooltip: isListening
-                                      ? 'Listening...'
-                                      : 'Voice Input',
+                                      ? AppLocalizations.of(context)
+                                          .chatInputListening
+                                      : AppLocalizations.of(context)
+                                          .chatInputVoiceInput,
                                   onTap: () {
                                     final notifier = ref.read(
                                       sttProvider.notifier,
@@ -1258,8 +1277,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                       return _InputActionButton(
                                         icon: AppIcons.globe,
                                         tooltip: useWebSearch
-                                            ? 'Web Search Enabled'
-                                            : 'Web Search Disabled',
+                                            ? AppLocalizations.of(context)
+                                                .chatInputWebSearchEnabled
+                                            : AppLocalizations.of(context)
+                                                .chatInputWebSearchDisabled,
                                         onTap: _toggleWebSearch,
                                         isDisabled: isGenerating,
                                         colorScheme: colorScheme,
@@ -1316,7 +1337,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                         padding: const EdgeInsets.only(left: 4),
                                         child: _InputActionButton(
                                           icon: AppIcons.enhance,
-                                          tooltip: 'Enhance Prompt',
+                                          tooltip: AppLocalizations.of(context)
+                                              .chatInputEnhancePrompt,
                                           onTap: _enhancePrompt,
                                           isDisabled: isDisabled,
                                           colorScheme: colorScheme,
@@ -1435,8 +1457,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                           minHeight: 48,
                                         ),
                                         tooltip: isGenerating
-                                            ? 'Stop generating'
-                                            : 'Send (Ctrl/⌘ + Enter)',
+                                            ? AppLocalizations.of(context)
+                                                .chatInputStopGenerating
+                                            : AppLocalizations.of(context)
+                                                .chatInputSendShortcut,
                                       ),
                                     );
                                   },
@@ -1452,7 +1476,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
               ),
               Semantics(
                 button: true,
-                label: 'About AI limitations',
+                label: AppLocalizations.of(context).chatInputAiLimitationsLabel,
                 excludeSemantics: true,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(8),
@@ -1460,16 +1484,17 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('AI limitations'),
-                        content: const Text(
-                          'PocketLLM can run compatible models on your device '
-                          'or use endpoints you configure. Models can make '
-                          'mistakes or invent facts. Check anything important.',
+                        title: Text(AppLocalizations.of(context)
+                            .chatInputAiLimitationsTitle),
+                        content: Text(
+                          AppLocalizations.of(context)
+                              .chatInputAiLimitationsBody,
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Got it'),
+                            child: Text(
+                                AppLocalizations.of(context).chatInputGotIt),
                           ),
                         ],
                       ),
@@ -1481,7 +1506,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          'AI can make mistakes. Check important info.',
+                          AppLocalizations.of(context).chatInputAiDisclaimer,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
@@ -1538,7 +1563,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Select AI Persona',
+                      AppLocalizations.of(context).chatInputSelectAiPersona,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -1549,7 +1574,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                         context.push('/personas');
                       },
                       icon: const AppIcon(AppIcons.settingsOutlined, size: 16),
-                      label: const Text('Manage'),
+                      label: Text(AppLocalizations.of(context).chatInputManage),
                     ),
                   ],
                 ),

@@ -1,4 +1,5 @@
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Secondary chat actions that used to be four separate app-bar icons.
@@ -25,7 +26,7 @@ class ChatOverflowMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return PopupMenuButton<ChatMenuAction>(
-      tooltip: 'More options',
+      tooltip: AppLocalizations.of(context).chatMenuMoreOptions,
       icon: const AppIcon(AppIcons.moreVertRounded),
       onSelected: onSelected,
       itemBuilder: (context) => [
@@ -33,7 +34,7 @@ class ChatOverflowMenu extends StatelessWidget {
           value: ChatMenuAction.voice,
           child: ListTile(
             leading: AppIcon(AppIcons.mic, size: 22, color: colors.onSurface),
-            title: const Text('Voice conversation'),
+            title: Text(AppLocalizations.of(context).chatMenuVoice),
             contentPadding: EdgeInsets.zero,
           ),
         ),
@@ -45,7 +46,7 @@ class ChatOverflowMenu extends StatelessWidget {
               size: 22,
               color: colors.onSurface,
             ),
-            title: Text('Chat settings'),
+            title: Text(AppLocalizations.of(context).chatMenuChatSettings),
             contentPadding: EdgeInsets.zero,
           ),
         ),
@@ -53,7 +54,7 @@ class ChatOverflowMenu extends StatelessWidget {
           value: ChatMenuAction.mediaGallery,
           child: ListTile(
             leading: AppIcon(AppIcons.photo, size: 22, color: colors.onSurface),
-            title: Text('Media in this chat'),
+            title: Text(AppLocalizations.of(context).chatMenuMedia),
             contentPadding: EdgeInsets.zero,
           ),
         ),
@@ -65,7 +66,7 @@ class ChatOverflowMenu extends StatelessWidget {
               size: 22,
               color: colors.onSurface,
             ),
-            title: Text('App settings'),
+            title: Text(AppLocalizations.of(context).chatMenuAppSettings),
             contentPadding: EdgeInsets.zero,
           ),
         ),
@@ -75,7 +76,7 @@ class ChatOverflowMenu extends StatelessWidget {
             child: ListTile(
               leading: AppIcon(AppIcons.powerSettingsNewRounded,
                   color: colors.error),
-              title: const Text('Unload model from memory'),
+              title: Text(AppLocalizations.of(context).chatMenuUnload),
               contentPadding: EdgeInsets.zero,
             ),
           ),
