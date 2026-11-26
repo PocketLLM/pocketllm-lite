@@ -257,7 +257,10 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   const SizedBox(height: 8),
                   _buildColorPickerSection(
                     context,
-                    Color(appearance.userMsgColor),
+                    resolveBubbleColor(
+                      appearance.userMsgColor,
+                      theme.colorScheme.primaryContainer,
+                    ),
                     (c) => notifier.updateUserMsgColor(c.toARGB32()),
                   ),
                   const SizedBox(height: 16),
@@ -268,7 +271,10 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   const SizedBox(height: 8),
                   _buildColorPickerSection(
                     context,
-                    Color(appearance.aiMsgColor),
+                    resolveBubbleColor(
+                      appearance.aiMsgColor,
+                      theme.colorScheme.surfaceContainerHigh,
+                    ),
                     (c) => notifier.updateAiMsgColor(c.toARGB32()),
                   ),
                 ],

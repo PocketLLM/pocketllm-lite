@@ -189,6 +189,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             onSelected: (action) {
               haptic();
               switch (action) {
+                case ChatMenuAction.voice:
+                  context.push('/voice');
                 case ChatMenuAction.chatSettings:
                   showDialog<void>(
                     context: context,

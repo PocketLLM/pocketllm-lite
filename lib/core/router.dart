@@ -1,3 +1,4 @@
+import '../features/voice/voice_mode_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
 import '../features/sharing/presentation/share_receiver_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -49,6 +50,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(path: '/chat', builder: (context, state) => const ChatScreen()),
+      GoRoute(
+        path: '/voice',
+        builder: (context, state) => const VoiceModeScreen(),
+      ),
       GoRoute(
         path: '/share',
         builder: (context, state) => const ShareReceiverScreen(),

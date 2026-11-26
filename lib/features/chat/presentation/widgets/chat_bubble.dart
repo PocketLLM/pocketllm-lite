@@ -314,12 +314,6 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     );
   }
 
-  /// Compute the text color based on the bubble's background luminance.
-  /// This ensures readability regardless of user customization.
-  Color _getTextColor(Color bubbleColor) {
-    return bubbleColor.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
-  }
-
   /// Build M3-style asymmetric bubble border radius.
   /// User: rounded top + left, sharp bottom-right (tail).
   /// AI: rounded top + right, sharp bottom-left (tail).
@@ -370,18 +364,23 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
 
     final profile = ref.watch(profileProvider);
 
-    // Appearance Values — user customization takes priority
-    final bubbleColor = isUser
-        ? Color(
-            appearance.userMsgColor,
-          ).withValues(alpha: appearance.msgOpacity)
-        : Color(appearance.aiMsgColor).withValues(alpha: appearance.msgOpacity);
+    // Appearance Values — user customization takes priority. With no custom
+    // colour the bubbles follow the theme.
+    final scheme = Theme.of(context).colorScheme;
+    final bubbleColor = (isUser
+            ? resolveBubbleColor(
+                appearance.userMsgColor, scheme.primaryContainer)
+            : resolveBubbleColor(
+                appearance.aiMsgColor,
+                scheme.surfaceContainerHigh,
+              ))
+        .withValues(alpha: appearance.msgOpacity);
     final radius = appearance.bubbleRadius;
     final fontSize = appearance.fontSize;
     final padding = appearance.chatPadding;
     final hasElevation = appearance.bubbleElevation;
     final showAvatars = appearance.showAvatars;
-    final textColor = _getTextColor(bubbleColor);
+    final textColor = readableOn(bubbleColor, scheme);
 
     final storage = ref.watch(storageServiceProvider);
 
@@ -921,16 +920,20 @@ class _FocusedMenuOverlay extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final appearance = ref.read(appearanceProvider);
 
-    final bubbleColor = isUser
-        ? Color(
-            appearance.userMsgColor,
-          ).withValues(alpha: appearance.msgOpacity)
-        : Color(appearance.aiMsgColor).withValues(alpha: appearance.msgOpacity);
+    final bubbleColor = (isUser
+            ? resolveBubbleColor(
+                appearance.userMsgColor,
+                colorScheme.primaryContainer,
+              )
+            : resolveBubbleColor(
+                appearance.aiMsgColor,
+                colorScheme.surfaceContainerHigh,
+              ))
+        .withValues(alpha: appearance.msgOpacity);
     final radius = appearance.bubbleRadius;
     final fontSize = appearance.fontSize;
     final padding = appearance.chatPadding;
-    final textColor =
-        bubbleColor.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
+    final textColor = readableOn(bubbleColor, colorScheme);
 
     final screenHeight = MediaQuery.of(context).size.height;
     final showAbove = bubbleOffset.dy > screenHeight * 0.6;

@@ -3,6 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 
+/// Stored value meaning "no custom colour: follow the app theme". A real
+/// colour always has a non-zero alpha, so 0 can never be a user's choice.
+const int kThemeBubbleColor = 0;
+
+/// The bubble colour to draw: the user's saved colour, or [themeDefault] when
+/// they never picked one. Keeping the default tied to the theme means bubbles
+/// follow light, dark and dynamic (wallpaper) colour automatically.
+Color resolveBubbleColor(int stored, Color themeDefault) =>
+    stored == kThemeBubbleColor ? themeDefault : Color(stored);
+
+/// Text colour that stays readable on [background]: the theme's own text
+/// colour or its surface colour, whichever contrasts more.
+Color readableOn(Color background, ColorScheme scheme) {
+  final onSurfaceGap =
+      (background.computeLuminance() - scheme.onSurface.computeLuminance())
+          .abs();
+  final surfaceGap =
+      (background.computeLuminance() - scheme.surface.computeLuminance()).abs();
+  return onSurfaceGap >= surfaceGap ? scheme.onSurface : scheme.surface;
+}
+
 class AppearanceState {
   final int userMsgColor;
   final int aiMsgColor;
@@ -58,11 +79,11 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
     return AppearanceState(
       userMsgColor: storage.getSetting(
         AppConstants.userMsgColorKey,
-        defaultValue: Colors.teal.toARGB32(),
+        defaultValue: kThemeBubbleColor,
       ),
       aiMsgColor: storage.getSetting(
         AppConstants.aiMsgColorKey,
-        defaultValue: Colors.grey[800]?.toARGB32() ?? Colors.grey.toARGB32(),
+        defaultValue: kThemeBubbleColor,
       ),
       bubbleRadius: storage.getSetting(
         AppConstants.bubbleRadiusKey,

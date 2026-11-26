@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/pulso/pulso_icon.dart';
+import '../../../../core/widgets/pulso/pulso_icon_data.g.dart';
+
 /// Secondary chat actions that used to be four separate app-bar icons.
-enum ChatMenuAction { chatSettings, mediaGallery, appSettings, unloadModel }
+enum ChatMenuAction {
+  voice,
+  chatSettings,
+  mediaGallery,
+  appSettings,
+  unloadModel,
+}
 
 class ChatOverflowMenu extends StatelessWidget {
   /// Whether a local model is currently held in memory (adds an unload item).
@@ -22,26 +31,44 @@ class ChatOverflowMenu extends StatelessWidget {
       icon: const Icon(Icons.more_vert_rounded),
       onSelected: onSelected,
       itemBuilder: (context) => [
-        const PopupMenuItem(
+        PopupMenuItem(
+          value: ChatMenuAction.voice,
+          child: ListTile(
+            leading:
+                PulsoIcon(PulsoIcons.mic, size: 22, color: colors.onSurface),
+            title: const Text('Voice conversation'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        PopupMenuItem(
           value: ChatMenuAction.chatSettings,
           child: ListTile(
-            leading: Icon(Icons.tune_rounded),
+            leading: PulsoIcon(
+              PulsoIcons.slidersHorizontal,
+              size: 22,
+              color: colors.onSurface,
+            ),
             title: Text('Chat settings'),
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: ChatMenuAction.mediaGallery,
           child: ListTile(
-            leading: Icon(Icons.photo_library_outlined),
+            leading:
+                PulsoIcon(PulsoIcons.image, size: 22, color: colors.onSurface),
             title: Text('Media in this chat'),
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: ChatMenuAction.appSettings,
           child: ListTile(
-            leading: Icon(Icons.settings_rounded),
+            leading: PulsoIcon(
+              PulsoIcons.settings,
+              size: 22,
+              color: colors.onSurface,
+            ),
             title: Text('App settings'),
             contentPadding: EdgeInsets.zero,
           ),

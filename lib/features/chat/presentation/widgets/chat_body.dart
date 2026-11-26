@@ -1,3 +1,5 @@
+import '../../../../core/widgets/pulso/pulso_icon.dart';
+import '../../../../core/widgets/pulso/pulso_icon_data.g.dart';
 import 'thermal_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -259,6 +261,16 @@ class _EmptyState extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
     final displayName = profile.name.trim();
 
+    final selectedModel =
+        ref.watch(chatProvider.select((s) => s.selectedModel));
+    final localModels = ref.watch(modelManagerProvider).models;
+    final onDevice = localModels.containsKey(selectedModel) &&
+        localModels[selectedModel]?.status == DownloadStatus.downloaded;
+    final modelName =
+        RemoteProviderConfig.decodeSelection(selectedModel) != null
+            ? 'Remote model'
+            : selectedModel;
+
     final greeting = displayName.isNotEmpty
         ? 'Hi $displayName, what\'s on your mind?'
         : 'Hi, what\'s on your mind?';
@@ -278,11 +290,32 @@ class _EmptyState extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Beautiful Gemini-style Heading
+              _Entrance(
+                index: 0,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    margin: const EdgeInsets.only(bottom: 20),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: PulsoIcon(
+                      PulsoIcons.sparkles,
+                      size: 26,
+                      color: colorScheme.onPrimaryContainer,
+                      playOnAppear: true,
+                    ),
+                  ),
+                ),
+              ),
               Semantics(
                 header: true,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 32.0),
+                  padding: const EdgeInsets.only(bottom: 12.0),
                   child: Text(
                     greeting,
                     style: theme.textTheme.headlineMedium?.copyWith(
@@ -295,66 +328,72 @@ class _EmptyState extends ConsumerWidget {
                   ),
                 ),
               ),
+              _EmptyStateContext(modelName: modelName, onDevice: onDevice),
+              const SizedBox(height: 24),
               // Suggestions column
-              ...suggestions.map((suggestion) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12.0),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        ref.read(draftMessageProvider.notifier).state =
-                            suggestion;
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 18,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerHigh.withValues(
-                            alpha: 0.6,
+              ...suggestions.asMap().entries.map((entry) {
+                final suggestion = entry.value;
+                return _Entrance(
+                  index: entry.key + 1,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 12.0),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          ref.read(draftMessageProvider.notifier).state =
+                              suggestion;
+                        },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 18,
                           ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: colorScheme.outlineVariant.withValues(
-                              alpha: 0.15,
+                          decoration: BoxDecoration(
+                            color: colorScheme.surfaceContainerHigh.withValues(
+                              alpha: 0.6,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: colorScheme.outlineVariant.withValues(
+                                alpha: 0.15,
+                              ),
                             ),
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                suggestion,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.85,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  suggestion,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurface.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    fontSize: 15,
+                                    height: 1.4,
                                   ),
-                                  fontSize: 15,
-                                  height: 1.4,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 16),
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: colorScheme.onSurface.withValues(
-                                  alpha: 0.05,
+                              const SizedBox(width: 16),
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.05,
+                                  ),
+                                  shape: BoxShape.circle,
                                 ),
-                                shape: BoxShape.circle,
+                                child: PulsoIcon(
+                                  PulsoIcons.arrowUp,
+                                  size: 16,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 16,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -365,6 +404,110 @@ class _EmptyState extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Which model will answer and where it runs, so the first screen says what
+/// the app is about to do.
+class _EmptyStateContext extends StatelessWidget {
+  final String modelName;
+  final bool onDevice;
+
+  const _EmptyStateContext({required this.modelName, required this.onDevice});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _ContextChip(
+          icon: onDevice ? PulsoIcons.smartphone : PulsoIcons.globe,
+          label: onDevice ? 'On this phone' : 'Your server',
+          background: colors.secondaryContainer,
+          foreground: colors.onSecondaryContainer,
+        ),
+        _ContextChip(
+          icon: PulsoIcons.cpu,
+          label: modelName,
+          background: colors.surfaceContainerHigh,
+          foreground: colors.onSurfaceVariant,
+        ),
+      ],
+    );
+  }
+}
+
+class _ContextChip extends StatelessWidget {
+  final String icon;
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  const _ContextChip({
+    required this.icon,
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 240),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PulsoIcon(icon, size: 16, color: foreground),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: foreground),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fades and lifts its child in, staggered by [index]. Does nothing visible
+/// when the system asks for reduced motion.
+class _Entrance extends StatelessWidget {
+  final int index;
+  final Widget child;
+
+  const _Entrance({required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduce ? 1 : 0, end: 1),
+      duration:
+          reduce ? Duration.zero : Duration(milliseconds: 320 + index * 90),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, (1 - value) * 16),
+          child: child,
+        ),
+      ),
+      child: child,
     );
   }
 }

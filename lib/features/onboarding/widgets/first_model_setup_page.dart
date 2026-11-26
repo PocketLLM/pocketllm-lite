@@ -478,6 +478,14 @@ class _ModelOptionTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
         child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: theme.colorScheme.primaryContainer,
+            child: PulsoIcon(
+              PulsoIcons.cpu,
+              size: 22,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
+          ),
           title: Text(model.name),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
