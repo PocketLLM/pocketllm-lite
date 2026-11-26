@@ -1,4 +1,4 @@
-import '../design_system/tokens/app_radii.dart';
+import '../../design_system/tokens/app_radii.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 Expressive Design System for PocketLLM Lite.
