@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:llamadart/llamadart.dart';
+import 'package:path/path.dart' as p;
+import 'package:pocketllm_lite/services/inference_service.dart';
+import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
+
+void main() {
+  late Directory root;
+
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('llama_service_test_');
+  });
+
+  tearDown(() async {
+    if (await root.exists()) await root.delete(recursive: true);
+  });
+
+  File writeGguf(String relative, {int extraBytes = 16}) {
+    final file = File(p.join(root.path, relative))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([...'GGUF'.codeUnits, ...List.filled(extraBytes, 1)]);
+    return file;
+  }
+
+  LlamaCppInferenceService service() =>
+      LlamaCppInferenceService(modelsDirectory: () async => root);
+
+  test('discovers GGUF folders and loose files, ignores other formats',
+      () async {
+    writeGguf('qwen3-0.6b/Qwen3-0.6B-Q4_K_M.gguf');
+    writeGguf('loose-model.gguf');
+    File(p.join(root.path, 'cactus-bundle', 'config.txt'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('precision=INT8');
+    File(p.join(root.path, 'cactus-bundle', 'a.weights'))
+        .writeAsBytesSync([1, 2, 3]);
+
+    final models = await service().listModels();
+    expect(models.map((m) => m.id).toSet(), {'qwen3-0.6b', 'loose-model'});
+    expect(models.every((m) => m.isDownloaded), isTrue);
+    expect(models.every((m) => m.backend == InferenceBackend.local), isTrue);
+    final qwen = models.firstWhere((m) => m.id == 'qwen3-0.6b');
+    expect(qwen.quantizationBits, 4);
+  });
+
+  test('never picks a vision projector as the main model', () {
+    final main = writeGguf('m/model-Q4_K_M.gguf', extraBytes: 10);
+    final projector = writeGguf('m/mmproj-model.gguf', extraBytes: 5000);
+    expect(pickPrimaryGguf([projector, main])?.path, main.path);
+  });
+
+  test('uses the first shard of a split model as the entry point', () {
+    final shard2 = writeGguf('s/model-00002-of-00003.gguf', extraBytes: 900);
+    final shard1 = writeGguf('s/model-00001-of-00003.gguf', extraBytes: 100);
+    expect(pickPrimaryGguf([shard2, shard1])?.path, shard1.path);
+  });
+
+  test('returns null when only a projector is present', () {
+    final projector = writeGguf('m/mmproj-only.gguf');
+    expect(pickPrimaryGguf([projector]), isNull);
+  });
+
+  test('rejects a file that is not really a GGUF before loading', () async {
+    File(p.join(root.path, 'fake.gguf')).writeAsBytesSync([0, 1, 2, 3, 4]);
+    var loaderCalled = false;
+    final fake = LlamaCppInferenceService(
+      modelsDirectory: () async => root,
+      loader: (_, __) async {
+        loaderCalled = true;
+        throw StateError('should not be reached');
+      },
+    );
+    await expectLater(
+      fake.loadModel('fake'),
+      throwsA(isA<ModelCorruptedError>()),
+    );
+    expect(loaderCalled, isFalse);
+  });
+
+  test('reports a clear error for a model that is not installed', () async {
+    await expectLater(
+      service().loadModel('missing'),
+      throwsA(isA<InferenceError>()),
+    );
+  });
+
+  test('computes decode speed from llama.cpp usage timings', () {
+    final metrics = LlamaCppInferenceService.metricsFromUsage(
+      const LlamaGenerationUsage(
+        promptTokens: 20,
+        completionTokens: 50,
+        timeToFirstToken: Duration(milliseconds: 500),
+        duration: Duration(milliseconds: 5500),
+      ),
+    );
+    expect(metrics.tokensPerSecond, closeTo(10, 0.001));
+    expect(metrics.completionTokens, 50);
+    expect(metrics.promptTokens, 20);
+  });
+}

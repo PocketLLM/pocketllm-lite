@@ -53,6 +53,8 @@ dependencies:
   speech_to_text: ^7.3.0
   flutter_highlight: ^0.7.0
   syncfusion_flutter_pdf: ^33.2.4
+  llamadart: ^0.21.0
+  llamadart_llama_cpp_flutter: ^0.21.0
 
   flutter_localizations:
     sdk: flutter
@@ -82,6 +84,11 @@ flutter_native_splash:
   android_12:
     image: "assets/logo.png"
     icon_background_color: "#ffffff"
+
+dependency_overrides:
+  # llamadart needs archive ^4.4 while pdf 3.11 caps archive <4.1. pdf only uses
+  # it for compression helpers; verified by the PDF export tests.
+  archive: ^4.5.0
 
 flutter:
   uses-material-design: true

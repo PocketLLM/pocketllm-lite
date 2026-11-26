@@ -166,7 +166,7 @@ class LocalModelHelpScreen extends StatelessWidget {
               children: [
                 _buildTableCell('Setup', theme),
                 _buildTableCell(
-                    'Download a Cactus-format model from the Model Store (GGUF is not read by this runtime).',
+                    'Download a model from the Model Store, or import a GGUF file. GGUF runs through the built-in llama.cpp engine; Cactus bundles use the Cactus runtime.',
                     theme),
                 _buildTableCell(
                     'Requires a reachable Ollama host. Official support covers macOS, Windows, and Linux; Android/Termux is experimental.',

@@ -134,6 +134,15 @@ class LocalInferenceService implements InferenceService {
     }
   }
 
+  bool get hasLoadedModel => _handle != null;
+
+  /// Frees whatever is loaded. Used by the runtime router when another
+  /// runtime takes over, so two models are never resident at once.
+  Future<void> unloadAll() async {
+    final modelId = _loadedModelId;
+    if (modelId != null) await unloadModel(modelId);
+  }
+
   @override
   Stream<ChatToken> chatStream(ChatRequest request) async* {
     if (_isGenerating) {

@@ -212,7 +212,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Choose a GGUF file to copy into app storage. The on-device runtime in this build loads only Cactus bundles from the Model Store, so an imported GGUF is kept for reference and cannot run here. Use GGUF files through Ollama or an OpenAI-compatible server.',
+                        'Choose a GGUF file to copy into app storage. It runs on this device through the built-in llama.cpp engine. Large models need a lot of memory, so start with a small one (1B to 4B parameters, Q4 quantization). GGUF files also work through Ollama or an OpenAI-compatible server.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onPrimaryContainer
                               .withValues(alpha: 0.8),
