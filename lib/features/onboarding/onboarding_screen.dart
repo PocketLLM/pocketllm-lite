@@ -50,106 +50,97 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: ScaleTransition(
-            scale: _scaleAnim,
-            child: Column(
-              children: [
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    onPageChanged: (index) =>
-                        setState(() => _currentPage = index),
-                    children: [
-                      _buildPage(
-                        title:
-                            AppLocalizations.of(context).onboardingWelcomeTitle,
-                        description:
-                            AppLocalizations.of(context).onboardingWelcomeBody,
-                        icon: Icons.security_outlined,
-                        shape: AppShape.gem,
-                        containerColor: theme.colorScheme.primaryContainer,
-                        iconColor: theme.colorScheme.onPrimaryContainer,
-                      ),
-                      _buildPage(
-                        title:
-                            AppLocalizations.of(context).onboardingSetupTitle,
-                        description:
-                            AppLocalizations.of(context).onboardingSetupBody,
-                        icon: Icons.chat_bubble_outline_rounded,
-                        shape: AppShape.flower,
-                        containerColor: theme.colorScheme.tertiaryContainer,
-                        iconColor: theme.colorScheme.onTertiaryContainer,
-                      ),
-                      _buildPrivacyPreferencesPage(),
-                      FirstModelSetupPage(onFinishTo: _finishAndGo),
-                    ],
-                  ),
-                ),
-                // Bottom navigation: dots + button
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Page indicators
-                      Row(
-                        children: List.generate(
-                          _pageCount,
-                          (index) => AnimatedContainer(
-                            duration: AppMotion.durationMD,
-                            curve: AppMotion.curveStandard,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            height: 8,
-                            width: _currentPage == index ? 32 : 8,
-                            decoration: BoxDecoration(
-                              color: _currentPage == index
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
+      body: AuroraBackground(
+        child: SafeArea(
+          child: FadeTransition(
+            opacity: _fadeAnim,
+            child: ScaleTransition(
+              scale: _scaleAnim,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      onPageChanged: (index) =>
+                          setState(() => _currentPage = index),
+                      children: [
+                        _buildPage(
+                          title: l10n.onboardingWelcomeTitle,
+                          description: l10n.onboardingWelcomeBody,
+                          hero: const OrbitHero(
+                            inner: [
+                              AppIcons.lock,
+                              AppIcons.mic,
+                              AppIcons.image,
+                            ],
+                            outer: [
+                              AppIcons.libraryBooks,
+                              AppIcons.tools,
+                              AppIcons.shieldRounded,
+                              AppIcons.cloudOffRounded,
+                              AppIcons.forumOutlined,
+                            ],
                           ),
                         ),
-                      ),
-                      // Navigation button
-                      if (_currentPage == _pageCount - 1)
-                        FilledButton.icon(
-                          onPressed: _finishOnboarding,
-                          icon: const AppIcon(AppIcons.arrowForwardRounded),
-                          label: Text(AppLocalizations.of(context)
-                              .onboardingGetStarted),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 14,
-                            ),
-                          ),
-                        )
-                      else
-                        FilledButton.tonal(
-                          onPressed: () {
-                            _pageController.nextPage(
-                              duration: AppMotion.durationLG,
+                        _buildPage(
+                          title: l10n.onboardingSetupTitle,
+                          description: l10n.onboardingSetupBody,
+                          hero: const BloomBurst(size: 260, filaments: 420),
+                        ),
+                        _buildPrivacyPreferencesPage(),
+                        FirstModelSetupPage(onFinishTo: _finishAndGo),
+                      ],
+                    ),
+                  ),
+                  // Bottom: page dots, then one big call to action.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            _pageCount,
+                            (index) => AnimatedContainer(
+                              duration: AppMotion.durationMD,
                               curve: AppMotion.curveStandard,
-                            );
-                          },
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 14,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              height: 8,
+                              width: _currentPage == index ? 28 : 8,
+                              decoration: BoxDecoration(
+                                color: _currentPage == index
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.outlineVariant,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
                           ),
-                          child:
-                              Text(AppLocalizations.of(context).onboardingNext),
                         ),
-                    ],
+                        const SizedBox(height: 16),
+                        if (_currentPage == _pageCount - 1)
+                          AppPillButton(
+                            label: l10n.onboardingGetStarted,
+                            icon: AppIcons.arrowForwardRounded,
+                            onPressed: _finishOnboarding,
+                          )
+                        else
+                          AppPillButton(
+                            label: l10n.onboardingNext,
+                            onPressed: () {
+                              _pageController.nextPage(
+                                duration: AppMotion.durationLG,
+                                curve: AppMotion.curveStandard,
+                              );
+                            },
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -160,45 +151,50 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   Widget _buildPage({
     required String title,
     required String description,
-    required IconData icon,
-    required AppShape shape,
-    required Color containerColor,
-    required Color iconColor,
+    required Widget hero,
   }) {
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Expressive shape container for the icon
-          AppShapeContainer(
-            shape,
-            width: 140,
-            height: 140,
-            color: containerColor,
-            child: Center(child: Icon(icon, size: 64, color: iconColor)),
-          ),
-          const SizedBox(height: 48),
-          Text(
-            title,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 560;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Smaller on short screens so the text never gets pushed off.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    height: compact ? 200 : 280,
+                    child: FittedBox(child: hero),
+                  ),
+                ),
+                SizedBox(height: compact ? 16 : 32),
+                Text(
+                  title,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  description,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.6,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
-          Text(
-            description,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              height: 1.6,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

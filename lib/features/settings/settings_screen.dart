@@ -59,209 +59,162 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             }
           },
         ),
+        backgroundColor: theme.colorScheme.surfaceContainerLow,
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.only(top: 8, bottom: 60),
           children: [
+            _buildHeader(theme),
+            const SizedBox(height: 20),
+            AppPromoCard(
+              title: 'Get a model',
+              message:
+                  'Download a checked model and chat without a connection.',
+              actionLabel: 'Browse',
+              onAction: () => context.push('/settings/model-catalog'),
+            ),
             _buildCategoryNavList(theme),
-            const SizedBox(height: 24),
             _buildAboutSection(theme),
-            const SizedBox(height: 60),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCategoryNavList(ThemeData theme) {
+  Widget _buildHeader(ThemeData theme) {
+    final colors = theme.colorScheme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Configuration Categories'),
-        const LanguageSettingsTile(),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Model Store'),
-          subtitle: const Text(
-            'Discover, download, import, and inspect on-device models',
+        AppShapeContainer(
+          AppShape.cookie,
+          width: 84,
+          height: 84,
+          color: colors.primaryContainer,
+          child: Image.asset('assets/logo.png', width: 48, height: 48),
+        ),
+        const SizedBox(height: 12),
+        Text('PocketLLM Lite', style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 4),
+        Text(
+          'Version $_version',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
           ),
-          leading:
-              AppIcon(AppIcons.storefront, color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () => context.push('/settings/model-catalog'),
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Prompts & Templates'),
-          subtitle: const Text(
-              'AI personas, custom skills, system prompts, quick templates, and enhancer'),
-          leading: AppIcon(AppIcons.faceRetouchingNatural,
-              color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const PromptsTemplatesSettingsScreen()),
-            );
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Providers & Ollama'),
-          subtitle: const Text(
-              'Connection state, configured host models, and inference settings'),
-          leading:
-              AppIcon(AppIcons.memoryRounded, color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const ModelsInferenceSettingsScreen()),
-            );
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Knowledge Base'),
-          subtitle: const Text(
-              'Retrieval setup, documents, indexing tasks, and citations'),
-          leading:
-              AppIcon(AppIcons.libraryBooks, color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            context.push('/document-manager');
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Chats & Local Data'),
-          subtitle: const Text(
-              'Configure auto-save, JSON backup exports, starred messages, and tags'),
-          leading:
-              AppIcon(AppIcons.forumOutlined, color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const ChatsDataSettingsScreen()),
-            );
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Notes'),
-          subtitle: const Text(
-              'Notes the assistant saved for you: read, edit or delete them'),
-          leading: AppIcon(AppIcons.stickyNote2Outlined,
-              color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            context.push('/settings/notes');
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Appearance & Themes'),
-          subtitle: const Text(
-              'Light/dark modes, custom color palettes, and haptic feedback toggles'),
-          leading: AppIcon(AppIcons.paletteOutlined,
-              color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const AppearanceThemesSettingsScreen()),
-            );
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Privacy & Network Centre',
-              style: TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: const Text(
-              'Strict Offline Mode, endpoint transparency, connection audit log, and privacy controls'),
-          leading:
-              AppIcon(AppIcons.shieldRounded, color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            context.push('/settings/privacy-network');
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Prompt Lab & Engineering'),
-          subtitle: const Text(
-              'Variable replacement, sampling overrides, and parameter benchmarks'),
-          leading: AppIcon(AppIcons.scienceOutlined,
-              color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            context.push('/settings/prompt-lab');
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('Audio Workspace & Speech'),
-          subtitle: const Text(
-              'Offline speech transcription using an installed Whisper model'),
-          leading: AppIcon(AppIcons.graphicEqRounded,
-              color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            context.push('/settings/audio-transcription');
-          },
-        ),
-        const Divider(height: 1, indent: 56),
-        ListTile(
-          title: const Text('System, Benchmark & Updates'),
-          subtitle: const Text(
-              'Run speed benchmarks, activity/error logs, and check OTA updates'),
-          leading:
-              AppIcon(AppIcons.tuneRounded, color: theme.colorScheme.primary),
-          trailing: const AppIcon(AppIcons.chevronRight),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const SystemToolsSettingsScreen()),
-            );
-          },
         ),
       ],
     );
   }
 
-  Widget _buildSectionHeader(String title, {Widget? trailing}) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.primary,
-            ),
+  AppGroup _group(List<Widget> children) => AppGroup(
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        children: children,
+      );
+
+  void _open(String route) {
+    HapticFeedback.lightImpact();
+    context.push(route);
+  }
+
+  void _openScreen(Widget screen) {
+    HapticFeedback.lightImpact();
+    Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+  }
+
+  Widget _buildCategoryNavList(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppSectionLabel('General'),
+        _group([
+          const LanguageSettingsTile(),
+          AppNavTile(
+            title: 'Appearance & Themes',
+            subtitle: 'Light or dark, colours and haptic feedback',
+            icon: AppIcons.paletteOutlined,
+            onTap: () => _openScreen(const AppearanceThemesSettingsScreen()),
           ),
-          if (trailing != null) trailing,
-        ],
-      ),
+          AppNavTile(
+            title: 'Notes',
+            subtitle: 'Notes the assistant saved for you',
+            icon: AppIcons.stickyNote2Outlined,
+            onTap: () => _open('/settings/notes'),
+          ),
+        ]),
+        const AppSectionLabel('Models and knowledge'),
+        _group([
+          AppNavTile(
+            title: 'Model Store',
+            subtitle: 'Discover, download and import on-device models',
+            icon: AppIcons.storefront,
+            onTap: () => _open('/settings/model-catalog'),
+          ),
+          AppNavTile(
+            title: 'Providers & Ollama',
+            subtitle: 'Connections, host models and inference settings',
+            icon: AppIcons.memoryRounded,
+            onTap: () => _openScreen(const ModelsInferenceSettingsScreen()),
+          ),
+          AppNavTile(
+            title: 'Knowledge Base',
+            subtitle: 'Documents, indexing and source passages',
+            icon: AppIcons.libraryBooks,
+            onTap: () => _open('/document-manager'),
+          ),
+          AppNavTile(
+            title: 'Prompts & Templates',
+            subtitle: 'Personas, skills, system prompts and templates',
+            icon: AppIcons.faceRetouchingNatural,
+            onTap: () => _openScreen(const PromptsTemplatesSettingsScreen()),
+          ),
+          AppNavTile(
+            title: 'Prompt Lab',
+            subtitle: 'Variables, sampling overrides and benchmarks',
+            icon: AppIcons.scienceOutlined,
+            onTap: () => _open('/settings/prompt-lab'),
+          ),
+          AppNavTile(
+            title: 'Audio & Speech',
+            subtitle: 'Offline transcription with a Whisper model',
+            icon: AppIcons.graphicEqRounded,
+            onTap: () => _open('/settings/audio-transcription'),
+          ),
+        ]),
+        const AppSectionLabel('Privacy and data'),
+        _group([
+          AppNavTile(
+            title: 'Privacy & Network Centre',
+            subtitle: 'Strict Offline Mode, audit log and privacy controls',
+            icon: AppIcons.shieldRounded,
+            onTap: () => _open('/settings/privacy-network'),
+          ),
+          AppNavTile(
+            title: 'Chats & Local Data',
+            subtitle: 'Auto-save, backups, starred messages and tags',
+            icon: AppIcons.forumOutlined,
+            onTap: () => _openScreen(const ChatsDataSettingsScreen()),
+          ),
+          AppNavTile(
+            title: 'Tool permissions',
+            subtitle: 'What a model may ask to do',
+            icon: AppIcons.tools,
+            onTap: () => _open('/settings/tool-permissions'),
+          ),
+        ]),
+        const AppSectionLabel('System'),
+        _group([
+          AppNavTile(
+            title: 'System, Benchmark & Updates',
+            subtitle: 'Speed benchmarks, logs and update checks',
+            icon: AppIcons.tuneRounded,
+            onTap: () => _openScreen(const SystemToolsSettingsScreen()),
+          ),
+          AppNavTile(
+            title: 'Design system',
+            subtitle: 'Components, icons and every page',
+            icon: AppIcons.paletteOutlined,
+            onTap: () => _open('/settings/design-system'),
+          ),
+        ]),
+      ],
     );
   }
 
@@ -269,87 +222,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('About'),
-        Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.3,
+        const AppSectionLabel('About'),
+        _group([
+          AppNavTile(
+            title: 'Privacy Policy',
+            icon: AppIcons.privacyTipOutlined,
+            onTap: () => _showMarkdownDialog(
+              context,
+              'Privacy Policy',
+              LegalConstants.privacyPolicy,
             ),
-            borderRadius: BorderRadius.circular(12),
           ),
-          child: Column(
-            children: [
-              ListTile(
-                title: const Text('Privacy Policy'),
-                leading: const AppIcon(AppIcons.privacyTipOutlined, size: 20),
-                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
-                onTap: () => _showMarkdownDialog(
-                  context,
-                  'Privacy Policy',
-                  LegalConstants.privacyPolicy,
-                ),
-              ),
-              ListTile(
-                title: const Text('About the App'),
-                leading: const AppIcon(AppIcons.infoOutline, size: 20),
-                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
-                onTap: () => _showMarkdownDialog(
-                  context,
-                  'About Pocket LLM Lite',
-                  LegalConstants.aboutApp,
-                ),
-              ),
-              ListTile(
-                title: const Text('License'),
-                leading: const AppIcon(AppIcons.descriptionOutlined, size: 20),
-                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
-                onTap: () => _showMarkdownDialog(
-                  context,
-                  'License',
-                  LegalConstants.license,
-                ),
-              ),
-              ListTile(
-                title: const Text('Open-source licenses'),
-                leading: const AppIcon(AppIcons.gavelOutlined, size: 20),
-                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: 'PocketLLM Lite',
-                  applicationVersion: _version,
-                ),
-              ),
-              ListTile(
-                title: const Text('Tool permissions'),
-                subtitle: const Text('What a model may ask to do'),
-                leading: const AppIcon(AppIcons.tools, size: 20),
-                trailing: const Icon(Icons.chevron_right, size: 20),
-                onTap: () => context.push('/settings/tool-permissions'),
-              ),
-              ListTile(
-                title: const Text('Design system'),
-                subtitle: const Text('Components, icons and every page'),
-                leading: const AppIcon(AppIcons.paletteOutlined, size: 20),
-                trailing: const Icon(Icons.chevron_right, size: 20),
-                onTap: () => context.push('/settings/design-system'),
-              ),
-              ListTile(
-                title: const Text('Documentation & Setup'),
-                leading: const AppIcon(AppIcons.bookOutlined, size: 20),
-                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  context.go('/settings/docs');
-                },
-              ),
-              ListTile(
-                title: const Text('Version'),
-                subtitle: Text(_version),
-                leading: const AppIcon(AppIcons.verifiedOutlined, size: 20),
-              ),
-            ],
+          AppNavTile(
+            title: 'About the App',
+            icon: AppIcons.infoOutline,
+            onTap: () => _showMarkdownDialog(
+              context,
+              'About Pocket LLM Lite',
+              LegalConstants.aboutApp,
+            ),
           ),
-        ),
+          AppNavTile(
+            title: 'License',
+            icon: AppIcons.descriptionOutlined,
+            onTap: () => _showMarkdownDialog(
+              context,
+              'License',
+              LegalConstants.license,
+            ),
+          ),
+          AppNavTile(
+            title: 'Open-source licenses',
+            icon: AppIcons.gavelOutlined,
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: 'PocketLLM Lite',
+              applicationVersion: _version,
+            ),
+          ),
+          AppNavTile(
+            title: 'Documentation & Setup',
+            icon: AppIcons.bookOutlined,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              context.go('/settings/docs');
+            },
+          ),
+          AppNavTile(
+            title: 'Version',
+            subtitle: _version,
+            icon: AppIcons.verifiedOutlined,
+          ),
+        ]),
       ],
     );
   }

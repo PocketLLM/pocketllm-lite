@@ -10,10 +10,14 @@ class AppGroup extends StatelessWidget {
     super.key,
     required this.children,
     this.margin = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.color,
   });
 
   final List<Widget> children;
   final EdgeInsetsGeometry margin;
+
+  /// Card colour. Defaults to the high surface container.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +25,7 @@ class AppGroup extends StatelessWidget {
     return Padding(
       padding: margin,
       child: Material(
-        color: colors.surfaceContainerHigh,
+        color: color ?? colors.surfaceContainerHigh,
         borderRadius: AppRadii.xlAll,
         clipBehavior: Clip.antiAlias,
         child: Column(

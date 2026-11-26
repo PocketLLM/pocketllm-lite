@@ -8,8 +8,15 @@ import '../components/app_entrance.dart';
 import '../components/app_group.dart';
 import '../components/app_icon_button.dart';
 import '../components/app_list_tile.dart';
+import '../components/app_nav_tile.dart';
 import '../components/app_overlays.dart';
 import '../components/app_page.dart';
+import '../components/app_pill_button.dart';
+import '../components/app_promo_card.dart';
+import '../components/app_section_label.dart';
+import '../components/aurora_background.dart';
+import '../components/bloom_burst.dart';
+import '../components/orbit_hero.dart';
 import '../components/app_states.dart';
 import '../icons/app_icon.dart';
 import '../icons/app_icon_spec.dart';
@@ -260,6 +267,70 @@ class _ComponentsTab extends StatelessWidget {
             description: 'M3EmptyState shows this when a list is empty.',
           ),
         ),
+        const M3SectionHeader(title: 'BloomBurst', padding: EdgeInsets.zero),
+        const Center(child: BloomBurst(size: 220, filaments: 360)),
+        const M3SectionHeader(title: 'OrbitHero', padding: EdgeInsets.zero),
+        const Center(
+          child: OrbitHero(
+            size: 240,
+            inner: [AppIcons.lock, AppIcons.mic, AppIcons.image],
+            outer: [
+              AppIcons.libraryBooks,
+              AppIcons.tools,
+              AppIcons.shieldRounded,
+              AppIcons.forumOutlined,
+            ],
+          ),
+        ),
+        const M3SectionHeader(
+          title: 'AuroraBackground',
+          padding: EdgeInsets.zero,
+        ),
+        const SizedBox(
+          height: 140,
+          child: ClipRRect(
+            borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl)),
+            child: AuroraBackground(
+              child: Center(child: Text('Soft colour behind content')),
+            ),
+          ),
+        ),
+        const M3SectionHeader(title: 'AppPromoCard', padding: EdgeInsets.zero),
+        AppSpacing.gapSm,
+        AppPromoCard(
+          margin: EdgeInsets.zero,
+          title: 'Get a model',
+          message: 'Download a checked model and chat offline.',
+          actionLabel: 'Browse',
+          onAction: () {},
+        ),
+        const M3SectionHeader(
+          title: 'AppSectionLabel, AppGroup, AppNavTile',
+          padding: EdgeInsets.zero,
+        ),
+        const AppSectionLabel('General'),
+        AppGroup(
+          margin: EdgeInsets.zero,
+          color: colors.surfaceContainerLowest,
+          children: [
+            AppNavTile(
+              title: 'Appearance',
+              subtitle: 'Light or dark and colours',
+              icon: AppIcons.paletteOutlined,
+              onTap: () {},
+            ),
+            AppNavTile(
+              title: 'Privacy',
+              icon: AppIcons.shieldRounded,
+              onTap: () {},
+            ),
+          ],
+        ),
+        const M3SectionHeader(title: 'AppPillButton', padding: EdgeInsets.zero),
+        AppSpacing.gapSm,
+        AppPillButton(label: 'Get started', onPressed: () {}),
+        AppSpacing.gapSm,
+        AppPillButton.light(label: 'Maybe later', onPressed: () {}),
         const SizedBox(height: 140, child: AppLoadingView(label: 'Loading')),
         SizedBox(
           height: 220,

@@ -294,39 +294,22 @@ class _EmptyState extends ConsumerWidget {
             children: [
               AppEntrance(
                 index: 0,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    margin: const EdgeInsets.only(bottom: 20),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: AppIcon(
-                      AppIcons.sparkles,
-                      size: 26,
-                      color: colorScheme.onPrimaryContainer,
-                      playOnAppear: true,
-                    ),
-                  ),
+                child: const Center(
+                  child:
+                      BloomBurst(size: 132, filaments: 300, bloomSeconds: 1.4),
                 ),
               ),
+              const SizedBox(height: 8),
               Semantics(
                 header: true,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 12.0),
                   child: Text(
                     greeting,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: AppTypography.greeting(theme).copyWith(
                       color: colorScheme.onSurface,
-                      letterSpacing: -0.5,
-                      fontSize: 26,
                     ),
-                    textAlign: TextAlign.left,
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
@@ -423,6 +406,7 @@ class _EmptyStateContext extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
+      alignment: WrapAlignment.center,
       children: [
         AppInfoChip(
           icon: onDevice ? AppIcons.phone : AppIcons.globe,

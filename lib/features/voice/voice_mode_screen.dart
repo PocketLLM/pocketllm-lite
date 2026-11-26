@@ -21,34 +21,18 @@ class VoiceModeScreen extends ConsumerStatefulWidget {
   ConsumerState<VoiceModeScreen> createState() => _VoiceModeScreenState();
 }
 
-class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
-    with SingleTickerProviderStateMixin {
+class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen> {
   late final VoiceSession _session;
-  late final AnimationController _pulse;
 
   @override
   void initState() {
     super.initState();
     _session = VoiceSession(_ProviderVoiceIo(ref))..addListener(_onChange);
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
   }
 
   void _onChange() {
     if (!mounted) return;
     setState(() {});
-    final active = _session.phase == VoicePhase.listening ||
-        _session.phase == VoicePhase.speaking;
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (active && !reduce) {
-      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
-    } else {
-      _pulse
-        ..stop()
-        ..value = 0;
-    }
   }
 
   @override
@@ -57,7 +41,6 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
       ..removeListener(_onChange)
       ..stop();
     _session.dispose();
-    _pulse.dispose();
     super.dispose();
   }
 
@@ -80,11 +63,11 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
         VoicePhase.speaking => 'Speaking. Tap to interrupt.',
       };
 
-  AppIconSpec get _icon => switch (_session.phase) {
-        VoicePhase.idle => AppIcons.mic,
-        VoicePhase.listening => AppIcons.mic,
-        VoicePhase.thinking => AppIcons.sparkles,
-        VoicePhase.speaking => AppIcons.volume,
+  double get _intensity => switch (_session.phase) {
+        VoicePhase.idle => 0,
+        VoicePhase.listening => 1,
+        VoicePhase.thinking => 0.35,
+        VoicePhase.speaking => 0.7,
       };
 
   @override
@@ -94,6 +77,8 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
     final sttAvailable = ref.watch(sttProvider.select((s) => s.isAvailable));
     final model = ref.watch(chatProvider.select((s) => s.selectedModel));
     final active = _session.isActive;
+    final orbSize =
+        (MediaQuery.sizeOf(context).width * 0.8).clamp(220.0, 340.0);
 
     return Scaffold(
       appBar: M3AppBar(
@@ -101,119 +86,107 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
         subtitle: model,
         onBack: () => context.pop(),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              const Spacer(),
-              Semantics(
-                button: true,
-                label: _label,
-                excludeSemantics: true,
-                child: GestureDetector(
-                  onTap: _onOrbTap,
-                  child: AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (context, child) => Transform.scale(
-                      scale: 1 + _pulse.value * 0.07,
-                      child: child,
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      width: 168,
-                      height: 168,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: switch (_session.phase) {
-                          VoicePhase.idle => colors.surfaceContainerHigh,
-                          VoicePhase.listening => colors.primaryContainer,
-                          VoicePhase.thinking => colors.tertiaryContainer,
-                          VoicePhase.speaking => colors.secondaryContainer,
-                        },
-                        border: Border.all(
-                          color:
-                              active ? colors.primary : colors.outlineVariant,
-                          width: active ? 3 : 1.5,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: AppIcon(
-                        _icon,
-                        size: 64,
-                        color: colors.onSurface,
-                        loop: _session.phase == VoicePhase.thinking,
-                        playOnAppear: true,
-                        key: ValueKey(_session.phase),
+      body: AuroraBackground(
+        strength: 0.7 + 0.5 * _intensity,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              children: [
+                const Spacer(),
+                Semantics(
+                  button: true,
+                  label: _label,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: _onOrbTap,
+                    child: AnimatedScale(
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeOutBack,
+                      scale: 1 + _intensity * 0.04,
+                      child: BloomBurst(
+                        size: orbSize,
+                        intensity: _intensity,
+                        bloomSeconds: 1.6,
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _label,
-                  style: theme.textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              if (!sttAvailable && !active)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                const SizedBox(height: 16),
+                Semantics(
+                  liveRegion: true,
                   child: Text(
-                    'Needs microphone permission and a speech recognition '
-                    'service. You will be asked the first time.',
-                    style: theme.textTheme.bodySmall
+                    _label,
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                if (!sttAvailable && !active)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Needs microphone permission and a speech recognition '
+                      'service. You will be asked the first time.',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                if (_session.heard.isNotEmpty)
+                  Text(
+                    '\u201c${_session.heard}\u201d',
+                    style: theme.textTheme.bodyLarge
                         ?.copyWith(color: colors.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),
+                if (_session.problem != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _session.problem!,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: colors.error),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                Expanded(
+                  flex: 2,
+                  child: SingleChildScrollView(
+                    child: Text(
+                      _session.reply,
+                      style: theme.textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-              const SizedBox(height: 16),
-              if (_session.heard.isNotEmpty)
-                Text(
-                  '“${_session.heard}”',
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(color: colors.onSurfaceVariant),
-                  textAlign: TextAlign.center,
-                ),
-              if (_session.problem != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _session.problem!,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: colors.error),
-                    textAlign: TextAlign.center,
+                  padding: const EdgeInsets.only(bottom: 16, top: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      AppIconButton(
+                        icon: AppIcons.close,
+                        tooltip: active ? 'End conversation' : 'Close',
+                        filled: true,
+                        onPressed: active
+                            ? () => unawaited(_session.stop())
+                            : () => context.pop(),
+                      ),
+                      AppIconButton(
+                        icon: active ? AppIcons.stop : AppIcons.mic,
+                        tooltip: active ? 'Stop listening' : 'Start talking',
+                        filled: true,
+                        onPressed: active
+                            ? () => unawaited(_session.stop())
+                            : () => unawaited(_session.start()),
+                      ),
+                    ],
                   ),
                 ),
-              const SizedBox(height: 12),
-              Expanded(
-                flex: 2,
-                child: SingleChildScrollView(
-                  child: Text(
-                    _session.reply,
-                    style: theme.textTheme.bodyLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16, top: 8),
-                child: FilledButton.icon(
-                  onPressed: active
-                      ? () => unawaited(_session.stop())
-                      : () => unawaited(_session.start()),
-                  icon: AppIcon(
-                    active ? AppIcons.stop : AppIcons.mic,
-                    size: 20,
-                    color: colors.onPrimary,
-                  ),
-                  label: Text(active ? 'End conversation' : 'Start talking'),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

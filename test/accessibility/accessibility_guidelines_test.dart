@@ -79,6 +79,47 @@ final _surfaces = <_Surface>[
     ),
   ),
   _Surface(
+    'settings group, promo card and pill buttons',
+    () => Builder(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            AppPromoCard(
+              margin: EdgeInsets.zero,
+              title: 'Get a model',
+              message: 'Download a checked model and chat offline.',
+              actionLabel: 'Browse',
+              onAction: () {},
+            ),
+            const SizedBox(height: 12),
+            AppGroup(
+              margin: EdgeInsets.zero,
+              color: Theme.of(context).colorScheme.surfaceContainerLowest,
+              children: [
+                AppNavTile(
+                  title: 'Appearance',
+                  subtitle: 'Light or dark and colours',
+                  icon: AppIcons.paletteOutlined,
+                  onTap: () {},
+                ),
+                AppNavTile(
+                  title: 'Privacy',
+                  icon: AppIcons.shieldRounded,
+                  onTap: () {},
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AppPillButton(label: 'Get started', onPressed: () {}),
+            const SizedBox(height: 12),
+            AppPillButton.light(label: 'Maybe later', onPressed: () {}),
+          ],
+        ),
+      ),
+    ),
+  ),
+  _Surface(
     'model picker',
     () => Padding(
       padding: const EdgeInsets.all(16),

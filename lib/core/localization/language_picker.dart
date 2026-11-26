@@ -21,12 +21,10 @@ class LanguageSettingsTile extends ConsumerWidget {
               orElse: () => supportedAppLanguages.first,
             )
             .nativeName;
-    return ListTile(
-      leading: AppIcon(AppIcons.languageRounded,
-          color: Theme.of(context).colorScheme.primary),
-      title: Text(l10n.language),
-      subtitle: Text(current),
-      trailing: const AppIcon(AppIcons.chevronRight),
+    return AppNavTile(
+      icon: AppIcons.languageRounded,
+      title: l10n.language,
+      subtitle: current,
       onTap: () => showLanguageSheet(context, ref),
     );
   }
