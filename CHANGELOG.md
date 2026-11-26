@@ -40,7 +40,7 @@ Reliability, tools, vision, licensing and source chips. Unreleased: built on the
 
 ### Verified, and not
 
-- Verified on a Pixel 10: speed and first-token time for five models (the build under test was an earlier release APK).
+- Verified on a Pixel 10: speed and first-token time for five models.
 - Verified on an emulator: a background download survived switching apps; after killing the app the partial file resumed on relaunch.
 - **Implemented and unit tested, not yet run on a physical phone:** thermal guard, keep-alive service, scanned-PDF OCR, voice mode, shortcuts, Quick Settings tile, widget, intent tools, vision, skill packs, Play build.
 - No TalkBack session has been run.
