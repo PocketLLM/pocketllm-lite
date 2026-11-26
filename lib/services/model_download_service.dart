@@ -11,6 +11,7 @@ import 'model_bundle_validator.dart';
 import 'model_storage_service.dart';
 import '../core/domain/background_task.dart';
 import 'background_task_service.dart';
+import 'keep_alive_service.dart';
 
 class ModelDownloadProgress {
   final double progress;
@@ -33,6 +34,7 @@ class ModelDownloadService {
   final NetworkPolicyService _networkPolicy;
   final BackgroundTaskService? _tasks;
   final ModelStorageService _storage;
+  final ProcessKeepAlive _keepAlive;
   final Map<String, CancelToken> _managedTokens = {};
 
   ModelDownloadService({
@@ -40,7 +42,9 @@ class ModelDownloadService {
     NetworkPolicyService? networkPolicy,
     BackgroundTaskService? tasks,
     ModelStorageService? storage,
+    ProcessKeepAlive? keepAlive,
   })  : _tasks = tasks,
+        _keepAlive = keepAlive ?? ProcessKeepAlive.instance,
         _storage = storage ?? ModelStorageService.instance,
         _dio = dio ??
             Dio(
@@ -204,6 +208,20 @@ class ModelDownloadService {
     onTaskCreated?.call(taskId);
     final cancelToken = CancelToken();
     _managedTokens[taskId] = cancelToken;
+    // Keeps the process alive if the user leaves the app mid-download.
+    final lease = await _keepAlive.acquire(
+      'Downloading $modelName',
+      'Starting',
+    );
+    final reportToCaller = onProgress;
+    onProgress = (progress, phase) {
+      lease.update(
+        '${(progress.progress * 100).clamp(0, 100).round()}% · '
+        '${(progress.downloadedBytes / (1024 * 1024)).round()} MB',
+        progress: (progress.progress * 100).clamp(0, 100).round(),
+      );
+      reportToCaller?.call(progress, phase);
+    };
     final downloadDirectory = Directory(p.join(modelsRoot.path, '.downloads'));
     final stagingDirectory =
         Directory(p.join(modelsRoot.path, '.stage-$modelId'));
@@ -427,6 +445,7 @@ class ModelDownloadService {
       }
       rethrow;
     } finally {
+      await lease.release();
       _managedTokens.remove(taskId);
       try {
         if (await stagingDirectory.exists()) {
@@ -542,6 +561,18 @@ class ModelDownloadService {
       _managedTokens[task.id] = token;
       unawaited(token.whenCancel.then((_) => _tasks!.cancel(task.id)));
     }
+
+    final lease =
+        await _keepAlive.acquire('Downloading $modelName', 'Starting');
+    final reportToCaller = onProgress;
+    onProgress = (progress) {
+      lease.update(
+        '${(progress.progress * 100).clamp(0, 100).round()}% · '
+        '${(progress.downloadedBytes / (1024 * 1024)).round()} MB',
+        progress: (progress.progress * 100).clamp(0, 100).round(),
+      );
+      reportToCaller?.call(progress);
+    };
 
     var lastUpdateTime = DateTime.now().millisecondsSinceEpoch;
     var lastUpdateBytes = 0;
@@ -744,6 +775,8 @@ class ModelDownloadService {
         );
       }
       rethrow;
+    } finally {
+      await lease.release();
     }
   }
 

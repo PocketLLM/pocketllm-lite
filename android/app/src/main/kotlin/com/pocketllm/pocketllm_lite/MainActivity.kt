@@ -19,6 +19,7 @@ class MainActivity : FlutterActivity() {
     private val deviceChannel = "pocketllm_lite/device"
     private val ocrChannel = "pocketllm_lite/ocr"
     private val shareChannel = "pocketllm_lite/share"
+    private val keepAliveChannel = "pocketllm_lite/keepalive"
     private var shareMethodChannel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private val shareHandler by lazy { ShareIntentHandler(this) }
@@ -46,6 +47,31 @@ class MainActivity : FlutterActivity() {
                     "inboxPath" -> result.success(shareHandler.inboxDirectory().absolutePath)
                     else -> result.notImplemented()
                 }
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, keepAliveChannel).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start", "update" -> {
+                    try {
+                        KeepAliveService.start(
+                            this,
+                            call.argument<String>("title") ?: "PocketLLM Lite",
+                            call.argument<String>("text") ?: "Working in the background",
+                            call.argument<Int>("progress") ?: -1,
+                        )
+                        result.success(null)
+                    } catch (e: Exception) {
+                        // Starting a foreground service can be refused, for
+                        // example by background restrictions. The work itself
+                        // continues; it just is not protected.
+                        result.error("KEEP_ALIVE_ERROR", e.localizedMessage, null)
+                    }
+                }
+                "stop" -> {
+                    KeepAliveService.stop(this)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
             }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, storageChannel).setMethodCallHandler { call, result ->
