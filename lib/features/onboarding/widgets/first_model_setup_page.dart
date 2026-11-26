@@ -113,12 +113,8 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
       final downloads = ref.read(modelDownloadServiceProvider);
       if (model.isGguf) {
         _cancelToken = CancelToken();
-        await downloads.downloadGguf(
-          modelName: model.name,
-          url: model.downloadUrl,
-          expectedFilename: model.archiveFilename,
-          expectedSizeBytes: model.sizeBytes ?? model.sizeMb * 1024 * 1024,
-          expectedSha256: model.sha256,
+        await downloads.downloadGgufModel(
+          model,
           cancelToken: _cancelToken,
           trigger: 'onboarding_first_model',
           onProgress: (progress) {

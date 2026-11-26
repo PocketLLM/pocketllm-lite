@@ -68,7 +68,7 @@ void main() {
     var loaderCalled = false;
     final fake = LlamaCppInferenceService(
       modelsDirectory: () async => root,
-      loader: (_, __) async {
+      loader: (_, __, ___) async {
         loaderCalled = true;
         throw StateError('should not be reached');
       },
@@ -141,6 +141,31 @@ void main() {
           jsonDecode(toolCallToText('notes', '{oops'))['arguments'], isEmpty);
       expect(
           jsonDecode(toolCallToText('notes', '[1,2]'))['arguments'], isEmpty);
+    });
+  });
+
+  group('vision models', () {
+    test('a projector beside the model marks it as a vision model', () async {
+      writeGguf('smolvlm/model-Q8_0.gguf', extraBytes: 400);
+      writeGguf('smolvlm/mmproj-model-Q8_0.gguf', extraBytes: 100);
+      writeGguf('plain/model.gguf', extraBytes: 300);
+      final models = await service().listModels();
+      final byId = {for (final m in models) m.id: m};
+      expect(byId['smolvlm']!.supportsVision, isTrue);
+      expect(byId['plain']!.supportsVision, isFalse);
+    });
+
+    test('the projector is never picked as the main model', () async {
+      writeGguf('v/mmproj-only-bigger.gguf', extraBytes: 5000);
+      writeGguf('v/main.gguf', extraBytes: 10);
+      final location = (await service().discover()).single;
+      expect(p.basename(location.file.path), 'main.gguf');
+      expect(p.basename(location.projector!.path), 'mmproj-only-bigger.gguf');
+    });
+
+    test('findProjector ignores ordinary model files', () {
+      final a = writeGguf('x/a.gguf');
+      expect(findProjector([a]), isNull);
     });
   });
 }

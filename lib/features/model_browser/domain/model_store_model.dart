@@ -27,6 +27,13 @@ class ModelStoreModel {
   /// download byte for byte). [sizeMb] is only a rounded figure for display.
   final int? sizeBytes;
 
+  /// A second file that must be installed beside the model, such as the
+  /// vision projector of an image model. Same folder, verified the same way.
+  final String? companionFilename;
+  final String? companionUrl;
+  final int? companionSizeBytes;
+  final String? companionSha256;
+
   /// Offered first in onboarding.
   final bool featured;
 
@@ -47,7 +54,13 @@ class ModelStoreModel {
     this.description,
     this.featured = false,
     this.sizeBytes,
+    this.companionFilename,
+    this.companionUrl,
+    this.companionSizeBytes,
+    this.companionSha256,
   });
+
+  bool get hasCompanion => companionFilename != null;
 
   bool get isEmbedding => capabilities.contains('Embeddings');
   bool get isSpeech => runtime == ModelStoreRuntime.speech;

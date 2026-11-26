@@ -12,6 +12,7 @@ import 'model_storage_service.dart';
 import '../core/domain/background_task.dart';
 import 'background_task_service.dart';
 import 'background_download_platform.dart';
+import '../features/model_browser/domain/model_store_model.dart';
 import 'keep_alive_service.dart';
 
 class ModelDownloadProgress {
@@ -543,8 +544,18 @@ class ModelDownloadService {
     CancelToken? cancelToken,
     void Function(ModelDownloadProgress progress)? onProgress,
     String trigger = 'model_download',
+
+    /// Install into this model folder instead of one named after the file.
+    /// Used for a companion file such as a vision projector.
+    String? installFolder,
   }) async {
-    final targetFilePath = await _storage.targetPathFor(expectedFilename);
+    final targetFilePath = installFolder == null
+        ? await _storage.targetPathFor(expectedFilename)
+        : p.join(
+            (await _storage.getModelDirectory()).path,
+            installFolder,
+            expectedFilename,
+          );
     await File(targetFilePath).parent.create(recursive: true);
     final token = cancelToken ?? CancelToken();
 
@@ -785,6 +796,40 @@ class ModelDownloadService {
     } finally {
       await lease.release();
     }
+  }
+
+  /// Downloads a starter-library model and, when it has one, its companion
+  /// file (the vision projector). The main file goes first, so a failed
+  /// companion still leaves a working text model. Returns the model path.
+  Future<String> downloadGgufModel(
+    ModelStoreModel model, {
+    CancelToken? cancelToken,
+    void Function(ModelDownloadProgress progress)? onProgress,
+    String trigger = 'model_download',
+  }) async {
+    final path = await downloadGguf(
+      modelName: model.name,
+      url: model.downloadUrl,
+      expectedFilename: model.archiveFilename,
+      expectedSizeBytes: model.sizeBytes ?? model.sizeMb * 1024 * 1024,
+      expectedSha256: model.sha256,
+      cancelToken: cancelToken,
+      onProgress: onProgress,
+      trigger: trigger,
+    );
+    if (model.hasCompanion) {
+      await downloadGguf(
+        modelName: '${model.name} (image support)',
+        url: model.companionUrl!,
+        expectedFilename: model.companionFilename!,
+        expectedSizeBytes: model.companionSizeBytes ?? 0,
+        expectedSha256: model.companionSha256,
+        cancelToken: cancelToken,
+        trigger: trigger,
+        installFolder: p.basename(p.dirname(path)),
+      );
+    }
+    return path;
   }
 
   /// Checks a finished download byte for byte, then moves it into place.

@@ -339,14 +339,7 @@ class _ModelCard extends ConsumerWidget {
     try {
       final downloads = ref.read(modelDownloadServiceProvider);
       if (model.isGguf) {
-        await downloads.downloadGguf(
-          modelName: model.name,
-          url: model.downloadUrl,
-          expectedFilename: model.archiveFilename,
-          expectedSizeBytes: model.sizeBytes ?? model.sizeMb * 1024 * 1024,
-          expectedSha256: model.sha256,
-          trigger: 'model_store_gguf',
-        );
+        await downloads.downloadGgufModel(model, trigger: 'model_store_gguf');
       } else {
         await downloads.downloadManagedBundle(
           modelId: model.id,

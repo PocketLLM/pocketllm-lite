@@ -19,6 +19,9 @@ class GgufStarterModel {
   final String license;
   final String description;
 
+  /// Companion file (the vision projector of an image model), or null.
+  final GgufCompanionFile? companion;
+
   /// Shown first in onboarding.
   final bool featured;
 
@@ -36,6 +39,7 @@ class GgufStarterModel {
     required this.description,
     this.featured = false,
     this.verifiedOnDevice = false,
+    this.companion,
   });
 
   String get downloadUrl =>
@@ -50,7 +54,8 @@ class GgufStarterModel {
         downloadUrl: downloadUrl,
         archiveFilename: filename,
         quantizationBits: 4,
-        capabilities: const {'Text'},
+        capabilities:
+            companion == null ? const {'Text'} : const {'Text', 'Vision'},
         source: verifiedOnDevice
             ? 'Hugging Face · llama.cpp · run on a test device'
             : 'Hugging Face · llama.cpp · not yet run on a test device',
@@ -61,10 +66,46 @@ class GgufStarterModel {
         description: description,
         featured: featured,
         sizeBytes: sizeBytes,
+        companionFilename: companion?.filename,
+        companionUrl: companion == null
+            ? null
+            : 'https://huggingface.co/$repo/resolve/main/${companion!.filename}',
+        companionSizeBytes: companion?.sizeBytes,
+        companionSha256: companion?.sha256,
       );
 }
 
+/// A file downloaded next to the main model.
+class GgufCompanionFile {
+  final String filename;
+  final int sizeBytes;
+  final String sha256;
+
+  const GgufCompanionFile({
+    required this.filename,
+    required this.sizeBytes,
+    required this.sha256,
+  });
+}
+
 const ggufStarterCatalog = <GgufStarterModel>[
+  GgufStarterModel(
+    id: 'smolvlm-500m-instruct-q8_0',
+    name: 'SmolVLM 500M (images)',
+    repo: 'ggml-org/SmolVLM-500M-Instruct-GGUF',
+    filename: 'SmolVLM-500M-Instruct-Q8_0.gguf',
+    sizeBytes: 436806912,
+    sha256: '9d4612de6a42214499e301494a3ecc2be0abdd9de44e663bda63f1152fad1bf4',
+    license: 'Apache-2.0',
+    description:
+        'Reads photos and screenshots: describe, extract text, answer questions. Small.',
+    companion: GgufCompanionFile(
+      filename: 'mmproj-SmolVLM-500M-Instruct-Q8_0.gguf',
+      sizeBytes: 108783360,
+      sha256:
+          'd1eb8b6b23979205fdf63703ed10f788131a3f812c7b1f72e0119d5d81295150',
+    ),
+  ),
   GgufStarterModel(
     id: 'smollm2-360m-instruct-q4_k_m',
     name: 'SmolLM2 360M Instruct',

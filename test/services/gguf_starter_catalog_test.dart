@@ -51,4 +51,20 @@ void main() {
     expect(store.take(firstNonFeatured).every((m) => m.featured), isTrue);
     expect(store.where((m) => m.featured).length, greaterThanOrEqualTo(3));
   });
+
+  test('a vision model carries a verified projector in the same repo', () {
+    final vision =
+        ggufStarterCatalog.where((m) => m.companion != null).toList();
+    expect(vision, isNotEmpty);
+    for (final model in vision) {
+      final companion = model.companion!;
+      expect(companion.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));
+      expect(companion.sizeBytes, greaterThan(1024 * 1024));
+      expect(companion.filename.toLowerCase(), startsWith('mmproj'));
+      final store = model.toStoreModel();
+      expect(store.hasCompanion, isTrue);
+      expect(store.capabilities, contains('Vision'));
+      expect(store.companionUrl, endsWith(companion.filename));
+    }
+  });
 }

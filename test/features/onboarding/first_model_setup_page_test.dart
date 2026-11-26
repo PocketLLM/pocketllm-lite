@@ -43,6 +43,7 @@ class _FakeDownloads extends ModelDownloadService {
     CancelToken? cancelToken,
     void Function(ModelDownloadProgress progress)? onProgress,
     String trigger = 'model_download',
+    String? installFolder,
   }) async {
     unawaited(
       cancelToken?.whenCancel.then((_) {

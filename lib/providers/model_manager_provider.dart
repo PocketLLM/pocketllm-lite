@@ -90,7 +90,9 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
             final ggufFile = await entity
                 .list(recursive: true, followLinks: false)
                 .where((item) =>
-                    item is File && item.path.toLowerCase().endsWith('.gguf'))
+                    item is File &&
+                    item.path.toLowerCase().endsWith('.gguf') &&
+                    !p.basename(item.path).toLowerCase().startsWith('mmproj'))
                 .cast<File>()
                 .first;
             final manifest = (persisted[id] ??
@@ -101,8 +103,20 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
                       status: ModelSupportStatus.installedUntested,
                     ))
                 .copyWith(status: _upgradeLegacyStatus(persisted[id]?.status));
+            // A projector file next to the model means it can read images.
+            final hasProjector = await entity
+                .list(recursive: true, followLinks: false)
+                .any((item) =>
+                    item is File &&
+                    p.basename(item.path).toLowerCase().startsWith('mmproj'));
             discovered[id] = _localModelFromManifest(
-              manifest,
+              hasProjector
+                  ? manifest.copyWith(
+                      supportsVision: true,
+                      capabilities: {...manifest.capabilities, 'Vision'}
+                          .toList(growable: false),
+                    )
+                  : manifest,
               localPath: ggufFile.path,
               customImport: true,
             );

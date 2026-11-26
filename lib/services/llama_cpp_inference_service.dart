@@ -15,6 +15,7 @@ import 'model_bundle_validator.dart';
 typedef LlamaEngineLoader = Future<LlamaEngine> Function(
   String modelPath,
   int contextSize,
+  String? projectorPath,
 );
 
 /// Where a GGUF model lives and what it is called.
@@ -23,11 +24,25 @@ class GgufModelLocation {
   final File file;
   final int totalBytes;
 
+  /// The vision projector (`mmproj*.gguf`) that sits next to a vision model,
+  /// or null for a text-only model.
+  final File? projector;
+
   const GgufModelLocation({
     required this.id,
     required this.file,
     required this.totalBytes,
+    this.projector,
   });
+}
+
+/// Finds the vision projector among the files of one model folder.
+File? findProjector(Iterable<File> files) {
+  for (final file in files) {
+    final name = p.basename(file.path).toLowerCase();
+    if (name.startsWith('mmproj') && name.endsWith('.gguf')) return file;
+  }
+  return null;
 }
 
 /// Picks the file llama.cpp should open from a folder of GGUF files.
@@ -118,6 +133,10 @@ class LlamaCppInferenceService implements InferenceService {
   LlamaEngine? _engine;
   String? _loadedModelId;
   bool _isGenerating = false;
+  bool _visionReady = false;
+
+  /// Whether the loaded model can read images (its projector loaded).
+  bool get visionReady => _visionReady;
   InferenceMetrics _lastMetrics = const InferenceMetrics();
 
   LlamaCppInferenceService({
@@ -129,9 +148,17 @@ class LlamaCppInferenceService implements InferenceService {
         _modelsDirectoryOverride = modelsDirectory,
         _loader = loader ?? _defaultLoader;
 
-  static Future<LlamaEngine> _defaultLoader(String path, int contextSize) {
+  static Future<LlamaEngine> _defaultLoader(
+    String path,
+    int contextSize,
+    String? projectorPath,
+  ) {
     return LlamaEngine.load(
-      LlamaModel(ModelSource.path(path)),
+      LlamaModel(
+        ModelSource.path(path),
+        projector:
+            projectorPath == null ? null : ModelSource.path(projectorPath),
+      ),
       params: ModelParams(contextSize: contextSize),
     );
   }
@@ -169,6 +196,7 @@ class LlamaCppInferenceService implements InferenceService {
           id: name,
           file: primary,
           totalBytes: inspection.totalBytes,
+          projector: findProjector(files),
         ));
       } else if (entity is File && name.toLowerCase().endsWith('.gguf')) {
         found.add(GgufModelLocation(
@@ -193,6 +221,7 @@ class LlamaCppInferenceService implements InferenceService {
             backend: InferenceBackend.local,
             sizeBytes: model.totalBytes,
             isDownloaded: true,
+            supportsVision: model.projector != null,
             quantizationBits: _quantizationBitsFromName(model.file.path),
           ),
       ];
@@ -230,7 +259,23 @@ class LlamaCppInferenceService implements InferenceService {
         const InferenceProgress(progress: 0.2, status: 'Preparing model'),
       );
       await _disposeEngine();
-      _engine = await _loader(location.file.path, contextSize);
+      _visionReady = false;
+      final projector = location.projector;
+      if (projector != null) {
+        // A projector that fails to load must not take the whole model down:
+        // log it and load the text model alone.
+        try {
+          _engine = await _loader(
+            location.file.path,
+            contextSize,
+            projector.path,
+          );
+          _visionReady = true;
+        } catch (error, stackTrace) {
+          await _log(error, stackTrace, 'Vision projector failed to load');
+        }
+      }
+      _engine ??= await _loader(location.file.path, contextSize, null);
       _loadedModelId = modelId;
       onProgress?.call(
         const InferenceProgress(progress: 1, status: 'Model loaded'),
@@ -262,10 +307,12 @@ class LlamaCppInferenceService implements InferenceService {
     await loadModel(request.modelId);
     final engine = _engine;
     if (engine == null) throw const InferenceError('Model is not loaded.');
-    if (request.messages.any((m) => m.images?.isNotEmpty ?? false)) {
+    final hasImages =
+        request.messages.any((m) => m.images?.isNotEmpty ?? false);
+    if (hasImages && !_visionReady) {
       throw const InferenceError(
-        'This GGUF model is running without an image projector, so it cannot '
-        'read images. Pick a vision model or remove the image.',
+        'This model cannot read images. Pick a vision model such as SmolVLM, '
+        'or remove the image.',
       );
     }
     _isGenerating = true;
@@ -273,8 +320,7 @@ class LlamaCppInferenceService implements InferenceService {
       final messages = <LlamaChatMessage>[
         if (request.systemPrompt?.isNotEmpty ?? false)
           LlamaChatMessage(role: 'system', content: request.systemPrompt!),
-        for (final message in request.messages)
-          LlamaChatMessage(role: message.role, content: message.content),
+        for (final message in request.messages) _toLlamaMessage(message),
       ];
       LlamaGenerationUsage? usage;
       final stream = engine.create(
@@ -374,10 +420,33 @@ class LlamaCppInferenceService implements InferenceService {
     );
   }
 
+  /// Plain text messages stay plain. A message with pictures becomes a list
+  /// of image and text parts, which llama.cpp feeds through the projector.
+  static LlamaChatMessage _toLlamaMessage(ChatRequestMessage message) {
+    final images = message.images;
+    if (images == null || images.isEmpty) {
+      return LlamaChatMessage(role: message.role, content: message.content);
+    }
+    final role = switch (message.role) {
+      'assistant' => LlamaChatRole.assistant,
+      'system' => LlamaChatRole.system,
+      _ => LlamaChatRole.user,
+    };
+    return LlamaChatMessage.withContent(
+      role: role,
+      content: [
+        for (final image in images)
+          LlamaImageContent(bytes: base64Decode(image)),
+        LlamaTextContent(message.content),
+      ],
+    );
+  }
+
   Future<void> _disposeEngine() async {
     final engine = _engine;
     _engine = null;
     _loadedModelId = null;
+    _visionReady = false;
     if (engine != null) await engine.dispose();
   }
 
