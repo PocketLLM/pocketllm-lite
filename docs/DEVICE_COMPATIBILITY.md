@@ -30,6 +30,6 @@ Speeds are tokens per second while generating. **Median** is the typical reply, 
 
 ## Not measured yet
 
-Only the five models above have been run. Llama 3.2 3B, Qwen3 4B, Phi-4 mini and Gemma 3 4B have **no** numbers here, so the app makes no speed claim for them. The slow replies in the table (Qwen3 0.6B round 3 at 1.75 tok/s, Gemma 3 1B round 4 at 9.5 tok/s) were not explained: the battery stayed under 30 C and Android reported no thermal status, so heat is not the cause. Treat any single round far below the median as an unexplained stall until it is reproduced.
+Only the five models above have been run. Llama 3.2 3B, Qwen3 4B, Phi-4 mini and Gemma 3 4B have **no** numbers here, so the app makes no speed claim for them. The slow replies in the table (Qwen3 0.6B round 3 at 1.75 tok/s, Gemma 3 1B round 4 at 9.5 tok/s) were not explained: the battery stayed under 30 C and Android reported no thermal status, so there is no sign of heat, but the cause is unknown. Treat any single round far below the median as an unexplained stall until it is reproduced.
 
 No other phone has been measured. Other devices, the emulator (about 12 tok/s on a desktop CPU) and GPU backends are not covered by this table.
