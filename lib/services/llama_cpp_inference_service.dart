@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:llamadart/llamadart.dart';
@@ -82,6 +83,25 @@ class ThinkTagWrapper {
     _open = false;
     return '</think>';
   }
+}
+
+/// Writes a structured tool call in the form the tool parser reads:
+/// `{"tool":"name","arguments":{...}}`. [argumentsJson] is the JSON text the
+/// runtime produced; anything that is not a JSON object becomes empty
+/// arguments, which the tool's schema then rejects.
+String toolCallToText(String name, String? argumentsJson) {
+  Object? arguments;
+  try {
+    arguments = argumentsJson == null || argumentsJson.trim().isEmpty
+        ? const <String, Object?>{}
+        : jsonDecode(argumentsJson);
+  } on FormatException {
+    arguments = null;
+  }
+  return jsonEncode({
+    'tool': name,
+    'arguments': arguments is Map ? arguments : const <String, Object?>{},
+  });
 }
 
 /// On-device inference for GGUF models through llama.cpp (llamadart).
@@ -265,10 +285,33 @@ class LlamaCppInferenceService implements InferenceService {
           topK: request.topK,
           topP: request.topP,
         ),
+        // Structured tool definitions let llama.cpp constrain the model's
+        // output to a valid call, which small models need to call tools
+        // reliably.
+        tools: request.tools.isEmpty
+            ? null
+            : [
+                for (final tool in request.tools)
+                  ToolDefinition.fromJsonSchema(
+                    name: tool.name,
+                    description: tool.description,
+                    schema: tool.parameters,
+                  ),
+              ],
       );
       final thinkWrapper = ThinkTagWrapper();
       await for (final chunk in stream) {
         for (final choice in chunk.choices) {
+          final calls = choice.delta.toolCalls;
+          if (calls != null) {
+            for (final call in calls) {
+              final name = call.function?.name;
+              if (name == null || name.isEmpty) continue;
+              yield ChatToken(
+                text: toolCallToText(name, call.function?.arguments),
+              );
+            }
+          }
           final text = thinkWrapper.feed(
             thinking: choice.delta.thinking,
             content: choice.delta.content,

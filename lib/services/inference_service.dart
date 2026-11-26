@@ -56,9 +56,26 @@ class ChatRequestMessage {
   }
 }
 
+/// A tool the model may call, described by a JSON schema. Runtimes that
+/// support structured tool calling use it to constrain the model's output.
+class ToolSchema {
+  final String name;
+  final String description;
+  final Map<String, dynamic> parameters;
+
+  const ToolSchema({
+    required this.name,
+    required this.description,
+    required this.parameters,
+  });
+}
+
 class ChatRequest {
   final String modelId;
   final List<ChatRequestMessage> messages;
+
+  /// Tools the model may call. Empty for a plain chat.
+  final List<ToolSchema> tools;
   final String? systemPrompt;
   final double temperature;
   final double topP;
@@ -73,6 +90,7 @@ class ChatRequest {
     this.topP = 0.9,
     this.topK = 40,
     this.maxTokens = 512,
+    this.tools = const [],
   });
 }
 

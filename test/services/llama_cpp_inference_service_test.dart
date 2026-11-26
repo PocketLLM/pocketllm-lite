@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -122,6 +123,24 @@ void main() {
       final wrapper = ThinkTagWrapper();
       final out = wrapper.feed(thinking: 'hmm') + wrapper.finish();
       expect(out, '<think>hmm</think>');
+    });
+  });
+
+  group('toolCallToText', () {
+    test('turns a structured call into the JSON the parser reads', () {
+      final text = toolCallToText('calculator', '{"expression":"2+2"}');
+      expect(jsonDecode(text), {
+        'tool': 'calculator',
+        'arguments': {'expression': '2+2'},
+      });
+    });
+
+    test('bad or missing arguments become an empty object', () {
+      expect(jsonDecode(toolCallToText('notes', null))['arguments'], isEmpty);
+      expect(
+          jsonDecode(toolCallToText('notes', '{oops'))['arguments'], isEmpty);
+      expect(
+          jsonDecode(toolCallToText('notes', '[1,2]'))['arguments'], isEmpty);
     });
   });
 }

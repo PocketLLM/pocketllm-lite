@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'inference_service.dart' show ToolSchema;
+import 'json_schema_validator.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'safe_math_expression.dart';
@@ -405,32 +407,25 @@ class ToolCallingService {
     return _tools[name];
   }
 
+  /// Checks the arguments a model produced against the tool's JSON schema.
+  /// Returns a message for the first problem, or null when they are valid.
   String? validateArguments(ToolDefinition tool, Map<String, dynamic> args) {
-    final properties = Map<String, dynamic>.from(
-      tool.parameters['properties'] as Map? ?? const {},
-    );
-    final required = List<String>.from(
-      tool.parameters['required'] as List? ?? const [],
-    );
-    for (final name in required) {
-      if (!args.containsKey(name)) return 'Missing required argument: $name';
-    }
-    for (final entry in args.entries) {
-      final schema = properties[entry.key];
-      if (schema == null) return 'Unsupported argument: ${entry.key}';
-      final type = (schema as Map)['type'];
-      if (type == 'string' && entry.value is! String) {
-        return 'Argument ${entry.key} must be a string';
-      }
-      final maxLength = schema['maxLength'];
-      if (maxLength is int &&
-          entry.value is String &&
-          (entry.value as String).length > maxLength) {
-        return 'Argument ${entry.key} is longer than $maxLength characters';
-      }
-    }
-    return null;
+    final schema = Map<String, dynamic>.from(tool.parameters);
+    schema.putIfAbsent('type', () => 'object');
+    return validateAgainstSchema(args, schema);
   }
+
+  /// The allowed tools as plain schemas, for runtimes that take structured
+  /// tool definitions (llama.cpp grammar-constrained tool calling).
+  List<ToolSchema> toolSchemas({Set<String>? allowedTools}) => [
+        for (final tool in _tools.values)
+          if (allowedTools == null || allowedTools.contains(tool.name))
+            ToolSchema(
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters,
+            ),
+      ];
 
   double _evaluateBasicExpression(String expression) {
     return SafeMathExpression().evaluate(expression);

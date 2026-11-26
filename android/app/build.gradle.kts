@@ -110,4 +110,5 @@ dependencies {
     implementation("com.google.mlkit:text-recognition:16.0.1")
     // Downloads that survive the app being closed or killed (ModelDownloadWorker).
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("com.google.guava:guava:33.0.0-android")
 }
