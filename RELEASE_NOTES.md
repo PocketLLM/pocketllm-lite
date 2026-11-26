@@ -7,6 +7,10 @@
 - **First reply flow.** Fresh install, pick a model, download, chat. The setup popup is skipped once a model is installed.
 - **Animated icons.** The chat composer uses the open PulsoIcon set (ISC license) with motion that respects the system reduced-motion setting.
 - **Report a response.** Long-press an assistant message and choose Report. Nothing is sent automatically.
+- **Voice conversation.** Chat menu, Voice conversation: talk, hear the reply, talk again, tap to interrupt.
+- **Scanned PDFs.** PDFs without selectable text are read with on-device OCR (Android, Latin script, up to 60 pages).
+- **Downloads and long replies survive app switching** through a foreground notification, and a thermal guard pauses replies when the phone gets hot.
+- **Shortcuts.** Long-press the app icon for New chat and Models, or add the New chat Quick Settings tile.
 - **Clearer errors.** Out of memory, damaged model, missing model and network problems now say what happened and what to try.
 
 ## Please read

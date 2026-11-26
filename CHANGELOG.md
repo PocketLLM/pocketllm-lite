@@ -26,6 +26,13 @@ llama.cpp on-device engine, verified model library, animated icons.
 - "Open-source licenses" page in Settings, including PulsoIcon's license.
 - Reasoning ("thinking") output from llama.cpp is wrapped in think tags so it is shown as reasoning, not as part of the answer.
 - Plain-language error messages for out-of-memory, damaged model, missing model and network failures.
+- Foreground notification service for model downloads (`KeepAliveService`, data-sync type), so a download is not killed when you switch apps.
+- Thermal guard: a notice when Android reports moderate heat during an on-device reply, and an automatic pause with an explanation at severe heat.
+- Scanned PDF OCR: a PDF with no text layer is rendered page by page (Android `PdfRenderer`) and read with on-device OCR, up to 60 pages. Rendered images are deleted after each page.
+- Voice conversation screen: hands-free listen, think, speak loop with barge-in (tap to interrupt) and an automatic stop after repeated silence.
+- Launcher shortcuts (New chat, Models) and a Quick Settings "New chat" tile.
+- Chat bubbles follow the app theme (light, dark, dynamic colour) unless you pick custom colours; redesigned empty chat with the active model and where it runs.
+- Play readiness notes (`docs/PLAY_STORE_READINESS.md`), a translator guide (`docs/TRANSLATING.md`, drafted by DeepSeek through OpenCode and reviewed), privacy policy sections on AI-generated content and background notifications.
 - Integration tests: `llama_smoke_test.dart` (real GGUF on a device) and `first_reply_flow_test.dart` (fresh install to an on-device answer).
 
 ### Changed
