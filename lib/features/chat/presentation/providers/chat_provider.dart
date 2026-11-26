@@ -19,6 +19,7 @@ import '../../../../services/generation_pipeline.dart';
 import '../../../../services/interrupted_reply_store.dart';
 import '../../../../services/keep_alive_service.dart';
 import '../../../../services/thermal_guard.dart';
+import '../../../../services/tool_permission_store.dart';
 import 'thermal_provider.dart';
 import '../../../../services/inference_error_messages.dart';
 import '../../../../core/navigation.dart';
@@ -526,10 +527,15 @@ class ChatNotifier extends Notifier<ChatState> {
       );
 
       final toolsEnabled = state.useTools || state.useWebSearch;
+      // Tools that open other apps are offered only when the person turned
+      // them on in Settings, Tool permissions.
+      final optionalTools = ToolPermissionStore(
+        ref.read(storageServiceProvider),
+      ).enabledIntentTools();
       final allowedTools = state.useTools
           ? (state.useWebSearch
               ? null
-              : const <String>{
+              : <String>{
                   'calculator',
                   'system_info',
                   'clipboard',
@@ -537,6 +543,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   'reminders',
                   'draft_email',
                   'open_url',
+                  ...optionalTools,
                 })
           : (state.useWebSearch ? const <String>{'web_search'} : null);
       final stream = ref.read(generationPipelineProvider).stream(

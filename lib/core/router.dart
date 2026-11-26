@@ -1,3 +1,4 @@
+import '../features/settings/presentation/screens/tool_permissions_screen.dart';
 import '../design_system/gallery/design_system_gallery_screen.dart';
 import '../features/voice/voice_mode_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
@@ -116,6 +117,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const TemplateManagementScreen(),
           ),
           GoRoute(path: 'docs', builder: (context, state) => const Docs()),
+          GoRoute(
+            path: 'tool-permissions',
+            builder: (context, state) => const ToolPermissionsScreen(),
+          ),
           GoRoute(
             path: 'design-system',
             builder: (context, state) => const DesignSystemGalleryScreen(),

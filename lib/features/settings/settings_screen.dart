@@ -320,6 +320,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               ListTile(
+                title: const Text('Tool permissions'),
+                subtitle: const Text('What a model may ask to do'),
+                leading: const AppIcon(AppIcons.tools, size: 20),
+                trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () => context.push('/settings/tool-permissions'),
+              ),
+              ListTile(
                 title: const Text('Design system'),
                 subtitle: const Text('Components, icons and every page'),
                 leading: const AppIcon(AppIcons.paletteOutlined, size: 20),

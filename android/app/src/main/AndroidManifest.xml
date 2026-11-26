@@ -24,6 +24,18 @@
         android:name="android.permission.INSTALL_PACKAGES"
         tools:node="remove" />
     
+    <!-- Android 11+ package visibility: which intents the intent tools may
+         resolve. Nothing here reads other apps' data. -->
+    <queries>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+    </queries>
+
     <application
         android:label="PocketLLM Lite"
         android:name="${applicationName}"

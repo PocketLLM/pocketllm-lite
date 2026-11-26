@@ -292,6 +292,12 @@ abstract final class AppIcons {
   static const phoneAndroid =
       AppIconSpec(Icons.phone_android_rounded, pulso: PulsoIcons.smartphone);
 
+  static const timer =
+      AppIconSpec(Icons.timer_rounded, pulso: PulsoIcons.clock);
+  static const alarm = AppIconSpec(Icons.alarm_rounded, pulso: PulsoIcons.bell);
+  static const tools =
+      AppIconSpec(Icons.build_rounded, pulso: PulsoIcons.wrench);
+
   /// Every icon by name, for the design-system gallery.
   static const catalog = <(String, AppIconSpec)>[
     ('accessTimeFilledRounded', accessTimeFilledRounded),
@@ -474,5 +480,8 @@ abstract final class AppIcons {
     ('gear', gear),
     ('storage', storage),
     ('phoneAndroid', phoneAndroid),
+    ('timer', timer),
+    ('alarm', alarm),
+    ('tools', tools),
   ];
 }

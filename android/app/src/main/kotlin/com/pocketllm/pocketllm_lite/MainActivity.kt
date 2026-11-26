@@ -31,6 +31,7 @@ class MainActivity : FlutterActivity() {
     private val launcherChannel = "pocketllm_lite/launcher"
     private val pdfChannel = "pocketllm_lite/pdf"
     private val downloadsChannel = "pocketllm_lite/downloads"
+    private val intentsChannel = "pocketllm_lite/intents"
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
     private var shareMethodChannel: MethodChannel? = null
@@ -154,6 +155,47 @@ class MainActivity : FlutterActivity() {
                 )
             } catch (e: Exception) {
                 result.error("DEVICE_PROFILE_ERROR", e.localizedMessage, null)
+            }
+        }
+        // Intent tools: each opens another app's own screen for the user to
+        // finish. None of them places a call, sets anything silently or sends
+        // anything. Dart asks the user to confirm before it calls these.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, intentsChannel).setMethodCallHandler { call, result ->
+            val intent: Intent? = when (call.method) {
+                "setTimer" -> Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
+                    .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, call.argument<Int>("seconds") ?: 0)
+                    .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, call.argument<String>("label") ?: "")
+                    .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
+                "setAlarm" -> Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+                    .putExtra(android.provider.AlarmClock.EXTRA_HOUR, call.argument<Int>("hour") ?: 0)
+                    .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, call.argument<Int>("minute") ?: 0)
+                    .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, call.argument<String>("label") ?: "")
+                    .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
+                "openMap" -> Intent(
+                    Intent.ACTION_VIEW,
+                    android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode(call.argument<String>("query") ?: "")),
+                )
+                // ACTION_DIAL only opens the dialer with the number filled in.
+                "dial" -> Intent(
+                    Intent.ACTION_DIAL,
+                    android.net.Uri.parse("tel:" + android.net.Uri.encode(call.argument<String>("number") ?: "")),
+                )
+                else -> null
+            }
+            if (intent == null) {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                if (intent.resolveActivity(packageManager) == null) {
+                    result.success(false)
+                } else {
+                    startActivity(intent)
+                    result.success(true)
+                }
+            } catch (e: Exception) {
+                result.error("INTENT_ERROR", e.localizedMessage, null)
             }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, downloadsChannel).setMethodCallHandler { call, result ->

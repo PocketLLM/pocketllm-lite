@@ -166,6 +166,12 @@ const appPages = <AppPageInfo>[
     summary: 'Skill packs: browse, import, export.',
   ),
   AppPageInfo(
+    title: 'Tool permissions',
+    route: '/settings/tool-permissions',
+    group: 'Settings',
+    summary: 'Choose which optional tools a model may propose.',
+  ),
+  AppPageInfo(
     title: 'Notes',
     route: '/settings/notes',
     group: 'Settings',

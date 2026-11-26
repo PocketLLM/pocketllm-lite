@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'inference_service.dart' show ToolSchema;
+import 'intent_action_service.dart';
 import 'json_schema_validator.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
@@ -87,6 +88,7 @@ class ToolCallingService {
   final DeviceSpecService _deviceSpecs;
   final AppSecretService _secrets;
   final DeviceToolActionService _deviceActions;
+  final IntentActionService _intents;
   final NetworkPolicyService _policy;
 
   ToolCallingService({
@@ -94,13 +96,128 @@ class ToolCallingService {
     DeviceSpecService? deviceSpecs,
     AppSecretService? secrets,
     DeviceToolActionService? deviceActions,
+    IntentActionService? intents,
     NetworkPolicyService? networkPolicy,
-  })  : _network = network ?? NetworkGateway(),
+  })  : _intents = intents ?? PlatformIntentActionService(),
+        _network = network ?? NetworkGateway(),
         _policy = networkPolicy ?? NetworkPolicyService(),
         _deviceSpecs = deviceSpecs ?? DeviceSpecService(),
         _secrets = secrets ?? const AppSecretService(),
         _deviceActions = deviceActions ?? PlatformDeviceToolActionService() {
     _registerDefaultTools();
+    _registerIntentTools();
+  }
+
+  /// Tools that open another app for the person to finish. They are not
+  /// offered to a model unless the person enabled them (see
+  /// ToolPermissionStore), and every use asks for confirmation first.
+  void _registerIntentTools() {
+    Future<String> opened(bool ok, String what) async {
+      if (!ok) {
+        throw StateError('No app on this phone can handle: $what.');
+      }
+      return jsonEncode({'opened': what});
+    }
+
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.setTimer,
+        description: 'Open the clock app with a countdown timer ready to '
+            'start. The user presses start. Input: {"seconds": 300, "label": "tea"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'seconds': {'type': 'integer', 'minimum': 1, 'maximum': 86400},
+            'label': {'type': 'string', 'maxLength': 60},
+          },
+          'required': ['seconds'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:set-timer',
+        handler: (args) async => opened(
+          await _intents.setTimer(
+            seconds: args['seconds'] as int,
+            label: (args['label'] as String?) ?? '',
+          ),
+          'the timer screen',
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.setAlarm,
+        description: 'Open the clock app with an alarm ready to save. The '
+            'user saves it. Input: {"hour": 7, "minute": 30, "label": "gym"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'hour': {'type': 'integer', 'minimum': 0, 'maximum': 23},
+            'minute': {'type': 'integer', 'minimum': 0, 'maximum': 59},
+            'label': {'type': 'string', 'maxLength': 60},
+          },
+          'required': ['hour', 'minute'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:set-alarm',
+        handler: (args) async => opened(
+          await _intents.setAlarm(
+            hour: args['hour'] as int,
+            minute: args['minute'] as int,
+            label: (args['label'] as String?) ?? '',
+          ),
+          'the alarm screen',
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.searchMaps,
+        description: 'Open the maps app searching for a place or address. '
+            'Input: {"query": "coffee near me"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'minLength': 1, 'maxLength': 200},
+          },
+          'required': ['query'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:maps',
+        dataSent: 'The search text is handed to your maps app.',
+        handler: (args) async => opened(
+          await _intents.openMap(args['query'] as String),
+          'the maps app',
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.dialNumber,
+        description: 'Open the phone dialer with a number typed in. It does '
+            'not place the call; the user presses call. Input: {"number": "+1 555 0100"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'number': {
+              'type': 'string',
+              'pattern': r'^\+?[0-9 ()\-]{3,20}$',
+            },
+          },
+          'required': ['number'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.high,
+        deviceScope: 'android-intent:dial',
+        dataSent: 'The number is typed into your dialer. No call is made.',
+        handler: (args) async => opened(
+          await _intents.dial(args['number'] as String),
+          'the dialer',
+        ),
+      ),
+    );
   }
 
   void _registerDefaultTools() {
