@@ -1,4 +1,5 @@
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -214,7 +215,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 controller: _searchController,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Search chats...',
+                  hintText: AppLocalizations.of(context).historySearchHint,
                   border: InputBorder.none,
                   hintStyle: TextStyle(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -244,12 +245,14 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
             )
           : M3AppBar(
               title: _isSelectionMode
-                  ? '${_selectedIds.length} Selected'
-                  : 'Chat History',
+                  ? AppLocalizations.of(context)
+                      .historySelectedCount(_selectedIds.length)
+                  : AppLocalizations.of(context).historyTitle,
               leading: _isSelectionMode
                   ? IconButton(
                       icon: const AppIcon(AppIcons.close),
-                      tooltip: 'Cancel selection',
+                      tooltip:
+                          AppLocalizations.of(context).historyCancelSelection,
                       onPressed: () {
                         HapticFeedback.lightImpact();
                         setState(() {
@@ -264,18 +267,19 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 if (_isSelectionMode) ...[
                   IconButton(
                     icon: const AppIcon(AppIcons.label),
-                    tooltip: 'Tag selected chats',
+                    tooltip: AppLocalizations.of(context).historyTagSelected,
                     onPressed: _selectedIds.isEmpty ? null : _showBulkTagDialog,
                   ),
                   IconButton(
                     icon: const AppIcon(AppIcons.archiveOutlined),
-                    tooltip: 'Archive selected chats',
+                    tooltip:
+                        AppLocalizations.of(context).historyArchiveSelected,
                     onPressed:
                         _selectedIds.isEmpty ? null : _archiveSelectedChats,
                   ),
                   IconButton(
                     icon: const AppIcon(AppIcons.download),
-                    tooltip: 'Export selected chats',
+                    tooltip: AppLocalizations.of(context).historyExportSelected,
                     onPressed: _selectedIds.isEmpty ? null : _exportSelected,
                   ),
                   IconButton(
@@ -283,13 +287,13 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                       AppIcons.deleteOutline,
                       color: theme.colorScheme.error,
                     ),
-                    tooltip: 'Delete selected chats',
+                    tooltip: AppLocalizations.of(context).historyDeleteSelected,
                     onPressed: _selectedIds.isEmpty ? null : _deleteSelected,
                   ),
                 ] else ...[
                   IconButton(
                     icon: const AppIcon(AppIcons.search),
-                    tooltip: 'Search chats',
+                    tooltip: AppLocalizations.of(context).historySearchChats,
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       setState(() {
@@ -306,17 +310,17 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                           ? theme.colorScheme.primary
                           : null,
                     ),
-                    tooltip: 'Filter chats',
+                    tooltip: AppLocalizations.of(context).historyFilterChats,
                     onPressed: () => _showFilterDialog(storage),
                   ),
                   IconButton(
                     icon: const AppIcon(AppIcons.archiveOutlined),
-                    tooltip: 'Archived Chats',
+                    tooltip: AppLocalizations.of(context).historyArchivedChats,
                     onPressed: _handleViewArchived,
                   ),
                   IconButton(
                     icon: const AppIcon(AppIcons.checklist),
-                    tooltip: 'Manage Chats',
+                    tooltip: AppLocalizations.of(context).historyManageChats,
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       setState(() {
@@ -353,7 +357,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                           : Icons.select_all,
                     ),
                     label: Text(
-                      _selectedIds.isNotEmpty ? 'Deselect All' : 'Select All',
+                      _selectedIds.isNotEmpty
+                          ? AppLocalizations.of(context).historyDeselectAll
+                          : AppLocalizations.of(context).historySelectAll,
                     ),
                   ),
                 ],
@@ -372,7 +378,10 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Chip(
-                          label: Text('Model: $_selectedModelFilter'),
+                          label: Text(
+                            AppLocalizations.of(context)
+                                .historyModelFilter(_selectedModelFilter!),
+                          ),
                           onDeleted: () =>
                               setState(() => _selectedModelFilter = null),
                         ),
@@ -381,7 +390,10 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Chip(
-                          label: Text('Tag: $_selectedTagFilter'),
+                          label: Text(
+                            AppLocalizations.of(context)
+                                .historyTagFilter(_selectedTagFilter!),
+                          ),
                           onDeleted: () =>
                               setState(() => _selectedTagFilter = null),
                         ),
@@ -389,7 +401,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     if (_selectedDateFilter != null)
                       Chip(
                         label: Text(
-                          'After: ${_formatDate(_selectedDateFilter!).split(' ')[0]}',
+                          AppLocalizations.of(context).historyAfterFilter(
+                            _formatDate(_selectedDateFilter!).split(' ')[0],
+                          ),
                         ),
                         onDeleted: () =>
                             setState(() => _selectedDateFilter = null),
@@ -414,21 +428,24 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                       _selectedModelFilter != null ||
                       _selectedDateFilter != null ||
                       _selectedTagFilter != null) {
-                    return const _EmptyHistoryState(
+                    return _EmptyHistoryState(
                       icon: Icons.search_off,
-                      title: 'No results found',
-                      subtitle: 'Try adjusting your search or filters',
+                      title: AppLocalizations.of(context).historyNoResultsTitle,
+                      subtitle:
+                          AppLocalizations.of(context).historyNoResultsSubtitle,
                     );
                   }
 
                   return _EmptyHistoryState(
                     icon: Icons.chat_bubble_outline,
-                    title: 'No chat history',
-                    subtitle: 'Start a new conversation to begin',
+                    title: AppLocalizations.of(context).historyNoChatTitle,
+                    subtitle:
+                        AppLocalizations.of(context).historyNoChatSubtitle,
                     action: FilledButton.icon(
                       onPressed: _handleNewChat,
                       icon: const AppIcon(AppIcons.add),
-                      label: const Text('Start New Chat'),
+                      label: Text(
+                          AppLocalizations.of(context).historyStartNewChat),
                     ),
                   );
                 }
@@ -473,12 +490,14 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     recentSessions.isEmpty) {
                   return _EmptyHistoryState(
                     icon: Icons.inventory_2_outlined,
-                    title: 'No active chats',
-                    subtitle: 'All your chats are archived',
+                    title: AppLocalizations.of(context).historyNoActiveTitle,
+                    subtitle:
+                        AppLocalizations.of(context).historyNoActiveSubtitle,
                     action: TextButton.icon(
                       onPressed: _handleViewArchived,
                       icon: const AppIcon(AppIcons.archiveOutlined),
-                      label: const Text('View Archived'),
+                      label: Text(
+                          AppLocalizations.of(context).historyViewArchived),
                     ),
                   );
                 }
@@ -493,7 +512,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                           child: Text(
-                            'Pinned',
+                            AppLocalizations.of(context).historyPinned,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -517,7 +536,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                           child: Text(
-                            'Recent',
+                            AppLocalizations.of(context).historyRecent,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -568,7 +587,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 
                 return FloatingActionButton.extended(
                   onPressed: _handleNewChat,
-                  label: const Text('New Chat'),
+                  label: Text(AppLocalizations.of(context).historyNewChat),
                   icon: const AppIcon(AppIcons.add),
                 );
               },
@@ -594,13 +613,13 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Filter Chats'),
+              title: Text(AppLocalizations.of(context).historyFilterTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Date Range',
+                  Text(
+                    AppLocalizations.of(context).historyDateRange,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -608,12 +627,14 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     spacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('Anytime'),
+                        label:
+                            Text(AppLocalizations.of(context).historyAnytime),
                         selected: tempDate == null,
                         onSelected: (val) => setState(() => tempDate = null),
                       ),
                       ChoiceChip(
-                        label: const Text('Last 7 Days'),
+                        label:
+                            Text(AppLocalizations.of(context).historyLast7Days),
                         selected: tempDate != null &&
                             tempDate!.difference(DateTime.now()).inDays.abs() <
                                 8,
@@ -628,7 +649,8 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                         },
                       ),
                       ChoiceChip(
-                        label: const Text('Last 30 Days'),
+                        label: Text(
+                            AppLocalizations.of(context).historyLast30Days),
                         selected: tempDate != null &&
                             tempDate!.difference(DateTime.now()).inDays.abs() >
                                 8,
@@ -645,8 +667,8 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Model',
+                  Text(
+                    AppLocalizations.of(context).historyModelLabel,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -659,11 +681,12 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                         vertical: 8,
                       ),
                     ),
-                    hint: const Text('All Models'),
+                    hint: Text(AppLocalizations.of(context).historyAllModels),
                     items: [
-                      const DropdownMenuItem<String>(
+                      DropdownMenuItem<String>(
                         value: null,
-                        child: Text('All Models'),
+                        child:
+                            Text(AppLocalizations.of(context).historyAllModels),
                       ),
                       ...models.map(
                         (m) =>
@@ -676,8 +699,8 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                   ),
                   if (tags.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text(
-                      'Tag',
+                    Text(
+                      AppLocalizations.of(context).historyTagLabel,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -690,11 +713,12 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                           vertical: 8,
                         ),
                       ),
-                      hint: const Text('All Tags'),
+                      hint: Text(AppLocalizations.of(context).historyAllTags),
                       items: [
-                        const DropdownMenuItem<String>(
+                        DropdownMenuItem<String>(
                           value: null,
-                          child: Text('All Tags'),
+                          child:
+                              Text(AppLocalizations.of(context).historyAllTags),
                         ),
                         ...tags.map(
                           (t) => DropdownMenuItem<String>(
@@ -713,7 +737,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context).cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -724,7 +748,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     });
                     Navigator.pop(context);
                   },
-                  child: const Text('Apply'),
+                  child: Text(AppLocalizations.of(context).historyApply),
                 ),
               ],
             );
@@ -752,7 +776,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
           children: [
             const SizedBox(height: 16),
             Text(
-              'Chat Options',
+              AppLocalizations.of(context).historyChatOptions,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -762,7 +786,11 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               leading: Icon(
                 isPinned ? Icons.push_pin_outlined : Icons.push_pin,
               ),
-              title: Text(isPinned ? 'Unpin Chat' : 'Pin Chat'),
+              title: Text(
+                isPinned
+                    ? AppLocalizations.of(context).historyUnpinChat
+                    : AppLocalizations.of(context).historyPinChat,
+              ),
               onTap: () async {
                 Navigator.pop(sheetContext);
                 await storage.togglePin(session.id);
@@ -771,14 +799,18 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 setState(() {});
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(isPinned ? 'Chat unpinned' : 'Chat pinned'),
+                    content: Text(
+                      isPinned
+                          ? AppLocalizations.of(context).historyChatUnpinned
+                          : AppLocalizations.of(context).historyChatPinned,
+                    ),
                   ),
                 );
               },
             ),
             ListTile(
               leading: const AppIcon(AppIcons.archiveOutlined),
-              title: const Text('Archive Chat'),
+              title: Text(AppLocalizations.of(context).historyArchiveChat),
               onTap: () async {
                 Navigator.pop(context);
                 await storage.toggleArchive(session.id);
@@ -786,12 +818,15 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 setState(() {});
                 ScaffoldMessenger.of(
                   context,
-                ).showSnackBar(const SnackBar(content: Text('Chat archived')));
+                ).showSnackBar(SnackBar(
+                  content:
+                      Text(AppLocalizations.of(context).historyChatArchived),
+                ));
               },
             ),
             ListTile(
               leading: const AppIcon(AppIcons.labelOutline),
-              title: const Text('Manage Tags'),
+              title: Text(AppLocalizations.of(context).historyManageTags),
               onTap: () {
                 Navigator.pop(sheetContext);
                 showDialog(
@@ -805,7 +840,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
             ),
             ListTile(
               leading: const AppIcon(AppIcons.edit),
-              title: const Text('Rename Chat'),
+              title: Text(AppLocalizations.of(context).historyRenameChat),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _showRenameDialog(session);
@@ -814,7 +849,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
             ListTile(
               leading: AppIcon(AppIcons.delete, color: theme.colorScheme.error),
               title: Text(
-                'Delete Chat',
+                AppLocalizations.of(context).historyDeleteChat,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
               onTap: () {
@@ -913,7 +948,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
       trailing: !_isSelectionMode
           ? IconButton(
               icon: const AppIcon(AppIcons.chevronRight),
-              tooltip: 'Open chat',
+              tooltip: AppLocalizations.of(context).historyOpenChat,
               onPressed: () => _loadSession(session),
             )
           : null,
@@ -946,19 +981,19 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename Chat'),
+        title: Text(AppLocalizations.of(context).historyRenameChat),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Chat Title',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).historyChatTitleLabel,
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -970,7 +1005,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               }
               Navigator.pop(context);
             },
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context).historySave),
           ),
         ],
       ),
@@ -982,12 +1017,12 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Chat?'),
-        content: const Text('This chat will be permanently deleted.'),
+        title: Text(AppLocalizations.of(context).historyDeleteChatTitle),
+        content: Text(AppLocalizations.of(context).historyDeleteChatBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -995,7 +1030,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               foregroundColor: theme.colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).historyDelete),
           ),
         ],
       ),
@@ -1008,7 +1043,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Chat deleted!')));
+        ).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).historyChatDeleted),
+        ));
       }
     }
   }
@@ -1035,14 +1072,15 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Selected?'),
+        title: Text(AppLocalizations.of(context).historyDeleteSelectedTitle),
         content: Text(
-          'Delete ${_selectedIds.length} chats? This cannot be undone.',
+          AppLocalizations.of(context)
+              .historyDeleteSelectedBody(_selectedIds.length),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -1050,7 +1088,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               foregroundColor: theme.colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete All'),
+            child: Text(AppLocalizations.of(context).historyDeleteAll),
           ),
         ],
       ),
@@ -1068,7 +1106,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
         });
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Chats deleted successfully!')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).historyChatsDeleted),
+          ),
         );
       }
     }
@@ -1085,7 +1125,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     });
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Selected chats archived')));
+    ).showSnackBar(SnackBar(
+      content: Text(AppLocalizations.of(context).historySelectedChatsArchived),
+    ));
   }
 
   Future<void> _showBulkTagDialog() async {
@@ -1097,14 +1139,14 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     final action = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tag Selected Chats'),
+        title: Text(AppLocalizations.of(context).historyTagSelectedTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'Tag name',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).historyTagNameLabel,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -1113,7 +1155,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Suggestions',
+                  AppLocalizations.of(context).historySuggestions,
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
               ),
@@ -1135,15 +1177,15 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'remove'),
-            child: const Text('Remove Tag'),
+            child: Text(AppLocalizations.of(context).historyRemoveTag),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, 'add'),
-            child: const Text('Add Tag'),
+            child: Text(AppLocalizations.of(context).historyAddTag),
           ),
         ],
       ),
@@ -1155,14 +1197,22 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     if (action == 'add') {
       await storage.addTagToChats(_selectedIds, tagValue);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Tag "$tagValue" added to chats')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).historyTagAdded(tagValue),
+          ),
+        ),
+      );
     } else if (action == 'remove') {
       await storage.removeTagFromChats(_selectedIds, tagValue);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tag "$tagValue" removed from chats')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).historyTagRemoved(tagValue),
+          ),
+        ),
       );
     }
   }

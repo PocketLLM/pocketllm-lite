@@ -8,6 +8,7 @@ import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/model_browser/domain/model_store_model.dart';
 import 'package:pocketllm_lite/features/onboarding/widgets/first_model_setup_page.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/providers/model_manager_provider.dart';
 import 'package:pocketllm_lite/services/device_spec_service.dart';
 import 'package:pocketllm_lite/services/model_download_service.dart';
@@ -119,6 +120,8 @@ Future<void> _pump(
         modelManagerProvider.overrideWith(() => manager ?? _NoopModelManager()),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: MediaQueryData(
             size: const Size(360, 640),

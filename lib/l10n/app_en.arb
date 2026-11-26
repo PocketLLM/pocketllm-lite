@@ -19,5 +19,313 @@
   "languageSystemDefault": "Device language",
   "languageUnreviewed": "Translation not yet reviewed",
   "languageCoverageNote": "Only part of the app is translated so far. Anything without a translation is shown in English.",
-  "modelSetupTitle": "Get your first model"
+  "modelSetupTitle": "Get your first model",
+  "chatInputAttachImageTitle": "Attach Image",
+  "chatInputCamera": "Camera",
+  "chatInputGallery": "Gallery",
+  "chatInputFileTooLarge": "File too large. Limit to 200KB.",
+  "chatInputMessageTooLong": "Message too long. Please limit to {maxLength} characters.",
+  "@chatInputMessageTooLong": {
+    "placeholders": {
+      "maxLength": { "type": "int" }
+    }
+  },
+  "chatInputNoImageCapability": "The selected model has no verified image-input capability.",
+  "chatInputOllamaNotConnectedTitle": "Ollama Not Connected",
+  "chatInputOllamaNotConnectedBody": "Please ensure Ollama is running and connected. Check your setup and try again.",
+  "chatInputSetupGuide": "Setup Guide",
+  "chatInputCannotEnhance": "Cannot enhance prompt: Ollama not connected",
+  "chatInputSelectEnhancer": "Select a Prompt Enhancer model in Settings first.",
+  "chatInputPromptEnhanced": "Prompt enhanced!",
+  "chatInputEnhancementFailed": "Enhancement failed—check the selected model and runtime.",
+  "chatInputTavilyKeyTitle": "Tavily API Key Required",
+  "chatInputTavilyKeyBody": "Web Search requires a Tavily API Key. Please go to Settings to configure it.",
+  "chatInputAddImage": "Add image",
+  "chatInputChooseImageSource": "Choose a camera or gallery image",
+  "chatInputNoVisionSupport": "Unavailable: selected model has no verified vision support",
+  "chatInputAttachTextFile": "Attach text file",
+  "chatInputUsePromptTemplate": "Use prompt template",
+  "chatInputEnhancePrompt": "Enhance prompt",
+  "chatInputSelectEnhancerHint": "Select an enhancer model in Settings first",
+  "chatInputEditingMessage": "Editing message",
+  "chatInputAttachedFile": "Attached file {name}",
+  "@chatInputAttachedFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "chatInputHintEnhancing": "Enhancing your prompt...",
+  "chatInputHintMessage": "Message Pocket LLM...",
+  "chatInputSelectPersona": "Select Persona",
+  "chatInputActivePersona": "Active Persona: {name}",
+  "@chatInputActivePersona": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "chatInputMoreActions": "More message actions",
+  "chatInputAddImageTitle": "Add Image",
+  "chatInputImageNotVerified": "Image input is not verified for this model",
+  "chatInputAttachFile": "Attach File",
+  "chatInputTemplates": "Templates",
+  "chatInputListening": "Listening...",
+  "chatInputVoiceInput": "Voice Input",
+  "chatInputWebSearchEnabled": "Web Search Enabled",
+  "chatInputWebSearchDisabled": "Web Search Disabled",
+  "chatInputStopGenerating": "Stop generating",
+  "chatInputSendShortcut": "Send (Ctrl/⌘ + Enter)",
+  "chatInputAiLimitationsLabel": "About AI limitations",
+  "chatInputAiLimitationsTitle": "AI limitations",
+  "chatInputAiLimitationsBody": "PocketLLM can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.",
+  "chatInputGotIt": "Got it",
+  "chatInputAiDisclaimer": "AI can make mistakes. Check important info.",
+  "chatInputSelectAiPersona": "Select AI Persona",
+  "chatInputManage": "Manage",
+  "chatMenuMoreOptions": "More options",
+  "chatMenuVoice": "Voice conversation",
+  "chatMenuChatSettings": "Chat settings",
+  "chatMenuMedia": "Media in this chat",
+  "chatMenuAppSettings": "App settings",
+  "chatMenuUnload": "Unload model from memory",
+  "chatBodyScrollToBottom": "Scroll to bottom",
+  "chatBodyNoModelReady": "No model ready",
+  "chatBodyDisconnectedBody": "Download an on-device model, or connect an Ollama or OpenAI-compatible server.",
+  "chatBodyGetModel": "Get a model",
+  "chatBodyConnectServer": "Connect a server",
+  "chatBodySetupGuide": "Setup guide",
+  "chatBodyRemoteModel": "Remote model",
+  "chatBodyGreetingNamed": "Hi {name}, what's on your mind?",
+  "@chatBodyGreetingNamed": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "chatBodyGreeting": "Hi, what's on your mind?",
+  "chatBodyOnThisPhone": "On this phone",
+  "chatBodyYourServer": "Your server",
+  "chatBodyLoadingModel": "*Loading model, please wait...*",
+  "historySearchHint": "Search chats...",
+  "historySelectedCount": "{count, plural, one{{count} Selected} other{{count} Selected}}",
+  "@historySelectedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "historyTitle": "Chat History",
+  "historyCancelSelection": "Cancel selection",
+  "historyTagSelected": "Tag selected chats",
+  "historyArchiveSelected": "Archive selected chats",
+  "historyExportSelected": "Export selected chats",
+  "historyDeleteSelected": "Delete selected chats",
+  "historySearchChats": "Search chats",
+  "historyFilterChats": "Filter chats",
+  "historyArchivedChats": "Archived Chats",
+  "historyManageChats": "Manage Chats",
+  "historyDeselectAll": "Deselect All",
+  "historySelectAll": "Select All",
+  "historyModelFilter": "Model: {model}",
+  "@historyModelFilter": {
+    "placeholders": {
+      "model": { "type": "String" }
+    }
+  },
+  "historyTagFilter": "Tag: {tag}",
+  "@historyTagFilter": {
+    "placeholders": {
+      "tag": { "type": "String" }
+    }
+  },
+  "historyAfterFilter": "After: {date}",
+  "@historyAfterFilter": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "historyNoResultsTitle": "No results found",
+  "historyNoResultsSubtitle": "Try adjusting your search or filters",
+  "historyNoChatTitle": "No chat history",
+  "historyNoChatSubtitle": "Start a new conversation to begin",
+  "historyStartNewChat": "Start New Chat",
+  "historyNoActiveTitle": "No active chats",
+  "historyNoActiveSubtitle": "All your chats are archived",
+  "historyViewArchived": "View Archived",
+  "historyPinned": "Pinned",
+  "historyRecent": "Recent",
+  "historyNewChat": "New Chat",
+  "historyFilterTitle": "Filter Chats",
+  "historyDateRange": "Date Range",
+  "historyAnytime": "Anytime",
+  "historyLast7Days": "Last 7 Days",
+  "historyLast30Days": "Last 30 Days",
+  "historyModelLabel": "Model",
+  "historyAllModels": "All Models",
+  "historyTagLabel": "Tag",
+  "historyAllTags": "All Tags",
+  "historyApply": "Apply",
+  "historyChatOptions": "Chat Options",
+  "historyUnpinChat": "Unpin Chat",
+  "historyPinChat": "Pin Chat",
+  "historyChatUnpinned": "Chat unpinned",
+  "historyChatPinned": "Chat pinned",
+  "historyArchiveChat": "Archive Chat",
+  "historyChatArchived": "Chat archived",
+  "historyManageTags": "Manage Tags",
+  "historyRenameChat": "Rename Chat",
+  "historyDeleteChat": "Delete Chat",
+  "historyChatTitleLabel": "Chat Title",
+  "historySave": "Save",
+  "historyDeleteChatTitle": "Delete Chat?",
+  "historyDeleteChatBody": "This chat will be permanently deleted.",
+  "historyDelete": "Delete",
+  "historyChatDeleted": "Chat deleted!",
+  "historyDeleteSelectedTitle": "Delete Selected?",
+  "historyDeleteSelectedBody": "{count, plural, one{Delete {count} chat? This cannot be undone.} other{Delete {count} chats? This cannot be undone.}}",
+  "@historyDeleteSelectedBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "historyDeleteAll": "Delete All",
+  "historyChatsDeleted": "Chats deleted successfully!",
+  "historySelectedChatsArchived": "Selected chats archived",
+  "historyTagSelectedTitle": "Tag Selected Chats",
+  "historyTagNameLabel": "Tag name",
+  "historySuggestions": "Suggestions",
+  "historyRemoveTag": "Remove Tag",
+  "historyAddTag": "Add Tag",
+  "historyTagAdded": "Tag \"{tag}\" added to chats",
+  "@historyTagAdded": {
+    "placeholders": {
+      "tag": { "type": "String" }
+    }
+  },
+  "historyTagRemoved": "Tag \"{tag}\" removed from chats",
+  "@historyTagRemoved": {
+    "placeholders": {
+      "tag": { "type": "String" }
+    }
+  },
+  "historyOpenChat": "Open chat",
+  "onboardingWelcomeTitle": "Welcome to PocketLLM",
+  "onboardingWelcomeBody": "A local-first assistant with clear network controls.\n\nRun models on this phone, or connect an Ollama or OpenAI-compatible server you choose. Optional online features stay under your control.",
+  "onboardingSetupTitle": "Setup & Chat",
+  "onboardingSetupBody": "Choose a verified on-device model, or connect to an Ollama server on a trusted computer. Android/Termux builds are experimental and not officially supported by Ollama.\n\nCustomize your experience with different models, system prompts, and themes.",
+  "onboardingPrivacyTitle": "Privacy & Connection Controls",
+  "onboardingPrivacyBody": "Configure network permissions according to your privacy standards. All settings can be adjusted later.",
+  "onboardingAutoUpdateTitle": "Check GitHub for updates automatically?",
+  "onboardingAutoUpdateBody": "Connects to api.github.com for new releases. (Default: Off)",
+  "onboardingOnlineModelsTitle": "Allow optional online model browsing?",
+  "onboardingOnlineModelsBody": "Enables searching Hugging Face for downloadable GGUF models.",
+  "onboardingStrictOfflineTitle": "Enable Strict Offline Mode",
+  "onboardingStrictOfflineBody": "Blocks all non-loopback network calls at application level.",
+  "onboardingGetStarted": "Get Started",
+  "onboardingNext": "Next",
+  "setupTitle": "Get your first model",
+  "setupIntro": "A model is the AI itself. Run one on this phone, or connect a server you control. You can change this any time.",
+  "setupNoFitMessage": "No catalog model fits the memory and storage measured on this device. You can still use your own server or import a GGUF file.",
+  "setupCatalogError": "The model catalog could not be loaded: {error}",
+  "@setupCatalogError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "setupDownloadTitle": "Download {name}?",
+  "@setupDownloadTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "setupDownloadBody": "{sizeMb} MB from Hugging Face, checked against its published size and SHA-256, then stored privately on this phone. Use Wi-Fi if you are on a metered connection.\n\nLicense: {license}.",
+  "@setupDownloadBody": {
+    "placeholders": {
+      "sizeMb": { "type": "int" },
+      "license": { "type": "String" }
+    }
+  },
+  "setupLicenseNotSupplied": "not supplied by catalog metadata",
+  "setupDiscoveryOffTitle": "Model discovery is off",
+  "setupDiscoveryOffBody": "Strict Offline Mode or the online model browsing switch is on, so the catalog will not be contacted. Go back one step to change that, or import a GGUF file or use your own server below.",
+  "setupFindTitle": "Find a model for this phone",
+  "setupFindBody": "PocketLLM checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.",
+  "setupFindModels": "Find models",
+  "setupCheckingDevice": "Checking your device and catalog…",
+  "setupCouldNotLoad": "Could not load models",
+  "setupUnknownError": "Unknown error.",
+  "setupTryAgain": "Try again",
+  "setupHeadsUp": "Heads up",
+  "setupDownloading": "Downloading {name}",
+  "@setupDownloading": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "setupModelGeneric": "model",
+  "setupProgressStarting": "Starting…",
+  "setupProgress": "{phase} · {percent}% · {downloaded} of {total} MB",
+  "@setupProgress": {
+    "placeholders": {
+      "phase": { "type": "String" },
+      "percent": { "type": "String" },
+      "downloaded": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "setupCancelDownload": "Cancel download",
+  "setupInstalled": "{name} is ready",
+  "@setupInstalled": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "setupModelFallbackTitle": "Model",
+  "setupInstalledBody": "It is installed and set as your default. Tap Get Started to open chat. The first reply loads the model and can take a moment.",
+  "setupUnknown": "unknown",
+  "setupSizeMb": "{sizeMb} MB",
+  "@setupSizeMb": {
+    "placeholders": {
+      "sizeMb": { "type": "String" }
+    }
+  },
+  "setupSizeGb": "{sizeGb} GB",
+  "@setupSizeGb": {
+    "placeholders": {
+      "sizeGb": { "type": "String" }
+    }
+  },
+  "setupModelSubtitle": "{size} · {license} · {badge}, not yet load-tested on this device",
+  "@setupModelSubtitle": {
+    "placeholders": {
+      "size": { "type": "String" },
+      "license": { "type": "String" },
+      "badge": { "type": "String" }
+    }
+  },
+  "setupDownloadModelTooltip": "Download {name}",
+  "@setupDownloadModelTooltip": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "setupOtherWays": "Other ways to start",
+  "setupOwnServerTitle": "Use my own Ollama or compatible server",
+  "setupOwnServerSubtitle": "Set the address in Privacy and network",
+  "setupImportGguf": "Import a GGUF file I already have",
+  "setupDecideLater": "Decide later",
+  "setupDecideLaterSubtitle": "Chat will guide you when you need a model",
+  "setupDownloadFailed": "The download did not finish: {error}. Nothing was installed; you can retry or pick another model.",
+  "@setupDownloadFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "setupDownload": "Download",
+  "setupDeviceSummary": "This device: {totalRam} RAM ({freeRam} free), {freeStorage} storage free.",
+  "@setupDeviceSummary": {
+    "placeholders": {
+      "totalRam": { "type": "String" },
+      "freeRam": { "type": "String" },
+      "freeStorage": { "type": "String" }
+    }
+  },
+  "setupPhaseDownloading": "Downloading"
 }

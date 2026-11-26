@@ -4,6 +4,7 @@ import 'package:pocketllm_lite/core/widgets/m3_app_bar.dart';
 import 'package:pocketllm_lite/features/chat/presentation/providers/models_provider.dart';
 import 'package:pocketllm_lite/features/chat/presentation/widgets/chat_overflow_menu.dart';
 import 'package:pocketllm_lite/features/chat/presentation/widgets/model_picker_chip.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 
 UnifiedModel _model(String id, String name,
         {bool local = true, int size = 0}) =>
@@ -27,6 +28,8 @@ Future<void> _pumpBar(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
         data: MediaQueryData(
           size: const Size(360, 640),

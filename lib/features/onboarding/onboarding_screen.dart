@@ -1,4 +1,5 @@
 import '../../design_system/design_system.dart';
+import '../../l10n/app_localizations.dart';
 import 'widgets/first_model_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,21 +66,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         setState(() => _currentPage = index),
                     children: [
                       _buildPage(
-                        title: 'Welcome to PocketLLM',
+                        title:
+                            AppLocalizations.of(context).onboardingWelcomeTitle,
                         description:
-                            'A local-first assistant with clear network controls.\n\n'
-                            'Run models on this phone, or connect an Ollama or OpenAI-compatible server you choose. Optional online features stay under your control.',
+                            AppLocalizations.of(context).onboardingWelcomeBody,
                         icon: Icons.security_outlined,
                         shape: AppShape.gem,
                         containerColor: theme.colorScheme.primaryContainer,
                         iconColor: theme.colorScheme.onPrimaryContainer,
                       ),
                       _buildPage(
-                        title: 'Setup & Chat',
+                        title:
+                            AppLocalizations.of(context).onboardingSetupTitle,
                         description:
-                            'Choose a verified on-device model, or connect to an Ollama server on a trusted computer. Android/Termux builds are experimental and not officially supported by Ollama.\n\n'
-                            'Customize your experience with different models, '
-                            'system prompts, and themes.',
+                            AppLocalizations.of(context).onboardingSetupBody,
                         icon: Icons.chat_bubble_outline_rounded,
                         shape: AppShape.flower,
                         containerColor: theme.colorScheme.tertiaryContainer,
@@ -120,7 +120,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         FilledButton.icon(
                           onPressed: _finishOnboarding,
                           icon: const AppIcon(AppIcons.arrowForwardRounded),
-                          label: const Text('Get Started'),
+                          label: Text(AppLocalizations.of(context)
+                              .onboardingGetStarted),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 28,
@@ -142,7 +143,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                               vertical: 14,
                             ),
                           ),
-                          child: const Text('Next'),
+                          child:
+                              Text(AppLocalizations.of(context).onboardingNext),
                         ),
                     ],
                   ),
@@ -244,7 +246,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 ),
                 SizedBox(height: compact ? 8 : 16),
                 Text(
-                  'Privacy & Connection Controls',
+                  AppLocalizations.of(context).onboardingPrivacyTitle,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -252,7 +254,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 ),
                 SizedBox(height: compact ? 4 : 8),
                 Text(
-                  'Configure network permissions according to your privacy standards. All settings can be adjusted later.',
+                  AppLocalizations.of(context).onboardingPrivacyBody,
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -261,11 +263,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                   child: Column(
                     children: [
                       CheckboxListTile(
-                        title: const Text(
-                          'Check GitHub for updates automatically?',
+                        title: Text(
+                          AppLocalizations.of(context)
+                              .onboardingAutoUpdateTitle,
                         ),
-                        subtitle: const Text(
-                          'Connects to api.github.com for new releases. (Default: Off)',
+                        subtitle: Text(
+                          AppLocalizations.of(context).onboardingAutoUpdateBody,
                         ),
                         value: autoUpdate,
                         onChanged: (val) async {
@@ -278,11 +281,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       ),
                       const Divider(height: 1),
                       CheckboxListTile(
-                        title: const Text(
-                          'Allow optional online model browsing?',
+                        title: Text(
+                          AppLocalizations.of(context)
+                              .onboardingOnlineModelsTitle,
                         ),
-                        subtitle: const Text(
-                          'Enables searching Hugging Face for downloadable GGUF models.',
+                        subtitle: Text(
+                          AppLocalizations.of(context)
+                              .onboardingOnlineModelsBody,
                         ),
                         value: onlineModels,
                         onChanged: (val) async {
@@ -295,9 +300,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       ),
                       const Divider(height: 1),
                       SwitchListTile(
-                        title: const Text('Enable Strict Offline Mode'),
-                        subtitle: const Text(
-                          'Blocks all non-loopback network calls at application level.',
+                        title: Text(
+                          AppLocalizations.of(context)
+                              .onboardingStrictOfflineTitle,
+                        ),
+                        subtitle: Text(
+                          AppLocalizations.of(context)
+                              .onboardingStrictOfflineBody,
                         ),
                         value: strictOffline,
                         onChanged: (val) async {

@@ -1,4 +1,5 @@
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'thermal_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -149,11 +150,13 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
                 child: _showScrollToBottom
                     ? Semantics(
                         key: const ValueKey('scroll_fab'),
-                        label: 'Scroll to bottom',
+                        label:
+                            AppLocalizations.of(context).chatBodyScrollToBottom,
                         button: true,
                         child: FloatingActionButton.small(
                           onPressed: _scrollToBottom,
-                          tooltip: 'Scroll to bottom',
+                          tooltip: AppLocalizations.of(context)
+                              .chatBodyScrollToBottom,
                           backgroundColor: colorScheme.surfaceContainerHigh,
                           foregroundColor: colorScheme.primary,
                           elevation: 3,
@@ -202,7 +205,7 @@ class _DisconnectedState extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'No model ready',
+                AppLocalizations.of(context).chatBodyNoModelReady,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
@@ -210,8 +213,7 @@ class _DisconnectedState extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Download an on-device model, or connect an Ollama or '
-                'OpenAI-compatible server.',
+                AppLocalizations.of(context).chatBodyDisconnectedBody,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -226,17 +228,19 @@ class _DisconnectedState extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: () => context.push('/settings/model-catalog'),
                     icon: const AppIcon(AppIcons.downloadRounded),
-                    label: const Text('Get a model'),
+                    label: Text(AppLocalizations.of(context).chatBodyGetModel),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () => context.push('/settings/privacy-network'),
                     icon: const AppIcon(AppIcons.dnsRounded),
-                    label: const Text('Connect a server'),
+                    label: Text(
+                        AppLocalizations.of(context).chatBodyConnectServer),
                   ),
                   TextButton.icon(
                     onPressed: () => context.push('/settings/docs'),
                     icon: const AppIcon(AppIcons.descriptionOutlined),
-                    label: const Text('Setup guide'),
+                    label:
+                        Text(AppLocalizations.of(context).chatBodySetupGuide),
                   ),
                 ],
               ),
@@ -266,12 +270,12 @@ class _EmptyState extends ConsumerWidget {
         localModels[selectedModel]?.status == DownloadStatus.downloaded;
     final modelName =
         RemoteProviderConfig.decodeSelection(selectedModel) != null
-            ? 'Remote model'
+            ? AppLocalizations.of(context).chatBodyRemoteModel
             : selectedModel;
 
     final greeting = displayName.isNotEmpty
-        ? 'Hi $displayName, what\'s on your mind?'
-        : 'Hi, what\'s on your mind?';
+        ? AppLocalizations.of(context).chatBodyGreetingNamed(displayName)
+        : AppLocalizations.of(context).chatBodyGreeting;
 
     // Suggestions must be things a text model can really do on this app.
     final suggestions = [
@@ -422,7 +426,9 @@ class _EmptyStateContext extends StatelessWidget {
       children: [
         AppInfoChip(
           icon: onDevice ? AppIcons.phone : AppIcons.globe,
-          label: onDevice ? 'On this phone' : 'Your server',
+          label: onDevice
+              ? AppLocalizations.of(context).chatBodyOnThisPhone
+              : AppLocalizations.of(context).chatBodyYourServer,
           tone: AppChipTone.accent,
         ),
         AppInfoChip(icon: AppIcons.chip, label: modelName),
@@ -462,7 +468,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
       return ChatBubble(
         message: ChatMessage(
           role: 'assistant',
-          content: '*Loading model, please wait...*',
+          content: AppLocalizations.of(context).chatBodyLoadingModel,
           timestamp: _timestamp,
         ),
       );
