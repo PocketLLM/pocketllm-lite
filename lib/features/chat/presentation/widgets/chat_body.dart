@@ -1,3 +1,4 @@
+import 'thermal_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,6 +133,7 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
                 }
               },
             ),
+            const Positioned(top: 0, left: 0, right: 0, child: ThermalBanner()),
             // Scroll-to-bottom FAB
             Positioned(
               right: 16,

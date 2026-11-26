@@ -15,6 +15,8 @@ import '../../domain/models/skill.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../../../services/generation_pipeline.dart';
+import '../../../../services/thermal_guard.dart';
+import 'thermal_provider.dart';
 import '../../../../services/inference_error_messages.dart';
 import '../../../../core/navigation.dart';
 
@@ -182,6 +184,8 @@ class ChatState {
 class ChatNotifier extends Notifier<ChatState> {
   static final _wordRegExp = RegExp(r'\S+');
   GenerationCancellationToken? _activeCancellation;
+  ThermalWatcher? _thermalWatcher;
+  bool _thermalStopped = false;
 
   @override
   ChatState build() {
@@ -417,6 +421,24 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final conversationId = state.currentSessionId ?? const Uuid().v4();
     _activeCancellation = GenerationCancellationToken();
+    _thermalStopped = false;
+    // Only on-device models heat the phone, so only they are watched.
+    if (ref
+        .read(modelManagerProvider)
+        .models
+        .containsKey(state.selectedModel)) {
+      _thermalWatcher = ThermalWatcher(
+        readState: () async => (await ref
+                .read(deviceSpecServiceProvider)
+                .getHardwareProfile(refresh: true))
+            .thermalState,
+        onLevel: (level) => ref.read(thermalLevelProvider.notifier).set(level),
+        onHot: () {
+          _thermalStopped = true;
+          cancelGeneration();
+        },
+      )..start();
+    }
     state = state.copyWith(
       messages: baseMessages,
       currentSessionId: conversationId,
@@ -643,7 +665,18 @@ class ChatNotifier extends Notifier<ChatState> {
         lastTtftMs: timeToFirstTokenMs ?? elapsed,
       );
     } on GenerationCancelledError {
-      // Cancellation is user initiated and should not create an error message.
+      // User cancellation does not create a message. A stop caused by heat
+      // does, so the person knows why the reply ended.
+      if (_thermalStopped) {
+        state = state.copyWith(messages: [
+          ...state.messages,
+          ChatMessage(
+            role: 'assistant',
+            content: '🌡️ $thermalStopMessage',
+            timestamp: DateTime.now(),
+          ),
+        ]);
+      }
     } catch (e) {
       // Handle potential errors, e.g., show a message to the user
       debugPrint('Inference Error: $e');
@@ -661,6 +694,8 @@ class ChatNotifier extends Notifier<ChatState> {
         streamingThinkingContent: '',
       );
       _activeCancellation = null;
+      _thermalWatcher?.stop();
+      _thermalWatcher = null;
       _saveSession();
     }
   }
