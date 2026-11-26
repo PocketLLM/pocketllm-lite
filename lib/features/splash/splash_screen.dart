@@ -85,8 +85,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
-    final bloomSize = (width * 0.86).clamp(220.0, 360.0);
+    final screen = MediaQuery.sizeOf(context);
+    // Fit the bloom and the wordmark on short (landscape) screens too.
+    final bloomSize = (screen.shortestSide * 0.86)
+        .clamp(120.0, 360.0)
+        .clamp(0.0, screen.height * 0.5);
 
     return Scaffold(
       body: AuroraBackground(

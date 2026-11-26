@@ -284,111 +284,122 @@ class _EmptyState extends ConsumerWidget {
       'Summarize the key ideas of the Pomodoro technique in five bullets',
     ];
 
-    return Center(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppEntrance(
-                index: 0,
-                child: const Center(
-                  child:
-                      BloomBurst(size: 132, filaments: 300, bloomSeconds: 1.4),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Semantics(
-                header: true,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 12.0),
-                  child: Text(
-                    greeting,
-                    style: AppTypography.greeting(theme).copyWith(
-                      color: colorScheme.onSurface,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Short area (landscape, or the keyboard is open): no big mark.
+        final compact = constraints.maxHeight < 480;
+        return Center(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: 24.0, vertical: compact ? 12.0 : 32.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!compact) ...[
+                    AppEntrance(
+                      index: 0,
+                      child: const Center(
+                        child: BloomBurst(
+                            size: 132, filaments: 300, bloomSeconds: 1.4),
+                      ),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              _EmptyStateContext(modelName: modelName, onDevice: onDevice),
-              const SizedBox(height: 24),
-              // Suggestions column
-              ...suggestions.asMap().entries.map((entry) {
-                final suggestion = entry.value;
-                return AppEntrance(
-                  index: entry.key + 1,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          ref.read(draftMessageProvider.notifier).state =
-                              suggestion;
-                        },
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 18,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surfaceContainerHigh.withValues(
-                              alpha: 0.6,
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: colorScheme.outlineVariant.withValues(
-                                alpha: 0.15,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  suggestion,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurface.withValues(
-                                      alpha: 0.85,
-                                    ),
-                                    fontSize: 15,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.05,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: AppIcon(
-                                  AppIcons.arrowUp,
-                                  size: 16,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
+                    const SizedBox(height: 8),
+                  ],
+                  Semantics(
+                    header: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Text(
+                        greeting,
+                        style: AppTypography.greeting(theme).copyWith(
+                          color: colorScheme.onSurface,
                         ),
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),
-                );
-              }),
-            ],
+                  _EmptyStateContext(modelName: modelName, onDevice: onDevice),
+                  const SizedBox(height: 24),
+                  // Suggestions column
+                  ...suggestions.asMap().entries.map((entry) {
+                    final suggestion = entry.value;
+                    return AppEntrance(
+                      index: entry.key + 1,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref.read(draftMessageProvider.notifier).state =
+                                  suggestion;
+                            },
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 18,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    colorScheme.surfaceContainerHigh.withValues(
+                                  alpha: 0.6,
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: colorScheme.outlineVariant.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      suggestion,
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        color: colorScheme.onSurface.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                        fontSize: 15,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.onSurface.withValues(
+                                        alpha: 0.05,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: AppIcon(
+                                      AppIcons.arrowUp,
+                                      size: 16,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
