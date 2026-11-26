@@ -1,3 +1,4 @@
+import '../../../../core/build_config.dart';
 import '../../../../design_system/design_system.dart';
 import 'dart:convert';
 
@@ -755,20 +756,21 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
           Card(
             child: Column(
               children: [
-                SwitchListTile(
-                  secondary: const AppIcon(AppIcons.systemUpdateRounded),
-                  title: const Text('Automatic GitHub Update Check'),
-                  subtitle: const Text(
-                      'Checks GitHub Releases for new APK builds (Default: Off). Sends no user content.'),
-                  value: autoUpdate,
-                  onChanged: strictOffline
-                      ? null
-                      : (val) async {
-                          await storage.saveSetting(
-                              AppConstants.autoUpdateCheckKey, val);
-                          setState(() {});
-                        },
-                ),
+                if (BuildConfig.updaterAvailable)
+                  SwitchListTile(
+                    secondary: const AppIcon(AppIcons.systemUpdateRounded),
+                    title: const Text('Automatic GitHub Update Check'),
+                    subtitle: const Text(
+                        'Checks GitHub Releases for new APK builds (Default: Off). Sends no user content.'),
+                    value: autoUpdate,
+                    onChanged: strictOffline
+                        ? null
+                        : (val) async {
+                            await storage.saveSetting(
+                                AppConstants.autoUpdateCheckKey, val);
+                            setState(() {});
+                          },
+                  ),
                 const Divider(),
                 SwitchListTile(
                   secondary: const AppIcon(AppIcons.exploreRounded),

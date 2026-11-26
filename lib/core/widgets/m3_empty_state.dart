@@ -1,5 +1,5 @@
+import '../../design_system/shapes/app_shape.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 
 /// M3 Expressive empty state widget.
 ///
@@ -10,7 +10,7 @@ class M3EmptyState extends StatelessWidget {
   final String title;
   final String description;
   final Widget? action;
-  final Shapes shape;
+  final AppShape shape;
   final double iconSize;
 
   const M3EmptyState({
@@ -19,7 +19,7 @@ class M3EmptyState extends StatelessWidget {
     required this.title,
     required this.description,
     this.action,
-    this.shape = Shapes.soft_burst,
+    this.shape = AppShape.softBurst,
     this.iconSize = 48,
   });
 
@@ -33,7 +33,7 @@ class M3EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            M3Container(
+            AppShapeContainer(
               shape,
               width: 100,
               height: 100,

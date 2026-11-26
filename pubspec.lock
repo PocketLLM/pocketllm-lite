@@ -496,14 +496,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_m3shapes:
-    dependency: "direct main"
-    description:
-      name: flutter_m3shapes
-      sha256: "7c55dd2005d429f104b04ced8cfbe7af2db636ccfc5cf616f3e021020a7804bd"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0+2"
   flutter_markdown:
     dependency: "direct main"
     description:

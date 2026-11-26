@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../services/inference_service.dart';
@@ -435,8 +434,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                       children: [
                         Row(
                           children: [
-                            M3Container(
-                              Shapes.flower,
+                            AppShapeContainer(
+                              AppShape.flower,
                               width: 40,
                               height: 40,
                               color: colorScheme.primary.withValues(alpha: 0.1),
@@ -848,8 +847,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                             horizontal: 16.0,
                             vertical: 8.0,
                           ),
-                          leading: M3Container(
-                            Shapes.soft_burst,
+                          leading: AppShapeContainer(
+                            AppShape.softBurst,
                             width: 40,
                             height: 40,
                             color: isFaster

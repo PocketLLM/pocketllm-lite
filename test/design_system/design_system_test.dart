@@ -12,6 +12,7 @@ Widget _host(Widget child) => MaterialApp(
     );
 
 void main() {
+  shapeTests();
   tearDown(() => AppIconStyleSetting.value = AppIconStyle.animated);
 
   group('AppIcon', () {
@@ -179,6 +180,42 @@ void main() {
           .where((p) => !p.contains(':'));
       for (final path in paths) {
         expect(listed, contains(path), reason: 'add "$path" to appPages');
+      }
+    });
+  });
+}
+
+void shapeTests() {
+  group('AppShape', () {
+    test('every shape stays inside its box', () {
+      const size = Size(100, 100);
+      for (final shape in AppShape.values) {
+        final bounds = appShapePath(shape, size).getBounds();
+        expect(bounds.left, greaterThanOrEqualTo(-0.5), reason: '$shape');
+        expect(bounds.top, greaterThanOrEqualTo(-0.5), reason: '$shape');
+        expect(bounds.right, lessThanOrEqualTo(100.5), reason: '$shape');
+        expect(bounds.bottom, lessThanOrEqualTo(100.5), reason: '$shape');
+        expect(bounds.width, greaterThan(60), reason: '$shape');
+      }
+    });
+
+    testWidgets('AppShapeContainer renders each shape with its child',
+        (tester) async {
+      for (final shape in AppShape.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: AppShapeContainer(
+                shape,
+                width: 80,
+                height: 80,
+                child: const Text('x'),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('x'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       }
     });
   });

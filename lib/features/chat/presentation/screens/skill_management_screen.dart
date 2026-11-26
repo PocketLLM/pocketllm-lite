@@ -1,7 +1,6 @@
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
@@ -96,8 +95,8 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
                     children: [
-                      M3Container(
-                        Shapes.circle,
+                      AppShapeContainer(
+                        AppShape.circle,
                         width: 48,
                         height: 48,
                         color: colorScheme.primaryContainer.withValues(

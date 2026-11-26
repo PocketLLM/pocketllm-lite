@@ -6,37 +6,50 @@
 const untrustedBegin = '<<<BEGIN UNTRUSTED DATA>>>';
 const untrustedEnd = '<<<END UNTRUSTED DATA>>>';
 
+// Characters are built from code points, never written literally, so the
+// source file cannot itself hide direction-changing characters.
+final String _zeroWidthSpace = String.fromCharCode(0x200B);
+final String _openGuillemet = String.fromCharCode(0x2039);
+final String _closeGuillemet = String.fromCharCode(0x203A);
+
+/// Zero-width, bidirectional-control and byte-order-mark characters, which can
+/// hide instructions from a human reader while the model still reads them.
+final RegExp _invisibleCharacters = RegExp(
+  '[${_range(0x200B, 0x200F)}${_range(0x202A, 0x202E)}'
+  '${_range(0x2066, 0x2069)}${String.fromCharCode(0xFEFF)}]',
+);
+
+String _range(int from, int to) =>
+    '${String.fromCharCode(from)}-${String.fromCharCode(to)}';
+
 /// Removes markers and structure that untrusted text could use to pretend to be
 /// a system layer, a fence end or a tool call.
 String neutralizeInjection(String text) {
-  var safe = text
+  // Strip invisible characters first so they cannot split a keyword and slip
+  // past the replacements below.
+  var safe = text.replaceAll(_invisibleCharacters, '');
+  safe = safe
       // The fence markers themselves, so text cannot close the fence early.
-      .replaceAll('<<<', '‹‹‹')
-      .replaceAll('>>>', '›››')
+      .replaceAll('<<<', _openGuillemet * 3)
+      .replaceAll('>>>', _closeGuillemet * 3)
       // Prompt layer headings and chat role lines.
       .replaceAllMapped(
         RegExp(r'^(\s*)(#{1,6}\s)', multiLine: true),
         (m) => '${m[1]}\\${m[2]}',
       )
       .replaceAllMapped(
-        RegExp(r'^(\s*)(system|assistant|user|tool)\s*:',
-            multiLine: true, caseSensitive: false),
+        RegExp(
+          r'^(\s*)(system|assistant|user|tool)\s*:',
+          multiLine: true,
+          caseSensitive: false,
+        ),
         (m) => '${m[1]}${m[2]} :',
       )
       // The tool-call syntax the app parses, so a quoted call is never run.
-      .replaceAll('"tool"', '"tool​"')
-      .replaceAll('<tool_call', '<​tool_call')
-      .replaceAll('[TOOL_CALL]', '[TOOL​_CALL]');
-  // Zero-width and bidi control characters hide instructions from readers.
-  safe = safe.replaceAll(
-    RegExp(r'[​-‏‪-‮⁦-⁩﻿]'),
-    '',
-  );
-  // The tool marker was written with a zero-width space above on purpose; put
-  // it back after the strip so it stays neutralized.
-  return safe
-      .replaceAll('"tool"', '"tool​"')
-      .replaceAll('<tool_call', '<​tool_call');
+      .replaceAll('"tool"', '"tool$_zeroWidthSpace"')
+      .replaceAll('<tool_call', '<${_zeroWidthSpace}tool_call')
+      .replaceAll('[TOOL_CALL]', '[TOOL${_zeroWidthSpace}_CALL]');
+  return safe;
 }
 
 /// Wraps [content] in a fence with a plain statement that it is data.

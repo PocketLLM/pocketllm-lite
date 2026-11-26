@@ -1,7 +1,7 @@
+import '../../design_system/shapes/app_shape.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_motion.dart';
@@ -100,8 +100,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Logo wrapped in M3 expressive shape
-                M3Container(
-                  Shapes.c6_sided_cookie,
+                AppShapeContainer(
+                  AppShape.cookie,
                   width: 140,
                   height: 140,
                   color: theme.colorScheme.primaryContainer,

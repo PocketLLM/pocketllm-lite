@@ -27,6 +27,7 @@ export 'components/app_list_tile.dart';
 export 'components/app_overlays.dart';
 export 'components/app_page.dart';
 export 'components/app_states.dart';
+export 'shapes/app_shape.dart';
 export 'tokens/app_radii.dart';
 export 'tokens/app_sizes.dart';
 export 'tokens/app_spacing.dart';

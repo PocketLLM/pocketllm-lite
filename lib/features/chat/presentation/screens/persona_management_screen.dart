@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../../core/providers.dart';
 import '../../domain/models/chat_persona.dart';
 import '../providers/models_provider.dart';
@@ -100,8 +99,8 @@ class _PersonaManagementScreenState
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
                     children: [
-                      M3Container(
-                        Shapes.circle,
+                      AppShapeContainer(
+                        AppShape.circle,
                         width: 48,
                         height: 48,
                         color: colorScheme.primaryContainer.withValues(

@@ -2,7 +2,6 @@ import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../../core/providers.dart';
 import '../../../../services/storage_service.dart';
 import '../widgets/activity_chart.dart';
@@ -121,7 +120,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
               Icons.chat_bubble_outline_rounded,
               theme.colorScheme.primary,
               theme.colorScheme.primaryContainer,
-              Shapes.soft_burst,
+              AppShape.softBurst,
             ),
             _buildStatCard(
               context,
@@ -130,7 +129,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
               Icons.message_outlined,
               theme.colorScheme.secondary,
               theme.colorScheme.secondaryContainer,
-              Shapes.circle,
+              AppShape.circle,
             ),
             _buildStatCard(
               context,
@@ -139,7 +138,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
               Icons.calendar_today_rounded,
               theme.colorScheme.error,
               theme.colorScheme.errorContainer,
-              Shapes.flower,
+              AppShape.flower,
             ),
           ],
         );
@@ -158,7 +157,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
     IconData icon,
     Color contentColor,
     Color containerColor,
-    Shapes shape,
+    AppShape shape,
   ) {
     final theme = Theme.of(context);
     return Container(
@@ -175,7 +174,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          M3Container(
+          AppShapeContainer(
             shape,
             width: 40,
             height: 40,

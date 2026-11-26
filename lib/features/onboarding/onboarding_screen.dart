@@ -3,7 +3,6 @@ import 'widgets/first_model_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
 import 'widgets/offline_notification_popup.dart';
@@ -71,7 +70,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                             'A local-first assistant with clear network controls.\n\n'
                             'Run models on this phone, or connect an Ollama or OpenAI-compatible server you choose. Optional online features stay under your control.',
                         icon: Icons.security_outlined,
-                        shape: Shapes.gem,
+                        shape: AppShape.gem,
                         containerColor: theme.colorScheme.primaryContainer,
                         iconColor: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -82,7 +81,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                             'Customize your experience with different models, '
                             'system prompts, and themes.',
                         icon: Icons.chat_bubble_outline_rounded,
-                        shape: Shapes.flower,
+                        shape: AppShape.flower,
                         containerColor: theme.colorScheme.tertiaryContainer,
                         iconColor: theme.colorScheme.onTertiaryContainer,
                       ),
@@ -160,7 +159,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     required String title,
     required String description,
     required IconData icon,
-    required Shapes shape,
+    required AppShape shape,
     required Color containerColor,
     required Color iconColor,
   }) {
@@ -172,7 +171,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Expressive shape container for the icon
-          M3Container(
+          AppShapeContainer(
             shape,
             width: 140,
             height: 140,

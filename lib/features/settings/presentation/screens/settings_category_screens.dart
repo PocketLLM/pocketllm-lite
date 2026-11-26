@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import '../../../../core/build_config.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1070,20 +1071,21 @@ class _SystemToolsSettingsScreenState
             ),
           ),
           const Divider(height: 1),
-          ListTile(
-            title: const Text('Check for Updates Now'),
-            subtitle: const Text('Manually query latest GitHub releases'),
-            leading: _isCheckingForUpdates
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const AppIcon(AppIcons.refresh),
-            trailing: _isCheckingForUpdates
-                ? null
-                : const AppIcon(AppIcons.chevronRight),
-            onTap: _isCheckingForUpdates ? null : _checkForUpdatesManually,
-          ),
+          if (BuildConfig.updaterAvailable)
+            ListTile(
+              title: const Text('Check for Updates Now'),
+              subtitle: const Text('Manually query latest GitHub releases'),
+              leading: _isCheckingForUpdates
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const AppIcon(AppIcons.refresh),
+              trailing: _isCheckingForUpdates
+                  ? null
+                  : const AppIcon(AppIcons.chevronRight),
+              onTap: _isCheckingForUpdates ? null : _checkForUpdatesManually,
+            ),
           const Divider(height: 1),
           ListTile(
             title: const Text('View Releases on GitHub'),

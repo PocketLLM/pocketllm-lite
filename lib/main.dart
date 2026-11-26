@@ -1,3 +1,4 @@
+import 'core/build_config.dart';
 import 'features/model_browser/providers/download_resume_provider.dart';
 import 'core/localization/app_locale.dart';
 import 'l10n/app_localizations.dart';
@@ -86,7 +87,8 @@ void main() async {
   );
 
   // Check for updates only if auto-update is explicitly opted into by user
-  if (NetworkPolicyService().isAutoUpdateCheckEnabled) {
+  if (BuildConfig.updaterAvailable &&
+      NetworkPolicyService().isAutoUpdateCheckEnabled) {
     Future.delayed(const Duration(seconds: 3), () {
       _checkForUpdates();
     });
