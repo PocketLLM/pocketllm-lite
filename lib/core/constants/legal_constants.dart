@@ -53,7 +53,7 @@ While a model downloads or a long reply is generated, Android shows a notificati
   static const String aboutApp = '''
 ### About Pocket LLM Lite
 
-**App Version: 1.0.41**
+**App Version: 1.0.42**
 **Developed By: Prashant Choudhary (Mr-Dark-debug on GitHub)**  
 **Developer Profile: https://github.com/Mr-Dark-debug**  
 
