@@ -69,7 +69,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         title: 'Welcome to PocketLLM',
                         description:
                             'A local-first assistant with clear network controls.\n\n'
-                            'Use supported on-device Cactus models or an Ollama endpoint you choose. Optional online features stay under your control.',
+                            'Run models on this phone, or connect an Ollama or OpenAI-compatible server you choose. Optional online features stay under your control.',
                         icon: Icons.security_outlined,
                         shape: Shapes.gem,
                         containerColor: theme.colorScheme.primaryContainer,

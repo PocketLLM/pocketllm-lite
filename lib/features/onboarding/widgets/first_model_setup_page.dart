@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../services/gguf_starter_catalog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers.dart';
 import '../../../providers/model_manager_provider.dart';
@@ -36,6 +38,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   String? _taskId;
   String? _message;
   String? _installedName;
+  CancelToken? _cancelToken;
 
   bool get _discoveryBlocked {
     final policy = NetworkPolicyService();
@@ -49,7 +52,10 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
     });
     try {
       final profile = await ref.read(deviceHardwareProfileProvider.future);
-      final catalog = await ref.read(modelStoreServiceProvider).fetchCatalog();
+      // The curated list is built into the app, so listing it needs no
+      // network and no catalog server. Only the download itself goes online.
+      final catalog =
+          ggufStarterStoreModels().where((m) => m.featured).toList();
       final options = rankFirstModels(catalog: catalog, profile: profile);
       if (!mounted) return;
       setState(() {
@@ -78,8 +84,9 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
       builder: (dialogContext) => AlertDialog(
         title: Text('Download ${model.name}?'),
         content: Text(
-          '${model.sizeMb} MB from the Cactus catalog, extracted into private '
-          'app storage. Use Wi-Fi if you are on a metered connection.\n\n'
+          '${model.sizeMb} MB from Hugging Face, checked against its published '
+          'size and SHA-256, then stored privately on this phone. Use Wi-Fi if '
+          'you are on a metered connection.\n\n'
           'License: ${model.license ?? 'not supplied by catalog metadata'}.',
         ),
         actions: [
@@ -102,25 +109,50 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
       _message = null;
     });
     try {
-      await ref.read(modelDownloadServiceProvider).downloadManagedBundle(
-            modelId: model.id,
-            modelName: model.name,
-            url: model.downloadUrl,
-            archiveFilename: model.archiveFilename,
-            catalogSizeMb: model.sizeMb,
-            onTaskCreated: (id) => _taskId = id,
-            onProgress: (progress, phase) {
-              if (!mounted) return;
-              setState(() {
-                _progress = ModelDownloadProgressView(
-                  fraction: progress.progress,
-                  downloadedMb: progress.downloadedBytes / (1024 * 1024),
-                  totalMb: progress.totalBytes / (1024 * 1024),
-                  phase: phase,
-                );
-              });
-            },
-          );
+      final downloads = ref.read(modelDownloadServiceProvider);
+      if (model.isGguf) {
+        _cancelToken = CancelToken();
+        await downloads.downloadGguf(
+          modelName: model.name,
+          url: model.downloadUrl,
+          expectedFilename: model.archiveFilename,
+          expectedSizeBytes: model.sizeBytes ?? model.sizeMb * 1024 * 1024,
+          expectedSha256: model.sha256,
+          cancelToken: _cancelToken,
+          trigger: 'onboarding_first_model',
+          onProgress: (progress) {
+            if (!mounted) return;
+            setState(() {
+              _progress = ModelDownloadProgressView(
+                fraction: progress.progress,
+                downloadedMb: progress.downloadedBytes / (1024 * 1024),
+                totalMb: progress.totalBytes / (1024 * 1024),
+                phase: 'Downloading',
+              );
+            });
+          },
+        );
+      } else {
+        await downloads.downloadManagedBundle(
+          modelId: model.id,
+          modelName: model.name,
+          url: model.downloadUrl,
+          archiveFilename: model.archiveFilename,
+          catalogSizeMb: model.sizeMb,
+          onTaskCreated: (id) => _taskId = id,
+          onProgress: (progress, phase) {
+            if (!mounted) return;
+            setState(() {
+              _progress = ModelDownloadProgressView(
+                fraction: progress.progress,
+                downloadedMb: progress.downloadedBytes / (1024 * 1024),
+                totalMb: progress.totalBytes / (1024 * 1024),
+                phase: phase,
+              );
+            });
+          },
+        );
+      }
       ref.invalidate(installedStoreModelIdsProvider);
       await ref.read(modelManagerProvider.notifier).scanLocalModels();
       await ref
@@ -142,6 +174,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   }
 
   Future<void> _cancel() async {
+    _cancelToken?.cancel('User cancelled model download');
     final id = _taskId;
     if (id != null) {
       await ref.read(modelDownloadServiceProvider).cancelManagedDownload(id);
@@ -203,8 +236,8 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
               icon: Icons.memory_rounded,
               title: 'Find a model for this phone',
               body: 'PocketLLM checks your free memory and storage, then '
-                  'lists catalog models that should fit. This contacts the '
-                  'Cactus model catalog (no personal data is sent).',
+                  'lists models that should fit. Choosing one downloads it '
+                  'from Hugging Face; no personal data is sent.',
             ),
             const SizedBox(height: 12),
             FilledButton.icon(

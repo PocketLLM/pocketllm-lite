@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,48 +14,42 @@ import 'package:pocketllm_lite/services/model_download_service.dart';
 import 'package:pocketllm_lite/services/model_store_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 
-ModelStoreModel _model(String id, int sizeMb) => ModelStoreModel(
-      id: id,
-      name: 'Model $id',
-      runtime: ModelStoreRuntime.onDevice,
-      sizeMb: sizeMb,
-      downloadUrl: 'https://example.test/$id.zip',
-      archiveFilename: '$id.zip',
-      quantizationBits: 4,
-      capabilities: const {'Text'},
-      source: 'test',
-      license: 'Apache-2.0',
-    );
-
-class _FakeStore extends ModelStoreService {
-  final List<ModelStoreModel>? catalog;
+/// The page lists a catalog that ships inside the app, so it must never need
+/// the remote Cactus catalog. This store fails the test if it is contacted.
+class _ForbiddenStore extends ModelStoreService {
   int calls = 0;
-  _FakeStore(this.catalog);
 
   @override
   Future<List<ModelStoreModel>> fetchCatalog() async {
     calls++;
-    if (catalog == null) throw StateError('catalog offline');
-    return catalog!;
+    throw StateError('catalog offline');
   }
 }
 
 class _FakeDownloads extends ModelDownloadService {
   final Completer<void> release = Completer<void>();
-  String? downloaded;
+  String? downloadedFile;
+  String? downloadedSha256;
   bool cancelled = false;
 
   @override
-  Future<String> downloadManagedBundle({
-    required String modelId,
+  Future<String> downloadGguf({
     required String modelName,
     required String url,
-    required String archiveFilename,
-    required int catalogSizeMb,
-    void Function(ModelDownloadProgress progress, String phase)? onProgress,
-    void Function(String taskId)? onTaskCreated,
+    required String expectedFilename,
+    required int expectedSizeBytes,
+    String? expectedSha256,
+    Map<String, String>? headers,
+    CancelToken? cancelToken,
+    void Function(ModelDownloadProgress progress)? onProgress,
+    String trigger = 'model_download',
   }) async {
-    onTaskCreated?.call('task-1');
+    unawaited(
+      cancelToken?.whenCancel.then((_) {
+        cancelled = true;
+        if (!release.isCompleted) release.complete();
+      }),
+    );
     onProgress?.call(
       const ModelDownloadProgress(
         progress: 0.5,
@@ -63,18 +58,12 @@ class _FakeDownloads extends ModelDownloadService {
         totalBytes: 600 * 1024 * 1024,
         downloadedBytes: 300 * 1024 * 1024,
       ),
-      'Downloading bundle',
     );
     await release.future;
     if (cancelled) throw StateError('cancelled');
-    downloaded = modelId;
-    return '/models/$modelId';
-  }
-
-  @override
-  Future<void> cancelManagedDownload(String taskId) async {
-    cancelled = true;
-    if (!release.isCompleted) release.complete();
+    downloadedFile = expectedFilename;
+    downloadedSha256 = expectedSha256;
+    return '/models/$expectedFilename';
   }
 }
 
@@ -147,11 +136,7 @@ Future<void> _pump(
 void main() {
   testWidgets('lists device-aware options only after the user asks',
       (tester) async {
-    final store = _FakeStore([
-      _model('tiny', 300),
-      _model('mid', 1200),
-      _model('huge', 9000),
-    ]);
+    final store = _ForbiddenStore();
     await _pump(
       tester,
       store: store,
@@ -160,27 +145,25 @@ void main() {
       onFinishTo: (_) {},
     );
 
-    // No catalog request before the explicit action.
-    expect(store.calls, 0);
     expect(find.text('Find models'), findsOneWidget);
+    expect(find.text('Qwen3 0.6B'), findsNothing,
+        reason: 'nothing is listed before the explicit action');
 
     await tester.tap(find.text('Find models'));
     await tester.pumpAndSettle();
 
-    expect(store.calls, 1);
-    expect(find.text('Model tiny'), findsOneWidget);
-    expect(find.text('Model mid'), findsOneWidget);
-    expect(find.text('Model huge'), findsNothing,
-        reason: 'a model larger than available RAM must not be offered');
+    expect(find.text('Qwen3 0.6B'), findsOneWidget);
     expect(find.textContaining('This device: 8.0 GB RAM'), findsOneWidget);
     expect(find.textContaining('not yet load-tested'), findsWidgets);
+    expect(store.calls, 0,
+        reason: 'the built-in list must not depend on the remote catalog');
   });
 
-  testWidgets('a catalog failure is shown honestly and can be retried',
-      (tester) async {
+  testWidgets('works while the remote catalog is down', (tester) async {
+    final store = _ForbiddenStore();
     await _pump(
       tester,
-      store: _FakeStore(null),
+      store: store,
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: (_) {},
@@ -188,10 +171,8 @@ void main() {
     await tester.tap(find.text('Find models'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not load models'), findsOneWidget);
-    expect(find.textContaining('catalog offline'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
-    // Alternatives stay available while the catalog is down.
+    expect(find.text('Could not load models'), findsNothing);
+    expect(find.byTooltip('Download Qwen3 0.6B'), findsOneWidget);
     expect(find.text('Decide later'), findsOneWidget);
   });
 
@@ -202,7 +183,7 @@ void main() {
     final manager = _NoopModelManager();
     await _pump(
       tester,
-      store: _FakeStore([_model('tiny', 600)]),
+      store: _ForbiddenStore(),
       downloads: downloads,
       storage: storage,
       onFinishTo: (_) {},
@@ -211,23 +192,26 @@ void main() {
     final scansBefore = manager.scans;
     await tester.tap(find.text('Find models'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Download Model tiny'));
+    await tester.tap(find.byTooltip('Download Qwen3 0.6B'));
     await tester.pumpAndSettle();
-    expect(find.text('Download Model tiny?'), findsOneWidget);
+    expect(find.text('Download Qwen3 0.6B?'), findsOneWidget);
+    expect(find.textContaining('Apache-2.0'), findsOneWidget);
     await tester.tap(find.text('Download'));
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Downloading Model tiny'), findsOneWidget);
+    expect(find.text('Downloading Qwen3 0.6B'), findsOneWidget);
     expect(find.textContaining('300 of 600 MB'), findsOneWidget);
     expect(find.text('Cancel download'), findsOneWidget);
 
     downloads.release.complete();
     await tester.pumpAndSettle();
 
-    expect(find.text('Model tiny is ready'), findsOneWidget);
-    expect(downloads.downloaded, 'tiny');
-    expect(storage.values[AppConstants.defaultModelKey], 'tiny');
+    expect(find.text('Qwen3 0.6B is ready'), findsOneWidget);
+    expect(downloads.downloadedFile, 'Qwen3-0.6B-Q4_K_M.gguf');
+    expect(downloads.downloadedSha256, hasLength(64),
+        reason: 'the download must be verified against a pinned SHA-256');
+    expect(storage.values[AppConstants.defaultModelKey], 'qwen3-0.6b-q4_k_m');
     expect(manager.scans - scansBefore, greaterThanOrEqualTo(1),
         reason: 'installed models must be rescanned after the install');
   });
@@ -238,14 +222,14 @@ void main() {
     final storage = _MemoryStorage();
     await _pump(
       tester,
-      store: _FakeStore([_model('tiny', 600)]),
+      store: _ForbiddenStore(),
       downloads: downloads,
       storage: storage,
       onFinishTo: (_) {},
     );
     await tester.tap(find.text('Find models'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Download Model tiny'));
+    await tester.tap(find.byTooltip('Download Qwen3 0.6B'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Download'));
     await tester.pump();
@@ -253,7 +237,7 @@ void main() {
     await tester.tap(find.text('Cancel download'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Model tiny is ready'), findsNothing);
+    expect(find.text('Qwen3 0.6B is ready'), findsNothing);
     expect(find.textContaining('did not finish'), findsOneWidget);
     expect(storage.values.containsKey(AppConstants.defaultModelKey), isFalse);
     expect(downloads.cancelled, isTrue);
@@ -263,7 +247,7 @@ void main() {
     final routes = <String>[];
     await _pump(
       tester,
-      store: _FakeStore(const []),
+      store: _ForbiddenStore(),
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: routes.add,
@@ -282,7 +266,7 @@ void main() {
       (tester) async {
     await _pump(
       tester,
-      store: _FakeStore([_model('tiny', 300), _model('mid', 1200)]),
+      store: _ForbiddenStore(),
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: (_) {},
@@ -291,6 +275,6 @@ void main() {
     await tester.tap(find.text('Find models'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Model tiny'), findsOneWidget);
+    expect(find.text('Qwen3 0.6B'), findsOneWidget);
   });
 }

@@ -311,10 +311,18 @@ class _ModelCard extends ConsumerWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text('Download ${model.name}?'),
         content: Text(
-          '${model.sizeMb} MB catalog size. The bundle downloads from the '
-          'Cactus catalog and is extracted into private app storage.\n\n'
-          'License: ${model.license ?? 'not supplied by catalog metadata'}. '
-          'Review the linked upstream terms before redistribution.',
+          model.isGguf
+              ? '${model.sizeMb} MB from Hugging Face. The file is checked '
+                  'against its published size and SHA-256 before it is '
+                  'installed, then runs on this phone with llama.cpp. Use '
+                  'Wi-Fi if you are on a metered connection.\n\n'
+                  'License: ${model.license}. Review the linked terms before '
+                  'redistribution.'
+              : '${model.sizeMb} MB catalog size. The bundle downloads from '
+                  'the Cactus catalog and is extracted into private app '
+                  'storage.\n\n'
+                  'License: ${model.license ?? 'not supplied by catalog metadata'}. '
+                  'Review the linked upstream terms before redistribution.',
         ),
         actions: [
           TextButton(
@@ -330,13 +338,25 @@ class _ModelCard extends ConsumerWidget {
     );
     if (confirmed != true) return;
     try {
-      await ref.read(modelDownloadServiceProvider).downloadManagedBundle(
-            modelId: model.id,
-            modelName: model.name,
-            url: model.downloadUrl,
-            archiveFilename: model.archiveFilename,
-            catalogSizeMb: model.sizeMb,
-          );
+      final downloads = ref.read(modelDownloadServiceProvider);
+      if (model.isGguf) {
+        await downloads.downloadGguf(
+          modelName: model.name,
+          url: model.downloadUrl,
+          expectedFilename: model.archiveFilename,
+          expectedSizeBytes: model.sizeBytes ?? model.sizeMb * 1024 * 1024,
+          expectedSha256: model.sha256,
+          trigger: 'model_store_gguf',
+        );
+      } else {
+        await downloads.downloadManagedBundle(
+          modelId: model.id,
+          modelName: model.name,
+          url: model.downloadUrl,
+          archiveFilename: model.archiveFilename,
+          catalogSizeMb: model.sizeMb,
+        );
+      }
       onInstalled();
     } catch (error) {
       if (!context.mounted) return;
