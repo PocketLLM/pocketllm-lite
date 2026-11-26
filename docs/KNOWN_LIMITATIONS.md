@@ -1,8 +1,11 @@
 # Known Limitations
 
-Applies to PocketLLM Lite v1.0.38.
+Applies to PocketLLM Lite v1.0.41.
 
-- Local model compatibility, quality, speed, and memory use depend on the exact file, quantization, context, backend, device, and thermal state. On-device inference loads only Cactus-format bundles (`config.txt` plus `.weights`). GGUF files are recognised and explained but cannot be loaded; use Ollama or another OpenAI-compatible server for them.
+- Local model compatibility, quality, speed, and memory use depend on the exact file, quantization, context, backend, device, and thermal state. On-device inference runs GGUF models through llama.cpp (the `llamadart` package) and older Cactus-format bundles (`config.txt` plus `.weights`) through the Cactus runtime. **Token generation has been verified on an x86_64 Android 14 emulator only** (Qwen3 0.6B Q4_K_M, about 12 tokens/s there). It has not been verified on a physical phone, so speed, heat and battery on real hardware are unmeasured. Only Qwen3 0.6B has been run; the other starter models use the same runtime and quantization but are labelled "not yet run on a test device".
+- GPU acceleration is off by default. llamadart's Android Vulkan backend is experimental, and the app uses the CPU, which is also the thermally safer choice.
+- Model downloads need a connection to huggingface.co (or the Cactus catalog for Cactus bundles). Downloads are verified against a pinned size and SHA-256 for the starter models, but they still stop when the app process is killed; they resume when you retry.
+- The build downloads llama.cpp native archives from the llamadart release assets, so builds need network access and are not yet reproducible. This blocks F-Droid until the runtime is vendored or built from source.
 - Automatic task-based model routing and hardcoded model-family profiles were removed. Model switching is manual until verified manifests and measured load results can support reliable routing.
 - Image attachment is available only when the selected local manifest or configured remote provider explicitly confirms vision input. Ollama's tags response does not establish this capability, so PocketLLM fails closed there.
 - Android device telemetry measures RAM, storage, ABI, CPU cores, battery, and thermal status where APIs expose them. Cross-vendor GPU/NPU evidence and several iOS measurements remain unavailable and display as unknown.

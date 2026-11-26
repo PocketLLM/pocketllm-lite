@@ -166,4 +166,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(pressed, 1);
   });
+
+  testWidgets('a looping icon keeps animating and disposes cleanly',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: PulsoIcon(PulsoIcons.download, loop: true),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.binding.transientCallbackCount, greaterThan(0),
+        reason: 'the loop should keep a ticker running');
+    // Removing the widget must stop the ticker without errors.
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
 }

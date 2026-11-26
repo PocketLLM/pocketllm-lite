@@ -12,6 +12,33 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.41]
+
+llama.cpp on-device engine, verified model library, animated icons.
+
+### Added
+
+- On-device GGUF inference through llama.cpp (`llamadart`). GGUF models, including files you import, now load and chat on the phone. Cactus bundles keep working through a runtime router that keeps only one model in memory at a time.
+- Built-in starter model library (9 models, Qwen3, Gemma 3, Llama 3.2, Phi-4 mini, SmolLM2) with the size, SHA-256 and license pinned from the Hugging Face Hub API. Onboarding and Model Store use it, so they work without the Cactus catalog server.
+- Headless verified GGUF downloader (`downloadGguf`): free-space check, network policy on every hop, exact size, SHA-256, GGUF header, resume only when the server proves range support, cancel by task ID.
+- Animated icon engine ported from the open PulsoIcon data (81 icons, 35 motion recipes, reduced-motion aware, ISC license in `third_party/pulsoicon/LICENSE`). Chat composer buttons use it.
+- "Report response" on assistant messages (Google Play AI-content policy). Nothing is sent automatically; the user reviews the text and chooses to share or keep it on the device.
+- "Open-source licenses" page in Settings, including PulsoIcon's license.
+- Reasoning ("thinking") output from llama.cpp is wrapped in think tags so it is shown as reasoning, not as part of the answer.
+- Plain-language error messages for out-of-memory, damaged model, missing model and network failures.
+- Integration tests: `llama_smoke_test.dart` (real GGUF on a device) and `first_reply_flow_test.dart` (fresh install to an on-device answer).
+
+### Changed
+
+- Setup popup after onboarding is skipped when a model was just installed; its text no longer mentions Cactus or tells people to install Ollama first.
+- `archive` is overridden to 4.7.x (needed by llamadart). It validates declared ZIP sizes, so a test fixture with a wrong declared size was corrected, and extraction now closes archive handles.
+- Documentation updated: README, Known Limitations, `docs/V1_1_PLAN.md`.
+
+### Verified, and not
+
+- Verified on an Android 14 x86_64 emulator: Qwen3 0.6B Q4_K_M loads in about 5 s and generates at about 12 tokens/s; the starter download is checksum-verified through the real UI.
+- **Not verified on a physical phone.** Speed, heat and battery there are unknown.
+
 ## [1.0.40]
 
 Quality, security and growth passes 2 and 3.

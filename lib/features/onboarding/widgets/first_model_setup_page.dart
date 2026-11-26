@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/pulso/pulso_icon.dart';
+import '../../../core/widgets/pulso/pulso_icon_data.g.dart';
 import '../../../services/gguf_starter_catalog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers.dart';
@@ -296,8 +298,22 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Downloading ${_active?.model.name ?? 'model'}',
-                    style: theme.textTheme.titleMedium),
+                Row(
+                  children: [
+                    PulsoIcon(
+                      PulsoIcons.download,
+                      size: 24,
+                      color: colors.primary,
+                      loop: true,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                          'Downloading ${_active?.model.name ?? 'model'}',
+                          style: theme.textTheme.titleMedium),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 LinearProgressIndicator(value: fraction),
                 const SizedBox(height: 8),

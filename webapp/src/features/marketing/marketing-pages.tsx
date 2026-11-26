@@ -393,12 +393,27 @@ export function DocsPage() {
             <section id="models">
               <p className="script-kicker blue">02</p>
               <h2>Choose how the model runs.</h2>
-              <h3>Local GGUF / managed models</h3>
+              <h3>On-device GGUF models (llama.cpp)</h3>
               <p>
-                Use the Model Store or import a GGUF file. PocketLLM validates
-                the file header and source evidence it has, but a valid GGUF
-                header does not guarantee that every architecture will load on
-                every device.
+                GGUF models run on the phone through llama.cpp. The first-run
+                setup and the Model Store offer a short, hand-checked starter
+                list (Qwen3, Gemma 3, Llama 3.2, Phi-4 mini and SmolLM2). Each
+                entry has its size, SHA-256 and license pinned from the Hugging
+                Face Hub, and the download is rejected if any of them differ.
+                You can also import any GGUF file you already have. A valid
+                GGUF header does not guarantee that every architecture will
+                load on every device, so start with a small model.
+              </p>
+              <p>
+                Token generation has been verified on an Android emulator with
+                Qwen3 0.6B. It has not been measured on a physical phone yet, so
+                speed, heat and battery on real hardware are unknown.
+              </p>
+              <h3>Older Cactus bundles</h3>
+              <p>
+                Cactus-format bundles from earlier versions still load through
+                the Cactus runtime, which is archived upstream and is being
+                phased out in favor of llama.cpp.
               </p>
               <h3>Capabilities</h3>
               <p>

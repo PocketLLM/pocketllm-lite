@@ -498,8 +498,8 @@ function HomePage({
             <button className="chip" type="button" onClick={() => setCommandText('Explain quantum entanglement')}>
               ✦ Explain quantum physics
             </button>
-            <button className="chip" type="button" onClick={() => setCommandText('Run Phi-3 Mini GGUF on-device')}>
-              ✦ Run Phi-3 GGUF
+            <button className="chip" type="button" onClick={() => setCommandText('Run Qwen3 0.6B on-device')}>
+              ✦ Run Qwen3 0.6B
             </button>
             <button className="chip" type="button" onClick={() => setCommandText('Audit network traffic and permissions')}>
               ✦ Audit network log
@@ -670,7 +670,7 @@ function HomePage({
               <div>
                 <span>01</span>
                 <strong>On-device GGUF</strong>
-                <small>Compatible local models through the supported mobile runtime.</small>
+                <small>GGUF models run on the phone through llama.cpp, with checksum-verified downloads.</small>
               </div>
               <div>
                 <span>02</span>

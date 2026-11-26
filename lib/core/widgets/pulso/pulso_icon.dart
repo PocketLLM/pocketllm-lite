@@ -35,6 +35,7 @@ class PulsoIcon extends StatefulWidget {
     this.semanticLabel,
     this.playOnHover = true,
     this.playOnAppear = false,
+    this.loop = false,
     this.controller,
   });
 
@@ -48,6 +49,10 @@ class PulsoIcon extends StatefulWidget {
   final String? semanticLabel;
   final bool playOnHover;
   final bool playOnAppear;
+
+  /// Keeps replaying the motion (for progress indicators). Stops under
+  /// reduced motion.
+  final bool loop;
   final PulsoIconController? controller;
 
   /// Whether [name] is part of the bundled set.
@@ -67,7 +72,7 @@ class _PulsoIconState extends State<PulsoIcon>
     super.initState();
     _prepare();
     widget.controller?._state = this;
-    if (widget.playOnAppear) {
+    if (widget.playOnAppear || widget.loop) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _play());
     }
   }
@@ -106,7 +111,11 @@ class _PulsoIconState extends State<PulsoIcon>
 
   void _play() {
     if (!mounted || _icon == null || _reduceMotion) return;
-    _controller.forward(from: 0);
+    if (widget.loop) {
+      _controller.repeat();
+    } else {
+      _controller.forward(from: 0);
+    }
   }
 
   void _reset() {

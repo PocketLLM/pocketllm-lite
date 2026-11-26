@@ -1,3 +1,27 @@
+# PocketLLM Lite v1.0.41 — llama.cpp On-Device Engine, Verified Model Library
+
+## Highlights
+
+- **GGUF models now run on your phone.** PocketLLM Lite uses llama.cpp (through the `llamadart` package) for on-device inference, replacing the archived Cactus runtime as the main engine. Import any GGUF file or pick from the built-in list. Older Cactus bundles keep working.
+- **A model library that does not need a server.** Nine hand-checked starter models (Qwen3 0.6B / 1.7B / 4B, Gemma 3 1B / 4B, Llama 3.2 1B / 3B, Phi-4 mini, SmolLM2 360M) with the size, SHA-256 and license pinned from the Hugging Face Hub. Downloads are rejected if any of them differ.
+- **First reply flow.** Fresh install, pick a model, download, chat. The setup popup is skipped once a model is installed.
+- **Animated icons.** The chat composer uses the open PulsoIcon set (ISC license) with motion that respects the system reduced-motion setting.
+- **Report a response.** Long-press an assistant message and choose Report. Nothing is sent automatically.
+- **Clearer errors.** Out of memory, damaged model, missing model and network problems now say what happened and what to try.
+
+## Please read
+
+- On-device generation was verified on an Android 14 **emulator** (Qwen3 0.6B Q4_K_M, about 12 tokens/s there). It has **not** been measured on a physical phone. Speed, heat and battery on real hardware are unknown, and only Qwen3 0.6B has been run.
+- GPU acceleration is off by default (llama.cpp on Android Vulkan is experimental). The app uses the CPU.
+- This APK is debug-signed like v1.0.13 to v1.0.40, so it installs over them. See `docs/SIGNING_INCIDENT.md`.
+- The build downloads llama.cpp native libraries at build time, so it is not yet reproducible for F-Droid.
+
+## What the app can do
+
+Chat with streaming, history, branches, tags, personas, prompts and skills. Run GGUF models on-device (llama.cpp) or Cactus bundles, or connect Ollama or any OpenAI-compatible server. Chat with PDF, TXT, Markdown and CSV documents using keyword, semantic or hybrid retrieval. On-device Whisper transcription and text-to-speech. Android OCR (ML Kit Latin). Validated tool calls. Share to PocketLLM. Strict Offline Mode with a visible network audit log. Export chats to PDF, Markdown and CSV. No ads, no analytics, no tracking.
+
+---
+
 # PocketLLM Lite v1.0.40 — Model Loading Fixed, Share to PocketLLM
 
 ## Highlights
