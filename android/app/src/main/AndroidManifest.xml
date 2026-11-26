@@ -52,6 +52,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="com.pocketllm.pocketllm_lite.NEW_CHAT" />
+                <action android:name="com.pocketllm.pocketllm_lite.MODEL_STORE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- Share to PocketLLM: text, links and a few document types. Only
                  content:// streams are read (see ShareIntentHandler). -->
             <intent-filter>
@@ -77,6 +85,16 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <service
+            android:name=".NewChatTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_chat"
+            android:label="@string/tile_new_chat"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <service
             android:name=".KeepAliveService"
             android:exported="false"

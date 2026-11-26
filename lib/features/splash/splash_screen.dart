@@ -6,6 +6,8 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_motion.dart';
 import '../sharing/providers/share_provider.dart';
+import '../launcher/launcher_provider.dart';
+import '../chat/presentation/providers/chat_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -63,6 +65,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       AppConstants.isFirstLaunchKey,
       defaultValue: true,
     );
+    // A launcher shortcut or Quick Settings tile that started the app.
+    final launchAction =
+        await ref.read(launcherActionServiceProvider).takeInitialAction();
+    if (launchAction != null && isFirstLaunch != true && mounted) {
+      applyLauncherAction(
+        launchAction,
+        router: GoRouter.of(context),
+        newChat: ref.read(chatProvider.notifier).newChat,
+      );
+      return;
+    }
 
     if (mounted) {
       if (isFirstLaunch) {

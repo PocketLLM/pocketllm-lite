@@ -1,3 +1,5 @@
+import 'local_ocr_service.dart';
+import 'scanned_pdf_reader.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -64,14 +66,17 @@ class DocumentIngestionService {
   final Uuid _uuid;
   final ContextBudgetManager _tokenizer;
   final PdfTextBackend _pdf;
+  final ScannedPdfReader? _scannedReader;
 
   DocumentIngestionService({
     Uuid uuid = const Uuid(),
     ContextBudgetManager? tokenizer,
     PdfTextBackend pdfBackend = const SyncfusionPdfTextBackend(),
+    ScannedPdfReader? scannedPdfReader,
   })  : _uuid = uuid,
         _tokenizer = tokenizer ?? ContextBudgetManager(),
-        _pdf = pdfBackend;
+        _pdf = pdfBackend,
+        _scannedReader = scannedPdfReader ?? ScannedPdfReader();
 
   Future<List<_ExtractedPage>> _extractPages(
     File file,
@@ -187,17 +192,53 @@ class DocumentIngestionService {
     return chunks;
   }
 
-  Future<Map<String, dynamic>> ingestFile(File file) async {
+  /// [onOcrProgress] reports (pagesDone, pagesTotal) when a scanned PDF has to
+  /// be read with OCR, which is much slower than reading selectable text.
+  Future<Map<String, dynamic>> ingestFile(
+    File file, {
+    void Function(int done, int total)? onOcrProgress,
+  }) async {
     if (!await file.exists()) {
       throw const DocumentParseError('The selected document no longer exists.');
     }
     final extension = p.extension(file.path).toLowerCase();
     final filename = p.basename(file.path);
-    final pages = await _extractPages(file, extension);
+    var pages = await _extractPages(file, extension);
+    var usedOcr = false;
     if (pages.every((page) => page.text.trim().isEmpty)) {
-      throw const DocumentParseError(
-        'No selectable text was found. Scanned PDFs require OCR before indexing.',
-      );
+      final reader = _scannedReader;
+      if (extension != '.pdf' || reader == null || !reader.isSupported) {
+        throw DocumentParseError(
+          extension == '.pdf'
+              ? 'No selectable text was found. Reading scanned PDFs with OCR '
+                  'is available on Android only.'
+              : 'No selectable text was found in this document.',
+        );
+      }
+      // A scanned PDF has no text layer, so each page is read as an image.
+      try {
+        final texts = await reader.readPages(
+          file.path,
+          onProgress: onOcrProgress,
+        );
+        pages = [
+          for (var index = 0; index < texts.length; index++)
+            _ExtractedPage(index + 1, texts[index]),
+        ];
+        usedOcr = true;
+      } on OcrError catch (error) {
+        throw DocumentParseError(
+          'This looks like a scanned PDF and reading it failed: '
+          '${error.message}',
+          error,
+        );
+      }
+      if (pages.every((page) => page.text.trim().isEmpty)) {
+        throw const DocumentParseError(
+          'No text could be read from this scanned PDF, even with OCR. '
+          'The scan may be too faint or in an unsupported script.',
+        );
+      }
     }
 
     final documentId = _uuid.v4();
@@ -212,6 +253,7 @@ class DocumentIngestionService {
       metadata: {
         'format': extension.replaceFirst('.', ''),
         'pageCount': pages.length,
+        if (usedOcr) 'ocr': true,
         'schemaVersion': 2,
       },
     );

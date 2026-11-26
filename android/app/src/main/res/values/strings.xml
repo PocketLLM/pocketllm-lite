@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_new_chat">New chat</string>
+    <string name="shortcut_new_chat_long">Start a new chat</string>
+    <string name="shortcut_model_store">Models</string>
+    <string name="shortcut_model_store_long">Open the Model Store</string>
+    <string name="tile_new_chat">New chat</string>
+</resources>

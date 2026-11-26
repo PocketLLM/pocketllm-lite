@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router.dart';
+import 'features/launcher/launcher_provider.dart';
 import 'features/sharing/providers/share_provider.dart';
 import 'core/providers.dart';
 import 'core/theme/theme_provider.dart';
@@ -120,6 +121,7 @@ class PocketLLMApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     ref.watch(shareCoordinatorProvider);
+    ref.watch(launcherCoordinatorProvider);
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(appLocaleProvider);
 

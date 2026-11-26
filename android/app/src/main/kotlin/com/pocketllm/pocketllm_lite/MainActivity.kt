@@ -20,6 +20,10 @@ class MainActivity : FlutterActivity() {
     private val ocrChannel = "pocketllm_lite/ocr"
     private val shareChannel = "pocketllm_lite/share"
     private val keepAliveChannel = "pocketllm_lite/keepalive"
+    private val launcherChannel = "pocketllm_lite/launcher"
+    private val pdfChannel = "pocketllm_lite/pdf"
+    private var launcherMethodChannel: MethodChannel? = null
+    private var pendingAction: String? = null
     private var shareMethodChannel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private val shareHandler by lazy { ShareIntentHandler(this) }
@@ -30,7 +34,20 @@ class MainActivity : FlutterActivity() {
         // A share that launched the app is parsed once and handed to Dart on
         // request, so URI read permission is used while it is still valid.
         pendingShare = shareHandler.parse(intent)
+        pendingAction = launcherActionFrom(intent)
         setIntent(Intent())
+        launcherMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, launcherChannel).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "takeAction" -> {
+                        val action = pendingAction
+                        pendingAction = null
+                        result.success(action)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         shareMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shareChannel).also { channel ->
             channel.setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -129,6 +146,34 @@ class MainActivity : FlutterActivity() {
                 result.error("DEVICE_PROFILE_ERROR", e.localizedMessage, null)
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, pdfChannel).setMethodCallHandler { call, result ->
+            val path = call.argument<String>("path")
+            if (path.isNullOrBlank()) {
+                result.error("PDF_INPUT_ERROR", "A PDF path is required", null)
+                return@setMethodCallHandler
+            }
+            // Rendering a page is slow, so it runs off the main thread.
+            Thread {
+                try {
+                    val renderer = PdfPageRenderer(cacheDir)
+                    val value: Any = when (call.method) {
+                        "pageCount" -> renderer.pageCount(path)
+                        "renderPage" -> renderer.renderPage(
+                            path,
+                            call.argument<Int>("page") ?: 0,
+                            call.argument<Int>("width") ?: 1600,
+                        )
+                        else -> {
+                            runOnUiThread { result.notImplemented() }
+                            return@Thread
+                        }
+                    }
+                    runOnUiThread { result.success(value) }
+                } catch (e: Exception) {
+                    runOnUiThread { result.error("PDF_RENDER_ERROR", e.localizedMessage, null) }
+                }
+            }.start()
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ocrChannel).setMethodCallHandler { call, result ->
             if (call.method != "recognizeText") {
                 result.notImplemented()
@@ -157,8 +202,21 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** Maps a launcher shortcut or Quick Settings intent to an action name. */
+    private fun launcherActionFrom(intent: Intent?): String? = when (intent?.action) {
+        ACTION_NEW_CHAT -> "new_chat"
+        ACTION_MODEL_STORE -> "model_store"
+        else -> null
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        launcherActionFrom(intent)?.let { action ->
+            val channel = launcherMethodChannel
+            if (channel != null) channel.invokeMethod("onAction", action) else pendingAction = action
+            setIntent(Intent())
+            return
+        }
         val share = shareHandler.parse(intent) ?: return
         setIntent(Intent())
         val channel = shareMethodChannel
@@ -167,5 +225,10 @@ class MainActivity : FlutterActivity() {
         } else {
             pendingShare = share
         }
+    }
+
+    companion object {
+        const val ACTION_NEW_CHAT = "com.pocketllm.pocketllm_lite.NEW_CHAT"
+        const val ACTION_MODEL_STORE = "com.pocketllm.pocketllm_lite.MODEL_STORE"
     }
 }
