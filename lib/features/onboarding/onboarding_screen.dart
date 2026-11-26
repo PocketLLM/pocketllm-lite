@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import 'widgets/first_model_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
-import '../../core/theme/app_motion.dart';
 import 'widgets/offline_notification_popup.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -120,7 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       if (_currentPage == _pageCount - 1)
                         FilledButton.icon(
                           onPressed: _finishOnboarding,
-                          icon: const Icon(Icons.arrow_forward_rounded),
+                          icon: const AppIcon(AppIcons.arrowForwardRounded),
                           label: const Text('Get Started'),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
@@ -238,8 +238,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.shield_outlined,
+                AppIcon(
+                  AppIcons.shieldOutlined,
                   size: compact ? 40 : 56,
                   color: theme.colorScheme.primary,
                 ),

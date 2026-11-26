@@ -67,6 +67,7 @@ class AppConstants {
   // New Appearance Keys
   static const String chatPaddingKey = 'chat_padding';
   static const String showAvatarsKey = 'show_avatars';
+  static const String animatedIconsKey = 'animated_icons';
   static const String bubbleElevationKey =
       'bubble_elevation'; // Use boolean or double?
   static const String msgOpacityKey = 'msg_opacity';

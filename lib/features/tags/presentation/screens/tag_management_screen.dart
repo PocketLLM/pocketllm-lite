@@ -1,8 +1,8 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 
 class TagManagementScreen extends ConsumerStatefulWidget {
   const TagManagementScreen({super.key});
@@ -105,7 +105,7 @@ class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
                 final tag = tags[index];
                 final count = counts[tag] ?? 0;
                 return ListTile(
-                  leading: const Icon(Icons.label),
+                  leading: const AppIcon(AppIcons.label),
                   title: Text(tag),
                   subtitle: Text('$count chats'),
                   trailing: PopupMenuButton<String>(

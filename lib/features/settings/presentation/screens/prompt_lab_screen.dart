@@ -1,9 +1,8 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_empty_state.dart';
 import '../../../../services/generation_pipeline.dart';
 import '../../../../services/inference_service.dart';
 import '../../../chat/presentation/providers/chat_provider.dart';
@@ -205,7 +204,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: _isRunning ? null : _runExperiment,
-                icon: const Icon(Icons.play_arrow_rounded),
+                icon: const AppIcon(AppIcons.playArrowRounded),
                 label: Text(_isRunning ? 'Running…' : 'Run experiment'),
               ),
               if (_isRunning) ...[

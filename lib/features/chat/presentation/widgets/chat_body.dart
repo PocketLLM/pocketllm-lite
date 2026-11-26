@@ -1,12 +1,10 @@
-import '../../../../core/widgets/pulso/pulso_icon.dart';
-import '../../../../core/widgets/pulso/pulso_icon_data.g.dart';
+import '../../../../design_system/design_system.dart';
 import 'thermal_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
-import '../../../../core/theme/app_motion.dart';
 import '../../domain/models/chat_message.dart';
 import '../providers/chat_provider.dart';
 import '../providers/connection_status_provider.dart';
@@ -160,7 +158,8 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
                           backgroundColor: colorScheme.surfaceContainerHigh,
                           foregroundColor: colorScheme.primary,
                           elevation: 3,
-                          child: const Icon(Icons.keyboard_arrow_down_rounded),
+                          child:
+                              const AppIcon(AppIcons.keyboardArrowDownRounded),
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -195,8 +194,8 @@ class _DisconnectedState extends StatelessWidget {
                 height: 100,
                 color: colorScheme.errorContainer.withValues(alpha: 0.5),
                 child: Center(
-                  child: Icon(
-                    Icons.cloud_off_rounded,
+                  child: AppIcon(
+                    AppIcons.cloudOffRounded,
                     size: 48,
                     color: colorScheme.error,
                   ),
@@ -227,17 +226,17 @@ class _DisconnectedState extends StatelessWidget {
                 children: [
                   FilledButton.icon(
                     onPressed: () => context.push('/settings/model-catalog'),
-                    icon: const Icon(Icons.download_rounded),
+                    icon: const AppIcon(AppIcons.downloadRounded),
                     label: const Text('Get a model'),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () => context.push('/settings/privacy-network'),
-                    icon: const Icon(Icons.dns_rounded),
+                    icon: const AppIcon(AppIcons.dnsRounded),
                     label: const Text('Connect a server'),
                   ),
                   TextButton.icon(
                     onPressed: () => context.push('/settings/docs'),
-                    icon: const Icon(Icons.description_outlined),
+                    icon: const AppIcon(AppIcons.descriptionOutlined),
                     label: const Text('Setup guide'),
                   ),
                 ],
@@ -290,7 +289,7 @@ class _EmptyState extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Entrance(
+              AppEntrance(
                 index: 0,
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -303,8 +302,8 @@ class _EmptyState extends ConsumerWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: PulsoIcon(
-                      PulsoIcons.sparkles,
+                    child: AppIcon(
+                      AppIcons.sparkles,
                       size: 26,
                       color: colorScheme.onPrimaryContainer,
                       playOnAppear: true,
@@ -333,7 +332,7 @@ class _EmptyState extends ConsumerWidget {
               // Suggestions column
               ...suggestions.asMap().entries.map((entry) {
                 final suggestion = entry.value;
-                return _Entrance(
+                return AppEntrance(
                   index: entry.key + 1,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 12.0),
@@ -386,8 +385,8 @@ class _EmptyState extends ConsumerWidget {
                                   ),
                                   shape: BoxShape.circle,
                                 ),
-                                child: PulsoIcon(
-                                  PulsoIcons.arrowUp,
+                                child: AppIcon(
+                                  AppIcons.arrowUp,
                                   size: 16,
                                   color: colorScheme.onSurfaceVariant,
                                 ),
@@ -418,96 +417,17 @@ class _EmptyStateContext extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        _ContextChip(
-          icon: onDevice ? PulsoIcons.smartphone : PulsoIcons.globe,
+        AppInfoChip(
+          icon: onDevice ? AppIcons.phone : AppIcons.globe,
           label: onDevice ? 'On this phone' : 'Your server',
-          background: colors.secondaryContainer,
-          foreground: colors.onSecondaryContainer,
+          tone: AppChipTone.accent,
         ),
-        _ContextChip(
-          icon: PulsoIcons.cpu,
-          label: modelName,
-          background: colors.surfaceContainerHigh,
-          foreground: colors.onSurfaceVariant,
-        ),
+        AppInfoChip(icon: AppIcons.chip, label: modelName),
       ],
-    );
-  }
-}
-
-class _ContextChip extends StatelessWidget {
-  final String icon;
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  const _ContextChip({
-    required this.icon,
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 240),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PulsoIcon(icon, size: 16, color: foreground),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(color: foreground),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Fades and lifts its child in, staggered by [index]. Does nothing visible
-/// when the system asks for reduced motion.
-class _Entrance extends StatelessWidget {
-  final int index;
-  final Widget child;
-
-  const _Entrance({required this.index, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: reduce ? 1 : 0, end: 1),
-      duration:
-          reduce ? Duration.zero : Duration(milliseconds: 320 + index * 90),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, (1 - value) * 16),
-          child: child,
-        ),
-      ),
-      child: child,
     );
   }
 }

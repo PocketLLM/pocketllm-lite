@@ -1,9 +1,7 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../services/local_memory_service.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_empty_state.dart';
-import '../../../../core/widgets/m3_section_header.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 
@@ -99,7 +97,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
         title: 'Local Memory Inspector',
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const AppIcon(AppIcons.addRounded),
             onPressed: _showAddMemoryDialog,
           ),
         ],
@@ -189,7 +187,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                                 },
                               ),
                               IconButton(
-                                icon: Icon(Icons.delete_outline_rounded,
+                                icon: AppIcon(AppIcons.deleteOutlineRounded,
                                     color: theme.colorScheme.error),
                                 onPressed: () async {
                                   await memoryService.deleteMemory(mem.id);

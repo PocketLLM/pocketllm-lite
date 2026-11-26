@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -215,7 +216,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.folder_open, size: 18),
+                : const AppIcon(AppIcons.folderOpen, size: 18),
             label: const Text('Select File'),
           )
         else
@@ -227,7 +228,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.check, size: 18),
+                : const AppIcon(AppIcons.check, size: 18),
             label: const Text('Import'),
           ),
       ],

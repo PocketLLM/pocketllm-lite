@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +9,6 @@ import 'package:uuid/uuid.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_empty_state.dart';
 import '../../../../services/inference_service.dart';
 import '../../../../services/compatibility_report.dart';
 import '../../../../services/device_spec_service.dart';
@@ -334,7 +333,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
         actions: [
           if (state.history.isNotEmpty && !state.isRunning)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: const AppIcon(AppIcons.deleteSweepOutlined),
               tooltip: 'Clear History',
               onPressed: () async {
                 final confirm = await showDialog<bool>(
@@ -395,7 +394,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                       padding: const EdgeInsets.all(16.0),
                       child: Row(
                         children: [
-                          Icon(Icons.error_outline_rounded,
+                          AppIcon(AppIcons.errorOutlineRounded,
                               color: colorScheme.error),
                           const SizedBox(width: 12),
                           Expanded(
@@ -442,7 +441,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                               height: 40,
                               color: colorScheme.primary.withValues(alpha: 0.1),
                               child: Center(
-                                child: Icon(Icons.model_training,
+                                child: AppIcon(AppIcons.modelTraining,
                                     color: colorScheme.primary, size: 20),
                               ),
                             ),
@@ -452,8 +451,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                                 child: DropdownButton<String>(
                                   value: _selectedModelId,
                                   isExpanded: true,
-                                  icon: Icon(
-                                    Icons.expand_more_rounded,
+                                  icon: AppIcon(
+                                    AppIcons.expandMoreRounded,
                                     color: colorScheme.onSurfaceVariant,
                                   ),
                                   dropdownColor:
@@ -643,7 +642,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.rocket_launch, size: 20),
+                      const AppIcon(AppIcons.rocketLaunch, size: 20),
                       const SizedBox(width: 8),
                       Text(
                         'Start Performance Test',
@@ -790,7 +789,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => _copyCompatibilityReport(state.latestResult!),
-                icon: const Icon(Icons.assignment_outlined),
+                icon: const AppIcon(AppIcons.assignmentOutlined),
                 label: const Text('Copy compatibility report'),
               ),
               Padding(
@@ -857,8 +856,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                                 ? colorScheme.primaryContainer
                                 : colorScheme.surfaceContainerHighest,
                             child: Center(
-                              child: Icon(
-                                Icons.offline_bolt_outlined,
+                              child: AppIcon(
+                                AppIcons.offlineBoltOutlined,
                                 color: isFaster
                                     ? colorScheme.primary
                                     : colorScheme.onSurfaceVariant,

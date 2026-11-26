@@ -1,3 +1,4 @@
+import '../../../design_system/design_system.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -64,7 +65,9 @@ class PulsoIcon extends StatefulWidget {
 
 class _PulsoIconState extends State<PulsoIcon>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  /// Created the first time the icon actually plays, so the many icons that
+  /// never animate do not each hold a ticker.
+  AnimationController? _controller;
   late _PreparedIcon? _icon;
 
   @override
@@ -79,10 +82,15 @@ class _PulsoIconState extends State<PulsoIcon>
 
   void _prepare() {
     _icon = _PreparedIcon.of(widget.name);
-    final seconds = _icon?.totalSeconds ?? 0.01;
-    _controller = AnimationController(
+  }
+
+  AnimationController _ensureController() {
+    return _controller ??= AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: (seconds * 1000).ceil().clamp(10, 4000)),
+      duration: Duration(
+        milliseconds:
+            (((_icon?.totalSeconds ?? 0.01) * 1000).ceil()).clamp(10, 4000),
+      ),
     );
   }
 
@@ -94,7 +102,8 @@ class _PulsoIconState extends State<PulsoIcon>
       widget.controller?._state = this;
     }
     if (oldWidget.name != widget.name) {
-      _controller.dispose();
+      _controller?.dispose();
+      _controller = null;
       _prepare();
     }
   }
@@ -102,7 +111,7 @@ class _PulsoIconState extends State<PulsoIcon>
   @override
   void dispose() {
     widget.controller?._state = null;
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -111,16 +120,19 @@ class _PulsoIconState extends State<PulsoIcon>
 
   void _play() {
     if (!mounted || _icon == null || _reduceMotion) return;
+    final controller = _ensureController();
     if (widget.loop) {
-      _controller.repeat();
+      controller.repeat();
     } else {
-      _controller.forward(from: 0);
+      controller.forward(from: 0);
     }
+    // The painter was built without an animation until now.
+    if (mounted) setState(() {});
   }
 
   void _reset() {
     if (!mounted) return;
-    _controller.value = 0;
+    _controller?.value = 0;
   }
 
   @override
@@ -135,7 +147,7 @@ class _PulsoIconState extends State<PulsoIcon>
     Widget child;
     if (icon == null) {
       assert(false, 'Unknown PulsoIcon "${widget.name}"');
-      child = Icon(Icons.help_outline, size: size, color: color);
+      child = AppIcon(AppIcons.helpOutline, size: size, color: color);
     } else {
       child = SizedBox.square(
         dimension: size,
@@ -144,7 +156,7 @@ class _PulsoIconState extends State<PulsoIcon>
             icon: icon,
             color: color,
             strokeWidth: widget.strokeWidth,
-            animation: _controller,
+            animation: _controller ?? kAlwaysDismissedAnimation,
           ),
         ),
       );

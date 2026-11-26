@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import '../../core/localization/language_picker.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/widgets/m3_app_bar.dart';
 import '../../../../core/constants/legal_constants.dart';
 import '../../core/utils/url_validator.dart';
 
@@ -84,8 +84,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: const Text(
             'Discover, download, import, and inspect on-device models',
           ),
-          leading: Icon(Icons.storefront, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading:
+              AppIcon(AppIcons.storefront, color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () => context.push('/settings/model-catalog'),
         ),
         const Divider(height: 1, indent: 56),
@@ -93,9 +94,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Prompts & Templates'),
           subtitle: const Text(
               'AI personas, custom skills, system prompts, quick templates, and enhancer'),
-          leading: Icon(Icons.face_retouching_natural,
+          leading: AppIcon(AppIcons.faceRetouchingNatural,
               color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -110,8 +111,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Providers & Ollama'),
           subtitle: const Text(
               'Connection state, configured host models, and inference settings'),
-          leading: Icon(Icons.memory_rounded, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading:
+              AppIcon(AppIcons.memoryRounded, color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -126,8 +128,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Knowledge Base'),
           subtitle: const Text(
               'Retrieval setup, documents, indexing tasks, and citations'),
-          leading: Icon(Icons.library_books, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading:
+              AppIcon(AppIcons.libraryBooks, color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             context.push('/document-manager');
@@ -138,8 +141,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Chats & Local Data'),
           subtitle: const Text(
               'Configure auto-save, JSON backup exports, starred messages, and tags'),
-          leading: Icon(Icons.forum_outlined, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading:
+              AppIcon(AppIcons.forumOutlined, color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -154,9 +158,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Notes'),
           subtitle: const Text(
               'Notes the assistant saved for you: read, edit or delete them'),
-          leading: Icon(Icons.sticky_note_2_outlined,
+          leading: AppIcon(AppIcons.stickyNote2Outlined,
               color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             context.push('/settings/notes');
@@ -167,9 +171,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Appearance & Themes'),
           subtitle: const Text(
               'Light/dark modes, custom color palettes, and haptic feedback toggles'),
-          leading:
-              Icon(Icons.palette_outlined, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading: AppIcon(AppIcons.paletteOutlined,
+              color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -185,8 +189,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: TextStyle(fontWeight: FontWeight.bold)),
           subtitle: const Text(
               'Strict Offline Mode, endpoint transparency, connection audit log, and privacy controls'),
-          leading: Icon(Icons.shield_rounded, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading:
+              AppIcon(AppIcons.shieldRounded, color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             context.push('/settings/privacy-network');
@@ -197,9 +202,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Prompt Lab & Engineering'),
           subtitle: const Text(
               'Variable replacement, sampling overrides, and parameter benchmarks'),
-          leading:
-              Icon(Icons.science_outlined, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading: AppIcon(AppIcons.scienceOutlined,
+              color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             context.push('/settings/prompt-lab');
@@ -210,9 +215,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('Audio Workspace & Speech'),
           subtitle: const Text(
               'Offline speech transcription using an installed Whisper model'),
-          leading:
-              Icon(Icons.graphic_eq_rounded, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading: AppIcon(AppIcons.graphicEqRounded,
+              color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             context.push('/settings/audio-transcription');
@@ -223,8 +228,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: const Text('System, Benchmark & Updates'),
           subtitle: const Text(
               'Run speed benchmarks, activity/error logs, and check OTA updates'),
-          leading: Icon(Icons.tune_rounded, color: theme.colorScheme.primary),
-          trailing: const Icon(Icons.chevron_right),
+          leading:
+              AppIcon(AppIcons.tuneRounded, color: theme.colorScheme.primary),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -275,8 +281,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [
               ListTile(
                 title: const Text('Privacy Policy'),
-                leading: const Icon(Icons.privacy_tip_outlined, size: 20),
-                trailing: const Icon(Icons.chevron_right, size: 20),
+                leading: const AppIcon(AppIcons.privacyTipOutlined, size: 20),
+                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
                 onTap: () => _showMarkdownDialog(
                   context,
                   'Privacy Policy',
@@ -285,8 +291,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               ListTile(
                 title: const Text('About the App'),
-                leading: const Icon(Icons.info_outline, size: 20),
-                trailing: const Icon(Icons.chevron_right, size: 20),
+                leading: const AppIcon(AppIcons.infoOutline, size: 20),
+                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
                 onTap: () => _showMarkdownDialog(
                   context,
                   'About Pocket LLM Lite',
@@ -295,8 +301,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               ListTile(
                 title: const Text('License'),
-                leading: const Icon(Icons.description_outlined, size: 20),
-                trailing: const Icon(Icons.chevron_right, size: 20),
+                leading: const AppIcon(AppIcons.descriptionOutlined, size: 20),
+                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
                 onTap: () => _showMarkdownDialog(
                   context,
                   'License',
@@ -305,8 +311,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               ListTile(
                 title: const Text('Open-source licenses'),
-                leading: const Icon(Icons.gavel_outlined, size: 20),
-                trailing: const Icon(Icons.chevron_right, size: 20),
+                leading: const AppIcon(AppIcons.gavelOutlined, size: 20),
+                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: 'PocketLLM Lite',
@@ -314,9 +320,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               ListTile(
-                title: const Text('Documentation & Setup'),
-                leading: const Icon(Icons.book_outlined, size: 20),
+                title: const Text('Design system'),
+                subtitle: const Text('Components, icons and every page'),
+                leading: const AppIcon(AppIcons.paletteOutlined, size: 20),
                 trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () => context.push('/settings/design-system'),
+              ),
+              ListTile(
+                title: const Text('Documentation & Setup'),
+                leading: const AppIcon(AppIcons.bookOutlined, size: 20),
+                trailing: const AppIcon(AppIcons.chevronRight, size: 20),
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.go('/settings/docs');
@@ -325,7 +338,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ListTile(
                 title: const Text('Version'),
                 subtitle: Text(_version),
-                leading: const Icon(Icons.verified_outlined, size: 20),
+                leading: const AppIcon(AppIcons.verifiedOutlined, size: 20),
               ),
             ],
           ),
@@ -354,7 +367,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: const AppIcon(AppIcons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],

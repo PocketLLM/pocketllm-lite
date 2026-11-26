@@ -1,11 +1,10 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../../../services/storage_service.dart';
-import '../../../../core/theme/app_motion.dart';
 import '../widgets/activity_chart.dart';
 
 final usageStatisticsProvider = FutureProvider.autoDispose<UsageStatistics>((
@@ -54,7 +53,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
         onBack: () => Navigator.pop(context),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const AppIcon(AppIcons.refresh),
             onPressed: () => ref.refresh(usageStatisticsProvider),
           ),
         ],
@@ -235,8 +234,8 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
                   color: theme.colorScheme.surface,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.access_time_filled_rounded,
+                child: AppIcon(
+                  AppIcons.accessTimeFilledRounded,
                   color: theme.colorScheme.primary,
                   size: 24,
                 ),

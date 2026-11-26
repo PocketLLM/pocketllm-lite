@@ -1,9 +1,9 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../domain/models/chat_session.dart';
 import '../providers/chat_provider.dart';
 
@@ -38,8 +38,8 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.archive_outlined,
+                  AppIcon(
+                    AppIcons.archiveOutlined,
                     size: 64,
                     color: theme.colorScheme.onSurfaceVariant.withValues(
                       alpha: 0.5,
@@ -66,8 +66,8 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
               return ListTile(
                 leading: CircleAvatar(
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.archive,
+                  child: AppIcon(
+                    AppIcons.archive,
                     size: 20,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -91,7 +91,7 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
                   _showArchivedSessionOptions(session);
                 },
                 trailing: IconButton(
-                  icon: const Icon(Icons.unarchive),
+                  icon: const AppIcon(AppIcons.unarchive),
                   tooltip: 'Unarchive',
                   onPressed: () async {
                     HapticFeedback.mediumImpact();
@@ -143,7 +143,7 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
             ),
             const SizedBox(height: 8),
             ListTile(
-              leading: const Icon(Icons.unarchive),
+              leading: const AppIcon(AppIcons.unarchive),
               title: const Text('Unarchive Chat'),
               onTap: () async {
                 Navigator.pop(sheetContext);
@@ -156,7 +156,7 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.open_in_new),
+              leading: const AppIcon(AppIcons.openInNew),
               title: const Text('Open Chat'),
               subtitle: const Text('Will unarchive automatically'),
               onTap: () async {
@@ -185,7 +185,7 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
               },
             ),
             ListTile(
-              leading: Icon(Icons.delete, color: theme.colorScheme.error),
+              leading: AppIcon(AppIcons.delete, color: theme.colorScheme.error),
               title: Text(
                 'Delete Permanently',
                 style: TextStyle(color: theme.colorScheme.error),

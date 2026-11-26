@@ -1,3 +1,4 @@
+import '../../../design_system/design_system.dart';
 import '../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +16,6 @@ import 'widgets/model_picker_chip.dart';
 import 'dialogs/chat_settings_dialog.dart';
 import 'screens/chat_history_screen.dart';
 import '../../media/presentation/screens/media_gallery_screen.dart';
-import '../../../core/widgets/m3_app_bar.dart';
 import '../../../providers/model_manager_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -49,8 +49,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(
-                Icons.warning_amber_rounded,
+              AppIcon(
+                AppIcons.warningAmberRounded,
                 color: Theme.of(context).colorScheme.onError,
               ),
               const SizedBox(width: 8),
@@ -129,8 +129,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           error: (e, s) => Align(
             alignment: Alignment.centerLeft,
             child: ActionChip(
-              avatar:
-                  Icon(Icons.error_outline_rounded, color: colorScheme.error),
+              avatar: AppIcon(AppIcons.errorOutlineRounded,
+                  color: colorScheme.error),
               label: const Text('Models unavailable'),
               tooltip: 'Open model setup',
               onPressed: () => context.push('/settings/model-catalog'),
@@ -165,7 +165,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             },
           ),
           IconButton(
-            icon: const Icon(Icons.history_rounded),
+            icon: const AppIcon(AppIcons.historyRounded),
             tooltip: AppLocalizations.of(context).history,
             onPressed: () {
               haptic();
@@ -177,7 +177,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             },
           ),
           IconButton(
-            icon: const Icon(Icons.add_comment_outlined),
+            icon: const AppIcon(AppIcons.addCommentOutlined),
             tooltip: 'New chat',
             onPressed: () {
               haptic();

@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,7 +45,7 @@ class ModelPickerChip extends StatelessWidget {
       return Align(
         alignment: Alignment.centerLeft,
         child: ActionChip(
-          avatar: Icon(Icons.add_rounded, size: 18, color: colors.primary),
+          avatar: AppIcon(AppIcons.addRounded, size: 18, color: colors.primary),
           label: const Text('Set up a model'),
           tooltip: 'Download a model or connect a server',
           onPressed: onGetModels,
@@ -95,14 +96,14 @@ class ModelPickerChip extends StatelessWidget {
                     ),
                     if (loaded) ...[
                       const SizedBox(width: 6),
-                      Icon(
-                        Icons.bolt_rounded,
+                      AppIcon(
+                        AppIcons.boltRounded,
                         size: 16,
                         color: colors.onSecondaryContainer,
                       ),
                     ],
-                    Icon(
-                      Icons.expand_more_rounded,
+                    AppIcon(
+                      AppIcons.expandMoreRounded,
                       color: colors.onSecondaryContainer,
                     ),
                   ],
@@ -184,7 +185,7 @@ class _ModelSheet extends StatelessWidget {
             ],
             const Divider(height: 24),
             ListTile(
-              leading: const Icon(Icons.add_circle_outline_rounded),
+              leading: const AppIcon(AppIcons.addCircleOutlineRounded),
               title: const Text('Get more models'),
               subtitle: const Text('Download, import or connect a server'),
               onTap: onGetModels,
@@ -212,7 +213,7 @@ class _ModelSheet extends StatelessWidget {
       ),
       title: Text(model.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(details, style: theme.textTheme.bodySmall),
-      trailing: isSelected ? const Icon(Icons.check_rounded) : null,
+      trailing: isSelected ? const AppIcon(AppIcons.checkRounded) : null,
       onTap: () => onSelected(model.id),
     );
   }

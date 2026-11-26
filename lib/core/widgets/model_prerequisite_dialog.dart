@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -143,7 +144,8 @@ class _ModelPrerequisiteDialogState
     final model = _model;
     final progress = _progress;
     return AlertDialog(
-      icon: Icon(Icons.download_for_offline, color: theme.colorScheme.primary),
+      icon: AppIcon(AppIcons.downloadForOffline,
+          color: theme.colorScheme.primary),
       title: Text(widget.title),
       content: SizedBox(
         width: 520,
@@ -248,7 +250,7 @@ class _ModelPrerequisiteDialogState
         FilledButton.icon(
           onPressed:
               _loading || _downloading || model == null ? null : _download,
-          icon: const Icon(Icons.download),
+          icon: const AppIcon(AppIcons.download),
           label: Text(_downloading ? 'Downloading…' : 'Download now'),
         ),
       ],

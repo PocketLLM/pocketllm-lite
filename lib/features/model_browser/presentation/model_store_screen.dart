@@ -1,12 +1,10 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/domain/background_task.dart';
 import '../../../core/providers.dart';
-import '../../../core/widgets/m3_app_bar.dart';
-import '../../../core/widgets/m3_empty_state.dart';
-import '../../../core/widgets/m3_section_header.dart';
 import '../../../providers/model_manager_provider.dart';
 import '../domain/model_store_model.dart';
 import '../providers/model_store_provider.dart';
@@ -53,7 +51,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               ref.invalidate(modelStoreCatalogProvider);
               ref.invalidate(installedStoreModelIdsProvider);
             },
-            icon: const Icon(Icons.refresh),
+            icon: const AppIcon(AppIcons.refresh),
             tooltip: 'Refresh catalog and local models',
           ),
         ],
@@ -75,12 +73,12 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Search model name or capability',
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const AppIcon(AppIcons.search),
                   suffixIcon: _search.text.isEmpty
                       ? null
                       : IconButton(
                           onPressed: () => setState(_search.clear),
-                          icon: const Icon(Icons.clear),
+                          icon: const AppIcon(AppIcons.clear),
                         ),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(28)),
@@ -123,33 +121,33 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.travel_explore),
+                    leading: const AppIcon(AppIcons.travelExplore),
                     title: const Text('Hugging Face GGUF'),
                     subtitle: const Text(
                       'Find GGUF files to run through Ollama (not loadable '
                       'by the on-device runtime)',
                     ),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const AppIcon(AppIcons.chevronRight),
                     onTap: () => context.push('/model-browser'),
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.folder_open),
+                    leading: const AppIcon(AppIcons.folderOpen),
                     title: const Text('Browse Files'),
                     subtitle: const Text(
                       'Import a local model file (GGUF cannot run on-device '
                       'in this build)',
                     ),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const AppIcon(AppIcons.chevronRight),
                     onTap: () => context.push('/settings/local-models'),
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.memory),
+                    leading: const AppIcon(AppIcons.memory),
                     title: const Text('Installed local models'),
                     subtitle:
                         Text('${installed.length} model folders detected'),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const AppIcon(AppIcons.chevronRight),
                     onTap: () => context.push('/settings/local-models'),
                   ),
                 ],
@@ -257,7 +255,8 @@ class _CatalogSourceWarning extends StatelessWidget {
       color: colors.tertiaryContainer,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: ListTile(
-        leading: Icon(Icons.warning_amber, color: colors.onTertiaryContainer),
+        leading:
+            AppIcon(AppIcons.warningAmber, color: colors.onTertiaryContainer),
         title: Text(
           message,
           style: TextStyle(color: colors.onTertiaryContainer),
@@ -294,10 +293,10 @@ class _ModelCard extends ConsumerWidget {
           ),
         ),
         trailing: installed
-            ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
+            ? AppIcon(AppIcons.checkCircle, color: theme.colorScheme.primary)
             : IconButton.filledTonal(
                 onPressed: () => _confirmDownload(context, ref),
-                icon: const Icon(Icons.download),
+                icon: const AppIcon(AppIcons.download),
                 tooltip: 'Download model',
               ),
         onTap: () => _showDetails(context),
@@ -423,7 +422,7 @@ class _DownloadTaskCard extends ConsumerWidget {
                   onPressed: () => ref
                       .read(modelDownloadServiceProvider)
                       .cancelManagedDownload(task.id),
-                  icon: const Icon(Icons.close),
+                  icon: const AppIcon(AppIcons.close),
                   tooltip: 'Cancel and keep safe resumable data',
                 )
               : null,

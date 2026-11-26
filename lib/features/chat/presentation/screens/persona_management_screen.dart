@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,8 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_empty_state.dart';
 import '../../domain/models/chat_persona.dart';
 import '../providers/models_provider.dart';
 
@@ -55,7 +54,7 @@ class _PersonaManagementScreenState
         onBack: () => context.pop(),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const AppIcon(AppIcons.addRounded),
             tooltip: 'Create Persona',
             onPressed: () => _showPersonaDialog(context, null),
           ),
@@ -164,8 +163,8 @@ class _PersonaManagementScreenState
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                Icon(
-                                  Icons.thermostat_outlined,
+                                AppIcon(
+                                  AppIcons.thermostatOutlined,
                                   size: 14,
                                   color: colorScheme.primary,
                                 ),
@@ -178,8 +177,8 @@ class _PersonaManagementScreenState
                                 ),
                                 if (persona.modelId != null) ...[
                                   const SizedBox(width: 12),
-                                  Icon(
-                                    Icons.smart_toy_outlined,
+                                  AppIcon(
+                                    AppIcons.smartToyOutlined,
                                     size: 14,
                                     color: colorScheme.secondary,
                                   ),
@@ -200,14 +199,15 @@ class _PersonaManagementScreenState
                       Column(
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.edit_outlined),
+                            icon: const AppIcon(AppIcons.editOutlined),
                             tooltip: 'Edit Persona',
                             onPressed: () =>
                                 _showPersonaDialog(context, persona),
                           ),
                           if (!isSystem)
                             IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded),
+                              icon:
+                                  const AppIcon(AppIcons.deleteOutlineRounded),
                               tooltip: 'Delete Persona',
                               color: colorScheme.error,
                               onPressed: () async {
@@ -402,8 +402,8 @@ class _PersonaManagementScreenState
                       Tooltip(
                         message:
                             'Higher values produce more creative output, lower values are more precise.',
-                        child: Icon(
-                          Icons.info_outline,
+                        child: AppIcon(
+                          AppIcons.infoOutline,
                           size: 16,
                           color: colorScheme.onSurfaceVariant,
                         ),

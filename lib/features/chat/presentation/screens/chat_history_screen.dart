@@ -1,9 +1,9 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../domain/models/chat_session.dart';
 import '../providers/chat_provider.dart';
 import '../../../settings/presentation/widgets/export_dialog.dart';
@@ -223,7 +223,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 style: TextStyle(color: theme.colorScheme.onSurface),
               ),
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
+                icon: const AppIcon(AppIcons.arrowBack),
                 onPressed: () {
                   setState(() {
                     _isSearching = false;
@@ -235,7 +235,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               actions: [
                 if (_searchQuery.isNotEmpty)
                   IconButton(
-                    icon: const Icon(Icons.clear),
+                    icon: const AppIcon(AppIcons.clear),
                     onPressed: () {
                       _searchController.clear();
                     },
@@ -248,7 +248,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                   : 'Chat History',
               leading: _isSelectionMode
                   ? IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: const AppIcon(AppIcons.close),
                       tooltip: 'Cancel selection',
                       onPressed: () {
                         HapticFeedback.lightImpact();
@@ -263,24 +263,24 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               actions: [
                 if (_isSelectionMode) ...[
                   IconButton(
-                    icon: const Icon(Icons.label),
+                    icon: const AppIcon(AppIcons.label),
                     tooltip: 'Tag selected chats',
                     onPressed: _selectedIds.isEmpty ? null : _showBulkTagDialog,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.archive_outlined),
+                    icon: const AppIcon(AppIcons.archiveOutlined),
                     tooltip: 'Archive selected chats',
                     onPressed:
                         _selectedIds.isEmpty ? null : _archiveSelectedChats,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.download),
+                    icon: const AppIcon(AppIcons.download),
                     tooltip: 'Export selected chats',
                     onPressed: _selectedIds.isEmpty ? null : _exportSelected,
                   ),
                   IconButton(
-                    icon: Icon(
-                      Icons.delete_outline,
+                    icon: AppIcon(
+                      AppIcons.deleteOutline,
                       color: theme.colorScheme.error,
                     ),
                     tooltip: 'Delete selected chats',
@@ -288,7 +288,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                   ),
                 ] else ...[
                   IconButton(
-                    icon: const Icon(Icons.search),
+                    icon: const AppIcon(AppIcons.search),
                     tooltip: 'Search chats',
                     onPressed: () {
                       HapticFeedback.lightImpact();
@@ -298,8 +298,8 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     },
                   ),
                   IconButton(
-                    icon: Icon(
-                      Icons.filter_list,
+                    icon: AppIcon(
+                      AppIcons.filterList,
                       color: (_selectedModelFilter != null ||
                               _selectedDateFilter != null ||
                               _selectedTagFilter != null)
@@ -310,12 +310,12 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     onPressed: () => _showFilterDialog(storage),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.archive_outlined),
+                    icon: const AppIcon(AppIcons.archiveOutlined),
                     tooltip: 'Archived Chats',
                     onPressed: _handleViewArchived,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.checklist),
+                    icon: const AppIcon(AppIcons.checklist),
                     tooltip: 'Manage Chats',
                     onPressed: () {
                       HapticFeedback.lightImpact();
@@ -427,7 +427,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     subtitle: 'Start a new conversation to begin',
                     action: FilledButton.icon(
                       onPressed: _handleNewChat,
-                      icon: const Icon(Icons.add),
+                      icon: const AppIcon(AppIcons.add),
                       label: const Text('Start New Chat'),
                     ),
                   );
@@ -477,7 +477,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     subtitle: 'All your chats are archived',
                     action: TextButton.icon(
                       onPressed: _handleViewArchived,
-                      icon: const Icon(Icons.archive_outlined),
+                      icon: const AppIcon(AppIcons.archiveOutlined),
                       label: const Text('View Archived'),
                     ),
                   );
@@ -569,7 +569,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 return FloatingActionButton.extended(
                   onPressed: _handleNewChat,
                   label: const Text('New Chat'),
-                  icon: const Icon(Icons.add),
+                  icon: const AppIcon(AppIcons.add),
                 );
               },
             ),
@@ -777,7 +777,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.archive_outlined),
+              leading: const AppIcon(AppIcons.archiveOutlined),
               title: const Text('Archive Chat'),
               onTap: () async {
                 Navigator.pop(context);
@@ -790,7 +790,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.label_outline),
+              leading: const AppIcon(AppIcons.labelOutline),
               title: const Text('Manage Tags'),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -804,7 +804,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.edit),
+              leading: const AppIcon(AppIcons.edit),
               title: const Text('Rename Chat'),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -812,7 +812,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               },
             ),
             ListTile(
-              leading: Icon(Icons.delete, color: theme.colorScheme.error),
+              leading: AppIcon(AppIcons.delete, color: theme.colorScheme.error),
               title: Text(
                 'Delete Chat',
                 style: TextStyle(color: theme.colorScheme.error),
@@ -912,7 +912,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
       ),
       trailing: !_isSelectionMode
           ? IconButton(
-              icon: const Icon(Icons.chevron_right),
+              icon: const AppIcon(AppIcons.chevronRight),
               tooltip: 'Open chat',
               onPressed: () => _loadSession(session),
             )

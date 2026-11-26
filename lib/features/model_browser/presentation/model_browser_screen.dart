@@ -1,8 +1,8 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../core/widgets/m3_app_bar.dart';
 import '../providers/model_browser_provider.dart';
 import '../domain/hf_model.dart';
 
@@ -50,9 +50,9 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Search GGUF models...',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const AppIcon(AppIcons.search),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.clear),
+                  icon: const AppIcon(AppIcons.clear),
                   onPressed: () {
                     _searchController.clear();
                     _onSearch('');
@@ -179,8 +179,8 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                     ),
                   ),
                   if (model.isGated)
-                    Icon(
-                      Icons.lock,
+                    AppIcon(
+                      AppIcons.lock,
                       size: 16,
                       color: theme.colorScheme.tertiary,
                     ),
@@ -196,8 +196,8 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(
-                    Icons.download,
+                  AppIcon(
+                    AppIcons.download,
                     size: 16,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -209,8 +209,8 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Icon(
-                    Icons.favorite,
+                  AppIcon(
+                    AppIcons.favorite,
                     size: 16,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

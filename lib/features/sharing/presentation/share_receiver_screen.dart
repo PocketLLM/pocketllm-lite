@@ -1,3 +1,4 @@
+import '../../../design_system/design_system.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
-import '../../../core/widgets/m3_app_bar.dart';
 import '../../../services/document_ingestion_service.dart';
 import '../../../services/shared_content.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
@@ -281,7 +281,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
                                 'Summarize the following shared content. '
                                 'Be concise and note anything unclear.',
                               ),
-                      icon: const Icon(Icons.summarize_rounded),
+                      icon: const AppIcon(AppIcons.summarizeRounded),
                       label: const Text('Summarize'),
                     ),
                     const SizedBox(height: 12),
@@ -302,7 +302,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
                     FilledButton.tonalIcon(
                       key: const Key('share-ask'),
                       onPressed: _busy ? null : () => _ask(content),
-                      icon: const Icon(Icons.question_answer_rounded),
+                      icon: const AppIcon(AppIcons.questionAnswerRounded),
                       label: const Text('Ask'),
                     ),
                     const SizedBox(height: 12),
@@ -311,7 +311,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
                       onPressed: _busy || content.isLinkOnly
                           ? null
                           : () => _saveToKnowledge(content),
-                      icon: const Icon(Icons.library_add_rounded),
+                      icon: const AppIcon(AppIcons.libraryAddRounded),
                       label: const Text('Save to knowledge base'),
                     ),
                   ],

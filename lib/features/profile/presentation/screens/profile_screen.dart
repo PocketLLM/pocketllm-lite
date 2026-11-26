@@ -1,10 +1,10 @@
+import '../../../../design_system/design_system.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../providers/profile_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -71,19 +71,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.camera_alt),
+                leading: const AppIcon(AppIcons.cameraAlt),
                 title: const Text('Camera'),
                 onTap: () => Navigator.pop(context, 'camera'),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library),
+                leading: const AppIcon(AppIcons.photoLibrary),
                 title: const Text('Gallery'),
                 onTap: () => Navigator.pop(context, 'gallery'),
               ),
               if (_avatarImageBase64 != null)
                 ListTile(
-                  leading: Icon(
-                    Icons.delete,
+                  leading: AppIcon(
+                    AppIcons.delete,
                     color: Theme.of(context).colorScheme.error,
                   ),
                   title: Text(
@@ -165,7 +165,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         onBack: () => Navigator.pop(context),
         actions: [
           IconButton(
-            icon: const Icon(Icons.save),
+            icon: const AppIcon(AppIcons.save),
             tooltip: 'Save',
             onPressed: () {
               // Since _saveProfile is async and returns void, we can call it directly.
@@ -191,8 +191,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ? MemoryImage(base64Decode(_avatarImageBase64!))
                         : null,
                     child: _avatarImageBase64 == null
-                        ? const Icon(
-                            Icons.person,
+                        ? const AppIcon(
+                            AppIcons.person,
                             color: Colors.white,
                             size: 50,
                           )
@@ -214,8 +214,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           width: 2,
                         ),
                       ),
-                      child: Icon(
-                        Icons.camera_alt,
+                      child: AppIcon(
+                        AppIcons.cameraAlt,
                         color: theme.colorScheme.onPrimary,
                         size: 16,
                       ),
@@ -231,7 +231,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             decoration: const InputDecoration(
               labelText: 'Display name',
               border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.person_outline),
+              prefixIcon: AppIcon(AppIcons.personOutline),
             ),
           ),
           const SizedBox(height: 16),
@@ -241,7 +241,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             decoration: const InputDecoration(
               labelText: 'Bio / status',
               border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.info_outline),
+              prefixIcon: AppIcon(AppIcons.infoOutline),
               alignLabelWithHint: true,
             ),
           ),
@@ -272,7 +272,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         : null,
                   ),
                   child: isSelected
-                      ? const Icon(Icons.check, color: Colors.white, size: 20)
+                      ? const AppIcon(AppIcons.check,
+                          color: Colors.white, size: 20)
                       : null,
                 ),
               );

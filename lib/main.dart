@@ -7,7 +7,9 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'design_system/design_system.dart';
 import 'core/router.dart';
 import 'features/launcher/launcher_provider.dart';
 import 'features/sharing/providers/share_provider.dart';
@@ -50,6 +52,14 @@ void main() async {
   await backgroundTaskService.init();
   await const AppSecretService().migrateLegacySecrets(storageService);
   await LocalMemoryService().init(storageService);
+
+  AppIconStyleSetting.value = storageService.getSetting(
+            AppConstants.animatedIconsKey,
+            defaultValue: true,
+          ) ==
+          false
+      ? AppIconStyle.classic
+      : AppIconStyle.animated;
 
   NetworkPolicyService().init(storageService);
 

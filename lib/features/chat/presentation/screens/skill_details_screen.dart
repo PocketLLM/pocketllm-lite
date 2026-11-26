@@ -1,9 +1,9 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 
 class SkillDetailsScreen extends ConsumerWidget {
   final String skillId;
@@ -65,8 +65,8 @@ class SkillDetailsScreen extends ConsumerWidget {
                               color: colorScheme.primary.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.extension_rounded,
+                            child: AppIcon(
+                              AppIcons.extensionRounded,
                               color: colorScheme.primary,
                               size: 28,
                             ),
@@ -158,8 +158,8 @@ class SkillDetailsScreen extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(vertical: 4.0),
                             child: Row(
                               children: [
-                                Icon(
-                                  Icons.link_rounded,
+                                AppIcon(
+                                  AppIcons.linkRounded,
                                   size: 16,
                                   color: colorScheme.primary,
                                 ),

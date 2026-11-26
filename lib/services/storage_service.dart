@@ -1047,6 +1047,7 @@ class StorageService {
       AppConstants.fontSizeKey,
       AppConstants.chatPaddingKey,
       AppConstants.showAvatarsKey,
+      AppConstants.animatedIconsKey,
       AppConstants.bubbleElevationKey,
       AppConstants.msgOpacityKey,
       AppConstants.customBgColorKey,
@@ -1261,6 +1262,7 @@ class StorageService {
       case AppConstants.autoSaveChatsKey:
       case AppConstants.hapticFeedbackKey:
       case AppConstants.showAvatarsKey:
+      case AppConstants.animatedIconsKey:
       case AppConstants.bubbleElevationKey:
       case AppConstants.autoUpdateCheckKey:
       case AppConstants.onlineModelBrowsingKey:
@@ -1307,6 +1309,7 @@ class StorageService {
       AppConstants.fontSizeKey,
       AppConstants.chatPaddingKey,
       AppConstants.showAvatarsKey,
+      AppConstants.animatedIconsKey,
       AppConstants.bubbleElevationKey,
       AppConstants.msgOpacityKey,
       AppConstants.customBgColorKey,

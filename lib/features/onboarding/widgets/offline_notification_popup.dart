@@ -1,3 +1,4 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 class OfflineNotificationPopup extends StatelessWidget {
@@ -8,8 +9,8 @@ class OfflineNotificationPopup extends StatelessWidget {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      icon: Icon(
-        Icons.wifi_off_rounded,
+      icon: AppIcon(
+        AppIcons.wifiOffRounded,
         color: theme.colorScheme.primary,
         size: 32,
       ),

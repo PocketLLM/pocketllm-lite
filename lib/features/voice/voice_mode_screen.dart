@@ -1,12 +1,10 @@
+import '../../design_system/design_system.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/widgets/m3_app_bar.dart';
-import '../../core/widgets/pulso/pulso_icon.dart';
-import '../../core/widgets/pulso/pulso_icon_data.g.dart';
 import '../chat/presentation/providers/audio_provider.dart';
 import '../chat/presentation/providers/chat_provider.dart';
 import 'voice_session.dart';
@@ -82,11 +80,11 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
         VoicePhase.speaking => 'Speaking. Tap to interrupt.',
       };
 
-  String get _icon => switch (_session.phase) {
-        VoicePhase.idle => PulsoIcons.mic,
-        VoicePhase.listening => PulsoIcons.mic,
-        VoicePhase.thinking => PulsoIcons.sparkles,
-        VoicePhase.speaking => PulsoIcons.volume2,
+  AppIconSpec get _icon => switch (_session.phase) {
+        VoicePhase.idle => AppIcons.mic,
+        VoicePhase.listening => AppIcons.mic,
+        VoicePhase.thinking => AppIcons.sparkles,
+        VoicePhase.speaking => AppIcons.volume,
       };
 
   @override
@@ -140,13 +138,13 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: PulsoIcon(
+                      child: AppIcon(
                         _icon,
                         size: 64,
                         color: colors.onSurface,
                         loop: _session.phase == VoicePhase.thinking,
                         playOnAppear: true,
-                        key: ValueKey(_icon),
+                        key: ValueKey(_session.phase),
                       ),
                     ),
                   ),
@@ -207,8 +205,8 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
                   onPressed: active
                       ? () => unawaited(_session.stop())
                       : () => unawaited(_session.start()),
-                  icon: PulsoIcon(
-                    active ? PulsoIcons.square : PulsoIcons.mic,
+                  icon: AppIcon(
+                    active ? AppIcons.stop : AppIcons.mic,
                     size: 20,
                     color: colors.onPrimary,
                   ),

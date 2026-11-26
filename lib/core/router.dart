@@ -1,3 +1,4 @@
+import '../design_system/gallery/design_system_gallery_screen.dart';
 import '../features/voice/voice_mode_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
 import '../features/sharing/presentation/share_receiver_screen.dart';
@@ -115,6 +116,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const TemplateManagementScreen(),
           ),
           GoRoute(path: 'docs', builder: (context, state) => const Docs()),
+          GoRoute(
+            path: 'design-system',
+            builder: (context, state) => const DesignSystemGalleryScreen(),
+          ),
           GoRoute(
             path: 'customization',
             builder: (context, state) => const CustomizationScreen(),

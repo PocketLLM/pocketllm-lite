@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../../../core/widgets/update_dialog.dart';
 import '../../../../services/update_service.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
@@ -44,9 +44,9 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
             title: const Text('Manage AI Personas'),
             subtitle: const Text(
                 'Custom instructions, icons, and temperature overrides'),
-            leading: Icon(Icons.face_retouching_natural,
+            leading: AppIcon(AppIcons.faceRetouchingNatural,
                 color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/personas');
@@ -57,9 +57,9 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
             title: const Text('Manage Agent Skills'),
             subtitle:
                 const Text('Install, import, and CRUD custom agent skills'),
-            leading:
-                Icon(Icons.extension_rounded, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.extensionRounded,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/skills');
@@ -69,8 +69,9 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
           ListTile(
             title: const Text('Manage System Prompts'),
             subtitle: const Text('Create and edit reusable AI personas'),
-            leading: Icon(Icons.edit_note, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading:
+                AppIcon(AppIcons.editNote, color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/prompts');
@@ -80,8 +81,8 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
           ListTile(
             title: const Text('Message Templates'),
             subtitle: const Text('Manage quick reply snippets'),
-            leading: Icon(Icons.bolt, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.bolt, color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/templates');
@@ -117,8 +118,8 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                       : theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              leading: Icon(
-                Icons.auto_awesome,
+              leading: AppIcon(
+                AppIcons.autoAwesome,
                 color: theme.colorScheme.primary,
               ),
               children: [
@@ -127,7 +128,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   child: OutlinedButton.icon(
                     onPressed: () => _showEditEnhancerPromptDialog(context),
-                    icon: const Icon(Icons.edit, size: 18),
+                    icon: const AppIcon(AppIcons.edit, size: 18),
                     label: const Text('View/Edit Enhancer Prompt'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 40),
@@ -146,8 +147,8 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.info_outline,
+                        AppIcon(
+                          AppIcons.infoOutline,
                           size: 16,
                           color: theme.colorScheme.primary,
                         ),
@@ -284,7 +285,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline,
+                    AppIcon(AppIcons.infoOutline,
                         size: 16,
                         color: Theme.of(context).colorScheme.tertiary),
                     const SizedBox(width: 8),
@@ -358,9 +359,9 @@ class _ModelsInferenceSettingsScreenState
             title: const Text('Model Store'),
             subtitle: const Text(
                 'Discover, download, import, and inspect on-device models'),
-            leading:
-                Icon(Icons.memory_rounded, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.memoryRounded,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/model-catalog');
@@ -381,7 +382,7 @@ class _ModelsInferenceSettingsScreenState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.add, size: 20),
+                    icon: const AppIcon(AppIcons.add, size: 20),
                     tooltip: 'Explore Hugging Face GGUF files',
                     onPressed: () {
                       HapticFeedback.lightImpact();
@@ -399,7 +400,7 @@ class _ModelsInferenceSettingsScreenState
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.refresh, size: 20),
+                        : const AppIcon(AppIcons.refresh, size: 20),
                     onPressed: _isRefreshing ? null : _refreshModels,
                     style: IconButton.styleFrom(
                       backgroundColor: theme.colorScheme.primaryContainer,
@@ -445,7 +446,7 @@ class _ModelsInferenceSettingsScreenState
                         const SizedBox(height: 12),
                         FilledButton.tonalIcon(
                           onPressed: _refreshModels,
-                          icon: const Icon(Icons.refresh),
+                          icon: const AppIcon(AppIcons.refresh),
                           label: const Text('Retry connection'),
                         ),
                       ],
@@ -492,7 +493,7 @@ class _ModelsInferenceSettingsScreenState
                             activeColor: theme.colorScheme.primary,
                           ),
                           IconButton(
-                            icon: const Icon(Icons.edit, size: 20),
+                            icon: const AppIcon(AppIcons.edit, size: 20),
                             onPressed: () {
                               HapticFeedback.lightImpact();
                               showDialog(
@@ -503,7 +504,7 @@ class _ModelsInferenceSettingsScreenState
                             },
                           ),
                           IconButton(
-                            icon: Icon(Icons.delete_outline,
+                            icon: AppIcon(AppIcons.deleteOutline,
                                 color: theme.colorScheme.error),
                             onPressed: () async {
                               HapticFeedback.mediumImpact();
@@ -598,9 +599,9 @@ class _KnowledgeSearchSettingsScreenState
             title: const Text('Knowledge Base (Documents)'),
             subtitle:
                 const Text('Manage Retrieval-Augmented Generation (RAG) files'),
-            leading:
-                Icon(Icons.library_books, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.libraryBooks,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/document-manager');
@@ -627,11 +628,11 @@ class _KnowledgeSearchSettingsScreenState
             decoration: InputDecoration(
               hintText: 'Enter your Tavily API Key (tvly-...)',
               labelText: 'Tavily API Key',
-              prefixIcon: const Icon(Icons.vpn_key_outlined),
+              prefixIcon: const AppIcon(AppIcons.vpnKeyOutlined),
               suffixIcon: IconButton(
                 tooltip: 'Save API key',
                 onPressed: _saveTavilyKey,
-                icon: const Icon(Icons.save_outlined),
+                icon: const AppIcon(AppIcons.saveOutlined),
               ),
               border:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
@@ -691,8 +692,9 @@ class _ChatsDataSettingsScreenState
             title: const Text('Export Data'),
             subtitle: const Text(
                 'Create an encrypted archive of chats, settings, memory, prompts, skills, and document indexes'),
-            leading: Icon(Icons.download, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading:
+                AppIcon(AppIcons.download, color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               showDialog(
@@ -706,8 +708,8 @@ class _ChatsDataSettingsScreenState
             title: const Text('Import Data'),
             subtitle:
                 const Text('Restore a validated encrypted PocketLLM archive'),
-            leading: Icon(Icons.upload, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.upload, color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               showDialog(
@@ -720,8 +722,9 @@ class _ChatsDataSettingsScreenState
           ListTile(
             title: const Text('Starred Messages'),
             subtitle: const Text('View bookmarked messages'),
-            leading: Icon(Icons.star_outline, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading:
+                AppIcon(AppIcons.starOutline, color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/starred-messages');
@@ -731,9 +734,9 @@ class _ChatsDataSettingsScreenState
           ListTile(
             title: const Text('Media Gallery'),
             subtitle: const Text('Browse all shared images and attachments'),
-            leading: Icon(Icons.photo_library_outlined,
+            leading: AppIcon(AppIcons.photoLibraryOutlined,
                 color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/media-gallery');
@@ -743,9 +746,9 @@ class _ChatsDataSettingsScreenState
           ListTile(
             title: const Text('Tag Management'),
             subtitle: const Text('Organize and rename chat session tags'),
-            leading:
-                Icon(Icons.label_outline, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.labelOutline,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/tags');
@@ -758,9 +761,9 @@ class _ChatsDataSettingsScreenState
                     color: theme.colorScheme.error,
                     fontWeight: FontWeight.bold)),
             subtitle: const Text('Permanently wipe out local chat databases'),
-            leading: Icon(Icons.delete_sweep_rounded,
+            leading: AppIcon(AppIcons.deleteSweepRounded,
                 color: theme.colorScheme.error),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () async {
               HapticFeedback.mediumImpact();
               final confirm = await showDialog<bool>(
@@ -878,9 +881,9 @@ class _AppearanceThemesSettingsScreenState
           ListTile(
             title: const Text('Chat UI Customization'),
             subtitle: const Text('Colors, Fonts, Message Corner Radius'),
-            leading:
-                Icon(Icons.palette_outlined, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.paletteOutlined,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/customization');
@@ -986,9 +989,9 @@ class _SystemToolsSettingsScreenState
             title: const Text('Inference Benchmark'),
             subtitle:
                 const Text('Measure local model tokens per second and latency'),
-            leading: Icon(Icons.rocket_launch_outlined,
+            leading: AppIcon(AppIcons.rocketLaunchOutlined,
                 color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/benchmark');
@@ -998,9 +1001,9 @@ class _SystemToolsSettingsScreenState
           ListTile(
             title: const Text('User Display Profile'),
             subtitle: const Text('Customize your displays, name, and details'),
-            leading:
-                Icon(Icons.person_outline, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading: AppIcon(AppIcons.personOutline,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/profile');
@@ -1011,8 +1014,9 @@ class _SystemToolsSettingsScreenState
             title: const Text('Activity History Log'),
             subtitle: const Text(
                 'View and query past operations and usage statistics'),
-            leading: Icon(Icons.history, color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            leading:
+                AppIcon(AppIcons.history, color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/activity-log');
@@ -1023,9 +1027,9 @@ class _SystemToolsSettingsScreenState
             title: const Text('Usage Statistics Tracker'),
             subtitle: const Text(
                 'View active prompt enhancement and token analytics'),
-            leading: Icon(Icons.bar_chart_outlined,
+            leading: AppIcon(AppIcons.barChartOutlined,
                 color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/statistics');
@@ -1035,9 +1039,9 @@ class _SystemToolsSettingsScreenState
           ListTile(
             title: const Text('Debug Error Log'),
             subtitle: const Text('View system diagnostics error records'),
-            leading: Icon(Icons.bug_report_outlined,
+            leading: AppIcon(AppIcons.bugReportOutlined,
                 color: theme.colorScheme.primary),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
               context.push('/settings/error-log');
@@ -1058,8 +1062,8 @@ class _SystemToolsSettingsScreenState
                 const Text('Check for updates when the application opens'),
             value: _autoUpdateEnabled,
             onChanged: _toggleAutoUpdate,
-            secondary: Icon(
-              Icons.update,
+            secondary: AppIcon(
+              AppIcons.update,
               color: _autoUpdateEnabled
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurfaceVariant,
@@ -1074,17 +1078,18 @@ class _SystemToolsSettingsScreenState
                     width: 24,
                     height: 24,
                     child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.refresh),
-            trailing:
-                _isCheckingForUpdates ? null : const Icon(Icons.chevron_right),
+                : const AppIcon(AppIcons.refresh),
+            trailing: _isCheckingForUpdates
+                ? null
+                : const AppIcon(AppIcons.chevronRight),
             onTap: _isCheckingForUpdates ? null : _checkForUpdatesManually,
           ),
           const Divider(height: 1),
           ListTile(
             title: const Text('View Releases on GitHub'),
             subtitle: const Text('Open repository releases catalog page'),
-            leading: const Icon(Icons.open_in_new),
-            trailing: const Icon(Icons.chevron_right),
+            leading: const AppIcon(AppIcons.openInNew),
+            trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () async {
               HapticFeedback.lightImpact();
               final url = Uri.parse(_updateService.getReleasesPageUrl());
@@ -1109,8 +1114,8 @@ class _SystemToolsSettingsScreenState
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline,
+                AppIcon(
+                  AppIcons.infoOutline,
                   size: 18,
                   color: theme.colorScheme.onPrimaryContainer,
                 ),

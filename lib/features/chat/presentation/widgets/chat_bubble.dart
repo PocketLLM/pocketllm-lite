@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
@@ -10,7 +11,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/utils/image_decoder.dart';
 import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../core/utils/url_validator.dart';
-import '../../../../core/widgets/m3_avatar.dart';
 import '../../domain/models/chat_message.dart';
 import '../../../settings/presentation/providers/appearance_provider.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
@@ -97,8 +97,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.psychology_outlined,
+                  AppIcon(
+                    AppIcons.psychologyOutlined,
                     size: 18,
                     color: textColor.withValues(alpha: 0.7),
                   ),
@@ -275,8 +275,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        icon: Icon(
-          Icons.description_outlined,
+        icon: AppIcon(
+          AppIcons.descriptionOutlined,
           color: theme.colorScheme.primary,
         ),
         title: Text(title),
@@ -399,8 +399,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
               M3Avatar.ai(
                 size: 28,
                 backgroundColor: colorScheme.secondaryContainer,
-                child: Icon(
-                  Icons.auto_awesome,
+                child: AppIcon(
+                  AppIcons.autoAwesome,
                   size: 14,
                   color: colorScheme.onSecondaryContainer,
                 ),
@@ -429,8 +429,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.language_rounded,
+                          AppIcon(
+                            AppIcons.languageRounded,
                             size: 16,
                             color: textColor,
                           ),
@@ -474,8 +474,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                   child: M3Avatar.ai(
                     size: 28,
                     backgroundColor: colorScheme.secondaryContainer,
-                    child: Icon(
-                      Icons.auto_awesome,
+                    child: AppIcon(
+                      AppIcons.autoAwesome,
                       size: 14,
                       color: colorScheme.onSecondaryContainer,
                     ),
@@ -658,8 +658,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                     attachment,
                                   ) {
                                     return ActionChip(
-                                      avatar: Icon(
-                                        Icons.description_outlined,
+                                      avatar: AppIcon(
+                                        AppIcons.descriptionOutlined,
                                         size: 16,
                                         color: textColor.withValues(alpha: 0.8),
                                       ),
@@ -694,8 +694,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (isStarred) ...[
-                                    Icon(
-                                      Icons.star_rounded,
+                                    AppIcon(
+                                      AppIcons.starRounded,
                                       size: 12,
                                       color: Theme.of(context)
                                           .colorScheme
@@ -736,8 +736,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                       : M3Avatar.user(
                           size: 28,
                           backgroundColor: Color(profile.avatarColor),
-                          child: const Icon(
-                            Icons.person,
+                          child: const AppIcon(
+                            AppIcons.person,
                             size: 14,
                             color: Colors.white,
                           ),
@@ -1005,7 +1005,7 @@ class _FocusedMenuOverlay extends ConsumerWidget {
                         (str) => const SizedBox(
                           height: 100,
                           child: Center(
-                            child: Icon(Icons.image, color: Colors.white),
+                            child: AppIcon(AppIcons.image, color: Colors.white),
                           ),
                         ),
                       ),
@@ -1027,8 +1027,8 @@ class _FocusedMenuOverlay extends ConsumerWidget {
                           children: [
                             Row(
                               children: [
-                                Icon(
-                                  Icons.psychology_outlined,
+                                AppIcon(
+                                  AppIcons.psychologyOutlined,
                                   size: 18,
                                   color: textColor.withValues(alpha: 0.7),
                                 ),
@@ -1304,8 +1304,8 @@ class _FocusedMenuOverlay extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        icon: Icon(
-          Icons.delete_outline_rounded,
+        icon: AppIcon(
+          AppIcons.deleteOutlineRounded,
           color: Theme.of(context).colorScheme.error,
         ),
         title: const Text('Delete Message?'),

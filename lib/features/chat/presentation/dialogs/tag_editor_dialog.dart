@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../services/storage_service.dart';
@@ -86,7 +87,7 @@ class _TagEditorDialogState extends State<TagEditorDialog> {
                   return InputChip(
                     label: Text(tag),
                     onDeleted: () => _removeTag(tag),
-                    deleteIcon: const Icon(Icons.close, size: 16),
+                    deleteIcon: const AppIcon(AppIcons.close, size: 16),
                   );
                 }).toList(),
               ),
@@ -100,7 +101,7 @@ class _TagEditorDialogState extends State<TagEditorDialog> {
                 labelText: 'Add Tag',
                 hintText: 'Enter tag name',
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.add),
+                  icon: const AppIcon(AppIcons.add),
                   onPressed: () => _addTag(_tagController.text),
                 ),
                 border: const OutlineInputBorder(),
@@ -133,7 +134,7 @@ class _TagEditorDialogState extends State<TagEditorDialog> {
                       return ActionChip(
                         label: Text(tag),
                         onPressed: () => _addTag(tag),
-                        avatar: const Icon(Icons.add, size: 14),
+                        avatar: const AppIcon(AppIcons.add, size: 14),
                         padding: EdgeInsets.zero,
                         labelStyle: const TextStyle(fontSize: 12),
                       );

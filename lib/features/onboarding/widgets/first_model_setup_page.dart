@@ -1,9 +1,8 @@
+import '../../../design_system/design_system.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/pulso/pulso_icon.dart';
-import '../../../core/widgets/pulso/pulso_icon_data.g.dart';
 import '../../../services/gguf_starter_catalog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers.dart';
@@ -244,7 +243,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _findModels,
-              icon: const Icon(Icons.search_rounded),
+              icon: const AppIcon(AppIcons.searchRounded),
               label: const Text('Find models'),
             ),
           ],
@@ -265,7 +264,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
               onPressed: _findModels,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const AppIcon(AppIcons.refreshRounded),
               label: const Text('Try again'),
             ),
           ],
@@ -300,8 +299,8 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
               children: [
                 Row(
                   children: [
-                    PulsoIcon(
-                      PulsoIcons.download,
+                    AppIcon(
+                      AppIcons.download,
                       size: 24,
                       color: colors.primary,
                       loop: true,
@@ -381,37 +380,15 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final foreground = toneOn ?? colors.onSurface;
-    return Card.filled(
-      color: tone ?? colors.surfaceContainerHighest,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: foreground),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(color: foreground)),
-                  const SizedBox(height: 4),
-                  Text(body,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: foreground)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    final colors = Theme.of(context).colorScheme;
+    // The screen passes theme container colours; map them to a banner kind so
+    // the look comes from the shared AppBanner.
+    final kind = tone == colors.errorContainer
+        ? AppBannerKind.error
+        : tone == colors.primaryContainer
+            ? AppBannerKind.success
+            : AppBannerKind.info;
+    return AppBanner(kind: kind, title: title, message: body);
   }
 }
 
@@ -480,8 +457,8 @@ class _ModelOptionTile extends StatelessWidget {
         child: ListTile(
           leading: CircleAvatar(
             backgroundColor: theme.colorScheme.primaryContainer,
-            child: PulsoIcon(
-              PulsoIcons.cpu,
+            child: AppIcon(
+              AppIcons.chip,
               size: 22,
               color: theme.colorScheme.onPrimaryContainer,
             ),
@@ -508,7 +485,7 @@ class _ModelOptionTile extends StatelessWidget {
           trailing: IconButton.filledTonal(
             tooltip: 'Download ${model.name}',
             onPressed: () => onDownload(option),
-            icon: const Icon(Icons.download_rounded),
+            icon: const AppIcon(AppIcons.downloadRounded),
           ),
           titleTextStyle: theme.textTheme.titleSmall,
         ),
@@ -531,22 +508,22 @@ class _AlternativeActions extends StatelessWidget {
         const SizedBox(height: 4),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.dns_rounded),
+          leading: const AppIcon(AppIcons.dnsRounded),
           title: const Text('Use my own Ollama or compatible server'),
           subtitle: const Text('Set the address in Privacy and network'),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () => onFinishTo('/settings/privacy-network'),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.folder_open_rounded),
+          leading: const AppIcon(AppIcons.folderOpenRounded),
           title: const Text('Import a GGUF file I already have'),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () => onFinishTo('/settings/local-models'),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.schedule_rounded),
+          leading: const AppIcon(AppIcons.scheduleRounded),
           title: const Text('Decide later'),
           subtitle: const Text('Chat will guide you when you need a model'),
           onTap: () => onFinishTo('/chat'),

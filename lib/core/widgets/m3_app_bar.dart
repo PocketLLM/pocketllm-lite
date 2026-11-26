@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -85,7 +86,7 @@ class M3AppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: leading ??
           (automaticallyImplyLeading
               ? IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded),
+                  icon: const AppIcon(AppIcons.arrowBackRounded),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     if (onBack != null) {
