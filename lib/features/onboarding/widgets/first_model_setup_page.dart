@@ -1,4 +1,5 @@
 import '../../../design_system/design_system.dart';
+import '../../../l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   }
 
   Future<void> _findModels() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _phase = _Phase.loading;
       _message = null;
@@ -64,40 +66,39 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
         _options = options;
         _phase = _Phase.options;
         if (options.isEmpty) {
-          _message = 'No catalog model fits the memory and storage measured '
-              'on this device. You can still use your own server or import a '
-              'GGUF file.';
+          _message = l10n.setupNoFitMessage;
         }
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _phase = _Phase.failed;
-        _message = 'The model catalog could not be loaded: $error';
+        _message = l10n.setupCatalogError('$error');
       });
     }
   }
 
   Future<void> _download(FirstModelOption option) async {
+    final l10n = AppLocalizations.of(context);
     final model = option.model;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Download ${model.name}?'),
+        title: Text(l10n.setupDownloadTitle(model.name)),
         content: Text(
-          '${model.sizeMb} MB from Hugging Face, checked against its published '
-          'size and SHA-256, then stored privately on this phone. Use Wi-Fi if '
-          'you are on a metered connection.\n\n'
-          'License: ${model.license ?? 'not supplied by catalog metadata'}.',
+          l10n.setupDownloadBody(
+            model.sizeMb,
+            model.license ?? l10n.setupLicenseNotSupplied,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Download'),
+            child: Text(l10n.setupDownload),
           ),
         ],
       ),
@@ -124,7 +125,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
                 fraction: progress.progress,
                 downloadedMb: progress.downloadedBytes / (1024 * 1024),
                 totalMb: progress.totalBytes / (1024 * 1024),
-                phase: 'Downloading',
+                phase: l10n.setupPhaseDownloading,
               );
             });
           },
@@ -164,8 +165,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
       if (!mounted) return;
       setState(() {
         _phase = _Phase.options;
-        _message = 'The download did not finish: $error. Nothing was '
-            'installed; you can retry or pick another model.';
+        _message = l10n.setupDownloadFailed('$error');
       });
     }
   }
@@ -182,6 +182,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
       child: Column(
@@ -190,15 +191,14 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
           Semantics(
             header: true,
             child: Text(
-              'Get your first model',
+              l10n.setupTitle,
               style: theme.textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'A model is the AI itself. Run one on this phone, or connect a '
-            'server you control. You can change this any time.',
+            l10n.setupIntro,
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: colors.onSurfaceVariant),
           ),
@@ -215,15 +215,14 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   Widget _buildBody(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     switch (_phase) {
       case _Phase.idle:
         if (_discoveryBlocked) {
           return _InfoCard(
             icon: Icons.cloud_off_rounded,
-            title: 'Model discovery is off',
-            body: 'Strict Offline Mode or the online model browsing switch is '
-                'on, so the catalog will not be contacted. Go back one step to '
-                'change that, or import a GGUF file or use your own server below.',
+            title: l10n.setupDiscoveryOffTitle,
+            body: l10n.setupDiscoveryOffBody,
           );
         }
         return Column(
@@ -231,29 +230,27 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
           children: [
             _InfoCard(
               icon: Icons.memory_rounded,
-              title: 'Find a model for this phone',
-              body: 'PocketLLM checks your free memory and storage, then '
-                  'lists models that should fit. Choosing one downloads it '
-                  'from Hugging Face; no personal data is sent.',
+              title: l10n.setupFindTitle,
+              body: l10n.setupFindBody,
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _findModels,
               icon: const AppIcon(AppIcons.searchRounded),
-              label: const Text('Find models'),
+              label: Text(l10n.setupFindModels),
             ),
           ],
         );
       case _Phase.loading:
-        return const _LoadingCard(label: 'Checking your device and catalog…');
+        return _LoadingCard(label: l10n.setupCheckingDevice);
       case _Phase.failed:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _InfoCard(
               icon: Icons.error_outline_rounded,
-              title: 'Could not load models',
-              body: _message ?? 'Unknown error.',
+              title: l10n.setupCouldNotLoad,
+              body: _message ?? l10n.setupUnknownError,
               tone: colors.errorContainer,
               toneOn: colors.onErrorContainer,
             ),
@@ -261,7 +258,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
             FilledButton.tonalIcon(
               onPressed: _findModels,
               icon: const AppIcon(AppIcons.refreshRounded),
-              label: const Text('Try again'),
+              label: Text(l10n.setupTryAgain),
             ),
           ],
         );
@@ -274,7 +271,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
               const SizedBox(height: 8),
               _InfoCard(
                 icon: Icons.info_outline_rounded,
-                title: 'Heads up',
+                title: l10n.setupHeadsUp,
                 body: _message!,
               ),
             ],
@@ -304,7 +301,9 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                          'Downloading ${_active?.model.name ?? 'model'}',
+                          l10n.setupDownloading(
+                            _active?.model.name ?? l10n.setupModelGeneric,
+                          ),
                           style: theme.textTheme.titleMedium),
                     ),
                   ],
@@ -314,17 +313,21 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
                 const SizedBox(height: 8),
                 Text(
                   progress == null
-                      ? 'Starting…'
-                      : '${progress.phase} · '
-                          '${(progress.fraction * 100).clamp(0, 100).toStringAsFixed(0)}% · '
-                          '${progress.downloadedMb.toStringAsFixed(0)} of '
-                          '${progress.totalMb.toStringAsFixed(0)} MB',
+                      ? l10n.setupProgressStarting
+                      : l10n.setupProgress(
+                          progress.phase,
+                          (progress.fraction * 100)
+                              .clamp(0, 100)
+                              .toStringAsFixed(0),
+                          progress.downloadedMb.toStringAsFixed(0),
+                          progress.totalMb.toStringAsFixed(0),
+                        ),
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: _cancel,
-                  child: const Text('Cancel download'),
+                  child: Text(l10n.setupCancelDownload),
                 ),
               ],
             ),
@@ -333,10 +336,10 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
       case _Phase.installed:
         return _InfoCard(
           icon: Icons.check_circle_rounded,
-          title: '${_installedName ?? 'Model'} is ready',
-          body: 'It is installed and set as your default. Tap Get Started to '
-              'open chat. The first reply loads the model and can take a '
-              'moment.',
+          title: l10n.setupInstalled(
+            _installedName ?? l10n.setupModelFallbackTitle,
+          ),
+          body: l10n.setupInstalledBody,
           tone: colors.primaryContainer,
           toneOn: colors.onPrimaryContainer,
         );
@@ -419,12 +422,16 @@ class _DeviceSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String gib(double? value) =>
-        value == null ? 'unknown' : '${value.toStringAsFixed(1)} GB';
+    final l10n = AppLocalizations.of(context);
+    String gib(double? value) => value == null
+        ? l10n.setupUnknown
+        : l10n.setupSizeGb(value.toStringAsFixed(1));
     return Text(
-      'This device: ${gib(profile.totalRamGB)} RAM '
-      '(${gib(profile.availableRamGB)} free), '
-      '${gib(profile.availableStorageGB)} storage free.',
+      l10n.setupDeviceSummary(
+        gib(profile.totalRamGB),
+        gib(profile.availableRamGB),
+        gib(profile.availableStorageGB),
+      ),
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -432,8 +439,9 @@ class _DeviceSummary extends StatelessWidget {
   }
 }
 
-String _formatSize(int sizeMb) =>
-    sizeMb >= 1024 ? '${(sizeMb / 1024).toStringAsFixed(1)} GB' : '$sizeMb MB';
+String _formatSize(int sizeMb, AppLocalizations l10n) => sizeMb >= 1024
+    ? l10n.setupSizeGb((sizeMb / 1024).toStringAsFixed(1))
+    : l10n.setupSizeMb('$sizeMb');
 
 class _ModelOptionTile extends StatelessWidget {
   final FirstModelOption option;
@@ -444,6 +452,7 @@ class _ModelOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final model = option.model;
     final capabilities = model.capabilities.join(', ');
     return Card.outlined(
@@ -468,10 +477,11 @@ class _ModelOptionTile extends StatelessWidget {
                 const SizedBox(height: 4),
               ],
               Text(
-                '${_formatSize(model.sizeMb)} · '
-                '${model.license ?? capabilities} · '
-                '${option.recommendation.badge.label}, not yet load-tested on '
-                'this device',
+                l10n.setupModelSubtitle(
+                  _formatSize(model.sizeMb, l10n),
+                  model.license ?? capabilities,
+                  option.recommendation.badge.label,
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -479,7 +489,7 @@ class _ModelOptionTile extends StatelessWidget {
             ],
           ),
           trailing: IconButton.filledTonal(
-            tooltip: 'Download ${model.name}',
+            tooltip: l10n.setupDownloadModelTooltip(model.name),
             onPressed: () => onDownload(option),
             icon: const AppIcon(AppIcons.downloadRounded),
           ),
@@ -496,32 +506,33 @@ class _AlternativeActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Other ways to start',
+        Text(l10n.setupOtherWays,
             style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 4),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const AppIcon(AppIcons.dnsRounded),
-          title: const Text('Use my own Ollama or compatible server'),
-          subtitle: const Text('Set the address in Privacy and network'),
+          title: Text(l10n.setupOwnServerTitle),
+          subtitle: Text(l10n.setupOwnServerSubtitle),
           trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () => onFinishTo('/settings/privacy-network'),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const AppIcon(AppIcons.folderOpenRounded),
-          title: const Text('Import a GGUF file I already have'),
+          title: Text(l10n.setupImportGguf),
           trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () => onFinishTo('/settings/local-models'),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const AppIcon(AppIcons.scheduleRounded),
-          title: const Text('Decide later'),
-          subtitle: const Text('Chat will guide you when you need a model'),
+          title: Text(l10n.setupDecideLater),
+          subtitle: Text(l10n.setupDecideLaterSubtitle),
           onTap: () => onFinishTo('/chat'),
         ),
       ],
