@@ -339,6 +339,8 @@ const DOCS_SECTIONS = [
   { id: 'models', label: 'Models' },
   { id: 'ollama', label: 'Ollama' },
   { id: 'knowledge', label: 'Knowledge Base' },
+  { id: 'voice', label: 'Voice' },
+  { id: 'shortcuts', label: 'Shortcuts' },
   { id: 'privacy', label: 'Privacy' },
   { id: 'backup', label: 'Backup' },
   { id: 'evidence', label: 'Evidence' },
@@ -451,9 +453,38 @@ export function DocsPage() {
                 to document/page/chunk evidence.
               </p>
               <p>
-                Image-only or malformed PDFs are not silently treated as
-                successful text imports. If the current app cannot extract
-                useful text, it reports the limitation.
+                Scanned PDFs have no text layer, so on Android PocketLLM renders
+                each page and reads it with on-device OCR (Latin script). It
+                reads up to 60 pages per document, which takes longer than a
+                text PDF. Malformed or unreadable files are reported instead of
+                being silently treated as a successful import.
+              </p>
+            </section>
+            <section id="voice">
+              <p className="script-kicker blue">Voice</p>
+              <h2>Talk to your model.</h2>
+              <p>
+                Open the chat menu and choose Voice conversation. Speak, wait
+                for the reply to be read aloud, and speak again. Tap the circle
+                while it is speaking to interrupt. Recognition and speech use
+                your phone&apos;s own services, so their offline behavior depends
+                on the speech packs installed on the device. The conversation
+                stops by itself after a few silent turns.
+              </p>
+            </section>
+            <section id="shortcuts">
+              <p className="script-kicker coral">Shortcuts</p>
+              <h2>Open a chat in one tap.</h2>
+              <p>
+                Long-press the app icon for New chat and Models shortcuts. Add
+                the New chat tile to Quick Settings by editing the tile list.
+                While a model downloads or a long reply is generated, a
+                notification keeps the app running when you switch to another
+                app.
+              </p>
+              <p>
+                On a hot phone, PocketLLM shows a notice and pauses a reply when
+                Android reports severe heat. A smaller model runs cooler.
               </p>
             </section>
             <section id="privacy">

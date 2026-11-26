@@ -33,7 +33,7 @@ You retain complete control over all stored data. Clearing app history, deleting
 #### 6. External Domains List
 When optional online features are activated, PocketLLM Lite may communicate with:
 - `api.github.com` (Update checks)
-- `huggingface.co` (Model discovery & binary downloads)
+- `huggingface.co` and the download servers it redirects to (Model discovery & binary downloads)
 - `api.tavily.com` (Web search)
 - `raw.githubusercontent.com` (Skill manifests)
 - User-configured remote Ollama IPs/domains (Remote inference)
@@ -42,12 +42,18 @@ When optional online features are activated, PocketLLM Lite may communicate with
 
 #### 7. User Controls & Strict Offline Mode
 In **Settings > Privacy & Network Centre**, you can toggle **Strict Offline Mode** to block all non-loopback application-owned requests and policy-aware HTTP(S) link handoffs. Loopback is allowed. The setting is not a device firewall and cannot control another app after a confirmed handoff such as an email draft or package installation.
+
+#### 8. AI-Generated Content and Reporting
+Replies in this app are written by AI language models, not by people, and they can be wrong, biased or offensive. Check anything important. Long-press a reply and choose **Report response** to flag harmful or inaccurate output. A report stays on your device unless you choose to share it through the system share sheet; PocketLLM Lite never sends it anywhere by itself.
+
+#### 9. Notifications and Background Work
+While a model downloads or a long reply is generated, Android shows a notification so the work is not stopped when you switch apps. It is removed when the work ends. Voice features use the microphone only while you are in a voice conversation or dictating.
 ''';
 
   static const String aboutApp = '''
 ### About Pocket LLM Lite
 
-**App Version: 1.0.38**
+**App Version: 1.0.41**
 **Developed By: Prashant Choudhary (Mr-Dark-debug on GitHub)**  
 **Developer Profile: https://github.com/Mr-Dark-debug**  
 
