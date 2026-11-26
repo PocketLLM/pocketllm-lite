@@ -60,7 +60,8 @@ void main() {
     var session = storage.getChatSessions().firstWhere((s) => s.id == 'long');
     final times = <int>[];
     for (var i = 0; i < 20; i++) {
-      session = session.copyWith(messages: [...session.messages, message(3000 + i)]);
+      session =
+          session.copyWith(messages: [...session.messages, message(3000 + i)]);
       final sw = Stopwatch()..start();
       await storage.saveChatSession(session, log: false);
       sw.stop();

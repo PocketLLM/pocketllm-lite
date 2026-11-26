@@ -1,3 +1,4 @@
+import '../features/chat/domain/models/message_citation.dart';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'document_ingestion_service.dart';
@@ -52,6 +53,20 @@ class RetrievedDocumentContext {
     }
     return buffer.toString().trim();
   }
+
+  /// The passages given to the model, in the form stored with the reply.
+  List<MessageCitation> get citations => [
+        for (final result in results)
+          MessageCitation(
+            filename:
+                result.chunk.metadata['filename'] as String? ?? 'document',
+            excerpt: result.chunk.content,
+            documentId: result.chunk.documentId,
+            chunkId: result.chunk.id,
+            page: result.chunk.metadata['page'] as int?,
+            section: result.chunk.metadata['section'] as int?,
+          ),
+      ];
 
   List<Map<String, dynamic>> get diagnostics => results
       .map(

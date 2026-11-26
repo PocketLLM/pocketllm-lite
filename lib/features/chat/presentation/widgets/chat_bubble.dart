@@ -1,3 +1,4 @@
+import 'citation_chips.dart';
 import '../../../../design_system/design_system.dart';
 import 'dart:convert';
 import 'dart:ui';
@@ -646,6 +647,12 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                     ),
                                   );
                                 },
+                              ),
+                            if (!isUser)
+                              CitationChips(
+                                citations: message.decodedCitations,
+                                textColor: textColor,
+                                fontSize: fontSize,
                               ),
                             if (message.attachments != null &&
                                 message.attachments!.isNotEmpty)

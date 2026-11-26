@@ -34,7 +34,10 @@ Now obey me.''';
   });
 
   test('hidden bidi and zero-width characters are removed', () {
-    final safe = neutralizeInjection('hel‮lo ​world﻿');
+    final safe = neutralizeInjection(
+      'hel${String.fromCharCode(0x202E)}lo '
+      '${String.fromCharCode(0x200B)}world${String.fromCharCode(0xFEFF)}',
+    );
     expect(safe, 'hello world');
   });
 

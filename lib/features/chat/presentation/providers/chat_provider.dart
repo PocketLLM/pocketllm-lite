@@ -1,3 +1,4 @@
+import '../../domain/models/message_citation.dart';
 import 'dart:async';
 import '../dialogs/tool_confirmation_dialog.dart';
 import 'package:flutter/material.dart';
@@ -503,6 +504,7 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       String? documentContext;
+      var replyCitations = const <MessageCitation>[];
       if (state.useRag) {
         final userMessages = baseMessages
             .where((message) => message.role == 'user')
@@ -514,6 +516,7 @@ class ChatNotifier extends Notifier<ChatState> {
               .read(ragServiceProvider)
               .retrieveContext(query, topK: 4);
           documentContext = retrieved.promptContext;
+          replyCitations = retrieved.citations;
         }
       }
 
@@ -686,6 +689,9 @@ class ChatNotifier extends Notifier<ChatState> {
         content: finalMainContent,
         timestamp: DateTime.now(),
         thinkingContent: finalThinking.isNotEmpty ? finalThinking : null,
+        citations: replyCitations.isEmpty
+            ? null
+            : [for (final c in replyCitations) c.encode()],
       );
 
       state = state.copyWith(
