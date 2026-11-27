@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
+import 'message_citation.dart';
 import 'text_file_attachment.dart';
 
 part 'chat_message.g.dart';
@@ -24,6 +25,12 @@ class ChatMessage {
   @HiveField(5)
   final String? thinkingContent;
 
+  /// Document passages given to the model for this reply, each stored as the
+  /// JSON from `MessageCitation.encode`. Null for replies that used no
+  /// documents and for chats saved before this field existed.
+  @HiveField(6)
+  final List<String>? citations;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -36,9 +43,11 @@ class ChatMessage {
     List<String>? images,
     List<TextFileAttachment>? attachments,
     this.thinkingContent,
+    List<String>? citations,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
-            attachments != null ? List.unmodifiable(attachments) : null;
+            attachments != null ? List.unmodifiable(attachments) : null,
+        citations = citations != null ? List.unmodifiable(citations) : null;
 
   ChatMessage copyWith({
     String? role,
@@ -47,6 +56,7 @@ class ChatMessage {
     List<String>? images,
     List<TextFileAttachment>? attachments,
     String? thinkingContent,
+    List<String>? citations,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -55,6 +65,7 @@ class ChatMessage {
       images: images ?? this.images,
       attachments: attachments ?? this.attachments,
       thinkingContent: thinkingContent ?? this.thinkingContent,
+      citations: citations ?? this.citations,
     );
   }
 
@@ -68,6 +79,7 @@ class ChatMessage {
         other.timestamp == timestamp &&
         listEquals(other.images, images) &&
         listEquals(other.attachments, attachments) &&
+        listEquals(other.citations, citations) &&
         other.thinkingContent == thinkingContent;
   }
 
@@ -81,7 +93,16 @@ class ChatMessage {
       images != null ? Object.hashAll(images!) : null,
       attachments != null ? Object.hashAll(attachments!) : null,
       thinkingContent,
+      citations != null ? Object.hashAll(citations!) : null,
     );
     return _cachedHashCode!;
   }
+}
+
+extension ChatMessageCitations on ChatMessage {
+  /// The readable citations, skipping any stored value that cannot be decoded.
+  List<MessageCitation> get decodedCitations => [
+        for (final raw in citations ?? const <String>[])
+          if (MessageCitation.tryDecode(raw) case final c?) c,
+      ];
 }

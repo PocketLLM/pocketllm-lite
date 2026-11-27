@@ -85,12 +85,14 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
               customImport: manifest.source != 'cactus-download',
             );
           } else if (inspection.format == LocalModelFormat.gguf) {
-            // Visible so the user can see and delete it, but never presented
-            // as runnable: the bundled runtime has no GGUF loader.
+            // GGUF folders run through llama.cpp. Older builds marked these
+            // as unsupported, so that stale status is upgraded here.
             final ggufFile = await entity
                 .list(recursive: true, followLinks: false)
                 .where((item) =>
-                    item is File && item.path.toLowerCase().endsWith('.gguf'))
+                    item is File &&
+                    item.path.toLowerCase().endsWith('.gguf') &&
+                    !p.basename(item.path).toLowerCase().startsWith('mmproj'))
                 .cast<File>()
                 .first;
             final manifest = (persisted[id] ??
@@ -98,19 +100,31 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
                       id: id,
                       filename: p.basename(ggufFile.path),
                       sizeBytes: inspection.totalBytes,
-                      status: ModelSupportStatus.backendUnsupported,
+                      status: ModelSupportStatus.installedUntested,
                     ))
-                .copyWith(status: ModelSupportStatus.backendUnsupported);
+                .copyWith(status: _upgradeLegacyStatus(persisted[id]?.status));
+            // A projector file next to the model means it can read images.
+            final hasProjector = await entity
+                .list(recursive: true, followLinks: false)
+                .any((item) =>
+                    item is File &&
+                    p.basename(item.path).toLowerCase().startsWith('mmproj'));
             discovered[id] = _localModelFromManifest(
-              manifest,
+              hasProjector
+                  ? manifest.copyWith(
+                      supportsVision: true,
+                      capabilities: {...manifest.capabilities, 'Vision'}
+                          .toList(growable: false),
+                    )
+                  : manifest,
               localPath: ggufFile.path,
               customImport: true,
             );
           }
         } else if (entity is File &&
             entity.path.toLowerCase().endsWith('.gguf')) {
-          // Older builds stored GGUF files directly in /models. Keep them
-          // visible, but do not claim the folder-based Cactus path is runnable.
+          // Older builds stored GGUF files directly in /models. llama.cpp can
+          // open loose files directly, so they are runnable too.
           final id = p.basenameWithoutExtension(entity.path);
           final existing = persisted[id];
           final manifest = (existing ??
@@ -118,9 +132,9 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
                     id: id,
                     filename: p.basename(entity.path),
                     sizeBytes: await entity.length(),
-                    status: ModelSupportStatus.backendUnsupported,
+                    status: ModelSupportStatus.installedUntested,
                   ))
-              .copyWith(status: ModelSupportStatus.backendUnsupported);
+              .copyWith(status: _upgradeLegacyStatus(existing?.status));
           discovered[id] = _localModelFromManifest(
             manifest,
             localPath: entity.path,
@@ -138,6 +152,16 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
         error: 'Installed models could not be scanned: $error',
       );
     }
+  }
+
+  /// Builds before v1.1 marked every GGUF file as unsupported on-device. They
+  /// run through llama.cpp now, so that stale status becomes "untested" until
+  /// a real load succeeds. Other statuses are kept as they are.
+  ModelSupportStatus _upgradeLegacyStatus(ModelSupportStatus? previous) {
+    if (previous == null || previous == ModelSupportStatus.backendUnsupported) {
+      return ModelSupportStatus.installedUntested;
+    }
+    return previous;
   }
 
   Future<void> triggerDownload(String id) async {
@@ -190,15 +214,6 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       state = state.copyWith(error: 'Model "$id" is not installed.');
       return false;
     }
-    if (model.manifest?.status == ModelSupportStatus.backendUnsupported) {
-      state = state.copyWith(
-        error: 'This is a GGUF model. The on-device runtime in this build '
-            'only loads Cactus-format bundles from the Model Store. Use this '
-            'GGUF through Ollama or an OpenAI-compatible server.',
-      );
-      return false;
-    }
-
     try {
       final localService = ref.read(inferenceServiceFactoryProvider).local();
       await localService.loadModel(id);

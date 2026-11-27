@@ -2,7 +2,7 @@ name: pocketllm_lite
 description: "A local-first AI chat application with explicit network controls"
 publish_to: "none"
 
-version: 1.0.40+40
+version: 1.0.48+48
 
 environment:
   sdk: ^3.6.0
@@ -41,7 +41,6 @@ dependencies:
   dio: ^5.7.0
   path: ^1.9.0
   pdf: ^3.10.0
-  flutter_m3shapes: ^1.0.0+2
   cactus: ^1.3.0
   dynamic_color: ^1.8.1
   shimmer: ^3.0.0
@@ -53,10 +52,17 @@ dependencies:
   speech_to_text: ^7.3.0
   flutter_highlight: ^0.7.0
   syncfusion_flutter_pdf: ^33.2.4
+  llamadart: ^0.21.0
+  llamadart_llama_cpp_flutter: ^0.21.0
 
   flutter_localizations:
     sdk: flutter
   waveform_flutter: 1.2.0
+  path_drawing: ^1.0.1
+  avatar_maker: ^1.12.0
+  flutter_svg: ^2.3.4
+  simple_icons: ^16.23.0
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:
@@ -83,8 +89,14 @@ flutter_native_splash:
     image: "assets/logo.png"
     icon_background_color: "#ffffff"
 
+dependency_overrides:
+  # llamadart needs archive ^4.4 while pdf 3.11 caps archive <4.1. pdf only uses
+  # it for compression helpers; verified by the PDF export tests.
+  archive: ^4.5.0
+
 flutter:
   uses-material-design: true
   generate: true
   assets:
     - assets/
+    - third_party/pulsoicon/LICENSE

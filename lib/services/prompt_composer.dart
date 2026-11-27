@@ -1,3 +1,5 @@
+import 'untrusted_context.dart';
+
 class PromptLayer {
   final String name;
   final String content;
@@ -32,11 +34,18 @@ class PromptComposer {
       if (_present(toolInstructions))
         PromptLayer(name: 'Tool schemas', content: toolInstructions!.trim()),
       if (_present(memoryContext))
-        PromptLayer(name: 'Relevant memory', content: memoryContext!.trim()),
+        PromptLayer(
+          name: 'Relevant memory',
+          content:
+              frameUntrusted('notes saved from past chats', memoryContext!),
+        ),
       if (_present(documentContext))
         PromptLayer(
           name: 'Retrieved documents',
-          content: documentContext!.trim(),
+          content: frameUntrusted(
+            "excerpts from the user's documents",
+            documentContext!,
+          ),
         ),
     ];
 

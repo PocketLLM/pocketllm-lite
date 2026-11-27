@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'inference_service.dart' show ToolSchema;
+import 'intent_action_service.dart';
+import 'json_schema_validator.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'safe_math_expression.dart';
@@ -85,6 +88,7 @@ class ToolCallingService {
   final DeviceSpecService _deviceSpecs;
   final AppSecretService _secrets;
   final DeviceToolActionService _deviceActions;
+  final IntentActionService _intents;
   final NetworkPolicyService _policy;
 
   ToolCallingService({
@@ -92,13 +96,128 @@ class ToolCallingService {
     DeviceSpecService? deviceSpecs,
     AppSecretService? secrets,
     DeviceToolActionService? deviceActions,
+    IntentActionService? intents,
     NetworkPolicyService? networkPolicy,
-  })  : _network = network ?? NetworkGateway(),
+  })  : _intents = intents ?? PlatformIntentActionService(),
+        _network = network ?? NetworkGateway(),
         _policy = networkPolicy ?? NetworkPolicyService(),
         _deviceSpecs = deviceSpecs ?? DeviceSpecService(),
         _secrets = secrets ?? const AppSecretService(),
         _deviceActions = deviceActions ?? PlatformDeviceToolActionService() {
     _registerDefaultTools();
+    _registerIntentTools();
+  }
+
+  /// Tools that open another app for the person to finish. They are not
+  /// offered to a model unless the person enabled them (see
+  /// ToolPermissionStore), and every use asks for confirmation first.
+  void _registerIntentTools() {
+    Future<String> opened(bool ok, String what) async {
+      if (!ok) {
+        throw StateError('No app on this phone can handle: $what.');
+      }
+      return jsonEncode({'opened': what});
+    }
+
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.setTimer,
+        description: 'Open the clock app with a countdown timer ready to '
+            'start. The user presses start. Input: {"seconds": 300, "label": "tea"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'seconds': {'type': 'integer', 'minimum': 1, 'maximum': 86400},
+            'label': {'type': 'string', 'maxLength': 60},
+          },
+          'required': ['seconds'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:set-timer',
+        handler: (args) async => opened(
+          await _intents.setTimer(
+            seconds: args['seconds'] as int,
+            label: (args['label'] as String?) ?? '',
+          ),
+          'the timer screen',
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.setAlarm,
+        description: 'Open the clock app with an alarm ready to save. The '
+            'user saves it. Input: {"hour": 7, "minute": 30, "label": "gym"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'hour': {'type': 'integer', 'minimum': 0, 'maximum': 23},
+            'minute': {'type': 'integer', 'minimum': 0, 'maximum': 59},
+            'label': {'type': 'string', 'maxLength': 60},
+          },
+          'required': ['hour', 'minute'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:set-alarm',
+        handler: (args) async => opened(
+          await _intents.setAlarm(
+            hour: args['hour'] as int,
+            minute: args['minute'] as int,
+            label: (args['label'] as String?) ?? '',
+          ),
+          'the alarm screen',
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.searchMaps,
+        description: 'Open the maps app searching for a place or address. '
+            'Input: {"query": "coffee near me"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'minLength': 1, 'maxLength': 200},
+          },
+          'required': ['query'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:maps',
+        dataSent: 'The search text is handed to your maps app.',
+        handler: (args) async => opened(
+          await _intents.openMap(args['query'] as String),
+          'the maps app',
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.dialNumber,
+        description: 'Open the phone dialer with a number typed in. It does '
+            'not place the call; the user presses call. Input: {"number": "+1 555 0100"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'number': {
+              'type': 'string',
+              'pattern': r'^\+?[0-9 ()\-]{3,20}$',
+            },
+          },
+          'required': ['number'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.high,
+        deviceScope: 'android-intent:dial',
+        dataSent: 'The number is typed into your dialer. No call is made.',
+        handler: (args) async => opened(
+          await _intents.dial(args['number'] as String),
+          'the dialer',
+        ),
+      ),
+    );
   }
 
   void _registerDefaultTools() {
@@ -405,32 +524,25 @@ class ToolCallingService {
     return _tools[name];
   }
 
+  /// Checks the arguments a model produced against the tool's JSON schema.
+  /// Returns a message for the first problem, or null when they are valid.
   String? validateArguments(ToolDefinition tool, Map<String, dynamic> args) {
-    final properties = Map<String, dynamic>.from(
-      tool.parameters['properties'] as Map? ?? const {},
-    );
-    final required = List<String>.from(
-      tool.parameters['required'] as List? ?? const [],
-    );
-    for (final name in required) {
-      if (!args.containsKey(name)) return 'Missing required argument: $name';
-    }
-    for (final entry in args.entries) {
-      final schema = properties[entry.key];
-      if (schema == null) return 'Unsupported argument: ${entry.key}';
-      final type = (schema as Map)['type'];
-      if (type == 'string' && entry.value is! String) {
-        return 'Argument ${entry.key} must be a string';
-      }
-      final maxLength = schema['maxLength'];
-      if (maxLength is int &&
-          entry.value is String &&
-          (entry.value as String).length > maxLength) {
-        return 'Argument ${entry.key} is longer than $maxLength characters';
-      }
-    }
-    return null;
+    final schema = Map<String, dynamic>.from(tool.parameters);
+    schema.putIfAbsent('type', () => 'object');
+    return validateAgainstSchema(args, schema);
   }
+
+  /// The allowed tools as plain schemas, for runtimes that take structured
+  /// tool definitions (llama.cpp grammar-constrained tool calling).
+  List<ToolSchema> toolSchemas({Set<String>? allowedTools}) => [
+        for (final tool in _tools.values)
+          if (allowedTools == null || allowedTools.contains(tool.name))
+            ToolSchema(
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters,
+            ),
+      ];
 
   double _evaluateBasicExpression(String expression) {
     return SafeMathExpression().evaluate(expression);

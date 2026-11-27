@@ -33,7 +33,7 @@ class HuggingFaceService {
 
   Future<List<HFModel>> searchModels({
     String query = '',
-    int limit = 20,
+    int limit = 40,
     String sort = 'downloads', // downloads, likes, lastModified
   }) async {
     final token = await getToken();

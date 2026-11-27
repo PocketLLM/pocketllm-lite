@@ -1,10 +1,10 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../../chat/domain/models/system_prompt.dart';
 
 class PromptManagementScreen extends ConsumerWidget {
@@ -36,7 +36,7 @@ class PromptManagementScreen extends ConsumerWidget {
           },
           actions: [
             IconButton(
-              icon: const Icon(Icons.add),
+              icon: const AppIcon(AppIcons.add),
               tooltip: 'Add new prompt',
               onPressed: () {
                 HapticFeedback.lightImpact();
@@ -55,8 +55,8 @@ class PromptManagementScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.tips_and_updates_outlined,
+                    AppIcon(
+                      AppIcons.tipsAndUpdatesOutlined,
                       size: 64,
                       color: Theme.of(
                         context,
@@ -89,7 +89,7 @@ class PromptManagementScreen extends ConsumerWidget {
                         HapticFeedback.lightImpact();
                         context.go('/settings/prompts/details/new');
                       },
-                      icon: const Icon(Icons.add),
+                      icon: const AppIcon(AppIcons.add),
                       label: const Text('Create Prompt'),
                     ),
                   ],
@@ -142,8 +142,8 @@ class PromptManagementScreen extends ConsumerWidget {
                     ),
                     trailing: Semantics(
                       excludeSemantics: true,
-                      child: Icon(
-                        Icons.edit_outlined,
+                      child: AppIcon(
+                        AppIcons.editOutlined,
                         size: 20,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

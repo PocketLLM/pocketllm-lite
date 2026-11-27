@@ -1,3 +1,4 @@
+import '../../../design_system/design_system.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -6,9 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/domain/background_task.dart';
-import '../../../core/widgets/m3_app_bar.dart';
-import '../../../core/widgets/m3_empty_state.dart';
-import '../../../core/widgets/m3_section_header.dart';
 import '../../../core/widgets/model_prerequisite_dialog.dart';
 import '../domain/document.dart';
 import '../domain/rag_models.dart';
@@ -71,7 +69,7 @@ class DocumentManagerScreen extends ConsumerWidget {
         onPressed: !state.isLoading
             ? () => _startAddDocument(context, ref, setup)
             : null,
-        icon: const Icon(Icons.add),
+        icon: const AppIcon(AppIcons.add),
         label: const Text('Add document'),
       ),
     );
@@ -141,7 +139,7 @@ class _SetupCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.tune, color: theme.colorScheme.primary),
+                AppIcon(AppIcons.tune, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -232,7 +230,7 @@ class _SetupCard extends ConsumerWidget {
                         ref,
                         selectedModel ?? supportedEmbeddingModels.first.id,
                       ),
-                      icon: const Icon(Icons.download_outlined),
+                      icon: const AppIcon(AppIcons.downloadOutlined),
                       label: const Text('Download & continue'),
                     ),
                     OutlinedButton(
@@ -357,7 +355,8 @@ class _DocumentCard extends ConsumerWidget {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: ListTile(
         minVerticalPadding: 12,
-        leading: Icon(Icons.description, color: theme.colorScheme.primary),
+        leading:
+            AppIcon(AppIcons.description, color: theme.colorScheme.primary),
         title: Text(document.title, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           '${pageCount ?? 1} page${pageCount == 1 ? '' : 's'} · '
@@ -370,7 +369,7 @@ class _DocumentCard extends ConsumerWidget {
 
   Future<void> _showDetails(BuildContext context, WidgetRef ref) async {
     final theme = Theme.of(context);
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -401,7 +400,7 @@ class _DocumentCard extends ConsumerWidget {
                       .read(ragDocumentsProvider.notifier)
                       .deleteDocument(document.id);
                 },
-                icon: const Icon(Icons.delete_outline),
+                icon: const AppIcon(AppIcons.deleteOutline),
                 label: const Text('Delete local index'),
               ),
             ],

@@ -60,7 +60,7 @@ void main() {
     final result = await validator.inspect(root);
     expect(result.format, LocalModelFormat.gguf);
     expect(result.isRunnable, isFalse);
-    expect(result.problem, contains('Ollama'));
+    expect(result.problem, contains('llama.cpp'));
     expect(result.problem, contains('Cactus-format'));
   });
 

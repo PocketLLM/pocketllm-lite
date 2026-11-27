@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 /// Centralized handlers for Markdown rendering to ensure security and privacy.
@@ -26,8 +27,8 @@ class MarkdownHandlers {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.broken_image,
+                  AppIcon(
+                    AppIcons.brokenImage,
                     size: 16,
                     color: colors.onSurfaceVariant,
                   ),

@@ -12,6 +12,167 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.48]
+
+### Added
+
+- `AgentOrb`: a Flutter port of the "thinking orbs" component with all 8 states and 15 looks (base, working and gyro, reasoning and twins, searching and lighthouse, background and spiral, retrying and surge, compacting, squeeze and fuse, waiting), tinted with a slowly turning primary-to-tertiary gradient. All of them appear in Settings › Design system.
+- Detailed activity view (`ActivityTrace`), ported from the agent-workflow component: a summary header that shimmers while the model works ("Searched 2 times · ran 1 calculation"), a rail tree with one row per thought or tool call, live seconds on the thought row, rows that ease in one after another, and folds showing each tool's input and output in monospace blocks with source chips for web results.
+- Settings › Thinking & tools display: Automatic (calm view for chat and web search, detailed view when agent tools are on or a reply uses other tools), Simple, or Detailed.
+- Shared liquid-glass material (`GlassPanel`, `showGlassSheet`, `GlassMenuButton`). Every bottom sheet and every popup menu in the app now uses it.
+- Composer plus sheet: photo, file, templates and prompt improvement as tiles, a web search switch, and the persona picker (emoji avatars, primary outline on the active persona, temperature tags).
+- Dictation Dune: while dictating, a mound of glyph grains rises with your voice and each recognised word is carried up by grains that land on its letters.
+- A note under a reply that ended while the model was still thinking, instead of an empty answer.
+- Release media: 19 screenshots and 4 demo videos captured on a Pixel 10 (`docs/screenshots/android/v1-0-48-*`, `docs/videos/`), explained in `docs/WHATS_NEW_1_0_48.md`.
+- Website: an "Inside the app" section with the real screenshots, looping demo videos (paused for reduced motion) and a "Screens" nav link.
+- `AGENTS.md` section 3.5: every release ships real screenshots and, where possible, demo videos, with a privacy rule.
+
+### Changed
+
+- The persona button left the composer; personas are in the plus sheet.
+- "Voice conversation" left the chat's 3-dot menu; the composer's voice button opens it.
+- Model sheet: neutral glass instead of purple, a solid ink close button, ink selection check and an ink "Get more models" button. The sheet no longer shows two drag handles.
+- Waiting, reasoning, web search and model loading each use their own orb.
+- Orbs use a more saturated violet-to-magenta gradient derived from the theme.
+- Step headlines read better: "The Pomodoro Technique is a time…" becomes "Recalling the Pomodoro Technique".
+- Dictation Dune keeps breathing in a quiet room and stays on screen for a moment after listening ends, so words finish landing.
+- The Language row in Settings matches the other rows.
+- The "Loading model" line is left-aligned.
+
+### Fixed
+
+- SmolLM and SmolVLM showed Meta's logo: the logo matcher read the engine name "llama.cpp". They now show Hugging Face.
+- Replies from reasoning models (Qwen3) often had no answer: chat replies were capped at 512 tokens and the local context at 2048, so the model ran out while still thinking. Chat replies may now use 1536 tokens and the on-device context is 4096 tokens.
+
+## [1.0.47]
+
+### Added
+
+- Meta AI-style reasoning view (`thinking_trace.dart`): while a model thinks, a petal orb sits next to a short headline for the current step (for example "Checking the units"); new headlines slide up over the old ones, and the newest reasoning streams beside a slim rail with its last characters fading in.
+- "Show thinking ›" row under answers that opens a new **Steps** sheet: one headline and its text per step, joined by a bullet line, ending with "Done", rows easing in one after another.
+- Step parser that turns raw reasoning into steps (paragraphs, `**headings**`, `## headings`) and writes headlines from plain reasoning ("I should keep it short" becomes "Keeping it short").
+- Tests for the parser, headline writer, live view and Steps sheet.
+
+### Changed
+
+- `ThinkingOrb` now has two shapes: a spinning dot ring while waiting for the first token and a petal bloom while reasoning or done, morphing between them, tinted primary to tertiary.
+- Waiting for a reply shows only the orb (no "Thinking…" label); web search shows "Searching the web" with a soft shimmer.
+- Model picker is now a floating liquid-glass sheet: inset card, strong blur with lifted colour, bright top rim, company logos, radio-style selection, "Loaded" marker and a pill "Get more models" button.
+- The empty-chat flower is blurred into a soft bloom glow so it no longer competes with the greeting.
+- Removed the block cursor at the end of streaming replies.
+
+### Fixed
+
+- Icons that showed as crossed boxes (menu, new chat, suggestion arrows, model sheet): the installed build predated the Lucide and SimpleIcons fonts. A fresh build includes them; no code was wrong.
+
+## [1.0.46]
+
+### Added
+
+- Official company brand marks via `simple_icons` and sleek linear UI iconography via `lucide_icons_flutter`.
+- Reactive `avatarSvg` persistence in `ProfileState` with dirty-state tracking so the Profile Save button is disabled until a change is made and Settings reflects saved avatars immediately on return.
+
+### Changed
+
+- **Chat UI (`ChatScreen`, `ChatBody`, `ChatBubble`, `chat_provider`)**: Removed `BloomBurst` and redundant empty-state device/model chips; added a subtle frosted-blur `BotanicalMatrixSplash` ambient backdrop; moved AI responses out of chat bubbles onto a clean open editorial layout with live streaming cursor, unblocked live `<think>` streaming, ~50 FPS decoupled UI token updates, source count pills, and `LucideIcons` inline actions.
+- **Settings (`SettingsScreen`)**: Removed the header rectangle block in favor of a frameless horizontal avatar + name/bio/version row and soft grouped cards with circular right-arrow pills.
+- **Model Store (`ModelStoreScreen`, `CompanyLogoBadge`)**: Unified verified starter/catalog models and live Hugging Face Hub GGUF models in one 2-column staggered marketplace page (with in-page category filtering, official brand logos, and `OpenContainer` full-screen product expansion; removed bottom sheets and the bottom library dock).
+
+## [1.0.45]
+
+### Added
+
+- `avatar_maker` and `flutter_svg` packages for modular avatar customization and crisp company SVG logos.
+- `VoiceRecordingsScreen` ("All Recordings") at `/settings/voice-cloning` with a warm ambient glow, curved loop arrow, and a "Coming Soon" voice-cloning sheet.
+- `CompanyLogoBadge` providing vector SVG logos for Qwen, Gemma, Llama, Phi, Hugging Face/SmolLM, OpenAI/Whisper, DeepSeek, Mistral, and Nomic models.
+
+### Changed
+
+- **Voice Conversation (`VoiceModeScreen`)**: Redesigned with a top elapsed timer, 32dp rounded layered reactive gradient panel (listening cyan/violet vs. speaking magenta/violet), live captions toggle, morphing voice orb, and floating call-control pill tray.
+- **Profile Customization (`ProfileScreen`)**: Integrated `AvatarMakerCustomizer` + `AvatarMakerAvatar` with backdrop palette picker, randomize button, and photo upload option.
+- **Settings (`SettingsScreen`)**: Redesigned with a centered profile hero header and clean grouped cards with arrow navigation.
+- **Model Store (`ModelStoreScreen`)**: Redesigned as a 2-column marketplace grid with company SVG logos, detail sheets, and a dark floating bottom library dock.
+- **Chat UI (`ChatScreen`, `ChatBody`, `ChatBubble`, `ChatInput`)**: Added left history menu button, live task progress card (`_LiveTaskProgressCard`) with expandable details, refined collapsible `Thought process` header, inline assistant message actions (Copy, Speak, Report), and a direct Voice Conversation button when the composer is empty.
+
+## [1.0.44]
+
+### Changed
+
+- Refined the splash screen (`BotanicalMatrixSplash`): removed the top semicircular arch and bottom plaque border/lines, replaced the small label with a large bold bespoke geometric `POCKETLLM` display wordmark, slowed the bloom and botanical wind-sway animation so the motion is clearly visible, and added a cyanotype/Klein-cobalt light-mode theme alongside the midnight dark-mode theme.
+
+## [1.0.43]
+
+### Changed
+
+- Redesigned the splash screen (`BotanicalMatrixSplash`) with a full-bleed midnight obsidian backdrop, sweeping cobalt and lavender aurora beams, semicircular arch with a four-point lens flare, floating pixel sparkles, an animated 100x176 dot-matrix botanical flower cluster with opening bloom and continuous breeze/shimmer motion, and a centered ASCII-framed `POCKETLLM` plaque at the bottom.
+
+## [1.0.42]
+
+Reliability, tools, vision, licensing and source chips. Unreleased: built on the `feat/v1.1-blueprint` branch.
+
+### Added
+
+- Background model downloads on an Android worker (WorkManager): HTTPS only, at most 5 redirects, resume with HTTP Range, size, SHA-256 and GGUF header checked before install, resumed on the next launch after the app is killed.
+- Crash-safe replies: a reply being written is kept on disk and offered back if the app dies; a short foreground service keeps a reply going when you switch apps.
+- Structured tool calls: arguments are validated against each tool's JSON schema before anything runs. Optional Android tools (timer, alarm, maps, dialer) are off until you turn each on in Settings, Tool permissions, and every call asks for confirmation.
+- Image input for GGUF vision models (SmolVLM starter with its verified projector; the projector downloads with the model).
+- Home-screen "Quick ask" widget that opens a new chat, using the phone's dynamic colours.
+- Skill packs: export your skills and import someone else's. Imports have size limits and arrive switched off.
+- Prompt-injection hardening: text from documents, memories and web search is fenced and labelled as data, with look-alike markers (fence ends, role lines, tool-call syntax, invisible direction characters) neutralised.
+- Source chips: replies that used your documents show tappable chips (file, page or section) that open the exact passage. They show what was given to the model, and say so.
+- Long chats no longer overflow the model window: the oldest turns are left out of the prompt, never the system prompt or your latest message.
+- Backups now keep reasoning text and source chips.
+- Play build option without the self-updater (`--dart-define=STORE=play`, Gradle `-Pstore=play`).
+- Software bill of materials (`docs/SBOM.cdx.json`) and dependency licence report generated by `tool/gen_sbom.py`.
+- Design system: one place for icons (`AppIcons`, `AppIcon`), tokens and shared components, with a living gallery under Settings; "Animated icons" switch in Customization.
+- Measured speed for one phone (`docs/DEVICE_COMPATIBILITY.md`), accessibility checks for shared components (`docs/ACCESSIBILITY.md`), storage scale tests, translation-file consistency test.
+
+### Changed
+
+- Removed a GPL-3.0 dependency (`flutter_m3shapes`); expressive shapes are now drawn in the app (`AppShape`), keeping the MIT licence valid.
+- `docs/V1_1_PLAN.md` rewritten with honest status, decisions and what is not feasible.
+
+### Verified, and not
+
+- Verified on a Pixel 10: speed and first-token time for five models.
+- Verified on an emulator: a background download survived switching apps; after killing the app the partial file resumed on relaunch.
+- **Implemented and unit tested, not yet run on a physical phone:** thermal guard, keep-alive service, scanned-PDF OCR, voice mode, shortcuts, Quick Settings tile, widget, intent tools, vision, skill packs, Play build.
+- No TalkBack session has been run.
+
+## [1.0.41]
+
+llama.cpp on-device engine, verified model library, animated icons.
+
+### Added
+
+- On-device GGUF inference through llama.cpp (`llamadart`). GGUF models, including files you import, now load and chat on the phone. Cactus bundles keep working through a runtime router that keeps only one model in memory at a time.
+- Built-in starter model library (9 models, Qwen3, Gemma 3, Llama 3.2, Phi-4 mini, SmolLM2) with the size, SHA-256 and license pinned from the Hugging Face Hub API. Onboarding and Model Store use it, so they work without the Cactus catalog server.
+- Headless verified GGUF downloader (`downloadGguf`): free-space check, network policy on every hop, exact size, SHA-256, GGUF header, resume only when the server proves range support, cancel by task ID.
+- Animated icon engine ported from the open PulsoIcon data (81 icons, 35 motion recipes, reduced-motion aware, ISC license in `third_party/pulsoicon/LICENSE`). Chat composer buttons use it.
+- "Report response" on assistant messages (Google Play AI-content policy). Nothing is sent automatically; the user reviews the text and chooses to share or keep it on the device.
+- "Open-source licenses" page in Settings, including PulsoIcon's license.
+- Reasoning ("thinking") output from llama.cpp is wrapped in think tags so it is shown as reasoning, not as part of the answer.
+- Plain-language error messages for out-of-memory, damaged model, missing model and network failures.
+- Foreground notification service for model downloads (`KeepAliveService`, data-sync type), so a download is not killed when you switch apps.
+- Thermal guard: a notice when Android reports moderate heat during an on-device reply, and an automatic pause with an explanation at severe heat.
+- Scanned PDF OCR: a PDF with no text layer is rendered page by page (Android `PdfRenderer`) and read with on-device OCR, up to 60 pages. Rendered images are deleted after each page.
+- Voice conversation screen: hands-free listen, think, speak loop with barge-in (tap to interrupt) and an automatic stop after repeated silence.
+- Launcher shortcuts (New chat, Models) and a Quick Settings "New chat" tile.
+- Chat bubbles follow the app theme (light, dark, dynamic colour) unless you pick custom colours; redesigned empty chat with the active model and where it runs.
+- Play readiness notes (`docs/PLAY_STORE_READINESS.md`), a translator guide (`docs/TRANSLATING.md`, drafted by DeepSeek through OpenCode and reviewed), privacy policy sections on AI-generated content and background notifications.
+- Integration tests: `llama_smoke_test.dart` (real GGUF on a device) and `first_reply_flow_test.dart` (fresh install to an on-device answer).
+
+### Changed
+
+- Setup popup after onboarding is skipped when a model was just installed; its text no longer mentions Cactus or tells people to install Ollama first.
+- `archive` is overridden to 4.7.x (needed by llamadart). It validates declared ZIP sizes, so a test fixture with a wrong declared size was corrected, and extraction now closes archive handles.
+- Documentation updated: README, Known Limitations, `docs/V1_1_PLAN.md`.
+
+### Verified, and not
+
+- Verified on an Android 14 x86_64 emulator: Qwen3 0.6B Q4_K_M loads in about 5 s and generates at about 12 tokens/s; the starter download is checksum-verified through the real UI.
+- **Not verified on a physical phone.** Speed, heat and battery there are unknown.
+
 ## [1.0.40]
 
 Quality, security and growth passes 2 and 3.

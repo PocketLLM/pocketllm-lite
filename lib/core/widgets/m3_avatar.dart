@@ -1,7 +1,7 @@
+import '../../design_system/shapes/app_shape.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 
-/// M3 Expressive Avatar widget using flutter_m3shapes.
+/// M3 Expressive Avatar widget using AppShape.
 ///
 /// Provides distinctive non-circular avatar shapes to differentiate
 /// user vs AI messages, following M3 Expressive shape guidance.
@@ -16,14 +16,14 @@ class M3Avatar extends StatelessWidget {
   final Color? backgroundColor;
 
   /// The M3 shape to use. Defaults to gem.
-  final Shapes shape;
+  final AppShape shape;
 
   const M3Avatar({
     super.key,
     required this.child,
     this.size = 40,
     this.backgroundColor,
-    this.shape = Shapes.gem,
+    this.shape = AppShape.gem,
   });
 
   /// User avatar preset — gem shape with primary container color.
@@ -35,7 +35,7 @@ class M3Avatar extends StatelessWidget {
   }) {
     return M3Avatar(
       key: key,
-      shape: Shapes.gem,
+      shape: AppShape.gem,
       size: size,
       backgroundColor: backgroundColor,
       child: child,
@@ -51,7 +51,7 @@ class M3Avatar extends StatelessWidget {
   }) {
     return M3Avatar(
       key: key,
-      shape: Shapes.flower,
+      shape: AppShape.flower,
       size: size,
       backgroundColor: backgroundColor,
       child: child,
@@ -63,7 +63,7 @@ class M3Avatar extends StatelessWidget {
     final theme = Theme.of(context);
     final bg = backgroundColor ?? theme.colorScheme.primaryContainer;
 
-    return M3Container(
+    return AppShapeContainer(
       shape,
       width: size,
       height: size,

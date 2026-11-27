@@ -1,3 +1,5 @@
+import '../../../../core/build_config.dart';
+import '../../../../design_system/design_system.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,7 +10,6 @@ import '../../../../core/providers.dart';
 import '../../../../models/network_audit_log.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../../core/utils/url_validator.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../../../services/openai_compatible_inference_service.dart';
 import '../../../../services/openai_server_service.dart';
 import '../../../../services/remote_provider_registry.dart';
@@ -380,7 +381,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
         builder: (context) => AlertDialog(
           title: Row(
             children: [
-              Icon(Icons.warning_amber_rounded,
+              AppIcon(AppIcons.warningAmberRounded,
                   color: Theme.of(context).colorScheme.error),
               const SizedBox(width: 8),
               const Text('Remote Endpoint Warning'),
@@ -495,8 +496,8 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
           // ── Strict Offline Mode ──
           Card(
             child: SwitchListTile(
-              secondary: Icon(
-                Icons.cloud_off_rounded,
+              secondary: AppIcon(
+                AppIcons.cloudOffRounded,
                 color: strictOffline
                     ? theme.colorScheme.primary
                     : theme.colorScheme.outline,
@@ -525,7 +526,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.dns_rounded),
+                      const AppIcon(AppIcons.dnsRounded),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -556,7 +557,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                     decoration: InputDecoration(
                       labelText: 'Ollama Base URL',
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.check_circle_rounded),
+                        icon: const AppIcon(AppIcons.checkCircleRounded),
                         onPressed: () =>
                             _updateOllamaEndpoint(_ollamaUrlController.text),
                       ),
@@ -585,7 +586,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.hub_outlined),
+                      const AppIcon(AppIcons.hubOutlined),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -600,7 +601,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                             ? null
                             : () => _showRemoteProviderDialog(),
                         tooltip: 'Add provider',
-                        icon: const Icon(Icons.add_rounded),
+                        icon: const AppIcon(AppIcons.addRounded),
                       ),
                     ],
                   ),
@@ -619,7 +620,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                     ..._remoteProviders.map(
                       (provider) => ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.cloud_outlined),
+                        leading: const AppIcon(AppIcons.cloudOutlined),
                         title: Text(provider.name),
                         subtitle: Text(
                           '${provider.modelId}\n${provider.baseUrl}',
@@ -632,8 +633,8 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                                 ),
                         trailing: IconButton(
                           tooltip: 'Delete provider',
-                          icon: Icon(
-                            Icons.delete_outline_rounded,
+                          icon: AppIcon(
+                            AppIcons.deleteOutlineRounded,
                             color: theme.colorScheme.error,
                           ),
                           onPressed: () async {
@@ -660,7 +661,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 children: [
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    secondary: const Icon(Icons.api_rounded),
+                    secondary: const AppIcon(AppIcons.apiRounded),
                     title: const Text('OpenAI-compatible local API'),
                     subtitle: Text(
                       localApiServer.isRunning
@@ -720,7 +721,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                       localApiServer.activeApiKey != null)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.key_rounded),
+                      leading: const AppIcon(AppIcons.keyRounded),
                       title: const Text('Server API key'),
                       subtitle: const Text(
                         'Stored securely. Tap copy; do not share it in logs or screenshots.',
@@ -738,7 +739,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                             const SnackBar(content: Text('API key copied.')),
                           );
                         },
-                        icon: const Icon(Icons.copy_rounded),
+                        icon: const AppIcon(AppIcons.copyRounded),
                       ),
                     ),
                 ],
@@ -755,23 +756,24 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
           Card(
             child: Column(
               children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.system_update_rounded),
-                  title: const Text('Automatic GitHub Update Check'),
-                  subtitle: const Text(
-                      'Checks GitHub Releases for new APK builds (Default: Off). Sends no user content.'),
-                  value: autoUpdate,
-                  onChanged: strictOffline
-                      ? null
-                      : (val) async {
-                          await storage.saveSetting(
-                              AppConstants.autoUpdateCheckKey, val);
-                          setState(() {});
-                        },
-                ),
+                if (BuildConfig.updaterAvailable)
+                  SwitchListTile(
+                    secondary: const AppIcon(AppIcons.systemUpdateRounded),
+                    title: const Text('Automatic GitHub Update Check'),
+                    subtitle: const Text(
+                        'Checks GitHub Releases for new APK builds (Default: Off). Sends no user content.'),
+                    value: autoUpdate,
+                    onChanged: strictOffline
+                        ? null
+                        : (val) async {
+                            await storage.saveSetting(
+                                AppConstants.autoUpdateCheckKey, val);
+                            setState(() {});
+                          },
+                  ),
                 const Divider(),
                 SwitchListTile(
-                  secondary: const Icon(Icons.explore_rounded),
+                  secondary: const AppIcon(AppIcons.exploreRounded),
                   title: const Text('Hugging Face Model Discovery'),
                   subtitle: const Text(
                       'Allows searching and downloading GGUF models from huggingface.co'),
@@ -786,7 +788,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 ),
                 const Divider(),
                 SwitchListTile(
-                  secondary: const Icon(Icons.search_rounded),
+                  secondary: const AppIcon(AppIcons.searchRounded),
                   title: const Text('Tavily Web Search'),
                   subtitle: const Text(
                       'Sends user search queries to api.tavily.com when web search is enabled.'),
@@ -801,7 +803,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 ),
                 const Divider(),
                 SwitchListTile(
-                  secondary: const Icon(Icons.extension_rounded),
+                  secondary: const AppIcon(AppIcons.extensionRounded),
                   title: const Text('GitHub Skill Installation'),
                   subtitle: const Text(
                       'Downloads skill Markdown manifests from GitHub user repositories.'),
@@ -816,7 +818,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: const Icon(Icons.font_download_off_rounded),
+                  leading: const AppIcon(AppIcons.fontDownloadOffRounded),
                   title: const Text('Network Fonts Status'),
                   subtitle: const Text(
                       'Disabled runtime fetching. Fonts are strictly bundled local assets.'),
@@ -841,7 +843,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
               ),
               const Spacer(),
               TextButton.icon(
-                icon: const Icon(Icons.refresh_rounded, size: 16),
+                icon: const AppIcon(AppIcons.refreshRounded, size: 16),
                 label: const Text('Refresh'),
                 onPressed: () => setState(() {}),
               ),

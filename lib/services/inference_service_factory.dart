@@ -1,6 +1,8 @@
 import 'error_log_service.dart';
 import 'inference_service.dart';
+import 'llama_cpp_inference_service.dart';
 import 'local_inference_service.dart';
+import 'local_runtime_router.dart';
 import 'ollama_inference_service.dart';
 import 'ollama_service.dart';
 import 'openai_compatible_inference_service.dart';
@@ -11,6 +13,8 @@ class InferenceServiceFactory {
   final ErrorLogService errorLogService;
   final RemoteProviderRegistry remoteProviderRegistry;
   LocalInferenceService? _localService;
+  LlamaCppInferenceService? _llamaService;
+  LocalRuntimeRouter? _localRouter;
   OllamaInferenceService? _ollamaInferenceService;
   final Map<String, OpenAiCompatibleInferenceService> _remoteServices = {};
 
@@ -21,7 +25,23 @@ class InferenceServiceFactory {
   }) : remoteProviderRegistry =
             remoteProviderRegistry ?? const RemoteProviderRegistry();
 
-  InferenceService local() {
+  /// The on-device runtimes combined: llama.cpp for GGUF, Cactus for bundles.
+  InferenceService local() => localRouter();
+
+  LocalRuntimeRouter localRouter() {
+    return _localRouter ??= LocalRuntimeRouter(
+      llama: llamaCpp(),
+      cactus: cactusRuntime(),
+    );
+  }
+
+  LlamaCppInferenceService llamaCpp() {
+    return _llamaService ??= LlamaCppInferenceService(
+      errorLogService: errorLogService,
+    );
+  }
+
+  LocalInferenceService cactusRuntime() {
     return _localService ??= LocalInferenceService(
       errorLogService: errorLogService,
     );

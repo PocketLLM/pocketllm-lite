@@ -77,6 +77,14 @@ android {
         }
     }
 
+    // Google Play build: `flutter build appbundle --release
+    // --dart-define=STORE=play --android-project-arg=store=play`. Removes the
+    // self-update install permission and its file provider, which Play does
+    // not allow.
+    if (project.findProperty("store") == "play") {
+        sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
+    }
+
     buildTypes {
         release {
             // Signing config - using release keystore if available, fallback to debug for development
@@ -108,4 +116,7 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Downloads that survive the app being closed or killed (ModelDownloadWorker).
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("com.google.guava:guava:33.0.0-android")
 }

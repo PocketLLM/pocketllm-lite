@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Keeps a model download or long generation alive while the app is in
+         the background. Used only while such a task runs; see KeepAliveService. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Required for in-app APK updates from GitHub releases -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- The OTA dependency still declares legacy/broad permissions. PocketLLM
@@ -20,6 +24,18 @@
         android:name="android.permission.INSTALL_PACKAGES"
         tools:node="remove" />
     
+    <!-- Android 11+ package visibility: which intents the intent tools may
+         resolve. Nothing here reads other apps' data. -->
+    <queries>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+    </queries>
+
     <application
         android:label="PocketLLM Lite"
         android:name="${applicationName}"
@@ -48,6 +64,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="com.pocketllm.pocketllm_lite.NEW_CHAT" />
+                <action android:name="com.pocketllm.pocketllm_lite.MODEL_STORE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- Share to PocketLLM: text, links and a few document types. Only
                  content:// streams are read (see ShareIntentHandler). -->
             <intent-filter>
@@ -72,6 +96,37 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <receiver
+            android:name=".QuickAskWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_ask_widget_info" />
+        </receiver>
+        <!-- WorkManager runs model downloads in a data-sync foreground service. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+        <service
+            android:name=".NewChatTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_chat"
+            android:label="@string/tile_new_chat"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|shortService" />
 
         <!-- FileProvider for OTA updates -->
         <provider

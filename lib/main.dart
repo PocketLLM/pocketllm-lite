@@ -1,15 +1,24 @@
+import 'core/build_config.dart';
+import 'features/model_browser/providers/download_resume_provider.dart';
 import 'core/localization/app_locale.dart';
 import 'l10n/app_localizations.dart';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'design_system/design_system.dart';
 import 'core/router.dart';
+import 'features/launcher/launcher_provider.dart';
 import 'features/sharing/providers/share_provider.dart';
 import 'core/providers.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/widgets/update_dialog.dart';
+import 'services/interrupted_reply_store.dart';
 import 'services/storage_service.dart';
 import 'services/error_log_service.dart';
 import 'services/update_service.dart';
@@ -29,14 +38,34 @@ void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
+  // PulsoIcon's licence asks to be shipped with the app. Registering it here
+  // makes it appear on the Open-source licenses page.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['PulsoIcon (animated icons) and the icon sets it builds on'],
+      await rootBundle.loadString('third_party/pulsoicon/LICENSE'),
+    );
+  });
+
   cactus.CactusConfig.isTelemetryEnabled = false;
 
   final storageService = StorageService();
   await storageService.init();
+  // A reply that was being written when the app last stopped is saved to its
+  // chat, so it is not lost.
+  await InterruptedReplyStore(storageService).recover();
   final backgroundTaskService = BackgroundTaskService();
   await backgroundTaskService.init();
   await const AppSecretService().migrateLegacySecrets(storageService);
   await LocalMemoryService().init(storageService);
+
+  AppIconStyleSetting.value = storageService.getSetting(
+            AppConstants.animatedIconsKey,
+            defaultValue: true,
+          ) ==
+          false
+      ? AppIconStyle.classic
+      : AppIconStyle.animated;
 
   NetworkPolicyService().init(storageService);
 
@@ -58,7 +87,8 @@ void main() async {
   );
 
   // Check for updates only if auto-update is explicitly opted into by user
-  if (NetworkPolicyService().isAutoUpdateCheckEnabled) {
+  if (BuildConfig.updaterAvailable &&
+      NetworkPolicyService().isAutoUpdateCheckEnabled) {
     Future.delayed(const Duration(seconds: 3), () {
       _checkForUpdates();
     });
@@ -108,6 +138,8 @@ class PocketLLMApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     ref.watch(shareCoordinatorProvider);
+    ref.watch(launcherCoordinatorProvider);
+    ref.watch(downloadResumeProvider);
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(appLocaleProvider);
 

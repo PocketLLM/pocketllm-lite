@@ -90,6 +90,13 @@ We use a specific increment pattern for `pubspec.yaml`:
   3. **Instructions**: Update this file for every release to reflect the current state of the app.
   4. Release command `flutter build apk --split-per-abi --release`
 
+### 3.5 Release Screenshots & Demo Videos (Mandatory)
+- **Every version release** must include real screenshots of each new or changed feature, taken on a real device running that build (not mock-ups or widget renders).
+- **Demo videos**: add a short screen recording (`adb shell screenrecord`, under 60 s) for any new animation or flow wherever possible.
+- **Location & naming**: `docs/screenshots/android/v<version>-<feature>.png` (for example `v1-0-48-model-sheet.png`) and `docs/videos/v<version>-<feature>.mp4`.
+- **Privacy**: crop or retake anything that shows personal data (notifications, phone numbers, other apps, the home screen). Never commit such captures.
+- List the new media in `RELEASE_NOTES.md` under the release's highlights.
+
 ### 3.4 Multi-Language Localization (l10n)
 - **Infrastructure**: App uses standard `flutter_localizations` code generators with `l10n.yaml`.
 - **Languages**: Supported translation resources reside in `lib/l10n/` for English (`en`), Spanish (`es`), Chinese (`zh`), Japanese (`ja`), Korean (`ko`), and Hindi (`hi`).
@@ -105,4 +112,5 @@ Before marking a task as complete, verify:
 - [x] Is the version number updated in `pubspec.yaml` following the logic?
 - [x] Is `CHANGELOG.md` updated?
 - [x] Is `RELEASE_NOTES.md` updated if features changed?
+- [x] Are screenshots (and demo videos where possible) of new features in `docs/screenshots` / `docs/videos`?
 - [x] Is the UI clean, minimal, and professional?

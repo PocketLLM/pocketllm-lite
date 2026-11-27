@@ -286,6 +286,10 @@ class GenerationPipeline {
         topP: request.topP,
         topK: request.topK,
         maxTokens: request.maxTokens,
+        tools: options.enableTools
+            ? (_toolService?.toolSchemas(allowedTools: options.allowedTools) ??
+                const [])
+            : const [],
       ),
       memories,
       rollingSummary: fitted.rollingSummary,
@@ -357,6 +361,7 @@ class GenerationPipeline {
             topP: initialRequest.topP,
             topK: initialRequest.topK,
             maxTokens: initialRequest.maxTokens,
+            tools: initialRequest.tools,
           ),
         ),
         options,

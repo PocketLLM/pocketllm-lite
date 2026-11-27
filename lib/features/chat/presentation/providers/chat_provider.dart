@@ -1,3 +1,5 @@
+import '../../domain/models/message_citation.dart';
+import 'dart:async';
 import '../dialogs/tool_confirmation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,9 +17,18 @@ import '../../domain/models/skill.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../../../services/generation_pipeline.dart';
+import '../../../../services/interrupted_reply_store.dart';
+import '../../../../services/keep_alive_service.dart';
+import '../../../../services/thermal_guard.dart';
+import '../../../../services/tool_permission_store.dart';
+import 'thermal_provider.dart';
+import '../../../../services/inference_error_messages.dart';
 import '../../../../core/navigation.dart';
 
 const Object _chatStateUnset = Object();
+
+/// Longest reply a chat turn may write, thinking included.
+const int chatReplyMaxTokens = 1536;
 
 class ThinkingParseResult {
   final String thinking;
@@ -181,6 +192,8 @@ class ChatState {
 class ChatNotifier extends Notifier<ChatState> {
   static final _wordRegExp = RegExp(r'\S+');
   GenerationCancellationToken? _activeCancellation;
+  ThermalWatcher? _thermalWatcher;
+  bool _thermalStopped = false;
 
   @override
   ChatState build() {
@@ -416,6 +429,25 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final conversationId = state.currentSessionId ?? const Uuid().v4();
     _activeCancellation = GenerationCancellationToken();
+    _thermalStopped = false;
+    // Only on-device models heat the phone, so only they are watched.
+    if (ref
+        .read(modelManagerProvider)
+        .models
+        .containsKey(state.selectedModel)) {
+      _thermalWatcher = ThermalWatcher(
+        readState: () async => (await ref
+                .read(deviceSpecServiceProvider)
+                .getHardwareProfile(refresh: true))
+            .thermalState,
+        onLevel: (level) => ref.read(thermalLevelProvider.notifier).set(level),
+        onHot: () {
+          _thermalStopped = true;
+          cancelGeneration();
+        },
+      )..start();
+    }
+    final replyStore = InterruptedReplyStore(ref.read(storageServiceProvider));
     state = state.copyWith(
       messages: baseMessages,
       currentSessionId: conversationId,
@@ -426,6 +458,18 @@ class ChatNotifier extends Notifier<ChatState> {
       lastTps: 0.0,
       lastTtftMs: 0,
     );
+
+    // Save the question now, before the model starts, so it survives a crash.
+    await _saveSession();
+
+    // An on-device reply keeps the app alive if the person switches apps.
+    final replyLease = isLocalModel
+        ? await ProcessKeepAlive.instance.acquire(
+            'PocketLLM is replying',
+            'Writing a reply on this phone',
+            kind: KeepAliveKind.reply,
+          )
+        : null;
 
     try {
       final messages = <ChatRequestMessage>[];
@@ -463,6 +507,7 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       String? documentContext;
+      var replyCitations = const <MessageCitation>[];
       if (state.useRag) {
         final userMessages = baseMessages
             .where((message) => message.role == 'user')
@@ -474,6 +519,7 @@ class ChatNotifier extends Notifier<ChatState> {
               .read(ragServiceProvider)
               .retrieveContext(query, topK: 4);
           documentContext = retrieved.promptContext;
+          replyCitations = retrieved.citations;
         }
       }
 
@@ -484,13 +530,21 @@ class ChatNotifier extends Notifier<ChatState> {
         temperature: state.temperature,
         topP: state.topP,
         topK: state.topK,
+        // Reasoning models often spend several hundred tokens thinking before
+        // they answer; the 512 default ended many replies mid-thought.
+        maxTokens: chatReplyMaxTokens,
       );
 
       final toolsEnabled = state.useTools || state.useWebSearch;
+      // Tools that open other apps are offered only when the person turned
+      // them on in Settings, Tool permissions.
+      final optionalTools = ToolPermissionStore(
+        ref.read(storageServiceProvider),
+      ).enabledIntentTools();
       final allowedTools = state.useTools
           ? (state.useWebSearch
               ? null
-              : const <String>{
+              : <String>{
                   'calculator',
                   'system_info',
                   'clipboard',
@@ -498,6 +552,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   'reminders',
                   'draft_email',
                   'open_url',
+                  ...optionalTools,
                 })
           : (state.useWebSearch ? const <String>{'web_search'} : null);
       final stream = ref.read(generationPipelineProvider).stream(
@@ -562,6 +617,8 @@ class ChatNotifier extends Notifier<ChatState> {
       final buffer = StringBuffer();
       DateTime? lastHapticTime;
       DateTime? lastUiUpdateTime;
+      DateTime? lastDiskSaveTime;
+      bool sawMainContent = false;
       final startTime = DateTime.now();
       int? timeToFirstTokenMs;
 
@@ -575,7 +632,7 @@ class ChatNotifier extends Notifier<ChatState> {
         if (hapticEnabled) {
           if (lastHapticTime == null ||
               now.difference(lastHapticTime) >
-                  const Duration(milliseconds: 100)) {
+                  const Duration(milliseconds: 120)) {
             HapticFeedback.lightImpact();
             lastHapticTime = now;
           }
@@ -586,12 +643,16 @@ class ChatNotifier extends Notifier<ChatState> {
         final parseResult = parseThinking(rawText);
         final thinking = parseResult.thinking;
         final mainContent = parseResult.mainContent;
+        final firstMainToken = !sawMainContent && mainContent.isNotEmpty;
+        if (firstMainToken) {
+          sawMainContent = true;
+        }
 
-        // Optimize: Throttle UI updates to ~20 FPS (50ms) to prevent excessive
-        // rebuilds and Markdown re-parsing on every token.
-        if (lastUiUpdateTime == null ||
-            now.difference(lastUiUpdateTime) >
-                const Duration(milliseconds: 50)) {
+        // Smooth ~50 FPS UI streaming updates, decoupled from disk persistence.
+        if (firstMainToken ||
+            lastUiUpdateTime == null ||
+            now.difference(lastUiUpdateTime) >=
+                const Duration(milliseconds: 20)) {
           final elapsed = now.difference(startTime).inMilliseconds;
           final words = _wordRegExp.allMatches(mainContent).length;
           final tokens = (words * 1.3).ceil();
@@ -604,6 +665,19 @@ class ChatNotifier extends Notifier<ChatState> {
             lastTtftMs: timeToFirstTokenMs,
           );
           lastUiUpdateTime = now;
+        }
+
+        if (lastDiskSaveTime == null ||
+            now.difference(lastDiskSaveTime) >=
+                const Duration(milliseconds: 450)) {
+          lastDiskSaveTime = now;
+          unawaited(
+            replyStore.save(
+              sessionId: conversationId,
+              partial: mainContent,
+              thinking: thinking,
+            ),
+          );
         }
       }
 
@@ -632,6 +706,9 @@ class ChatNotifier extends Notifier<ChatState> {
         content: finalMainContent,
         timestamp: DateTime.now(),
         thinkingContent: finalThinking.isNotEmpty ? finalThinking : null,
+        citations: replyCitations.isEmpty
+            ? null
+            : [for (final c in replyCitations) c.encode()],
       );
 
       state = state.copyWith(
@@ -642,13 +719,24 @@ class ChatNotifier extends Notifier<ChatState> {
         lastTtftMs: timeToFirstTokenMs ?? elapsed,
       );
     } on GenerationCancelledError {
-      // Cancellation is user initiated and should not create an error message.
+      // User cancellation does not create a message. A stop caused by heat
+      // does, so the person knows why the reply ended.
+      if (_thermalStopped) {
+        state = state.copyWith(messages: [
+          ...state.messages,
+          ChatMessage(
+            role: 'assistant',
+            content: '🌡️ $thermalStopMessage',
+            timestamp: DateTime.now(),
+          ),
+        ]);
+      }
     } catch (e) {
       // Handle potential errors, e.g., show a message to the user
       debugPrint('Inference Error: $e');
       final errorMessage = ChatMessage(
         role: 'assistant',
-        content: '⚠️ Error: $e',
+        content: '⚠️ ${friendlyInferenceError(e)}',
         timestamp: DateTime.now(),
       );
       state = state.copyWith(messages: [...state.messages, errorMessage]);
@@ -660,6 +748,10 @@ class ChatNotifier extends Notifier<ChatState> {
         streamingThinkingContent: '',
       );
       _activeCancellation = null;
+      unawaited(replyStore.clear());
+      unawaited(replyLease?.release());
+      _thermalWatcher?.stop();
+      _thermalWatcher = null;
       _saveSession();
     }
   }

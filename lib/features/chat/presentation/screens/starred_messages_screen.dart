@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../domain/models/starred_message.dart';
 import '../providers/chat_provider.dart';
 
@@ -46,8 +46,8 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.star_border,
+                  AppIcon(
+                    AppIcons.starBorder,
                     size: 64,
                     color: theme.colorScheme.onSurfaceVariant.withValues(
                       alpha: 0.5,
@@ -92,7 +92,8 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 20),
                   color: theme.colorScheme.error,
-                  child: Icon(Icons.delete, color: theme.colorScheme.onError),
+                  child: AppIcon(AppIcons.delete,
+                      color: theme.colorScheme.onError),
                 ),
                 onDismissed: (direction) {
                   storage.unstarMessage(item.id);
@@ -162,8 +163,8 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    Icons.image,
+                                  AppIcon(
+                                    AppIcons.image,
                                     size: 14,
                                     color: theme.colorScheme.secondary,
                                   ),

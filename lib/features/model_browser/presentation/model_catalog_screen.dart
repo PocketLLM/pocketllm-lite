@@ -1,10 +1,9 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/widgets/m3_app_bar.dart';
-import '../../../core/widgets/m3_section_header.dart';
 import 'dart:async';
 import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
@@ -47,8 +46,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(
-                Icons.warning_amber_rounded,
+              AppIcon(
+                AppIcons.warningAmberRounded,
                 color: Theme.of(context).colorScheme.onError,
               ),
               const SizedBox(width: 8),
@@ -107,7 +106,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          icon: Icon(Icons.error_outline_rounded,
+          icon: AppIcon(AppIcons.errorOutlineRounded,
               color: Theme.of(context).colorScheme.error),
           title: const Text('Import Failed'),
           content: Text(e.toString()),
@@ -136,7 +135,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
             SnackBar(
               content: Row(
                 children: [
-                  Icon(Icons.error_outline_rounded, color: colorScheme.onError),
+                  AppIcon(AppIcons.errorOutlineRounded,
+                      color: colorScheme.onError),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -167,7 +167,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
         onBack: () => context.pop(),
         actions: [
           IconButton(
-            icon: const Icon(Icons.help_outline_rounded),
+            icon: const AppIcon(AppIcons.helpOutlineRounded),
             tooltip: 'GGUF Local Help',
             onPressed: () {
               HapticFeedback.lightImpact();
@@ -195,8 +195,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.sd_storage_rounded,
+                          AppIcon(
+                            AppIcons.sdStorageRounded,
                             color: colorScheme.onPrimaryContainer,
                             size: 28,
                           ),
@@ -212,7 +212,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Choose a GGUF file to copy into app storage. The on-device runtime in this build loads only Cactus bundles from the Model Store, so an imported GGUF is kept for reference and cannot run here. Use GGUF files through Ollama or an OpenAI-compatible server.',
+                        'Choose a GGUF file to copy into app storage. It runs on this device through the built-in llama.cpp engine. Large models need a lot of memory, so start with a small one (1B to 4B parameters, Q4 quantization). GGUF files also work through Ollama or an OpenAI-compatible server.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onPrimaryContainer
                               .withValues(alpha: 0.8),
@@ -225,7 +225,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                           backgroundColor: colorScheme.onPrimaryContainer,
                           foregroundColor: colorScheme.primaryContainer,
                         ),
-                        icon: const Icon(Icons.file_open_rounded),
+                        icon: const AppIcon(AppIcons.fileOpenRounded),
                         label: const Text('Browse Files'),
                       ),
                     ],
@@ -413,7 +413,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                                   .cancelActiveDownload();
                             }
                           : null,
-                      icon: const Icon(Icons.cancel_rounded, size: 16),
+                      icon: const AppIcon(AppIcons.cancelRounded, size: 16),
                       label: const Text('Cancel'),
                       style: TextButton.styleFrom(
                         foregroundColor: colorScheme.error,
@@ -431,8 +431,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Icon(
-                      Icons.bolt_rounded,
+                    AppIcon(
+                      AppIcons.boltRounded,
                       color: colorScheme.tertiary,
                       size: 16,
                     ),
@@ -456,7 +456,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
 
   /// Interactive detailed description bottom sheet for model metadata
   void _showModelDetailsSheet(BuildContext context, LocalModel model) {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -498,7 +498,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                     .read(modelManagerProvider.notifier)
                     .triggerDownload(model.id);
               },
-        icon: const Icon(Icons.download_rounded),
+        icon: const AppIcon(AppIcons.downloadRounded),
         tooltip: 'Download GGUF model',
       );
     }
@@ -523,7 +523,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
             HapticFeedback.lightImpact();
             _showTestModelDialog(context, model);
           },
-          icon: Icon(Icons.offline_bolt_outlined, color: colorScheme.primary),
+          icon:
+              AppIcon(AppIcons.offlineBoltOutlined, color: colorScheme.primary),
           tooltip: 'Test model speed & completion',
         ),
         const SizedBox(width: 4),
@@ -537,7 +538,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
               backgroundColor: colorScheme.tertiary,
               foregroundColor: colorScheme.onTertiary,
             ),
-            icon: const Icon(Icons.power_settings_new_rounded),
+            icon: const AppIcon(AppIcons.powerSettingsNewRounded),
             tooltip: 'Unload from memory',
           )
         else
@@ -559,7 +560,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                 );
               }
             },
-            icon: const Icon(Icons.power_rounded),
+            icon: const AppIcon(AppIcons.powerRounded),
             tooltip: 'Load into memory',
           ),
         const SizedBox(width: 4),
@@ -568,7 +569,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
             HapticFeedback.selectionClick();
             _showDeleteConfirmDialog(context, model);
           },
-          icon: Icon(Icons.delete_forever_rounded, color: colorScheme.error),
+          icon:
+              AppIcon(AppIcons.deleteForeverRounded, color: colorScheme.error),
           tooltip: 'Purge model from device',
         ),
       ],
@@ -584,7 +586,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        icon: Icon(Icons.delete_sweep_rounded,
+        icon: AppIcon(AppIcons.deleteSweepRounded,
             color: colorScheme.error, size: 28),
         title: const Text('Purge Model File?'),
         content: Text(
@@ -703,7 +705,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
             }
 
             return AlertDialog(
-              icon: Icon(Icons.offline_bolt_rounded,
+              icon: AppIcon(AppIcons.offlineBoltRounded,
                   color: colorScheme.primary, size: 32),
               title: Text('Test "${model.name}"'),
               content: Column(
@@ -815,7 +817,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
                 ),
                 FilledButton.icon(
                   onPressed: isTesting ? null : startTest,
-                  icon: const Icon(Icons.play_arrow_rounded),
+                  icon: const AppIcon(AppIcons.playArrowRounded),
                   label: const Text('Run Inference Test'),
                 ),
               ],
@@ -1044,8 +1046,8 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.check_circle_outline_rounded,
+                            AppIcon(
+                              AppIcons.checkCircleOutlineRounded,
                               size: 14,
                               color: colorScheme.primary,
                             ),
@@ -1175,7 +1177,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
       ),
       error: (error, stackTrace) => Card.outlined(
         child: const ListTile(
-          leading: Icon(Icons.help_outline_rounded),
+          leading: AppIcon(AppIcons.helpOutlineRounded),
           title: Text('Experimental'),
           subtitle: Text('Device memory evidence could not be measured.'),
         ),
@@ -1193,7 +1195,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.memory_rounded, color: colorScheme.primary),
+                    AppIcon(AppIcons.memoryRounded, color: colorScheme.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1250,7 +1252,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                   Navigator.pop(
                       context); // Close details sheet to show catalog progress
                 },
-          icon: const Icon(Icons.download_rounded),
+          icon: const AppIcon(AppIcons.downloadRounded),
           label: const Text('Download Model File'),
         ),
       );
@@ -1297,7 +1299,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                 foregroundColor: colorScheme.error,
                 side: BorderSide(color: colorScheme.error),
               ),
-              icon: const Icon(Icons.cancel_rounded),
+              icon: const AppIcon(AppIcons.cancelRounded),
               label: const Text('Cancel Download'),
             ),
           ),
@@ -1321,7 +1323,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                   backgroundColor: colorScheme.tertiary,
                   foregroundColor: colorScheme.onTertiary,
                 ),
-                icon: const Icon(Icons.power_settings_new_rounded),
+                icon: const AppIcon(AppIcons.powerSettingsNewRounded),
                 label: const Text('Unload from RAM'),
               ),
             ),
@@ -1350,7 +1352,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                         context); // Close details sheet upon successful load
                   }
                 },
-                icon: const Icon(Icons.power_rounded),
+                icon: const AppIcon(AppIcons.powerRounded),
                 label: const Text('Load into RAM'),
               ),
             ),

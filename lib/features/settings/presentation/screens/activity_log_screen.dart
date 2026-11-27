@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,6 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 
 import '../../../../core/providers.dart';
 import '../../../../services/storage_service.dart';
@@ -79,8 +79,8 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.table_chart_outlined,
+                  AppIcon(
+                    AppIcons.tableChartOutlined,
                     color: theme.colorScheme.secondary,
                   ),
                   const SizedBox(width: 12),
@@ -95,7 +95,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: Row(
                 children: [
-                  Icon(Icons.code, color: theme.colorScheme.tertiary),
+                  AppIcon(AppIcons.code, color: theme.colorScheme.tertiary),
                   const SizedBox(width: 12),
                   const Text('JSON (Raw Data)'),
                 ],
@@ -164,12 +164,12 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
         },
         actions: [
           IconButton(
-            icon: const Icon(Icons.upload_file),
+            icon: const AppIcon(AppIcons.uploadFile),
             tooltip: 'Export Logs',
             onPressed: () => _handleExport(storage),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_sweep_outlined),
+            icon: const AppIcon(AppIcons.deleteSweepOutlined),
             tooltip: 'Clear Logs',
             onPressed: () => _confirmClearLogs(context, storage),
           ),
@@ -197,10 +197,10 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                   controller: _searchController,
                   decoration: InputDecoration(
                     hintText: 'Search logs...',
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const AppIcon(AppIcons.search),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear),
+                            icon: const AppIcon(AppIcons.clear),
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
@@ -250,8 +250,8 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.history_toggle_off,
+                        AppIcon(
+                          AppIcons.historyToggleOff,
                           size: 64,
                           color: theme.colorScheme.onSurfaceVariant.withValues(
                             alpha: 0.5,

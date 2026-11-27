@@ -1,11 +1,12 @@
+import '../../design_system/design_system.dart';
+import '../../l10n/app_localizations.dart';
+import '../splash/widgets/botanical_matrix_splash.dart';
 import 'widgets/first_model_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
-import '../../core/theme/app_motion.dart';
 import 'widgets/offline_notification_popup.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -50,105 +51,107 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: ScaleTransition(
-            scale: _scaleAnim,
-            child: Column(
-              children: [
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    onPageChanged: (index) =>
-                        setState(() => _currentPage = index),
-                    children: [
-                      _buildPage(
-                        title: 'Welcome to PocketLLM',
-                        description:
-                            'A local-first assistant with clear network controls.\n\n'
-                            'Use supported on-device Cactus models or an Ollama endpoint you choose. Optional online features stay under your control.',
-                        icon: Icons.security_outlined,
-                        shape: Shapes.gem,
-                        containerColor: theme.colorScheme.primaryContainer,
-                        iconColor: theme.colorScheme.onPrimaryContainer,
-                      ),
-                      _buildPage(
-                        title: 'Setup & Chat',
-                        description:
-                            'Choose a verified on-device model, or connect to an Ollama server on a trusted computer. Android/Termux builds are experimental and not officially supported by Ollama.\n\n'
-                            'Customize your experience with different models, '
-                            'system prompts, and themes.',
-                        icon: Icons.chat_bubble_outline_rounded,
-                        shape: Shapes.flower,
-                        containerColor: theme.colorScheme.tertiaryContainer,
-                        iconColor: theme.colorScheme.onTertiaryContainer,
-                      ),
-                      _buildPrivacyPreferencesPage(),
-                      FirstModelSetupPage(onFinishTo: _finishAndGo),
-                    ],
-                  ),
-                ),
-                // Bottom navigation: dots + button
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Page indicators
-                      Row(
-                        children: List.generate(
-                          _pageCount,
-                          (index) => AnimatedContainer(
-                            duration: AppMotion.durationMD,
-                            curve: AppMotion.curveStandard,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            height: 8,
-                            width: _currentPage == index ? 32 : 8,
-                            decoration: BoxDecoration(
-                              color: _currentPage == index
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              borderRadius: BorderRadius.circular(4),
+      body: AuroraBackground(
+        child: SafeArea(
+          child: FadeTransition(
+            opacity: _fadeAnim,
+            child: ScaleTransition(
+              scale: _scaleAnim,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      onPageChanged: (index) =>
+                          setState(() => _currentPage = index),
+                      children: [
+                        _buildPage(
+                          title: l10n.onboardingWelcomeTitle,
+                          description: l10n.onboardingWelcomeBody,
+                          hero: const OrbitHero(
+                            inner: [
+                              AppIcons.lock,
+                              AppIcons.mic,
+                              AppIcons.image,
+                            ],
+                            outer: [
+                              AppIcons.libraryBooks,
+                              AppIcons.tools,
+                              AppIcons.shieldRounded,
+                              AppIcons.cloudOffRounded,
+                              AppIcons.forumOutlined,
+                            ],
+                          ),
+                        ),
+                        _buildPage(
+                          title: l10n.onboardingSetupTitle,
+                          description: l10n.onboardingSetupBody,
+                          hero: ClipRRect(
+                            borderRadius: BorderRadius.circular(28),
+                            child: const SizedBox(
+                              width: 240,
+                              height: 260,
+                              child: BotanicalMatrixSplash(
+                                showWordmark: false,
+                                subtleAmbient: true,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      // Navigation button
-                      if (_currentPage == _pageCount - 1)
-                        FilledButton.icon(
-                          onPressed: _finishOnboarding,
-                          icon: const Icon(Icons.arrow_forward_rounded),
-                          label: const Text('Get Started'),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 14,
-                            ),
-                          ),
-                        )
-                      else
-                        FilledButton.tonal(
-                          onPressed: () {
-                            _pageController.nextPage(
-                              duration: AppMotion.durationLG,
+                        _buildPrivacyPreferencesPage(),
+                        FirstModelSetupPage(onFinishTo: _finishAndGo),
+                      ],
+                    ),
+                  ),
+                  // Bottom: page dots, then one big call to action.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            _pageCount,
+                            (index) => AnimatedContainer(
+                              duration: AppMotion.durationMD,
                               curve: AppMotion.curveStandard,
-                            );
-                          },
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 14,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              height: 8,
+                              width: _currentPage == index ? 28 : 8,
+                              decoration: BoxDecoration(
+                                color: _currentPage == index
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.outlineVariant,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
                           ),
-                          child: const Text('Next'),
                         ),
-                    ],
+                        const SizedBox(height: 16),
+                        if (_currentPage == _pageCount - 1)
+                          AppPillButton(
+                            label: l10n.onboardingGetStarted,
+                            icon: AppIcons.arrowForwardRounded,
+                            onPressed: _finishOnboarding,
+                          )
+                        else
+                          AppPillButton(
+                            label: l10n.onboardingNext,
+                            onPressed: () {
+                              _pageController.nextPage(
+                                duration: AppMotion.durationLG,
+                                curve: AppMotion.curveStandard,
+                              );
+                            },
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -159,45 +162,50 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   Widget _buildPage({
     required String title,
     required String description,
-    required IconData icon,
-    required Shapes shape,
-    required Color containerColor,
-    required Color iconColor,
+    required Widget hero,
   }) {
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Expressive shape container for the icon
-          M3Container(
-            shape,
-            width: 140,
-            height: 140,
-            color: containerColor,
-            child: Center(child: Icon(icon, size: 64, color: iconColor)),
-          ),
-          const SizedBox(height: 48),
-          Text(
-            title,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 560;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Smaller on short screens so the text never gets pushed off.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    height: compact ? 200 : 280,
+                    child: FittedBox(child: hero),
+                  ),
+                ),
+                SizedBox(height: compact ? 16 : 32),
+                Text(
+                  title,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  description,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.6,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
-          Text(
-            description,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              height: 1.6,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -238,14 +246,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.shield_outlined,
+                AppIcon(
+                  AppIcons.shieldOutlined,
                   size: compact ? 40 : 56,
                   color: theme.colorScheme.primary,
                 ),
                 SizedBox(height: compact ? 8 : 16),
                 Text(
-                  'Privacy & Connection Controls',
+                  AppLocalizations.of(context).onboardingPrivacyTitle,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -253,7 +261,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 ),
                 SizedBox(height: compact ? 4 : 8),
                 Text(
-                  'Configure network permissions according to your privacy standards. All settings can be adjusted later.',
+                  AppLocalizations.of(context).onboardingPrivacyBody,
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -262,11 +270,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                   child: Column(
                     children: [
                       CheckboxListTile(
-                        title: const Text(
-                          'Check GitHub for updates automatically?',
+                        title: Text(
+                          AppLocalizations.of(context)
+                              .onboardingAutoUpdateTitle,
                         ),
-                        subtitle: const Text(
-                          'Connects to api.github.com for new releases. (Default: Off)',
+                        subtitle: Text(
+                          AppLocalizations.of(context).onboardingAutoUpdateBody,
                         ),
                         value: autoUpdate,
                         onChanged: (val) async {
@@ -279,11 +288,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       ),
                       const Divider(height: 1),
                       CheckboxListTile(
-                        title: const Text(
-                          'Allow optional online model browsing?',
+                        title: Text(
+                          AppLocalizations.of(context)
+                              .onboardingOnlineModelsTitle,
                         ),
-                        subtitle: const Text(
-                          'Enables searching Hugging Face for downloadable GGUF models.',
+                        subtitle: Text(
+                          AppLocalizations.of(context)
+                              .onboardingOnlineModelsBody,
                         ),
                         value: onlineModels,
                         onChanged: (val) async {
@@ -296,9 +307,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       ),
                       const Divider(height: 1),
                       SwitchListTile(
-                        title: const Text('Enable Strict Offline Mode'),
-                        subtitle: const Text(
-                          'Blocks all non-loopback network calls at application level.',
+                        title: Text(
+                          AppLocalizations.of(context)
+                              .onboardingStrictOfflineTitle,
+                        ),
+                        subtitle: Text(
+                          AppLocalizations.of(context)
+                              .onboardingStrictOfflineBody,
                         ),
                         value: strictOffline,
                         onChanged: (val) async {
@@ -332,6 +347,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   Future<void> _finishOnboarding() async {
     final storage = ref.read(storageServiceProvider);
     await storage.saveSetting(AppConstants.isFirstLaunchKey, false);
+
+    // People who already installed a model in the previous step know what to
+    // do next, so they go straight to chat. The privacy reminder is for people
+    // who skipped model setup.
+    final installedModel =
+        storage.getSetting(AppConstants.defaultModelKey) as String?;
+    if (installedModel != null && installedModel.isNotEmpty) {
+      if (mounted) context.go('/chat');
+      return;
+    }
 
     if (mounted) {
       final shouldGoToDocs = await showDialog<bool>(

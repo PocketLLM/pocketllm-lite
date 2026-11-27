@@ -1,12 +1,14 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../../chat/domain/models/chat_message.dart';
 import '../../../chat/presentation/widgets/chat_bubble.dart';
 import '../providers/appearance_provider.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/providers.dart';
 
 class ThemePreset {
   final String name;
@@ -257,7 +259,10 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   const SizedBox(height: 8),
                   _buildColorPickerSection(
                     context,
-                    Color(appearance.userMsgColor),
+                    resolveBubbleColor(
+                      appearance.userMsgColor,
+                      theme.colorScheme.primaryContainer,
+                    ),
                     (c) => notifier.updateUserMsgColor(c.toARGB32()),
                   ),
                   const SizedBox(height: 16),
@@ -268,7 +273,10 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   const SizedBox(height: 8),
                   _buildColorPickerSection(
                     context,
-                    Color(appearance.aiMsgColor),
+                    resolveBubbleColor(
+                      appearance.aiMsgColor,
+                      theme.colorScheme.surfaceContainerHigh,
+                    ),
                     (c) => notifier.updateAiMsgColor(c.toARGB32()),
                   ),
                 ],
@@ -308,6 +316,27 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                     },
                   ),
                   const Divider(height: 1),
+                  ValueListenableBuilder<AppIconStyle>(
+                    valueListenable: AppIconStyleSetting.notifier,
+                    builder: (context, style, _) => SwitchListTile(
+                      title: const Text('Animated icons'),
+                      subtitle: const Text(
+                        'Icons move when you tap them. Turn off for plain icons '
+                        'that use a little less power.',
+                      ),
+                      value: style == AppIconStyle.animated,
+                      onChanged: (value) {
+                        HapticFeedback.lightImpact();
+                        AppIconStyleSetting.value = value
+                            ? AppIconStyle.animated
+                            : AppIconStyle.classic;
+                        ref
+                            .read(storageServiceProvider)
+                            .saveSetting(AppConstants.animatedIconsKey, value);
+                      },
+                    ),
+                  ),
+                  const Divider(height: 1),
                   ListTile(
                     title: const Text('Chat Background'),
                     subtitle: const Text(
@@ -324,8 +353,8 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                         border: Border.all(color: theme.colorScheme.outline),
                       ),
                       child: appearance.customBgColor == null
-                          ? Icon(
-                              Icons.close,
+                          ? AppIcon(
+                              AppIcons.close,
                               size: 14,
                               color: theme.colorScheme.onSurface,
                             )
@@ -387,7 +416,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.remove, size: 18),
+                icon: const AppIcon(AppIcons.remove, size: 18),
                 onPressed: isMin
                     ? null
                     : () {
@@ -418,7 +447,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                 color: theme.colorScheme.outlineVariant,
               ),
               IconButton(
-                icon: const Icon(Icons.add, size: 18),
+                icon: const AppIcon(AppIcons.add, size: 18),
                 onPressed: isMax
                     ? null
                     : () {
@@ -471,8 +500,8 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   ).colorScheme.surface.withValues(alpha: 0.9),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.arrow_back,
+                      AppIcon(
+                        AppIcons.arrowBack,
                         size: 20,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -528,8 +557,8 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.visibility,
+                    AppIcon(
+                      AppIcons.visibility,
                       size: 14,
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
@@ -708,8 +737,8 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   child: const SizedBox(
                     width: 44,
                     height: 44,
-                    child: Icon(
-                      Icons.colorize_outlined,
+                    child: AppIcon(
+                      AppIcons.colorizeOutlined,
                       color: Colors.white,
                       size: 24,
                     ),
@@ -755,8 +784,8 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                               ),
                       ),
                       child: isSelected
-                          ? const Icon(
-                              Icons.check,
+                          ? const AppIcon(
+                              AppIcons.check,
                               size: 22,
                               color: Colors.white,
                             )

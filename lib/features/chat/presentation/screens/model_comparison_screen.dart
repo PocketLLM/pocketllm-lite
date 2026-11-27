@@ -1,9 +1,8 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_empty_state.dart';
 import '../../../../services/generation_pipeline.dart';
 import '../../../../services/inference_service.dart';
 import '../providers/models_provider.dart';
@@ -184,7 +183,7 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Icon(Icons.compare_arrows_rounded),
+                              : const AppIcon(AppIcons.compareArrowsRounded),
                           label: Text(
                             _isComparing
                                 ? 'Running real inference…'
@@ -260,7 +259,7 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                if (selected) const Icon(Icons.emoji_events_rounded),
+                if (selected) const AppIcon(AppIcons.emojiEventsRounded),
               ],
             ),
             Text('Total latency: ${result.elapsed.inMilliseconds} ms'),

@@ -1,3 +1,4 @@
+import '../../design_system/tokens/app_radii.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 Expressive Design System for PocketLLM Lite.
@@ -13,12 +14,12 @@ class AppTheme {
   static const Color _seedColor = Color(0xFF6750A4);
 
   // ── Shape Constants ──
-  static const double _radiusSM = 8.0;
-  static const double _radiusMD = 12.0;
-  static const double _radiusLG = 16.0;
-  static const double _radiusXL = 20.0;
-  static const double _radiusXXL = 28.0;
-  static const double _radiusFull = 100.0;
+  static const double _radiusSM = AppRadii.sm;
+  static const double _radiusMD = AppRadii.md;
+  static const double _radiusLG = AppRadii.lg;
+  static const double _radiusXL = AppRadii.xl;
+  static const double _radiusXXL = AppRadii.xxl;
+  static const double _radiusFull = AppRadii.full;
 
   // ── Typography ──
   static TextTheme _buildTextTheme(TextTheme base) {

@@ -1,10 +1,10 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:path/path.dart' as p;
-import '../../../core/widgets/m3_app_bar.dart';
 import '../providers/model_browser_provider.dart';
 import '../domain/hf_model.dart';
 import '../domain/ollama_command.dart';
@@ -79,8 +79,8 @@ class ModelDetailScreen extends ConsumerWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.info_outline_rounded,
+                              AppIcon(
+                                AppIcons.infoOutlineRounded,
                                 color: theme.colorScheme.onTertiaryContainer,
                               ),
                               const SizedBox(width: 12),
@@ -252,7 +252,7 @@ class ModelDetailScreen extends ConsumerWidget {
                           ),
                         );
                       },
-                icon: const Icon(Icons.terminal_rounded, size: 18),
+                icon: const AppIcon(AppIcons.terminalRounded, size: 18),
                 label: const Text('Copy Ollama command'),
               ),
             ],
@@ -306,7 +306,7 @@ class ModelDetailScreen extends ConsumerWidget {
                     );
                   }
                 },
-          icon: const Icon(Icons.download, size: 16),
+          icon: const AppIcon(AppIcons.download, size: 16),
           label: const Text('File'),
           style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
         ),

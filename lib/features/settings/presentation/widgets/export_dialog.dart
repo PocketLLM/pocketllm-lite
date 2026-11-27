@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -284,8 +285,8 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.info_outline,
+                    AppIcon(
+                      AppIcons.infoOutline,
                       size: 20,
                       color: theme.colorScheme.primary,
                     ),

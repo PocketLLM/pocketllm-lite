@@ -9,10 +9,9 @@ enum LocalModelFormat {
   /// Cactus model catalog (including Whisper) serves.
   cactusBundle,
 
-  /// One or more `.gguf` files. The bundled Cactus runtime has no GGUF loader
-  /// (its native library contains no GGUF code path), so these cannot run
-  /// on-device in this build. They remain usable through Ollama or any
-  /// OpenAI-compatible server.
+  /// One or more `.gguf` files. The Cactus runtime has no GGUF loader, so
+  /// these run through the llama.cpp engine (`LlamaCppInferenceService`). They
+  /// are also usable through Ollama or any OpenAI-compatible server.
   gguf,
 
   /// No model files at all.
@@ -133,9 +132,9 @@ class ModelBundleValidator {
         format: LocalModelFormat.gguf,
         ggufFileCount: gguf.length,
         totalBytes: total,
-        problem: 'This is a GGUF model. The on-device runtime in this build '
-            'only loads Cactus-format bundles from the Model Store. Use it '
-            'through Ollama or an OpenAI-compatible server instead.',
+        problem: 'This is a GGUF model, not a Cactus-format bundle. It runs '
+            'through the built-in llama.cpp engine rather than the Cactus '
+            'runtime.',
       );
     }
 

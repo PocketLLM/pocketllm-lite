@@ -1,3 +1,5 @@
+import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -17,7 +19,8 @@ import '../providers/editing_message_provider.dart';
 import '../providers/models_provider.dart';
 import '../../domain/models/text_file_attachment.dart';
 import '../../domain/models/chat_message.dart';
-import '../../domain/models/chat_persona.dart';
+import 'composer_plus_sheet.dart';
+import 'dictation_dune.dart';
 import '../../domain/models/skill.dart';
 import 'templates_sheet.dart';
 import '../providers/audio_provider.dart';
@@ -42,6 +45,14 @@ class _ChatInputState extends ConsumerState<ChatInput> {
   bool _limitHapticTriggered = false;
   List<Skill> _suggestions = [];
 
+  // Dictation: the words heard so far and the live mic level for the dune.
+  String _dictated = '';
+  final ValueNotifier<double> _dictationLevel = ValueNotifier(0);
+  StreamSubscription<Amplitude>? _levelSub;
+  // Keeps the dune up briefly after listening ends so words finish landing.
+  bool _duneVisible = false;
+  Timer? _duneTimer;
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +73,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    _levelSub?.cancel();
+    _duneTimer?.cancel();
+    _dictationLevel.dispose();
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     _focusNode.dispose();
@@ -171,7 +185,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       HapticFeedback.selectionClick();
     }
 
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showGlassSheet<ImageSource>(
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
@@ -181,26 +195,26 @@ class _ChatInputState extends ConsumerState<ChatInput> {
             children: [
               const SizedBox(height: 16),
               Text(
-                'Attach Image',
+                AppLocalizations.of(context).chatInputAttachImageTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: Icon(
-                  Icons.camera_alt_rounded,
+                leading: AppIcon(
+                  AppIcons.cameraAltRounded,
                   color: theme.colorScheme.primary,
                 ),
-                title: const Text('Camera'),
+                title: Text(AppLocalizations.of(context).chatInputCamera),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
-                leading: Icon(
-                  Icons.photo_library_rounded,
+                leading: AppIcon(
+                  AppIcons.photoLibraryRounded,
                   color: theme.colorScheme.primary,
                 ),
-                title: const Text('Gallery'),
+                title: Text(AppLocalizations.of(context).chatInputGallery),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
               const SizedBox(height: 16),
@@ -250,7 +264,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('File too large. Limit to 200KB.'),
+            content: Text(AppLocalizations.of(context).chatInputFileTooLarge),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -285,7 +299,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Message too long. Please limit to ${AppConstants.maxInputLength} characters.',
+              AppLocalizations.of(context)
+                  .chatInputMessageTooLong(AppConstants.maxInputLength),
             ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
@@ -300,8 +315,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'The selected model has no verified image-input capability.',
+          content: Text(
+            AppLocalizations.of(context).chatInputNoImageCapability,
           ),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
@@ -324,33 +339,33 @@ class _ChatInputState extends ConsumerState<ChatInput> {
           await showDialog(
             context: context,
             builder: (dialogContext) => AlertDialog(
-              icon: Icon(
-                Icons.cloud_off_rounded,
+              icon: AppIcon(
+                AppIcons.cloudOffRounded,
                 color: Theme.of(dialogContext).colorScheme.error,
               ),
-              title: const Text('Ollama Not Connected'),
-              content: const Text(
-                'Please ensure Ollama is running and connected. '
-                'Check your setup and try again.',
+              title: Text(AppLocalizations.of(context)
+                  .chatInputOllamaNotConnectedTitle),
+              content: Text(
+                AppLocalizations.of(context).chatInputOllamaNotConnectedBody,
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context).cancel),
                 ),
                 FilledButton.tonal(
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     if (mounted) context.push('/settings');
                   },
-                  child: const Text('Settings'),
+                  child: Text(AppLocalizations.of(context).settings),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     if (mounted) context.push('/settings/docs');
                   },
-                  child: const Text('Setup Guide'),
+                  child: Text(AppLocalizations.of(context).chatInputSetupGuide),
                 ),
               ],
             ),
@@ -421,7 +436,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       HapticFeedback.selectionClick();
     }
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
@@ -469,11 +484,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content:
-                  const Text('Cannot enhance prompt: Ollama not connected'),
+              content: Text(
+                AppLocalizations.of(context).chatInputCannotEnhance,
+              ),
               backgroundColor: Theme.of(context).colorScheme.error,
               action: SnackBarAction(
-                label: 'Settings',
+                label: AppLocalizations.of(context).settings,
                 textColor: Theme.of(context).colorScheme.onError,
                 onPressed: () => context.push('/settings'),
               ),
@@ -488,12 +504,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Select a Prompt Enhancer model in Settings first.',
+          content: Text(
+            AppLocalizations.of(context).chatInputSelectEnhancer,
           ),
           duration: const Duration(seconds: 3),
           action: SnackBarAction(
-            label: 'Settings',
+            label: AppLocalizations.of(context).settings,
             onPressed: () => context.push('/settings'),
           ),
         ),
@@ -530,9 +546,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Prompt enhanced!'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).chatInputPromptEnhanced),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -542,13 +558,13 @@ class _ChatInputState extends ConsumerState<ChatInput> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'Enhancement failed—check the selected model and runtime.',
+            content: Text(
+              AppLocalizations.of(context).chatInputEnhancementFailed,
             ),
             duration: const Duration(seconds: 3),
             backgroundColor: Theme.of(context).colorScheme.error,
             action: SnackBarAction(
-              label: 'Settings',
+              label: AppLocalizations.of(context).settings,
               textColor: Theme.of(context).colorScheme.onError,
               onPressed: () => context.push('/settings'),
             ),
@@ -568,26 +584,25 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       showDialog(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          icon: Icon(
-            Icons.language_rounded,
+          icon: AppIcon(
+            AppIcons.languageRounded,
             color: Theme.of(dialogContext).colorScheme.primary,
           ),
-          title: const Text('Tavily API Key Required'),
-          content: const Text(
-            'Web Search requires a Tavily API Key. '
-            'Please go to Settings to configure it.',
+          title: Text(AppLocalizations.of(context).chatInputTavilyKeyTitle),
+          content: Text(
+            AppLocalizations.of(context).chatInputTavilyKeyBody,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 context.push('/settings');
               },
-              child: const Text('Settings'),
+              child: Text(AppLocalizations.of(context).settings),
             ),
           ],
         ),
@@ -597,70 +612,41 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     ref.read(chatProvider.notifier).toggleWebSearch();
   }
 
-  Future<void> _showCompactActions({
+  Future<void> _showPlusSheet({
     required bool supportsImageInput,
     required bool isGenerating,
     required bool hasEnhancer,
   }) async {
-    final action = await showModalBottomSheet<String>(
+    final chat = ref.read(chatProvider);
+    final result = await showComposerPlusSheet(
       context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.image_outlined),
-              title: const Text('Add image'),
-              subtitle: Text(
-                supportsImageInput
-                    ? 'Choose a camera or gallery image'
-                    : 'Unavailable: selected model has no verified vision support',
-              ),
-              enabled: supportsImageInput && !isGenerating,
-              onTap: () => Navigator.pop(sheetContext, 'image'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.attach_file_rounded),
-              title: const Text('Attach text file'),
-              enabled: !isGenerating,
-              onTap: () => Navigator.pop(sheetContext, 'file'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.bolt_rounded),
-              title: const Text('Use prompt template'),
-              enabled: !isGenerating,
-              onTap: () => Navigator.pop(sheetContext, 'template'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.auto_awesome_rounded),
-              title: const Text('Enhance prompt'),
-              subtitle: hasEnhancer
-                  ? null
-                  : const Text('Select an enhancer model in Settings first'),
-              enabled: hasEnhancer && !isGenerating && !_isEnhancing,
-              onTap: () => Navigator.pop(sheetContext, 'enhance'),
-            ),
-          ],
-        ),
-      ),
+      supportsImageInput: supportsImageInput,
+      isGenerating: isGenerating,
+      hasEnhancer: hasEnhancer,
+      isEnhancing: _isEnhancing,
+      useWebSearch: chat.useWebSearch,
+      personas: ref.read(storageServiceProvider).getPersonas(),
+      activePersonaId: chat.activePersonaId,
     );
-    if (!mounted) return;
-    switch (action) {
-      case 'image':
-        await _pickImage();
-        break;
-      case 'file':
-        await _pickFile();
-        break;
-      case 'template':
-        _showTemplates();
-        break;
-      case 'enhance':
-        await _enhancePrompt();
-        break;
-      default:
-        break;
+    if (!mounted || result == null) return;
+    switch (result) {
+      case PlusSheetPersona(:final persona):
+        ref.read(chatProvider.notifier).setPersona(persona);
+      case PlusSheetAction(:final action):
+        switch (action) {
+          case PlusAction.image:
+            await _pickImage();
+          case PlusAction.file:
+            await _pickFile();
+          case PlusAction.template:
+            _showTemplates();
+          case PlusAction.enhance:
+            await _enhancePrompt();
+          case PlusAction.webSearch:
+            await _toggleWebSearch();
+          case PlusAction.managePersonas:
+            context.push('/personas');
+        }
     }
   }
 
@@ -718,23 +704,16 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                 ) ==
             true;
     final editingMessage = ref.watch(editingMessageProvider);
-    final activePersonaId = ref.watch(
-      chatProvider.select((s) => s.activePersonaId),
-    );
-    final storage = ref.watch(storageServiceProvider);
-    final personas = storage.getPersonas();
-    final activePersona = personas.firstWhere(
-      (p) => p.id == activePersonaId,
-      orElse: () => personas.isNotEmpty
-          ? personas.first
-          : ChatPersona(
-              id: 'general_assistant',
-              name: 'Assistant',
-              systemPrompt: '',
-              temperature: 0.7,
-              avatarIcon: '🤖',
-            ),
-    );
+    ref.listen<bool>(sttProvider.select((s) => s.isListening), (prev, next) {
+      _duneTimer?.cancel();
+      if (next) {
+        if (!_duneVisible) setState(() => _duneVisible = true);
+      } else {
+        _duneTimer = Timer(const Duration(milliseconds: 1300), () {
+          if (mounted) setState(() => _duneVisible = false);
+        });
+      }
+    });
 
     final sttState = ref.watch(sttProvider);
     final isListening = sttState.isListening;
@@ -791,8 +770,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      Icons.extension_rounded,
+                                    AppIcon(
+                                      AppIcons.extensionRounded,
                                       size: 18,
                                       color: colorScheme.primary,
                                     ),
@@ -834,12 +813,23 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                 ),
               Container(
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(28),
+                  color: theme.brightness == Brightness.dark
+                      ? colorScheme.surfaceContainerHigh.withValues(alpha: 0.90)
+                      : colorScheme.surfaceContainerLowest.withValues(
+                          alpha: 0.95,
+                        ),
+                  borderRadius: BorderRadius.circular(26),
                   border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.15),
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.30),
                     width: 1.0,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colorScheme.shadow.withValues(alpha: 0.05),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -866,15 +856,16 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                           ),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.edit_rounded,
+                              AppIcon(
+                                AppIcons.editRounded,
                                 size: 14,
                                 color: colorScheme.onPrimaryContainer,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Editing message',
+                                  AppLocalizations.of(context)
+                                      .chatInputEditingMessage,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: colorScheme.onPrimaryContainer,
                                     fontWeight: FontWeight.w600,
@@ -894,8 +885,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                       _selectedFiles.clear();
                                     });
                                   },
-                                  icon: Icon(
-                                    Icons.close_rounded,
+                                  icon: AppIcon(
+                                    AppIcons.closeRounded,
                                     size: 16,
                                     color: colorScheme.onPrimaryContainer,
                                   ),
@@ -951,8 +942,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                                 width: 1.5,
                                               ),
                                             ),
-                                            child: Icon(
-                                              Icons.close_rounded,
+                                            child: AppIcon(
+                                              AppIcons.closeRounded,
                                               color: colorScheme.onError,
                                               size: 12,
                                             ),
@@ -970,10 +961,11 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 6),
                                   child: Semantics(
-                                    label: 'Attached file ${attachment.name}',
+                                    label: AppLocalizations.of(context)
+                                        .chatInputAttachedFile(attachment.name),
                                     child: InputChip(
-                                      avatar: Icon(
-                                        Icons.description_outlined,
+                                      avatar: AppIcon(
+                                        AppIcons.descriptionOutlined,
                                         size: 14,
                                         color: colorScheme.onSurfaceVariant,
                                       ),
@@ -1020,81 +1012,114 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: TextField(
-                              key: const ValueKey('textfield'),
-                              controller: _controller,
-                              focusNode: _focusNode,
-                              enabled: !isGenerating && !_isEnhancing,
-                              onTap: () {
-                                final text = _controller.text;
-                                final offset = _controller.selection.baseOffset;
-                                if (offset >= 0) {
-                                  final skills = ref
-                                      .read(storageServiceProvider)
-                                      .getSkills();
-                                  for (final skill in skills) {
-                                    final token = '/${skill.id}';
-                                    int start = 0;
-                                    while ((start =
-                                            text.indexOf(token, start)) !=
-                                        -1) {
-                                      final end = start + token.length;
-                                      if (offset >= start && offset <= end) {
-                                        HapticFeedback.lightImpact();
-                                        context.push(
-                                            '/settings/skills/details/${skill.id}');
-                                        return;
-                                      }
-                                      start = end;
-                                    }
-                                  }
-                                }
-                              },
-                              textCapitalization: TextCapitalization.sentences,
-                              keyboardType: TextInputType.multiline,
-                              maxLines: compactComposer ? 3 : 6,
-                              minLines: 1,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.5,
-                                fontSize: 16,
-                              ),
-                              maxLength: AppConstants.maxInputLength,
-                              buildCounter: (
-                                context, {
-                                required currentLength,
-                                required isFocused,
-                                required maxLength,
-                              }) =>
-                                  null,
-                              decoration: InputDecoration(
-                                hintText: _isEnhancing
-                                    ? 'Enhancing your prompt...'
-                                    : 'Message Pocket LLM...',
-                                hintStyle: TextStyle(
-                                  color: _isEnhancing
-                                      ? colorScheme.primary
-                                      : colorScheme.onSurfaceVariant.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                  fontStyle:
-                                      _isEnhancing ? FontStyle.italic : null,
-                                ),
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                errorBorder: InputBorder.none,
-                                focusedErrorBorder: InputBorder.none,
-                                filled: false,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                  horizontal: 6,
-                                ),
-                              ),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 280),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            layoutBuilder: (current, previous) => Stack(
+                              alignment: Alignment.topLeft,
+                              children: [
+                                ...previous,
+                                if (current != null) current,
+                              ],
                             ),
+                            child: isListening || _duneVisible
+                                ? DictationDune(
+                                    key: const ValueKey('dune'),
+                                    text: _dictated,
+                                    level: _dictationLevel,
+                                    listening: isListening,
+                                  )
+                                : KeyedSubtree(
+                                    key: const ValueKey('field'),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      child: TextField(
+                                        key: const ValueKey('textfield'),
+                                        controller: _controller,
+                                        focusNode: _focusNode,
+                                        enabled: !isGenerating && !_isEnhancing,
+                                        onTap: () {
+                                          final text = _controller.text;
+                                          final offset =
+                                              _controller.selection.baseOffset;
+                                          if (offset >= 0) {
+                                            final skills = ref
+                                                .read(storageServiceProvider)
+                                                .getSkills();
+                                            for (final skill in skills) {
+                                              final token = '/${skill.id}';
+                                              int start = 0;
+                                              while ((start = text.indexOf(
+                                                      token, start)) !=
+                                                  -1) {
+                                                final end =
+                                                    start + token.length;
+                                                if (offset >= start &&
+                                                    offset <= end) {
+                                                  HapticFeedback.lightImpact();
+                                                  context.push(
+                                                      '/settings/skills/details/${skill.id}');
+                                                  return;
+                                                }
+                                                start = end;
+                                              }
+                                            }
+                                          }
+                                        },
+                                        textCapitalization:
+                                            TextCapitalization.sentences,
+                                        keyboardType: TextInputType.multiline,
+                                        maxLines: compactComposer ? 3 : 6,
+                                        minLines: 1,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                          height: 1.5,
+                                          fontSize: 16,
+                                        ),
+                                        maxLength: AppConstants.maxInputLength,
+                                        buildCounter: (
+                                          context, {
+                                          required currentLength,
+                                          required isFocused,
+                                          required maxLength,
+                                        }) =>
+                                            null,
+                                        decoration: InputDecoration(
+                                          hintText: _isEnhancing
+                                              ? AppLocalizations.of(context)
+                                                  .chatInputHintEnhancing
+                                              : AppLocalizations.of(context)
+                                                  .chatInputHintMessage,
+                                          hintStyle: TextStyle(
+                                            color: _isEnhancing
+                                                ? colorScheme.primary
+                                                : colorScheme.onSurfaceVariant
+                                                    .withValues(
+                                                    alpha: 0.5,
+                                                  ),
+                                            fontStyle: _isEnhancing
+                                                ? FontStyle.italic
+                                                : null,
+                                          ),
+                                          border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
+                                          disabledBorder: InputBorder.none,
+                                          errorBorder: InputBorder.none,
+                                          focusedErrorBorder: InputBorder.none,
+                                          filled: false,
+                                          isDense: true,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                            vertical: 8,
+                                            horizontal: 6,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                           ),
                           // Bottom toolbar
                           Padding(
@@ -1103,97 +1128,32 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                               children: [
                                 // Left action buttons - Hidden during voice dictation to save space and focus user
                                 if (!isListening) ...[
-                                  // 1. Beautiful Persona Picker Button (from screenshot)
-                                  Semantics(
-                                    label: 'Select Persona',
-                                    button: true,
-                                    child: Tooltip(
-                                      message:
-                                          'Active Persona: ${activePersona.name}',
-                                      child: Material(
-                                        color: Colors.transparent,
-                                        shape: const CircleBorder(),
-                                        clipBehavior: Clip.antiAlias,
-                                        child: InkWell(
-                                          onTap: isGenerating
-                                              ? null
-                                              : () => _showPersonaPicker(
-                                                    context,
-                                                    ref,
-                                                  ),
-                                          child: Container(
-                                            width: 32,
-                                            height: 32,
-                                            decoration: BoxDecoration(
-                                              color: colorScheme.onSurface
-                                                  .withValues(alpha: 0.1),
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                activePersona.avatarIcon,
-                                                style: const TextStyle(
-                                                  fontSize: 16,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                  // Plus: attachments, prompt tools, web
+                                  // search and the persona picker.
+                                  _InputActionButton(
+                                    icon: AppIcons.add,
+                                    tooltip: AppLocalizations.of(context)
+                                        .chatInputMoreActions,
+                                    onTap: () => _showPlusSheet(
+                                      supportsImageInput: supportsImageInput,
+                                      isGenerating: isGenerating,
+                                      hasEnhancer: enhancerConfigured,
                                     ),
+                                    isDisabled: isGenerating,
+                                    colorScheme: colorScheme,
                                   ),
-                                  const SizedBox(width: 6),
-                                  if (compactComposer) ...[
-                                    _InputActionButton(
-                                      icon: Icons.add_circle_outline_rounded,
-                                      tooltip: 'More message actions',
-                                      onTap: () => _showCompactActions(
-                                        supportsImageInput: supportsImageInput,
-                                        isGenerating: isGenerating,
-                                        hasEnhancer: enhancerConfigured,
-                                      ),
-                                      isDisabled: isGenerating,
-                                      colorScheme: colorScheme,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ] else ...[
-                                    _InputActionButton(
-                                      icon: Icons.image_outlined,
-                                      tooltip: supportsImageInput
-                                          ? 'Add Image'
-                                          : 'Image input is not verified for this model',
-                                      onTap: _pickImage,
-                                      isDisabled:
-                                          isGenerating || !supportsImageInput,
-                                      colorScheme: colorScheme,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    _InputActionButton(
-                                      icon: Icons.attach_file_rounded,
-                                      tooltip: 'Attach File',
-                                      onTap: _pickFile,
-                                      isDisabled: isGenerating,
-                                      colorScheme: colorScheme,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    _InputActionButton(
-                                      icon: Icons.bolt_rounded,
-                                      tooltip: 'Templates',
-                                      onTap: _showTemplates,
-                                      isDisabled: isGenerating,
-                                      colorScheme: colorScheme,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
+                                  const SizedBox(width: 4),
                                 ],
                                 // 5. Voice Input Button (Always visible)
                                 _InputActionButton(
                                   icon: isListening
-                                      ? Icons.mic_rounded
-                                      : Icons.mic_none_rounded,
+                                      ? AppIcons.micOff
+                                      : AppIcons.mic,
                                   tooltip: isListening
-                                      ? 'Listening...'
-                                      : 'Voice Input',
+                                      ? AppLocalizations.of(context)
+                                          .chatInputListening
+                                      : AppLocalizations.of(context)
+                                          .chatInputVoiceInput,
                                   onTap: () {
                                     final notifier = ref.read(
                                       sttProvider.notifier,
@@ -1220,7 +1180,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                           ? ' '
                                           : '';
 
+                                      setState(() => _dictated = '');
+                                      _dictationLevel.value = 0;
                                       notifier.startListening((words) {
+                                        if (mounted) {
+                                          setState(() => _dictated = words);
+                                        }
                                         if (words.isNotEmpty) {
                                           _controller.text =
                                               '$prefix$spacing$words$suffix';
@@ -1237,6 +1202,16 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             ),
                                           );
                                         }
+                                      }).then((_) {
+                                        _levelSub?.cancel();
+                                        _levelSub = ref
+                                            .read(sttProvider)
+                                            .amplitudeStream
+                                            ?.listen((amp) {
+                                          _dictationLevel.value =
+                                              (amp.current / 100)
+                                                  .clamp(0.0, 1.0);
+                                        });
                                       });
                                     }
                                   },
@@ -1255,10 +1230,12 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             .select((s) => s.useWebSearch),
                                       );
                                       return _InputActionButton(
-                                        icon: Icons.language_rounded,
+                                        icon: AppIcons.globe,
                                         tooltip: useWebSearch
-                                            ? 'Web Search Enabled'
-                                            : 'Web Search Disabled',
+                                            ? AppLocalizations.of(context)
+                                                .chatInputWebSearchEnabled
+                                            : AppLocalizations.of(context)
+                                                .chatInputWebSearchDisabled,
                                         onTap: _toggleWebSearch,
                                         isDisabled: isGenerating,
                                         colorScheme: colorScheme,
@@ -1267,32 +1244,6 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             : null,
                                       );
                                     },
-                                  ),
-                                ],
-                                if (isListening) ...[
-                                  const SizedBox(width: 8),
-                                  SizedBox(
-                                    width: 70,
-                                    height: 24,
-                                    child: sttState.amplitudeStream != null
-                                        ? AnimatedWaveList(
-                                            stream: sttState.amplitudeStream!,
-                                            barBuilder: (anim, amp) =>
-                                                WaveFormBar(
-                                              animation: anim,
-                                              amplitude: amp,
-                                              color: colorScheme.error,
-                                            ),
-                                          )
-                                        : const Center(
-                                            child: SizedBox(
-                                              width: 12,
-                                              height: 12,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 1.5,
-                                              ),
-                                            ),
-                                          ),
                                   ),
                                 ],
                                 if (!isListening) ...[
@@ -1314,8 +1265,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                       return Padding(
                                         padding: const EdgeInsets.only(left: 4),
                                         child: _InputActionButton(
-                                          icon: Icons.auto_awesome_rounded,
-                                          tooltip: 'Enhance Prompt',
+                                          icon: AppIcons.enhance,
+                                          tooltip: AppLocalizations.of(context)
+                                              .chatInputEnhancePrompt,
                                           onTap: _enhancePrompt,
                                           isDisabled: isDisabled,
                                           colorScheme: colorScheme,
@@ -1380,10 +1332,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                       decoration: BoxDecoration(
                                         color: isGenerating
                                             ? colorScheme.errorContainer
-                                            : canSend
-                                                ? colorScheme.onSurface
-                                                : colorScheme.onSurface
-                                                    .withValues(alpha: 0.05),
+                                            : colorScheme.onSurface,
                                         shape: BoxShape.circle,
                                       ),
                                       child: IconButton(
@@ -1391,7 +1340,13 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             ? () => ref
                                                 .read(chatProvider.notifier)
                                                 .cancelGeneration()
-                                            : (canSend ? _send : null),
+                                            : canSend
+                                                ? _send
+                                                : () {
+                                                    HapticFeedback
+                                                        .selectionClick();
+                                                    context.push('/voice');
+                                                  },
                                         icon: AnimatedSwitcher(
                                           duration: const Duration(
                                             milliseconds: 200,
@@ -1403,28 +1358,36 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             child: child,
                                           ),
                                           child: isGenerating
-                                              ? Icon(
-                                                  Icons.stop_rounded,
+                                              ? AppIcon(
+                                                  AppIcons.stop,
                                                   key: const ValueKey(
                                                     'stop_icon',
                                                   ),
                                                   color: colorScheme
                                                       .onErrorContainer,
                                                   size: 20,
+                                                  playOnAppear: true,
                                                 )
-                                              : Icon(
-                                                  Icons.send_rounded,
-                                                  key: const ValueKey(
-                                                    'send_icon',
-                                                  ),
-                                                  color: canSend
-                                                      ? colorScheme.surface
-                                                      : colorScheme.onSurface
-                                                          .withValues(
-                                                          alpha: 0.25,
-                                                        ),
-                                                  size: 18,
-                                                ),
+                                              : canSend
+                                                  ? AppIcon(
+                                                      AppIcons.send,
+                                                      key: const ValueKey(
+                                                        'send_icon',
+                                                      ),
+                                                      color:
+                                                          colorScheme.surface,
+                                                      size: 20,
+                                                      playOnAppear: true,
+                                                    )
+                                                  : Icon(
+                                                      Icons.graphic_eq_rounded,
+                                                      key: const ValueKey(
+                                                        'voice_icon',
+                                                      ),
+                                                      color:
+                                                          colorScheme.surface,
+                                                      size: 20,
+                                                    ),
                                         ),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(
@@ -1432,8 +1395,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                           minHeight: 48,
                                         ),
                                         tooltip: isGenerating
-                                            ? 'Stop generating'
-                                            : 'Send (Ctrl/⌘ + Enter)',
+                                            ? AppLocalizations.of(context)
+                                                .chatInputStopGenerating
+                                            : AppLocalizations.of(context)
+                                                .chatInputSendShortcut,
                                       ),
                                     );
                                   },
@@ -1449,7 +1414,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
               ),
               Semantics(
                 button: true,
-                label: 'About AI limitations',
+                label: AppLocalizations.of(context).chatInputAiLimitationsLabel,
                 excludeSemantics: true,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(8),
@@ -1457,16 +1422,17 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('AI limitations'),
-                        content: const Text(
-                          'PocketLLM can run compatible models on your device '
-                          'or use endpoints you configure. Models can make '
-                          'mistakes or invent facts. Check anything important.',
+                        title: Text(AppLocalizations.of(context)
+                            .chatInputAiLimitationsTitle),
+                        content: Text(
+                          AppLocalizations.of(context)
+                              .chatInputAiLimitationsBody,
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Got it'),
+                            child: Text(
+                                AppLocalizations.of(context).chatInputGotIt),
                           ),
                         ],
                       ),
@@ -1478,7 +1444,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          'AI can make mistakes. Check important info.',
+                          AppLocalizations.of(context).chatInputAiDisclaimer,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
@@ -1497,128 +1463,11 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       ),
     );
   }
-
-  /// Gorgeous bottom sheet allowing instant switching of custom or system AI personas
-  void _showPersonaPicker(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final storage = ref.read(storageServiceProvider);
-    final personas = storage.getPersonas();
-    final activePersonaId = ref.read(chatProvider).activePersonaId;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: colorScheme.surfaceContainerHigh,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 8),
-              Center(
-                child: Container(
-                  width: 32,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Select AI Persona',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        context.push('/personas');
-                      },
-                      icon: const Icon(Icons.settings_outlined, size: 16),
-                      label: const Text('Manage'),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: personas.length,
-                  itemBuilder: (context, index) {
-                    final persona = personas[index];
-                    final isSelected = persona.id == activePersonaId;
-                    return ListTile(
-                      leading: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? colorScheme.primaryContainer
-                              : colorScheme.surfaceContainerHighest.withValues(
-                                  alpha: 0.5,
-                                ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            persona.avatarIcon,
-                            style: const TextStyle(fontSize: 18),
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        persona.name,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected
-                              ? colorScheme.primary
-                              : colorScheme.onSurface,
-                        ),
-                      ),
-                      subtitle: Text(
-                        persona.systemPrompt,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: isSelected
-                          ? Icon(Icons.check_circle, color: colorScheme.primary)
-                          : null,
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        ref.read(chatProvider.notifier).setPersona(persona);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }
 
-/// Reusable M3 action button for the input toolbar
-class _InputActionButton extends StatelessWidget {
-  final IconData icon;
+class _InputActionButton extends StatefulWidget {
+  /// The icon (see `AppIcons`). Plays its motion when tapped.
+  final AppIconSpec icon;
   final String tooltip;
   final VoidCallback onTap;
   final bool isDisabled;
@@ -1637,24 +1486,41 @@ class _InputActionButton extends StatelessWidget {
   });
 
   @override
+  State<_InputActionButton> createState() => _InputActionButtonState();
+}
+
+class _InputActionButtonState extends State<_InputActionButton> {
+  final _pulsoController = PulsoIconController();
+
+  @override
   Widget build(BuildContext context) {
+    final colorScheme = widget.colorScheme;
+    final color = widget.iconColor ??
+        colorScheme.onSurfaceVariant.withValues(
+          alpha: widget.isDisabled ? 0.35 : 0.8,
+        );
     return Semantics(
-      label: tooltip,
+      label: widget.tooltip,
       button: true,
-      enabled: !isDisabled,
+      enabled: !widget.isDisabled,
       child: Tooltip(
-        message: tooltip,
+        message: widget.tooltip,
         child: Material(
           color: Colors.transparent,
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: isDisabled ? null : onTap,
+            onTap: widget.isDisabled
+                ? null
+                : () {
+                    _pulsoController.play();
+                    widget.onTap();
+                  },
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: isLoading
+                child: widget.isLoading
                     ? SizedBox(
                         width: 18,
                         height: 18,
@@ -1665,13 +1531,11 @@ class _InputActionButton extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Icon(
-                        icon,
+                    : AppIcon(
+                        widget.icon,
                         size: 20,
-                        color: iconColor ??
-                            colorScheme.onSurfaceVariant.withValues(
-                              alpha: isDisabled ? 0.35 : 0.8,
-                            ),
+                        color: color,
+                        pulsoController: _pulsoController,
                       ),
               ),
             ),

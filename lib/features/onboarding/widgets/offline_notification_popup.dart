@@ -1,3 +1,4 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 class OfflineNotificationPopup extends StatelessWidget {
@@ -8,8 +9,8 @@ class OfflineNotificationPopup extends StatelessWidget {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      icon: Icon(
-        Icons.wifi_off_rounded,
+      icon: AppIcon(
+        AppIcons.wifiOffRounded,
         color: theme.colorScheme.primary,
         size: 32,
       ),
@@ -32,7 +33,7 @@ class OfflineNotificationPopup extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Cactus runs supported models on-device. Ollama sends prompts to the endpoint you configure. Optional downloads, search, updates, and skill installs use the network only when enabled.',
+              'Models run on this phone with llama.cpp, or on a server you choose, such as Ollama or any OpenAI-compatible endpoint. Downloads, web search and updates use the network only when you turn them on.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -48,19 +49,19 @@ class OfflineNotificationPopup extends StatelessWidget {
             _buildStep(
               context,
               '1',
-              'Install Ollama on a supported trusted computer, or import a compatible local GGUF',
+              'Open Model Store and download a small model, or import a GGUF file',
             ),
             const SizedBox(height: 8),
             _buildStep(
               context,
               '2',
-              'Start Ollama and expose it only to the network you trust',
+              'Or connect your own Ollama or compatible server in Privacy and network',
             ),
             const SizedBox(height: 8),
             _buildStep(
               context,
               '3',
-              'Configure the endpoint and select a model the runtime reports',
+              'Pick the model in chat and say hello',
             ),
           ],
         ),

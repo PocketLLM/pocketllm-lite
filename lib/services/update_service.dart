@@ -1,3 +1,4 @@
+import '../core/build_config.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:ota_update/ota_update.dart';
@@ -166,6 +167,10 @@ class UpdateService {
 
   /// Check for updates from GitHub releases
   Future<UpdateCheckResult> checkForUpdates({bool force = false}) async {
+    // Google Play does not allow an app to update itself. Play updates it.
+    if (!BuildConfig.updaterAvailable) {
+      return UpdateCheckResult(updateAvailable: false);
+    }
     try {
       // Check if auto-update is enabled (skip if force is true)
       if (!force) {

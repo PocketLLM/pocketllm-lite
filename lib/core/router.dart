@@ -1,3 +1,7 @@
+import '../features/settings/presentation/screens/tool_permissions_screen.dart';
+import '../design_system/gallery/design_system_gallery_screen.dart';
+import '../features/voice/voice_mode_screen.dart';
+import '../features/voice/voice_recordings_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
 import '../features/sharing/presentation/share_receiver_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -49,6 +53,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(path: '/chat', builder: (context, state) => const ChatScreen()),
+      GoRoute(
+        path: '/voice',
+        builder: (context, state) => const VoiceModeScreen(),
+      ),
       GoRoute(
         path: '/share',
         builder: (context, state) => const ShareReceiverScreen(),
@@ -111,6 +119,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: 'docs', builder: (context, state) => const Docs()),
           GoRoute(
+            path: 'tool-permissions',
+            builder: (context, state) => const ToolPermissionsScreen(),
+          ),
+          GoRoute(
+            path: 'design-system',
+            builder: (context, state) => const DesignSystemGalleryScreen(),
+          ),
+          GoRoute(
             path: 'customization',
             builder: (context, state) => const CustomizationScreen(),
           ),
@@ -161,6 +177,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'audio-transcription',
             builder: (context, state) => const AudioTranscriptionScreen(),
+          ),
+          GoRoute(
+            path: 'voice-cloning',
+            builder: (context, state) => const VoiceRecordingsScreen(),
           ),
           GoRoute(
             path: 'prompt-lab',

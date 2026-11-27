@@ -1,7 +1,15 @@
+import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Secondary chat actions that used to be four separate app-bar icons.
-enum ChatMenuAction { chatSettings, mediaGallery, appSettings, unloadModel }
+/// Secondary chat actions that used to be separate app-bar icons. Voice
+/// conversation lives on the composer's voice button, so it is not here.
+enum ChatMenuAction {
+  chatSettings,
+  mediaGallery,
+  appSettings,
+  unloadModel,
+}
 
 class ChatOverflowMenu extends StatelessWidget {
   /// Whether a local model is currently held in memory (adds an unload item).
@@ -16,46 +24,36 @@ class ChatOverflowMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return PopupMenuButton<ChatMenuAction>(
-      tooltip: 'More options',
-      icon: const Icon(Icons.more_vert_rounded),
+    final l10n = AppLocalizations.of(context);
+    return GlassMenuButton<ChatMenuAction>(
+      tooltip: l10n.chatMenuMoreOptions,
+      icon: const AppIcon(AppIcons.moreVertRounded),
       onSelected: onSelected,
       itemBuilder: (context) => [
-        const PopupMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.chatSettings,
-          child: ListTile(
-            leading: Icon(Icons.tune_rounded),
-            title: Text('Chat settings'),
-            contentPadding: EdgeInsets.zero,
-          ),
+          label: l10n.chatMenuChatSettings,
+          leading: const AppIcon(AppIcons.tuneSettings, size: 21),
         ),
-        const PopupMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.mediaGallery,
-          child: ListTile(
-            leading: Icon(Icons.photo_library_outlined),
-            title: Text('Media in this chat'),
-            contentPadding: EdgeInsets.zero,
-          ),
+          label: l10n.chatMenuMedia,
+          leading: const AppIcon(AppIcons.photo, size: 21),
         ),
-        const PopupMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.appSettings,
-          child: ListTile(
-            leading: Icon(Icons.settings_rounded),
-            title: Text('App settings'),
-            contentPadding: EdgeInsets.zero,
-          ),
+          label: l10n.chatMenuAppSettings,
+          leading: const AppIcon(AppIcons.gear, size: 21),
         ),
-        if (modelLoaded)
-          PopupMenuItem(
+        if (modelLoaded) ...[
+          const GlassMenuItem.divider(),
+          GlassMenuItem(
             value: ChatMenuAction.unloadModel,
-            child: ListTile(
-              leading:
-                  Icon(Icons.power_settings_new_rounded, color: colors.error),
-              title: const Text('Unload model from memory'),
-              contentPadding: EdgeInsets.zero,
-            ),
+            label: l10n.chatMenuUnload,
+            icon: Icons.power_settings_new_rounded,
+            destructive: true,
           ),
+        ],
       ],
     );
   }

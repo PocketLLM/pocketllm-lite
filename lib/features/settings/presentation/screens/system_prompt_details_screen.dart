@@ -1,10 +1,10 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 import '../../../chat/domain/models/system_prompt.dart';
 
 class SystemPromptDetailsScreen extends ConsumerStatefulWidget {
@@ -130,7 +130,8 @@ class _SystemPromptDetailsScreenState
         actions: [
           if (!isNew)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: AppIcon(AppIcons.deleteOutline,
+                  color: theme.colorScheme.error),
               tooltip: 'Delete Prompt',
               onPressed: _deletePrompt,
             ),
@@ -139,7 +140,7 @@ class _SystemPromptDetailsScreenState
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _savePrompt,
-        icon: const Icon(Icons.save),
+        icon: const AppIcon(AppIcons.save),
         label: const Text('Save'),
       ),
       body: Form(
@@ -163,7 +164,7 @@ class _SystemPromptDetailsScreenState
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                prefixIcon: const Icon(Icons.title),
+                prefixIcon: const AppIcon(AppIcons.title),
                 filled: true,
                 fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
                   alpha: 0.3,

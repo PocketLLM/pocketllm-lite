@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -264,8 +265,8 @@ class _UpdateDialogState extends State<UpdateDialog>
                         ),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.system_update,
+                      child: AppIcon(
+                        AppIcons.systemUpdate,
                         color: theme.colorScheme.onPrimary,
                         size: 28,
                       ),
@@ -310,8 +311,8 @@ class _UpdateDialogState extends State<UpdateDialog>
                   if (!_isDownloading)
                     IconButton(
                       onPressed: _dismissUpdate,
-                      icon: Icon(
-                        Icons.close,
+                      icon: AppIcon(
+                        AppIcons.close,
                         color: theme.colorScheme.onPrimary.withValues(
                           alpha: 0.7,
                         ),
@@ -476,8 +477,8 @@ class _UpdateDialogState extends State<UpdateDialog>
                           ),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.info_outline,
+                              AppIcon(
+                                AppIcons.infoOutline,
                                 color: theme.colorScheme.onTertiaryContainer,
                                 size: 20,
                               ),
@@ -509,8 +510,8 @@ class _UpdateDialogState extends State<UpdateDialog>
                           ),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.error_outline,
+                              AppIcon(
+                                AppIcons.errorOutline,
                                 color: theme.colorScheme.error,
                                 size: 20,
                               ),
@@ -553,7 +554,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                           Expanded(
                             child: ElevatedButton.icon(
                               onPressed: _startDownload,
-                              icon: const Icon(Icons.download),
+                              icon: const AppIcon(AppIcons.download),
                               label: const Text('Download & Install'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: theme.colorScheme.primary,
@@ -571,7 +572,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                           Expanded(
                             child: ElevatedButton.icon(
                               onPressed: _openReleasePage,
-                              icon: const Icon(Icons.open_in_new),
+                              icon: const AppIcon(AppIcons.openInNew),
                               label: const Text('Open GitHub Releases'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: theme.colorScheme.primary,

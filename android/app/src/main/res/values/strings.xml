@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_new_chat">New chat</string>
+    <string name="shortcut_new_chat_long">Start a new chat</string>
+    <string name="shortcut_model_store">Models</string>
+    <string name="shortcut_model_store_long">Open the Model Store</string>
+    <string name="tile_new_chat">New chat</string>
+    <string name="widget_title">PocketLLM Lite</string>
+    <string name="widget_ask_hint">Ask anything…</string>
+    <string name="widget_ask_description">Start a new chat</string>
+    <string name="widget_description">Start a new chat from your home screen</string>
+</resources>

@@ -1,12 +1,11 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_empty_state.dart';
 import '../../domain/models/skill.dart';
+import '../dialogs/skill_pack_dialogs.dart';
 import '../../../../services/network_gateway.dart';
 import '../../../../services/network_policy_service.dart';
 
@@ -33,14 +32,34 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
         onBack: () => context.pop(),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const AppIcon(AppIcons.addRounded),
             tooltip: 'Create Skill',
             onPressed: () => _showSkillDialog(context, null),
           ),
           IconButton(
-            icon: const Icon(Icons.download_rounded),
+            icon: const AppIcon(AppIcons.downloadRounded),
             tooltip: 'Install from GitHub',
             onPressed: () => _showGitHubInstallDialog(context),
+          ),
+          GlassMenuButton<String>(
+            tooltip: 'Skill packs',
+            icon: const AppIcon(AppIcons.moreVertRounded),
+            onSelected: (value) {
+              if (value == 'import') importSkillPack(context, ref);
+              if (value == 'export') exportSkillPack(context, ref);
+            },
+            itemBuilder: (context) => const [
+              GlassMenuItem(
+                value: 'import',
+                label: 'Import a skill pack',
+                icon: Icons.download_rounded,
+              ),
+              GlassMenuItem(
+                value: 'export',
+                label: 'Export all skills',
+                icon: Icons.upload_rounded,
+              ),
+            ],
           ),
         ],
       ),
@@ -57,7 +76,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                   'Install agent skills via GitHub URL or build one manually.',
               action: FilledButton.icon(
                 onPressed: () => _showGitHubInstallDialog(context),
-                icon: const Icon(Icons.download_rounded),
+                icon: const AppIcon(AppIcons.downloadRounded),
                 label: const Text('Install from GitHub'),
               ),
             );
@@ -83,16 +102,16 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
                     children: [
-                      M3Container(
-                        Shapes.circle,
+                      AppShapeContainer(
+                        AppShape.circle,
                         width: 48,
                         height: 48,
                         color: colorScheme.primaryContainer.withValues(
                           alpha: 0.4,
                         ),
                         child: Center(
-                          child: Icon(
-                            Icons.extension_rounded,
+                          child: AppIcon(
+                            AppIcons.extensionRounded,
                             color: colorScheme.primary,
                             size: 24,
                           ),
@@ -197,14 +216,15 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                           Row(
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.edit_outlined, size: 20),
+                                icon: const AppIcon(AppIcons.editOutlined,
+                                    size: 20),
                                 tooltip: 'Edit Skill',
                                 onPressed: () =>
                                     _showSkillDialog(context, skill),
                               ),
                               IconButton(
-                                icon: Icon(
-                                  Icons.delete_outline_rounded,
+                                icon: AppIcon(
+                                  AppIcons.deleteOutlineRounded,
                                   color: colorScheme.error,
                                   size: 20,
                                 ),
@@ -268,7 +288,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
         TextEditingController(text: skill?.description ?? '');
     final bodyController = TextEditingController(text: skill?.body ?? '');
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: colorScheme.surfaceContainerHigh,
@@ -496,8 +516,8 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
       barrierDismissible: !_isImporting,
       builder: (dialogContext) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          icon: Icon(
-            Icons.cloud_download_outlined,
+          icon: AppIcon(
+            AppIcons.cloudDownloadOutlined,
             color: colorScheme.primary,
           ),
           title: const Text('Install from GitHub'),

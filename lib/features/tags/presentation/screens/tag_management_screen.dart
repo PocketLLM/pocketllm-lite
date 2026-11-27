@@ -1,8 +1,8 @@
+import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
 
 class TagManagementScreen extends ConsumerStatefulWidget {
   const TagManagementScreen({super.key});
@@ -105,10 +105,11 @@ class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
                 final tag = tags[index];
                 final count = counts[tag] ?? 0;
                 return ListTile(
-                  leading: const Icon(Icons.label),
+                  leading: const AppIcon(AppIcons.label),
                   title: Text(tag),
                   subtitle: Text('$count chats'),
-                  trailing: PopupMenuButton<String>(
+                  trailing: GlassMenuButton<String>(
+                    tooltip: 'Tag actions',
                     onSelected: (value) {
                       if (value == 'rename') {
                         _showRenameDialog(tag);
@@ -117,8 +118,17 @@ class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
                       }
                     },
                     itemBuilder: (context) => const [
-                      PopupMenuItem(value: 'rename', child: Text('Rename')),
-                      PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      GlassMenuItem(
+                        value: 'rename',
+                        label: 'Rename',
+                        icon: Icons.edit_rounded,
+                      ),
+                      GlassMenuItem(
+                        value: 'delete',
+                        label: 'Delete',
+                        icon: Icons.delete_outline_rounded,
+                        destructive: true,
+                      ),
                     ],
                   ),
                 );

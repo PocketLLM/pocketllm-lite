@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pocketllm_lite/design_system/components/glass.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,7 +106,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                       style: theme.textTheme.bodySmall,
                     ),
                     onTap: () => _edit(note),
-                    trailing: PopupMenuButton<String>(
+                    trailing: GlassMenuButton<String>(
                       tooltip: 'Note actions',
                       onSelected: (value) async {
                         if (value == 'copy') {
@@ -121,8 +122,17 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                         }
                       },
                       itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'copy', child: Text('Copy text')),
-                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        GlassMenuItem(
+                          value: 'copy',
+                          label: 'Copy text',
+                          icon: Icons.copy_rounded,
+                        ),
+                        GlassMenuItem(
+                          value: 'delete',
+                          label: 'Delete',
+                          icon: Icons.delete_outline_rounded,
+                          destructive: true,
+                        ),
                       ],
                     ),
                   ),

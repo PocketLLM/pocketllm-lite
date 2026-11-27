@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,8 +9,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/domain/background_task.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
-import '../../../../core/widgets/m3_section_header.dart';
 import '../../../../core/widgets/model_prerequisite_dialog.dart';
 import '../../../../services/audio_recording_service.dart';
 import '../../../../services/audio_transcription_service.dart';
@@ -131,7 +130,7 @@ class _AudioTranscriptionScreenState
           if (_currentResult != null)
             IconButton(
               tooltip: 'Copy transcript',
-              icon: const Icon(Icons.copy_rounded),
+              icon: const AppIcon(AppIcons.copyRounded),
               onPressed: () async {
                 await Clipboard.setData(
                   ClipboardData(text: _currentResult!.exportToMarkdown()),
@@ -243,7 +242,7 @@ class _SpeechModelCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: ListTile(
         leading:
-            Icon(Icons.record_voice_over, color: theme.colorScheme.primary),
+            AppIcon(AppIcons.recordVoiceOver, color: theme.colorScheme.primary),
         title: const Text('Whisper Tiny speech model'),
         subtitle: Text(
           installed == null
@@ -255,12 +254,12 @@ class _SpeechModelCard extends StatelessWidget {
         trailing: installed == false
             ? IconButton.filledTonal(
                 onPressed: onSetup,
-                icon: const Icon(Icons.download_outlined),
+                icon: const AppIcon(AppIcons.downloadOutlined),
                 tooltip: 'Download required model',
               )
             : IconButton(
                 onPressed: onRefresh,
-                icon: const Icon(Icons.refresh),
+                icon: const AppIcon(AppIcons.refresh),
                 tooltip: 'Refresh model status',
               ),
       ),
@@ -302,12 +301,12 @@ class _SourceCard extends StatelessWidget {
                 children: [
                   FilledButton.icon(
                     onPressed: recording.start,
-                    icon: const Icon(Icons.mic),
+                    icon: const AppIcon(AppIcons.mic),
                     label: const Text('Record'),
                   ),
                   OutlinedButton.icon(
                     onPressed: onUpload,
-                    icon: const Icon(Icons.audio_file),
+                    icon: const AppIcon(AppIcons.audioFile),
                     label: const Text('Upload'),
                   ),
                 ],
@@ -344,12 +343,12 @@ class _SourceCard extends StatelessWidget {
                   ),
                   IconButton.filled(
                     onPressed: recording.stop,
-                    icon: const Icon(Icons.stop),
+                    icon: const AppIcon(AppIcons.stop),
                     tooltip: 'Stop and save',
                   ),
                   IconButton.filledTonal(
                     onPressed: recording.cancel,
-                    icon: const Icon(Icons.close),
+                    icon: const AppIcon(AppIcons.close),
                     tooltip: 'Cancel and delete',
                   ),
                 ],
@@ -374,12 +373,12 @@ class _SourceCard extends StatelessWidget {
                   ),
                   OutlinedButton.icon(
                     onPressed: () => _rename(context),
-                    icon: const Icon(Icons.edit),
+                    icon: const AppIcon(AppIcons.edit),
                     label: const Text('Rename'),
                   ),
                   OutlinedButton.icon(
                     onPressed: onUpload,
-                    icon: const Icon(Icons.swap_horiz),
+                    icon: const AppIcon(AppIcons.swapHoriz),
                     label: const Text('Replace'),
                   ),
                 ],
@@ -393,7 +392,7 @@ class _SourceCard extends StatelessWidget {
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.subtitles),
+                    : const AppIcon(AppIcons.subtitles),
                 label: Text(isProcessing ? 'Transcribing…' : 'Transcribe'),
               ),
             ],

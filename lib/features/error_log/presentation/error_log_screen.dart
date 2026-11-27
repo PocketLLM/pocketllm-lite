@@ -1,10 +1,10 @@
+import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/providers.dart';
-import '../../../core/widgets/m3_app_bar.dart';
 import '../domain/error_entry.dart';
 
 class ErrorLogScreen extends ConsumerStatefulWidget {
@@ -28,12 +28,12 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
         title: 'Error Log',
         actions: [
           IconButton(
-            icon: const Icon(Icons.ios_share_rounded),
+            icon: const AppIcon(AppIcons.iosShareRounded),
             tooltip: 'Export log',
             onPressed: _exportLog,
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const AppIcon(AppIcons.deleteOutlineRounded),
             tooltip: 'Clear log',
             onPressed: _confirmClear,
           ),
@@ -69,8 +69,8 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: Icon(
-          Icons.delete_outline_rounded,
+        icon: AppIcon(
+          AppIcons.deleteOutlineRounded,
           color: Theme.of(context).colorScheme.error,
         ),
         title: const Text('Clear Error Log?'),
@@ -153,8 +153,8 @@ class _ErrorLogList extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 96),
                 child: Column(
                   children: [
-                    Icon(
-                      Icons.check_circle_outline_rounded,
+                    AppIcon(
+                      AppIcons.checkCircleOutlineRounded,
                       size: 56,
                       color: theme.colorScheme.primary,
                     ),
@@ -180,7 +180,7 @@ class _ErrorLogList extends ConsumerWidget {
   }
 
   Future<void> _showSeverityMenu(BuildContext context) async {
-    final selected = await showModalBottomSheet<ErrorSeverity?>(
+    final selected = await showGlassSheet<ErrorSeverity?>(
       context: context,
       builder: (context) => _FilterSheet<ErrorSeverity>(
         title: 'Severity',
@@ -192,7 +192,7 @@ class _ErrorLogList extends ConsumerWidget {
   }
 
   Future<void> _showCategoryMenu(BuildContext context) async {
-    final selected = await showModalBottomSheet<ErrorCategory?>(
+    final selected = await showGlassSheet<ErrorCategory?>(
       context: context,
       builder: (context) => _FilterSheet<ErrorCategory>(
         title: 'Category',
@@ -264,7 +264,7 @@ class _ErrorEntryTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const AppIcon(AppIcons.chevronRightRounded),
         onTap: () => _showDetails(context),
       ),
     );

@@ -1,3 +1,4 @@
+import '../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,19 +21,17 @@ class LanguageSettingsTile extends ConsumerWidget {
               orElse: () => supportedAppLanguages.first,
             )
             .nativeName;
-    return ListTile(
-      leading: Icon(Icons.language_rounded,
-          color: Theme.of(context).colorScheme.primary),
-      title: Text(l10n.language),
-      subtitle: Text(current),
-      trailing: const Icon(Icons.chevron_right),
+    return AppNavTile(
+      icon: AppIcons.languageRounded,
+      title: l10n.language,
+      subtitle: current,
       onTap: () => showLanguageSheet(context, ref),
     );
   }
 }
 
 Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,

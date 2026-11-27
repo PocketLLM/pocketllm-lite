@@ -1,3 +1,4 @@
+import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,8 +81,8 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                       ),
                     ),
                     isExpanded: true,
-                    icon: Icon(
-                      Icons.arrow_drop_down,
+                    icon: AppIcon(
+                      AppIcons.arrowDropDown,
                       color: colorScheme.onSurfaceVariant,
                     ),
                     hint: Text(
@@ -128,8 +129,8 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.info_outline,
+                    AppIcon(
+                      AppIcons.infoOutline,
                       size: 14,
                       color: colorScheme.primary,
                     ),

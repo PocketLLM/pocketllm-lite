@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../core/constants/app_constants.dart';
 import '../features/chat/domain/models/chat_session.dart';
 import '../features/chat/domain/models/chat_message.dart';
+import '../features/chat/domain/models/message_citation.dart';
 import '../features/chat/domain/models/starred_message.dart';
 import '../features/chat/domain/models/system_prompt.dart';
 import '../features/chat/domain/models/text_file_attachment.dart';
@@ -1047,6 +1048,7 @@ class StorageService {
       AppConstants.fontSizeKey,
       AppConstants.chatPaddingKey,
       AppConstants.showAvatarsKey,
+      AppConstants.animatedIconsKey,
       AppConstants.bubbleElevationKey,
       AppConstants.msgOpacityKey,
       AppConstants.customBgColorKey,
@@ -1238,6 +1240,9 @@ class StorageService {
             },
           )
           .toList(),
+      if (message.thinkingContent != null)
+        'thinkingContent': message.thinkingContent,
+      if (message.citations != null) 'citations': message.citations,
     };
   }
 
@@ -1261,6 +1266,7 @@ class StorageService {
       case AppConstants.autoSaveChatsKey:
       case AppConstants.hapticFeedbackKey:
       case AppConstants.showAvatarsKey:
+      case AppConstants.animatedIconsKey:
       case AppConstants.bubbleElevationKey:
       case AppConstants.autoUpdateCheckKey:
       case AppConstants.onlineModelBrowsingKey:
@@ -1307,6 +1313,7 @@ class StorageService {
       AppConstants.fontSizeKey,
       AppConstants.chatPaddingKey,
       AppConstants.showAvatarsKey,
+      AppConstants.animatedIconsKey,
       AppConstants.bubbleElevationKey,
       AppConstants.msgOpacityKey,
       AppConstants.customBgColorKey,
@@ -1569,6 +1576,17 @@ class StorageService {
                 ),
               )
               .toList()
+          : null,
+      thinkingContent: json['thinkingContent'] is String
+          ? json['thinkingContent'] as String
+          : null,
+      // Keep only values that decode, so a damaged backup cannot plant junk.
+      citations: json['citations'] is List
+          ? [
+              for (final raw in json['citations'] as List)
+                if (raw is String && MessageCitation.tryDecode(raw) != null)
+                  raw,
+            ]
           : null,
     );
   }

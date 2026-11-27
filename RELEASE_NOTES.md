@@ -1,3 +1,118 @@
+# PocketLLM Lite v1.0.48 — Agent Orbs, Activity View, Liquid Glass Everywhere
+
+## Highlights
+
+- **Answers from reasoning models arrive.** Qwen3 and other thinking models now have room to think and then answer.
+- **Orbs that say what the AI is doing.** Waiting, thinking, searching, working and loading each have their own animated orb.
+- **Two ways to watch the work.** A calm headline for everyday chat, or a detailed activity view with every thought and tool call. Pick one in Settings › Thinking & tools display, or let the app choose.
+- **Liquid glass everywhere.** Every sheet and menu shares one frosted-glass look.
+- **Everything behind the plus.** Photos, files, templates, web search and personas live in one sheet.
+- **Dictation you can see.** Your voice raises a dune of grains that carries each word into place.
+
+Screenshots, demo videos and explanations for 1.0.44 to 1.0.48: [docs/WHATS_NEW_1_0_48.md](docs/WHATS_NEW_1_0_48.md).
+
+---
+
+# PocketLLM Lite v1.0.47 — Meta-style Thinking, Glass Model Picker
+
+## Highlights
+
+- **Thinking you can follow.** Reasoning models show a live headline for each step with the newest thoughts streaming beside a slim rail. When the answer arrives it folds into "Show thinking ›", which opens a clean Steps sheet.
+- **Liquid-glass model picker.** A floating blurred card with company logos and one-tap switching.
+- **Softer new-chat bloom.** The flower behind the greeting is now a gentle blurred glow.
+- **Icons fixed.** Menu, new chat and suggestion icons render properly again.
+
+---
+
+# PocketLLM Lite v1.0.46 — Refined Chat, Settings, Profile & Unified Model Store
+
+## Highlights
+
+- **Open-canvas AI Chat & Silky Streaming.** Removed AI chat bubbles in favor of clean open-canvas responses, fixed live `<think>` token streaming, boosted token streaming smoothness (~50 FPS decoupled from disk saves), removed `BloomBurst`, and added a subtle frosted-blur botanical backdrop.
+- **Cleaner Settings & Instant Profile Sync.** Frameless left-avatar + right-name/version header, soft grouped cards with circular arrow pills, Save disabled until edited, and instant avatar refresh on return.
+- **Unified Model Store with Official Brand Logos.** Verified models and live Hugging Face Hub GGUF repositories load together in one staggered 2-column marketplace with `simple_icons` brand marks and smooth `OpenContainer` product pages.
+
+---
+
+# PocketLLM Lite v1.0.45 — Full UI/UX Overhaul
+
+## Highlights
+
+- **Voice Conversation & All Recordings.** Live gradient panel with listening/speaking color shifts, morphing orb, elapsed call timer, caption toggle, and an upcoming "All Recordings" voice-cloning home marked Coming Soon.
+- **Profile Avatar Studio & Redesigned Settings.** Modular `avatar_maker` avatar customizer with backdrop palette picker and a clean grouped Settings screen with a centered profile hero.
+- **Model Store Marketplace.** 2-column catalog cards with official-style company SVG logos, detail sheets, and a floating bottom library dock.
+- **Refined Chat Experience.** Sleek task progress card during loading/analysis, minimal collapsible thought process header, inline Copy/Speak/Report actions, and quick Voice Mode launch from the composer.
+
+---
+
+# PocketLLM Lite v1.0.44 — Light & Dark Botanical Splash, Bold Display Wordmark
+
+## Highlights
+
+- **Refined splash screen in Light & Dark modes.** Removed the top arch and bottom box/lines, added a large bold geometric `POCKETLLM` display wordmark, slowed the stem-to-blossom bloom and wind-sway animation so every stage is clearly visible, and paired the midnight phosphor dark palette with a porcelain cyanotype/Klein-cobalt light palette that follows the active theme.
+
+---
+
+# PocketLLM Lite v1.0.43 — Animated Botanical Dot-Matrix Splash
+
+## Highlights
+
+- **Redesigned splash screen.** Full-bleed midnight cobalt and lavender aurora beams, an animated dot-matrix wildflower cluster with an opening bloom and gentle continuous sway and ASCII grid shimmer, floating pixel sparkles, an arched lens-flare star, and a centered ASCII-framed `POCKETLLM` plaque.
+
+---
+
+# PocketLLM Lite v1.0.42 — Sources You Can Open, Safer Tools, Vision
+
+## Highlights
+
+- **Source chips.** When a reply used your documents, tap a chip to read the exact passage (file, page or section). The chips show what the model was *given*; the sheet reminds you it may not have used it.
+- **Downloads that survive.** Model downloads run in an Android background worker, are verified (size, SHA-256, GGUF header), and pick up again on the next launch if the app was killed.
+- **Replies that survive.** A reply being written is saved as it goes and offered back if the app dies. Long chats no longer overflow the model: the oldest turns are left out of the prompt, never your latest message.
+- **Safer tools.** Every tool call is checked against its schema. Optional tools (timer, alarm, maps, dialer) are off until you switch each on in Settings, Tool permissions, and each call asks first.
+- **Look at a picture.** Vision models such as SmolVLM can read an image you attach.
+- **Quick ask widget** for your home screen, using your phone's colours.
+- **Skill packs.** Share your skills; imported ones arrive switched off.
+- **Prompt-injection hardening.** Text from documents, memories and search results is fenced as data.
+- **Cleaner licensing.** A GPL-3.0 dependency was removed, and a software bill of materials ships in `docs/`.
+
+## Please read
+
+- **Measured on one phone only** (Pixel 10): speeds for five models are in `docs/DEVICE_COMPATIBILITY.md`. Larger models and other phones are unmeasured.
+- **Not yet run on a physical phone:** thermal guard, keep-alive service, scanned-PDF OCR, voice mode, shortcuts and tile, widget, intent tools, vision, skill packs.
+- A background download was seen to resume after the app was killed on an emulator; that the resumed download finished and installed was not confirmed.
+- No TalkBack session has been run. Only some screens use the translation files; machine-drafted translations are unreviewed.
+- Not built: Android Auto, Wear OS, speaker diarization, LAN sync, F-Droid (see `docs/V1_1_PLAN.md`).
+
+---
+
+# PocketLLM Lite v1.0.41 — llama.cpp On-Device Engine, Verified Model Library
+
+## Highlights
+
+- **GGUF models now run on your phone.** PocketLLM Lite uses llama.cpp (through the `llamadart` package) for on-device inference, replacing the archived Cactus runtime as the main engine. Import any GGUF file or pick from the built-in list. Older Cactus bundles keep working.
+- **A model library that does not need a server.** Nine hand-checked starter models (Qwen3 0.6B / 1.7B / 4B, Gemma 3 1B / 4B, Llama 3.2 1B / 3B, Phi-4 mini, SmolLM2 360M) with the size, SHA-256 and license pinned from the Hugging Face Hub. Downloads are rejected if any of them differ.
+- **First reply flow.** Fresh install, pick a model, download, chat. The setup popup is skipped once a model is installed.
+- **Animated icons.** The chat composer uses the open PulsoIcon set (ISC license) with motion that respects the system reduced-motion setting.
+- **Report a response.** Long-press an assistant message and choose Report. Nothing is sent automatically.
+- **Voice conversation.** Chat menu, Voice conversation: talk, hear the reply, talk again, tap to interrupt.
+- **Scanned PDFs.** PDFs without selectable text are read with on-device OCR (Android, Latin script, up to 60 pages).
+- **Downloads and long replies survive app switching** through a foreground notification, and a thermal guard pauses replies when the phone gets hot.
+- **Shortcuts.** Long-press the app icon for New chat and Models, or add the New chat Quick Settings tile.
+- **Clearer errors.** Out of memory, damaged model, missing model and network problems now say what happened and what to try.
+
+## Please read
+
+- On-device generation was verified on an Android 14 **emulator** (Qwen3 0.6B Q4_K_M, about 12 tokens/s there). It has **not** been measured on a physical phone. Speed, heat and battery on real hardware are unknown, and only Qwen3 0.6B has been run.
+- GPU acceleration is off by default (llama.cpp on Android Vulkan is experimental). The app uses the CPU.
+- This APK is debug-signed like v1.0.13 to v1.0.40, so it installs over them. See `docs/SIGNING_INCIDENT.md`.
+- The build downloads llama.cpp native libraries at build time, so it is not yet reproducible for F-Droid.
+
+## What the app can do
+
+Chat with streaming, history, branches, tags, personas, prompts and skills. Run GGUF models on-device (llama.cpp) or Cactus bundles, or connect Ollama or any OpenAI-compatible server. Chat with PDF, TXT, Markdown and CSV documents using keyword, semantic or hybrid retrieval. On-device Whisper transcription and text-to-speech. Android OCR (ML Kit Latin). Validated tool calls. Share to PocketLLM. Strict Offline Mode with a visible network audit log. Export chats to PDF, Markdown and CSV. No ads, no analytics, no tracking.
+
+---
+
 # PocketLLM Lite v1.0.40 — Model Loading Fixed, Share to PocketLLM
 
 ## Highlights
