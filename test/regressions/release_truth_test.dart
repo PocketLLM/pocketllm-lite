@@ -74,8 +74,9 @@ void main() {
   test('public product copy excludes disproven privacy and support claims', () {
     final surfaces = <File>[
       File('webapp/src/features/marketing/legal-content.ts'),
-      File('webapp/src/features/marketing/marketing-pages.tsx'),
-      File('webapp/src/features/marketing/marketing-site.tsx'),
+      File('webapp/src/features/site/data.ts'),
+      File('webapp/src/features/site/pages.tsx'),
+      File('webapp/src/features/site/site-footer.tsx'),
       File('webapp/src/features/marketing/releases-data.ts'),
       File('README.md'),
       File('docs/pr_submissions/PR_awesome_ollama.md'),

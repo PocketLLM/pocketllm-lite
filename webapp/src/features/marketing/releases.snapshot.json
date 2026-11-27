@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-10-15T12:43:30.547Z",
+  "fetchedAt": "2026-11-27T19:12:14.624Z",
   "releases": [
+    {
+      "tag_name": "v1.0.40",
+      "name": "PocketLLM Lite v1.0.40 — Model Loading Fixed, Share to PocketLLM",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-10-15T13:52:17Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.40",
+      "body": "## Highlights\n\n- **Model download and load errors fixed.** Catalog models and the Whisper bundle were rejected after download because only GGUF layouts were accepted. On-device Cactus bundles are now recognised everywhere. GGUF files are explained instead of failing, with a copyable `ollama run` command for server use.\n- **Share to PocketLLM.** Send text, links, PDF, TXT, MD or CSV from any app, then Summarize, Ask a question, or Save to the knowledge base. Shared files stay in a private inbox, are size-capped, are never fetched automatically, and are deleted when you leave the screen.\n- First-model onboarding step, model chip and picker, Notes screen, language picker, opt-in compatibility report, hardened embedded API server, per-hop redirect policy, and a web edition that never fakes a reply.\n\n## Which file to download\n\n| File | For |\n| --- | --- |\n| `PocketLLM-Lite-v1.0.40-arm64-v8a.apk` | Most phones from 2017 onward. **Only this build contains the on-device model runtime.** |\n| `PocketLLM-Lite-v1.0.40-armeabi-v7a.apk` | Older 32-bit phones. Server-based models, OCR and documents only. |\n| `PocketLLM-Lite-v1.0.40-x86_64.apk` | Emulators and x86 devices. Server-based models, OCR and documents only. |\n\nCompare the file against `SHA256SUMS.txt`. Android 7.0 (API 24) or newer.\n\n## Please read\n\n- This APK is **debug-signed**, with the same signer as v1.0.13 to v1.0.38 (certificate SHA-256 `f11e9769…`), so it installs over those versions. It is an engineering build and not a production-signed release. A debug certificate gives no publisher identity. See `docs/SIGNING_INCIDENT.md`.\n- On-device token generation has **not** been verified on a physical phone. Download, install and model load were verified on an emulator. Reports with device and model details are welcome.\n- Share's Summarize and Ask were not exercised with a real model before this release.\n\nFull details: `CHANGELOG.md` and `docs/PHASE_3_EXECUTION_REPORT.md`.\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.40-arm64-v8a.apk",
+          "size": 60479204,
+          "digest": "sha256:1c7dc605dac53f8d89286855ee3dabca90a0d4a085a9f14a235bfca4f103c25e",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.40-armeabi-v7a.apk",
+          "size": 46132893,
+          "digest": "sha256:7f7d757ec51e86f38e95b9b3f30791727163287ceb696060a7588cee265227be",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.40-x86_64.apk",
+          "size": 54893160,
+          "digest": "sha256:ee5fe9846c3c2b893786faeb900c3c8c9d0979aa6bb186ac0f2a5f32485ecc65",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 308,
+          "digest": "sha256:4d7d68900970c92fbfb93328ea8ef16e88ef47c7bb9142117000474ef132aca9",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.39",
       "name": "PocketLLM Lite v1.0.39 — Web Edition Without a Hosted Model",
