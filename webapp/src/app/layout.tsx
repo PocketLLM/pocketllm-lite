@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "../features/site/site.css";
 import {
   Caveat,
   Inter,
@@ -72,7 +73,7 @@ const SITE_URL = "https://pocketllm-lite.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
-  title: "PocketLLM Lite — Your AI, on your terms",
+  title: "PocketLLM Lite — Private AI that lives in your pocket",
   description:
     "PocketLLM Lite is a local-first, open-source AI workspace for Android with local models, Ollama, private memory, document RAG, tools, and explicit network controls.",
   keywords: [
@@ -113,8 +114,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFDF5" },
-    { media: "(prefers-color-scheme: dark)", color: "#131A22" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#FAFAFA" },
   ],
 };
 

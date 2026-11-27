@@ -1,39 +1,34 @@
 import { expect, test } from '@playwright/test';
 
+const PAGES = ['/', '/#/features', '/#/docs', '/#/releases', '/#/changelog', '/#/privacy', '/#/terms', '/#/app'];
+
 /**
- * The site and a fresh app load must stay on their own origin. No fonts, no
- * GitHub API, no model probes: a privacy-first product cannot phone home from
- * its own landing page.
+ * A privacy-first product cannot phone home from its own website: no
+ * third-party fonts, scripts, analytics or GitHub API calls on any page.
  */
-test('landing page and app shell make no third-party requests', async ({ page }) => {
+test('no page makes a third-party request', async ({ page, baseURL }) => {
   const origins = new Set<string>();
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.protocol === 'http:' || url.protocol === 'https:') {
-      origins.add(url.origin);
-    }
+    if (url.protocol === 'http:' || url.protocol === 'https:') origins.add(url.origin);
   });
 
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.goto('/#/app');
-  await expect(page.getByTestId('connect-model-card')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  for (const path of PAGES) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+  }
 
-  const external = [...origins].filter(
-    (origin) => !origin.startsWith('http://localhost')
-  );
-  expect(external, `unexpected origins: ${external.join(', ')}`).toEqual([]);
+  expect([...origins]).toEqual([new URL(baseURL!).origin]);
 });
 
-test('an unconfigured app does not probe a local Ollama server', async ({ page }) => {
-  const probes: string[] = [];
-  page.on('request', (request) => {
-    if (request.url().includes(':11434')) probes.push(request.url());
-  });
-  await page.goto('/#/app');
-  await expect(page.getByTestId('connect-model-card')).toBeVisible();
-  await page.waitForTimeout(1500);
-  expect(probes).toEqual([]);
+test('responses carry the security headers', async ({ request }) => {
+  const response = await request.get('/');
+  const headers = response.headers();
+  expect(headers['content-security-policy']).toContain("default-src 'self'");
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['x-frame-options']).toBe('DENY');
+  expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(headers['x-powered-by']).toBeUndefined();
 });

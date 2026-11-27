@@ -14,14 +14,18 @@
 
 ---
 
-## What's in this zip
+## What's in this folder
+
+The website lives in `src/features/site` (hero halftone field, fluid stat cards, footer landscape, pages). It loads nothing from third parties and sends strict security headers (`next.config.ts`).
+
 
 One Next.js app, two surfaces:
 
 | URL | What you get |
 |---|---|
 | `/` | The marketing website — hero, features, runtime journey, docs, downloads, releases, changelog, terms & privacy |
-| `#/app` | **The full product** — a local-first AI workspace: chat, knowledge (RAG), model manager, personas, lab, notes, memories, and 15 sections of settings |
+| `#/features`, `#/docs`, `#/releases`, `#/changelog` | Product pages, documentation, downloads (from a build-time GitHub snapshot) and version history |
+| `#/app` | **Coming soon.** The web chat is not offered yet; this route shows a coming-soon page. The workspace code stays in `src/features/app` but is not routed. |
 
 Everything runs from a single page — hash routing keeps the app client-side and fully static-safe, with no AI backend — the only server route is a Hugging Face search proxy (`/api/hf`).
 
