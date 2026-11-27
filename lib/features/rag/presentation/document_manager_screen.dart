@@ -369,7 +369,7 @@ class _DocumentCard extends ConsumerWidget {
 
   Future<void> _showDetails(BuildContext context, WidgetRef ref) async {
     final theme = Theme.of(context);
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

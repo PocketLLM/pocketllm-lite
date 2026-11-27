@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pocketllm_lite/design_system/components/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -17,7 +18,7 @@ Future<void> showReportResponseDialog(
   required String modelName,
   String? prompt,
 }) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

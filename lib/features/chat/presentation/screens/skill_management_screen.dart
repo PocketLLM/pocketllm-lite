@@ -41,7 +41,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
             tooltip: 'Install from GitHub',
             onPressed: () => _showGitHubInstallDialog(context),
           ),
-          PopupMenuButton<String>(
+          GlassMenuButton<String>(
             tooltip: 'Skill packs',
             icon: const AppIcon(AppIcons.moreVertRounded),
             onSelected: (value) {
@@ -49,9 +49,16 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
               if (value == 'export') exportSkillPack(context, ref);
             },
             itemBuilder: (context) => const [
-              PopupMenuItem(
-                  value: 'import', child: Text('Import a skill pack')),
-              PopupMenuItem(value: 'export', child: Text('Export all skills')),
+              GlassMenuItem(
+                value: 'import',
+                label: 'Import a skill pack',
+                icon: Icons.download_rounded,
+              ),
+              GlassMenuItem(
+                value: 'export',
+                label: 'Export all skills',
+                icon: Icons.upload_rounded,
+              ),
             ],
           ),
         ],
@@ -281,7 +288,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
         TextEditingController(text: skill?.description ?? '');
     final bodyController = TextEditingController(text: skill?.body ?? '');
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: colorScheme.surfaceContainerHigh,

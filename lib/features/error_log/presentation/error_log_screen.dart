@@ -180,7 +180,7 @@ class _ErrorLogList extends ConsumerWidget {
   }
 
   Future<void> _showSeverityMenu(BuildContext context) async {
-    final selected = await showModalBottomSheet<ErrorSeverity?>(
+    final selected = await showGlassSheet<ErrorSeverity?>(
       context: context,
       builder: (context) => _FilterSheet<ErrorSeverity>(
         title: 'Severity',
@@ -192,7 +192,7 @@ class _ErrorLogList extends ConsumerWidget {
   }
 
   Future<void> _showCategoryMenu(BuildContext context) async {
-    final selected = await showModalBottomSheet<ErrorCategory?>(
+    final selected = await showGlassSheet<ErrorCategory?>(
       context: context,
       builder: (context) => _FilterSheet<ErrorCategory>(
         title: 'Category',

@@ -40,6 +40,7 @@ class AppConstants {
   static const String profileBioKey = 'profile_bio';
   static const String profileAvatarColorKey = 'profile_avatar_color';
   static const String profileAvatarImageKey = 'profile_avatar_image';
+  static const String profileAvatarSvgKey = 'profile_avatar_svg';
 
   // Model Settings
   static const String modelSettingsPrefixKey = 'model_settings_';
@@ -72,6 +73,9 @@ class AppConstants {
       'bubble_elevation'; // Use boolean or double?
   static const String msgOpacityKey = 'msg_opacity';
   static const String customBgColorKey = 'custom_bg_color'; // Optional
+
+  // How reasoning and tool use are shown in chat: auto, simple or detailed.
+  static const String traceStyleKey = 'trace_style_v1';
 
   // Prompt Enhancer
   static const String promptEnhancerModelKey = 'prompt_enhancer_model';

@@ -2,9 +2,9 @@ import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Secondary chat actions that used to be four separate app-bar icons.
+/// Secondary chat actions that used to be separate app-bar icons. Voice
+/// conversation lives on the composer's voice button, so it is not here.
 enum ChatMenuAction {
-  voice,
   chatSettings,
   mediaGallery,
   appSettings,
@@ -24,62 +24,36 @@ class ChatOverflowMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return PopupMenuButton<ChatMenuAction>(
-      tooltip: AppLocalizations.of(context).chatMenuMoreOptions,
+    final l10n = AppLocalizations.of(context);
+    return GlassMenuButton<ChatMenuAction>(
+      tooltip: l10n.chatMenuMoreOptions,
       icon: const AppIcon(AppIcons.moreVertRounded),
       onSelected: onSelected,
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: ChatMenuAction.voice,
-          child: ListTile(
-            leading: AppIcon(AppIcons.mic, size: 22, color: colors.onSurface),
-            title: Text(AppLocalizations.of(context).chatMenuVoice),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-        PopupMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.chatSettings,
-          child: ListTile(
-            leading: AppIcon(
-              AppIcons.tuneSettings,
-              size: 22,
-              color: colors.onSurface,
-            ),
-            title: Text(AppLocalizations.of(context).chatMenuChatSettings),
-            contentPadding: EdgeInsets.zero,
-          ),
+          label: l10n.chatMenuChatSettings,
+          leading: const AppIcon(AppIcons.tuneSettings, size: 21),
         ),
-        PopupMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.mediaGallery,
-          child: ListTile(
-            leading: AppIcon(AppIcons.photo, size: 22, color: colors.onSurface),
-            title: Text(AppLocalizations.of(context).chatMenuMedia),
-            contentPadding: EdgeInsets.zero,
-          ),
+          label: l10n.chatMenuMedia,
+          leading: const AppIcon(AppIcons.photo, size: 21),
         ),
-        PopupMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.appSettings,
-          child: ListTile(
-            leading: AppIcon(
-              AppIcons.gear,
-              size: 22,
-              color: colors.onSurface,
-            ),
-            title: Text(AppLocalizations.of(context).chatMenuAppSettings),
-            contentPadding: EdgeInsets.zero,
-          ),
+          label: l10n.chatMenuAppSettings,
+          leading: const AppIcon(AppIcons.gear, size: 21),
         ),
-        if (modelLoaded)
-          PopupMenuItem(
+        if (modelLoaded) ...[
+          const GlassMenuItem.divider(),
+          GlassMenuItem(
             value: ChatMenuAction.unloadModel,
-            child: ListTile(
-              leading: AppIcon(AppIcons.powerSettingsNewRounded,
-                  color: colors.error),
-              title: Text(AppLocalizations.of(context).chatMenuUnload),
-              contentPadding: EdgeInsets.zero,
-            ),
+            label: l10n.chatMenuUnload,
+            icon: Icons.power_settings_new_rounded,
+            destructive: true,
           ),
+        ],
       ],
     );
   }

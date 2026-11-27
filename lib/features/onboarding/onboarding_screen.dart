@@ -1,5 +1,6 @@
 import '../../design_system/design_system.dart';
 import '../../l10n/app_localizations.dart';
+import '../splash/widgets/botanical_matrix_splash.dart';
 import 'widgets/first_model_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,7 +89,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         _buildPage(
                           title: l10n.onboardingSetupTitle,
                           description: l10n.onboardingSetupBody,
-                          hero: const BloomBurst(size: 260, filaments: 420),
+                          hero: ClipRRect(
+                            borderRadius: BorderRadius.circular(28),
+                            child: const SizedBox(
+                              width: 240,
+                              height: 260,
+                              child: BotanicalMatrixSplash(
+                                showWordmark: false,
+                                subtleAmbient: true,
+                              ),
+                            ),
+                          ),
                         ),
                         _buildPrivacyPreferencesPage(),
                         FirstModelSetupPage(onFinishTo: _finishAndGo),

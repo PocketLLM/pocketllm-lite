@@ -768,7 +768,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     final isPinned = storage.isPinned(session.id);
     final theme = Theme.of(context);
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(

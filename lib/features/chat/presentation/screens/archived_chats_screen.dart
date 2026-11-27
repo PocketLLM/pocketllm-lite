@@ -119,8 +119,9 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
     final storage = ref.read(storageServiceProvider);
     final theme = Theme.of(context);
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
+      showDragHandle: false,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

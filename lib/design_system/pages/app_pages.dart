@@ -112,6 +112,12 @@ const appPages = <AppPageInfo>[
     summary: 'Record or upload audio, transcribe on-device.',
   ),
   AppPageInfo(
+    title: 'All Recordings',
+    route: '/settings/voice-cloning',
+    group: 'Knowledge',
+    summary: 'Voice cloning recordings workspace (coming soon).',
+  ),
+  AppPageInfo(
     title: 'Settings',
     route: '/settings',
     group: 'Settings',

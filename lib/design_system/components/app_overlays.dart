@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pocketllm_lite/design_system/components/glass.dart';
 
 import '../icons/app_icon.dart';
 import '../icons/app_icon_spec.dart';
@@ -11,7 +12,7 @@ Future<T?> showAppSheet<T>({
   required WidgetBuilder builder,
   bool isScrollControlled = true,
 }) {
-  return showModalBottomSheet<T>(
+  return showGlassSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
     showDragHandle: true,

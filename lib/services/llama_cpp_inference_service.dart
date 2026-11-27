@@ -142,7 +142,7 @@ class LlamaCppInferenceService implements InferenceService {
 
   LlamaCppInferenceService({
     ErrorLogService? errorLogService,
-    this.contextSize = 2048,
+    this.contextSize = 4096,
     Future<Directory> Function()? modelsDirectory,
     LlamaEngineLoader? loader,
   })  : _errorLogService = errorLogService,

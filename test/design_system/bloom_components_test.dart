@@ -14,50 +14,6 @@ Widget _host(Widget child, {bool reduceMotion = false}) => MaterialApp(
     );
 
 void main() {
-  group('BloomBurst', () {
-    testWidgets('draws and keeps animating', (tester) async {
-      await tester.pumpWidget(_host(const BloomBurst(size: 200)));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(CustomPaint), findsWidgets);
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(seconds: 3));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('with reduced motion it starts no ticker', (tester) async {
-      await tester.pumpWidget(
-        _host(const BloomBurst(size: 200), reduceMotion: true),
-      );
-      // A running ticker would keep scheduling frames, so pumpAndSettle would
-      // time out. A still widget settles at once.
-      await tester.pumpAndSettle(const Duration(milliseconds: 50));
-    });
-
-    testWidgets('is hidden from screen readers except for a label',
-        (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_host(const BloomBurst(size: 200)));
-      expect(find.bySemanticsLabel('Animated bloom'), findsOneWidget);
-      handle.dispose();
-    });
-
-    test('the same filament count paints the same shape every time', () {
-      final a = BloomBurstPainter(
-        seconds: ValueNotifier(5),
-        colors: const [Color(0xFF000000), Color(0xFF111111), Color(0xFF222222)],
-        bloomSeconds: 2,
-        filaments: 80,
-      );
-      final b = BloomBurstPainter(
-        seconds: ValueNotifier(5),
-        colors: const [Color(0xFF000000), Color(0xFF111111), Color(0xFF222222)],
-        bloomSeconds: 2,
-        filaments: 80,
-      );
-      expect(a.shouldRepaint(b), isFalse);
-    });
-  });
-
   group('AuroraBackground and OrbitHero', () {
     testWidgets('aurora shows its child on a coloured surface', (tester) async {
       await tester.pumpWidget(

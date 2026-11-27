@@ -268,7 +268,7 @@ class _PersonaManagementScreenState
     String selectedEmoji = persona?.avatarIcon ?? '🤖';
     String? selectedModelId = persona?.modelId;
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: colorScheme.surfaceContainerHigh,

@@ -1,7 +1,8 @@
-import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../design_system/design_system.dart';
+import '../../../model_browser/presentation/widgets/company_logo_badge.dart';
 import '../providers/models_provider.dart';
 
 /// The model control in the chat top bar.
@@ -117,9 +118,8 @@ class ModelPickerChip extends StatelessWidget {
   }
 
   void _openSheet(BuildContext context) {
-    showModalBottomSheet<void>(
+    showGlassSheet<void>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) => _ModelSheet(
         models: models,
@@ -138,7 +138,10 @@ class ModelPickerChip extends StatelessWidget {
   }
 }
 
-class _ModelSheet extends StatelessWidget {
+/// Model list inside the shared glass sheet. Neutral by design: the selected
+/// row is a brighter frosted pane with an ink check, so the sheet reads as one
+/// calm material rather than a purple form.
+class _ModelSheet extends StatefulWidget {
   final List<UnifiedModel> models;
   final String? selectedId;
   final String? activeLoadedId;
@@ -154,67 +157,273 @@ class _ModelSheet extends StatelessWidget {
   });
 
   @override
+  State<_ModelSheet> createState() => _ModelSheetState();
+}
+
+class _ModelSheetState extends State<_ModelSheet>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 620),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduce) {
+      _intro.value = 1;
+    } else if (_intro.value == 0 && !_intro.isAnimating) {
+      _intro.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _intro.dispose();
+    super.dispose();
+  }
+
+  Widget _staggered(int index, Widget child) {
+    final start = (0.08 + index * 0.07).clamp(0.0, 0.55);
+    final animation = CurvedAnimation(
+      parent: _intro,
+      curve: Interval(start, start + 0.45, curve: Curves.easeOutCubic),
+    );
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.18),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final local = models.where((m) => m.isLocal).toList();
-    final remote = models.where((m) => !m.isLocal).toList();
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
-        ),
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(bottom: 8),
-          children: [
+    final colors = theme.colorScheme;
+    final local = widget.models.where((m) => m.isLocal).toList();
+    final remote = widget.models.where((m) => !m.isLocal).toList();
+
+    var row = 0;
+    final children = <Widget>[
+      if (local.isNotEmpty) ...[
+        _staggered(row++, const _SectionLabel('On this device')),
+        for (final model in local) _staggered(row++, _tile(context, model)),
+      ],
+      if (remote.isNotEmpty) ...[
+        _staggered(row++, const _SectionLabel('Connected server')),
+        for (final model in remote) _staggered(row++, _tile(context, model)),
+      ],
+    ];
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.74,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 8, 14, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          'Models',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Local models never leave this phone.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _InkCircleButton(
+                  icon: Icons.close_rounded,
+                  tooltip: 'Close',
+                  onTap: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+              children: children,
+            ),
+          ),
+          _staggered(
+            row,
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Semantics(
-                header: true,
-                child:
-                    Text('Choose a model', style: theme.textTheme.titleLarge),
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: widget.onGetModels,
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  label: const Text('Get more models'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.onSurface,
+                    foregroundColor: colors.surface,
+                    minimumSize: const Size(0, 54),
+                    shape: const StadiumBorder(),
+                    textStyle: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ),
             ),
-            if (local.isNotEmpty) ...[
-              _SectionLabel('On this device'),
-              for (final model in local) _tile(context, model),
-            ],
-            if (remote.isNotEmpty) ...[
-              _SectionLabel('Connected server'),
-              for (final model in remote) _tile(context, model),
-            ],
-            const Divider(height: 24),
-            ListTile(
-              leading: const AppIcon(AppIcons.addCircleOutlineRounded),
-              title: const Text('Get more models'),
-              subtitle: const Text('Download, import or connect a server'),
-              onTap: onGetModels,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _tile(BuildContext context, UnifiedModel model) {
     final theme = Theme.of(context);
-    final isSelected = model.id == selectedId;
-    final loaded = model.id == activeLoadedId;
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final isSelected = model.id == widget.selectedId;
+    final loaded = model.id == widget.activeLoadedId;
     final details = <String>[
       if (model.size > 0) _formatSize(model.size),
       model.backend,
-      if (model.supportsVision) 'vision',
-      if (loaded) 'in memory',
+      if (model.supportsVision) 'Vision',
     ].join(' · ');
-    return ListTile(
-      selected: isSelected,
-      leading: Icon(
-        model.isLocal ? Icons.smartphone_rounded : Icons.cloud_outlined,
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Semantics(
+        selected: isSelected,
+        button: true,
+        label: '${model.name}${loaded ? ', loaded' : ''}',
+        excludeSemantics: true,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? (isDark
+                    ? colors.onSurface.withValues(alpha: 0.12)
+                    : colors.surfaceBright.withValues(alpha: 0.92))
+                : colors.surfaceBright.withValues(alpha: isDark ? 0.06 : 0.34),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isSelected
+                  ? colors.onSurface.withValues(alpha: isDark ? 0.32 : 0.16)
+                  : colors.outlineVariant.withValues(alpha: 0.28),
+            ),
+            boxShadow: isSelected && !isDark
+                ? [
+                    BoxShadow(
+                      color: colors.shadow.withValues(alpha: 0.06),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                widget.onSelected(model.id);
+              },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+                child: Row(
+                  children: [
+                    CompanyLogoBadge(
+                      modelName: model.name,
+                      modelId: model.id,
+                      source: model.backend,
+                      size: 44,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            model.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              if (loaded) ...[
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: colors.tertiary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Loaded',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colors.onSurface,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (details.isNotEmpty)
+                                  Text('  ·  ', style: muted),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  details,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    _SelectionDot(selected: isSelected),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      title: Text(model.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(details, style: theme.textTheme.bodySmall),
-      trailing: isSelected ? const AppIcon(AppIcons.checkRounded) : null,
-      onTap: () => onSelected(model.id),
     );
   }
 
@@ -227,19 +436,90 @@ class _ModelSheet extends StatelessWidget {
   }
 }
 
+/// Radio-style mark that fills with ink and a check when selected.
+class _SelectionDot extends StatelessWidget {
+  const _SelectionDot({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: selected ? colors.onSurface : Colors.transparent,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected
+              ? colors.onSurface
+              : colors.outline.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
+      ),
+      child: AnimatedScale(
+        scale: selected ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutBack,
+        child: Icon(Icons.check_rounded, size: 15, color: colors.surface),
+      ),
+    );
+  }
+}
+
+/// A solid ink circle with a light glyph: the sheet's close control.
+class _InkCircleButton extends StatelessWidget {
+  const _InkCircleButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: colors.onSurface,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(icon, size: 20, color: colors.surface),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SectionLabel extends StatelessWidget {
   final String text;
   const _SectionLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
+        ),
       ),
     );
   }

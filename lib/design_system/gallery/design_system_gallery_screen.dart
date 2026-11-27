@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../components/agent_orb.dart';
 import '../components/app_banner.dart';
 import '../components/app_card.dart';
 import '../components/app_chip.dart';
@@ -15,7 +16,6 @@ import '../components/app_pill_button.dart';
 import '../components/app_promo_card.dart';
 import '../components/app_section_label.dart';
 import '../components/aurora_background.dart';
-import '../components/bloom_burst.dart';
 import '../components/orbit_hero.dart';
 import '../components/app_states.dart';
 import '../icons/app_icon.dart';
@@ -267,8 +267,12 @@ class _ComponentsTab extends StatelessWidget {
             description: 'M3EmptyState shows this when a list is empty.',
           ),
         ),
-        const M3SectionHeader(title: 'BloomBurst', padding: EdgeInsets.zero),
-        const Center(child: BloomBurst(size: 220, filaments: 360)),
+        const M3SectionHeader(
+          title: 'AgentOrb (every state and look)',
+          padding: EdgeInsets.zero,
+        ),
+        const _AgentOrbGrid(),
+        const SizedBox(height: 24),
         const M3SectionHeader(title: 'OrbitHero', padding: EdgeInsets.zero),
         const Center(
           child: OrbitHero(
@@ -559,6 +563,46 @@ class _TokensTab extends StatelessWidget {
                     child:
                         Text('$name ${value.toInt()}', style: text.labelSmall)),
                 Container(width: value * 4, height: 12, color: colors.primary),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Every agent orb state and look, like the reference demo.
+class _AgentOrbGrid extends StatelessWidget {
+  const _AgentOrbGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final looks = [
+      for (final entry in agentOrbVariants.entries)
+        for (final variant in entry.value) (entry.key, variant),
+    ];
+    return Wrap(
+      spacing: 18,
+      runSpacing: 20,
+      alignment: WrapAlignment.center,
+      children: [
+        for (final (state, variant) in looks)
+          SizedBox(
+            width: 84,
+            child: Column(
+              children: [
+                AgentOrb(state: state, variant: variant, size: 48),
+                const SizedBox(height: 8),
+                Text(
+                  variant == AgentOrbVariant.standard
+                      ? state.name
+                      : '${state.name} · ${variant.name}',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),

@@ -27,6 +27,9 @@ import '../../../../core/navigation.dart';
 
 const Object _chatStateUnset = Object();
 
+/// Longest reply a chat turn may write, thinking included.
+const int chatReplyMaxTokens = 1536;
+
 class ThinkingParseResult {
   final String thinking;
   final String mainContent;
@@ -527,6 +530,9 @@ class ChatNotifier extends Notifier<ChatState> {
         temperature: state.temperature,
         topP: state.topP,
         topK: state.topK,
+        // Reasoning models often spend several hundred tokens thinking before
+        // they answer; the 512 default ended many replies mid-thought.
+        maxTokens: chatReplyMaxTokens,
       );
 
       final toolsEnabled = state.useTools || state.useWebSearch;
@@ -611,6 +617,8 @@ class ChatNotifier extends Notifier<ChatState> {
       final buffer = StringBuffer();
       DateTime? lastHapticTime;
       DateTime? lastUiUpdateTime;
+      DateTime? lastDiskSaveTime;
+      bool sawMainContent = false;
       final startTime = DateTime.now();
       int? timeToFirstTokenMs;
 
@@ -624,7 +632,7 @@ class ChatNotifier extends Notifier<ChatState> {
         if (hapticEnabled) {
           if (lastHapticTime == null ||
               now.difference(lastHapticTime) >
-                  const Duration(milliseconds: 100)) {
+                  const Duration(milliseconds: 120)) {
             HapticFeedback.lightImpact();
             lastHapticTime = now;
           }
@@ -635,12 +643,16 @@ class ChatNotifier extends Notifier<ChatState> {
         final parseResult = parseThinking(rawText);
         final thinking = parseResult.thinking;
         final mainContent = parseResult.mainContent;
+        final firstMainToken = !sawMainContent && mainContent.isNotEmpty;
+        if (firstMainToken) {
+          sawMainContent = true;
+        }
 
-        // Optimize: Throttle UI updates to ~20 FPS (50ms) to prevent excessive
-        // rebuilds and Markdown re-parsing on every token.
-        if (lastUiUpdateTime == null ||
-            now.difference(lastUiUpdateTime) >
-                const Duration(milliseconds: 50)) {
+        // Smooth ~50 FPS UI streaming updates, decoupled from disk persistence.
+        if (firstMainToken ||
+            lastUiUpdateTime == null ||
+            now.difference(lastUiUpdateTime) >=
+                const Duration(milliseconds: 20)) {
           final elapsed = now.difference(startTime).inMilliseconds;
           final words = _wordRegExp.allMatches(mainContent).length;
           final tokens = (words * 1.3).ceil();
@@ -653,7 +665,12 @@ class ChatNotifier extends Notifier<ChatState> {
             lastTtftMs: timeToFirstTokenMs,
           );
           lastUiUpdateTime = now;
-          // Keep the partial reply on disk (throttled) in case the app dies.
+        }
+
+        if (lastDiskSaveTime == null ||
+            now.difference(lastDiskSaveTime) >=
+                const Duration(milliseconds: 450)) {
+          lastDiskSaveTime = now;
           unawaited(
             replyStore.save(
               sessionId: conversationId,

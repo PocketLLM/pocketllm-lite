@@ -1,3 +1,66 @@
+# PocketLLM Lite v1.0.48 — Agent Orbs, Activity View, Liquid Glass Everywhere
+
+## Highlights
+
+- **Answers from reasoning models arrive.** Qwen3 and other thinking models now have room to think and then answer.
+- **Orbs that say what the AI is doing.** Waiting, thinking, searching, working and loading each have their own animated orb.
+- **Two ways to watch the work.** A calm headline for everyday chat, or a detailed activity view with every thought and tool call. Pick one in Settings › Thinking & tools display, or let the app choose.
+- **Liquid glass everywhere.** Every sheet and menu shares one frosted-glass look.
+- **Everything behind the plus.** Photos, files, templates, web search and personas live in one sheet.
+- **Dictation you can see.** Your voice raises a dune of grains that carries each word into place.
+
+Screenshots, demo videos and explanations for 1.0.44 to 1.0.48: [docs/WHATS_NEW_1_0_48.md](docs/WHATS_NEW_1_0_48.md).
+
+---
+
+# PocketLLM Lite v1.0.47 — Meta-style Thinking, Glass Model Picker
+
+## Highlights
+
+- **Thinking you can follow.** Reasoning models show a live headline for each step with the newest thoughts streaming beside a slim rail. When the answer arrives it folds into "Show thinking ›", which opens a clean Steps sheet.
+- **Liquid-glass model picker.** A floating blurred card with company logos and one-tap switching.
+- **Softer new-chat bloom.** The flower behind the greeting is now a gentle blurred glow.
+- **Icons fixed.** Menu, new chat and suggestion icons render properly again.
+
+---
+
+# PocketLLM Lite v1.0.46 — Refined Chat, Settings, Profile & Unified Model Store
+
+## Highlights
+
+- **Open-canvas AI Chat & Silky Streaming.** Removed AI chat bubbles in favor of clean open-canvas responses, fixed live `<think>` token streaming, boosted token streaming smoothness (~50 FPS decoupled from disk saves), removed `BloomBurst`, and added a subtle frosted-blur botanical backdrop.
+- **Cleaner Settings & Instant Profile Sync.** Frameless left-avatar + right-name/version header, soft grouped cards with circular arrow pills, Save disabled until edited, and instant avatar refresh on return.
+- **Unified Model Store with Official Brand Logos.** Verified models and live Hugging Face Hub GGUF repositories load together in one staggered 2-column marketplace with `simple_icons` brand marks and smooth `OpenContainer` product pages.
+
+---
+
+# PocketLLM Lite v1.0.45 — Full UI/UX Overhaul
+
+## Highlights
+
+- **Voice Conversation & All Recordings.** Live gradient panel with listening/speaking color shifts, morphing orb, elapsed call timer, caption toggle, and an upcoming "All Recordings" voice-cloning home marked Coming Soon.
+- **Profile Avatar Studio & Redesigned Settings.** Modular `avatar_maker` avatar customizer with backdrop palette picker and a clean grouped Settings screen with a centered profile hero.
+- **Model Store Marketplace.** 2-column catalog cards with official-style company SVG logos, detail sheets, and a floating bottom library dock.
+- **Refined Chat Experience.** Sleek task progress card during loading/analysis, minimal collapsible thought process header, inline Copy/Speak/Report actions, and quick Voice Mode launch from the composer.
+
+---
+
+# PocketLLM Lite v1.0.44 — Light & Dark Botanical Splash, Bold Display Wordmark
+
+## Highlights
+
+- **Refined splash screen in Light & Dark modes.** Removed the top arch and bottom box/lines, added a large bold geometric `POCKETLLM` display wordmark, slowed the stem-to-blossom bloom and wind-sway animation so every stage is clearly visible, and paired the midnight phosphor dark palette with a porcelain cyanotype/Klein-cobalt light palette that follows the active theme.
+
+---
+
+# PocketLLM Lite v1.0.43 — Animated Botanical Dot-Matrix Splash
+
+## Highlights
+
+- **Redesigned splash screen.** Full-bleed midnight cobalt and lavender aurora beams, an animated dot-matrix wildflower cluster with an opening bloom and gentle continuous sway and ASCII grid shimmer, floating pixel sparkles, an arched lens-flare star, and a centered ASCII-framed `POCKETLLM` plaque.
+
+---
+
 # PocketLLM Lite v1.0.42 — Sources You Can Open, Safer Tools, Vision
 
 ## Highlights

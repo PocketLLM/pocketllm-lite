@@ -77,7 +77,7 @@ class CitationChips extends StatelessWidget {
 
 /// Shows one cited passage in a bottom sheet.
 Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

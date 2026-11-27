@@ -12,6 +12,100 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.48]
+
+### Added
+
+- `AgentOrb`: a Flutter port of the "thinking orbs" component with all 8 states and 15 looks (base, working and gyro, reasoning and twins, searching and lighthouse, background and spiral, retrying and surge, compacting, squeeze and fuse, waiting), tinted with a slowly turning primary-to-tertiary gradient. All of them appear in Settings › Design system.
+- Detailed activity view (`ActivityTrace`), ported from the agent-workflow component: a summary header that shimmers while the model works ("Searched 2 times · ran 1 calculation"), a rail tree with one row per thought or tool call, live seconds on the thought row, rows that ease in one after another, and folds showing each tool's input and output in monospace blocks with source chips for web results.
+- Settings › Thinking & tools display: Automatic (calm view for chat and web search, detailed view when agent tools are on or a reply uses other tools), Simple, or Detailed.
+- Shared liquid-glass material (`GlassPanel`, `showGlassSheet`, `GlassMenuButton`). Every bottom sheet and every popup menu in the app now uses it.
+- Composer plus sheet: photo, file, templates and prompt improvement as tiles, a web search switch, and the persona picker (emoji avatars, primary outline on the active persona, temperature tags).
+- Dictation Dune: while dictating, a mound of glyph grains rises with your voice and each recognised word is carried up by grains that land on its letters.
+- A note under a reply that ended while the model was still thinking, instead of an empty answer.
+- Release media: 19 screenshots and 4 demo videos captured on a Pixel 10 (`docs/screenshots/android/v1-0-48-*`, `docs/videos/`), explained in `docs/WHATS_NEW_1_0_48.md`.
+- Website: an "Inside the app" section with the real screenshots, looping demo videos (paused for reduced motion) and a "Screens" nav link.
+- `AGENTS.md` section 3.5: every release ships real screenshots and, where possible, demo videos, with a privacy rule.
+
+### Changed
+
+- The persona button left the composer; personas are in the plus sheet.
+- "Voice conversation" left the chat's 3-dot menu; the composer's voice button opens it.
+- Model sheet: neutral glass instead of purple, a solid ink close button, ink selection check and an ink "Get more models" button. The sheet no longer shows two drag handles.
+- Waiting, reasoning, web search and model loading each use their own orb.
+- Orbs use a more saturated violet-to-magenta gradient derived from the theme.
+- Step headlines read better: "The Pomodoro Technique is a time…" becomes "Recalling the Pomodoro Technique".
+- Dictation Dune keeps breathing in a quiet room and stays on screen for a moment after listening ends, so words finish landing.
+- The Language row in Settings matches the other rows.
+- The "Loading model" line is left-aligned.
+
+### Fixed
+
+- SmolLM and SmolVLM showed Meta's logo: the logo matcher read the engine name "llama.cpp". They now show Hugging Face.
+- Replies from reasoning models (Qwen3) often had no answer: chat replies were capped at 512 tokens and the local context at 2048, so the model ran out while still thinking. Chat replies may now use 1536 tokens and the on-device context is 4096 tokens.
+
+## [1.0.47]
+
+### Added
+
+- Meta AI-style reasoning view (`thinking_trace.dart`): while a model thinks, a petal orb sits next to a short headline for the current step (for example "Checking the units"); new headlines slide up over the old ones, and the newest reasoning streams beside a slim rail with its last characters fading in.
+- "Show thinking ›" row under answers that opens a new **Steps** sheet: one headline and its text per step, joined by a bullet line, ending with "Done", rows easing in one after another.
+- Step parser that turns raw reasoning into steps (paragraphs, `**headings**`, `## headings`) and writes headlines from plain reasoning ("I should keep it short" becomes "Keeping it short").
+- Tests for the parser, headline writer, live view and Steps sheet.
+
+### Changed
+
+- `ThinkingOrb` now has two shapes: a spinning dot ring while waiting for the first token and a petal bloom while reasoning or done, morphing between them, tinted primary to tertiary.
+- Waiting for a reply shows only the orb (no "Thinking…" label); web search shows "Searching the web" with a soft shimmer.
+- Model picker is now a floating liquid-glass sheet: inset card, strong blur with lifted colour, bright top rim, company logos, radio-style selection, "Loaded" marker and a pill "Get more models" button.
+- The empty-chat flower is blurred into a soft bloom glow so it no longer competes with the greeting.
+- Removed the block cursor at the end of streaming replies.
+
+### Fixed
+
+- Icons that showed as crossed boxes (menu, new chat, suggestion arrows, model sheet): the installed build predated the Lucide and SimpleIcons fonts. A fresh build includes them; no code was wrong.
+
+## [1.0.46]
+
+### Added
+
+- Official company brand marks via `simple_icons` and sleek linear UI iconography via `lucide_icons_flutter`.
+- Reactive `avatarSvg` persistence in `ProfileState` with dirty-state tracking so the Profile Save button is disabled until a change is made and Settings reflects saved avatars immediately on return.
+
+### Changed
+
+- **Chat UI (`ChatScreen`, `ChatBody`, `ChatBubble`, `chat_provider`)**: Removed `BloomBurst` and redundant empty-state device/model chips; added a subtle frosted-blur `BotanicalMatrixSplash` ambient backdrop; moved AI responses out of chat bubbles onto a clean open editorial layout with live streaming cursor, unblocked live `<think>` streaming, ~50 FPS decoupled UI token updates, source count pills, and `LucideIcons` inline actions.
+- **Settings (`SettingsScreen`)**: Removed the header rectangle block in favor of a frameless horizontal avatar + name/bio/version row and soft grouped cards with circular right-arrow pills.
+- **Model Store (`ModelStoreScreen`, `CompanyLogoBadge`)**: Unified verified starter/catalog models and live Hugging Face Hub GGUF models in one 2-column staggered marketplace page (with in-page category filtering, official brand logos, and `OpenContainer` full-screen product expansion; removed bottom sheets and the bottom library dock).
+
+## [1.0.45]
+
+### Added
+
+- `avatar_maker` and `flutter_svg` packages for modular avatar customization and crisp company SVG logos.
+- `VoiceRecordingsScreen` ("All Recordings") at `/settings/voice-cloning` with a warm ambient glow, curved loop arrow, and a "Coming Soon" voice-cloning sheet.
+- `CompanyLogoBadge` providing vector SVG logos for Qwen, Gemma, Llama, Phi, Hugging Face/SmolLM, OpenAI/Whisper, DeepSeek, Mistral, and Nomic models.
+
+### Changed
+
+- **Voice Conversation (`VoiceModeScreen`)**: Redesigned with a top elapsed timer, 32dp rounded layered reactive gradient panel (listening cyan/violet vs. speaking magenta/violet), live captions toggle, morphing voice orb, and floating call-control pill tray.
+- **Profile Customization (`ProfileScreen`)**: Integrated `AvatarMakerCustomizer` + `AvatarMakerAvatar` with backdrop palette picker, randomize button, and photo upload option.
+- **Settings (`SettingsScreen`)**: Redesigned with a centered profile hero header and clean grouped cards with arrow navigation.
+- **Model Store (`ModelStoreScreen`)**: Redesigned as a 2-column marketplace grid with company SVG logos, detail sheets, and a dark floating bottom library dock.
+- **Chat UI (`ChatScreen`, `ChatBody`, `ChatBubble`, `ChatInput`)**: Added left history menu button, live task progress card (`_LiveTaskProgressCard`) with expandable details, refined collapsible `Thought process` header, inline assistant message actions (Copy, Speak, Report), and a direct Voice Conversation button when the composer is empty.
+
+## [1.0.44]
+
+### Changed
+
+- Refined the splash screen (`BotanicalMatrixSplash`): removed the top semicircular arch and bottom plaque border/lines, replaced the small label with a large bold bespoke geometric `POCKETLLM` display wordmark, slowed the bloom and botanical wind-sway animation so the motion is clearly visible, and added a cyanotype/Klein-cobalt light-mode theme alongside the midnight dark-mode theme.
+
+## [1.0.43]
+
+### Changed
+
+- Redesigned the splash screen (`BotanicalMatrixSplash`) with a full-bleed midnight obsidian backdrop, sweeping cobalt and lavender aurora beams, semicircular arch with a four-point lens flare, floating pixel sparkles, an animated 100x176 dot-matrix botanical flower cluster with opening bloom and continuous breeze/shimmer motion, and a centered ASCII-framed `POCKETLLM` plaque at the bottom.
+
 ## [1.0.42]
 
 Reliability, tools, vision, licensing and source chips. Unreleased: built on the `feat/v1.1-blueprint` branch.

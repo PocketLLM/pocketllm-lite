@@ -1,6 +1,7 @@
 import '../features/settings/presentation/screens/tool_permissions_screen.dart';
 import '../design_system/gallery/design_system_gallery_screen.dart';
 import '../features/voice/voice_mode_screen.dart';
+import '../features/voice/voice_recordings_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
 import '../features/sharing/presentation/share_receiver_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -176,6 +177,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'audio-transcription',
             builder: (context, state) => const AudioTranscriptionScreen(),
+          ),
+          GoRoute(
+            path: 'voice-cloning',
+            builder: (context, state) => const VoiceRecordingsScreen(),
           ),
           GoRoute(
             path: 'prompt-lab',

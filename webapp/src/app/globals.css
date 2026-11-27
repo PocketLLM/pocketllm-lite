@@ -1147,3 +1147,55 @@ html { scroll-behavior: smooth; }
   .mkt .timeline-date { grid-column: 2; }
   .mkt .timeline-content { padding-left: 0; }
 }
+
+
+/* ---------------- inside the app (real screenshots) ---------------- */
+.mkt .screens { overflow: hidden; }
+.mkt .screens-rail {
+  display: flex;
+  gap: 22px;
+  margin: 48px calc(50% - 50vw) 0;
+  padding: 8px max(16px, calc(50vw - 560px)) 28px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.mkt .screen-card { flex: 0 0 236px; margin: 0; scroll-snap-align: center; }
+.mkt .phone-frame {
+  border-radius: 30px;
+  padding: 7px;
+  background: linear-gradient(160deg, #2a2530, var(--ink));
+  box-shadow: 0 24px 48px rgba(21, 19, 26, .18), 0 2px 6px rgba(21, 19, 26, .12);
+}
+.mkt .phone-frame img, .mkt .phone-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 540 / 1142;
+  object-fit: cover;
+  border-radius: 24px;
+  background: var(--paper-soft);
+}
+.mkt .screen-card figcaption { margin-top: 14px; display: grid; gap: 4px; }
+.mkt .screen-card figcaption strong { font-size: 16px; color: var(--ink); }
+.mkt .screen-card figcaption span { font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.mkt .screens-videos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 40px;
+}
+.mkt .video-card { margin: 0; }
+.mkt .screens-more { margin-top: 36px; }
+.mkt .video-card figcaption { margin-top: 12px; text-align: center; font-size: 14px; color: var(--ink-soft); }
+@media (max-width: 900px) {
+  .mkt .screens-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .mkt .screen-card { flex-basis: 72vw; }
+  .mkt .screens-videos { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt .screens-rail { scroll-behavior: auto; }
+}

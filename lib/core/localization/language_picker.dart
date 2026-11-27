@@ -31,7 +31,7 @@ class LanguageSettingsTile extends ConsumerWidget {
 }
 
 Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,

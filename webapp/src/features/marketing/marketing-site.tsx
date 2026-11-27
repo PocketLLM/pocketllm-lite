@@ -236,6 +236,9 @@ export function MarketingSite() {
             <a href="#features" onClick={(e) => scrollToAnchor(e, 'features')}>
               Features
             </a>
+            <a href="#screens" onClick={(e) => scrollToAnchor(e, 'screens')}>
+              Screens
+            </a>
             <a href="#how-it-runs" onClick={(e) => scrollToAnchor(e, 'how-it-runs')}>
               Runtimes
             </a>
@@ -644,6 +647,60 @@ function HomePage({
         </div>
       </section>
 
+      {/* ---------------- inside the app ---------------- */}
+      <section className="screens section-pad-sm" id="screens">
+        <div className="shell">
+          <div className="center narrow reveal">
+            <p className="script-kicker blue">New in 1.0.48</p>
+            <h2 className="display-title">See it on a real phone.</h2>
+            <p className="section-lede">
+              Every picture here is a screenshot from a Pixel 10 running a
+              model on the phone itself. No mock-ups.
+            </p>
+          </div>
+          <div className="screens-rail" role="list" aria-label="App screenshots">
+            {APP_SCREENS.map((screen) => (
+              <figure className="screen-card" role="listitem" key={screen.src}>
+                <div className="phone-frame">
+                  <img
+                    src={`/pocketllm-website/screens/${screen.src}.webp`}
+                    alt={`${screen.title}: ${screen.body}`}
+                    width={540}
+                    height={1142}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>{screen.title}</strong>
+                  <span>{screen.body}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="screens-videos">
+            {APP_VIDEOS.map((video) => (
+              <figure className="video-card" key={video.src}>
+                <div className="phone-frame">
+                  <LoopVideo name={video.src} label={video.title} />
+                </div>
+                <figcaption>{video.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="center screens-more">
+            <a
+              className="text-link"
+              href={`${GITHUB_REPO}/blob/main/docs/WHATS_NEW_1_0_48.md`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Read the full notes for 1.0.44 to 1.0.48
+            </a>
+          </p>
+        </div>
+      </section>
+
       {/* ---------------- runtimes journey ---------------- */}
       <section className="journey section-pad" id="how-it-runs">
         <div className="shell journey-grid">
@@ -815,6 +872,64 @@ function HomePage({
 }
 
 /** Local import of the shared date formatter (keeps HomePage self-contained). */
+/** Real captures from a Pixel 10 running 1.0.48 (docs/WHATS_NEW_1_0_48.md). */
+const APP_SCREENS: { src: string; title: string; body: string }[] = [
+  { src: 'new-chat-bloom', title: 'A calm new chat', body: 'A serif greeting, three starters and the splash flower blurred into a soft bloom.' },
+  { src: 'live-thinking', title: 'Watch it think', body: 'A headline for each reasoning step slides in while the newest thoughts stream beside a rail.' },
+  { src: 'answer-after-thinking', title: 'Then the answer', body: 'Reasoning folds into “Show thinking”. Thinking models now have room to finish their answer.' },
+  { src: 'steps-sheet', title: 'Every step, in order', body: 'One headline and its text per step, written from the model’s own reasoning.' },
+  { src: 'detailed-live', title: 'Detailed activity view', body: 'For agent work: each thought and tool call on a rail, with live seconds and inputs and outputs.' },
+  { src: 'agent-orbs', title: 'Orbs that say what it’s doing', body: 'Waiting, reasoning, searching, working and loading each have their own animated sphere.' },
+  { src: 'plus-sheet-personas', title: 'Everything behind the plus', body: 'Photos, files, templates, web search and personas in one sheet.' },
+  { src: 'dictation-dune', title: 'Dictation you can see', body: 'Your voice raises a dune of glyphs that carries each word into place.' },
+  { src: 'model-sheet-glass', title: 'Liquid glass', body: 'Every sheet and menu shares one frosted-glass material.' },
+  { src: 'model-store', title: 'Model Store', body: 'Verified and Hugging Face models with official logos, sizes and licences.' },
+  { src: 'customize-profile', title: 'Your avatar', body: 'Build an illustrated avatar, or use a photo. Nothing leaves the phone.' },
+  { src: 'voice-conversation', title: 'Voice conversation', body: 'A hands-free listen, think, speak loop with live captions.' },
+];
+
+const APP_VIDEOS: { src: string; title: string }[] = [
+  { src: 'live-thinking', title: 'Thinking, then answering' },
+  { src: 'detailed-activity', title: 'Detailed activity view' },
+  { src: 'dictation-dune', title: 'Dictation Dune' },
+  { src: 'agent-orbs', title: 'All 15 agent orbs' },
+];
+
+
+/** A muted looping demo. Plays only while on screen, and never on its own
+ *  when the visitor asked for reduced motion (they get controls instead). */
+function LoopVideo({ name, label }: { name: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(media.matches);
+    const video = ref.current;
+    if (!video || media.matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src={`/pocketllm-website/video/${name}.mp4`}
+      poster={`/pocketllm-website/video/${name}-poster.webp`}
+      muted
+      loop
+      playsInline
+      preload="none"
+      controls={reduced}
+      aria-label={label}
+    />
+  );
+}
+
 function formatDateSafe(input: string): string {
   const date = new Date(input);
   if (Number.isNaN(date.valueOf())) return 'Unknown date';

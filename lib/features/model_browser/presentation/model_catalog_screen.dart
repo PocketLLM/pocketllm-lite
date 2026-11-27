@@ -456,7 +456,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
 
   /// Interactive detailed description bottom sheet for model metadata
   void _showModelDetailsSheet(BuildContext context, LocalModel model) {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,

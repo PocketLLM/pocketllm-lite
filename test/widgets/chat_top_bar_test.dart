@@ -112,10 +112,10 @@ void main() {
     await tester.tap(find.text('Local small').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Choose a model'), findsOneWidget);
+    expect(find.text('Models'), findsOneWidget);
     expect(find.text('On this device'), findsOneWidget);
     expect(find.text('Connected server'), findsOneWidget);
-    expect(find.textContaining('in memory'), findsOneWidget);
+    expect(find.text('Loaded'), findsOneWidget);
     expect(find.text('Get more models'), findsOneWidget);
 
     await tester.tap(find.text('Remote big'));
