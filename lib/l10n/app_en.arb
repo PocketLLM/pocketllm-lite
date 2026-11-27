@@ -327,5 +327,12 @@
       "freeStorage": { "type": "String" }
     }
   },
-  "setupPhaseDownloading": "Downloading"
+  "setupPhaseDownloading": "Downloading",
+  "skillDetailsTitle": "Skill Details",
+  "skillNotFound": "Skill not found",
+  "skillDescription": "Description",
+  "skillSource": "Source",
+  "skillActive": "Active & Running",
+  "skillDisabled": "Disabled / Paused",
+  "skillInstructions": "Skill Instructions"
 }

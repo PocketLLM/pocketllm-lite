@@ -199,5 +199,12 @@
   "setupDownloadFailed": "ダウンロードが完了しませんでした: {error}。インストールはされていません。再試行するか、別のモデルを選んでください。",
   "setupDownload": "ダウンロード",
   "setupDeviceSummary": "この端末: RAM {totalRam}（空き {freeRam}）、ストレージ空き {freeStorage}。",
-  "setupPhaseDownloading": "ダウンロード中"
+  "setupPhaseDownloading": "ダウンロード中",
+  "skillDetailsTitle": "スキルの詳細",
+  "skillNotFound": "スキルが見つかりません",
+  "skillDescription": "説明",
+  "skillSource": "ソース",
+  "skillActive": "有効・実行中",
+  "skillDisabled": "無効／一時停止",
+  "skillInstructions": "スキルの手順"
 }

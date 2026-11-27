@@ -199,5 +199,12 @@
   "setupDownloadFailed": "डाउनलोड पूरा नहीं हुआ: {error}। कुछ भी इंस्टॉल नहीं हुआ; आप फिर प्रयास कर सकते हैं या दूसरा मॉडल चुन सकते हैं।",
   "setupDownload": "डाउनलोड",
   "setupDeviceSummary": "यह डिवाइस: {totalRam} RAM ({freeRam} खाली), {freeStorage} स्टोरेज खाली।",
-  "setupPhaseDownloading": "डाउनलोड हो रहा है"
+  "setupPhaseDownloading": "डाउनलोड हो रहा है",
+  "skillDetailsTitle": "स्किल विवरण",
+  "skillNotFound": "स्किल नहीं मिला",
+  "skillDescription": "विवरण",
+  "skillSource": "स्रोत",
+  "skillActive": "सक्रिय और चल रहा है",
+  "skillDisabled": "अक्षम / रुका हुआ",
+  "skillInstructions": "स्किल निर्देश"
 }

@@ -199,5 +199,12 @@
   "setupDownloadFailed": "다운로드가 완료되지 않았습니다: {error}. 설치된 항목이 없습니다. 다시 시도하거나 다른 모델을 선택하세요.",
   "setupDownload": "다운로드",
   "setupDeviceSummary": "이 기기: RAM {totalRam}(여유 {freeRam}), 저장 공간 {freeStorage} 여유.",
-  "setupPhaseDownloading": "다운로드 중"
+  "setupPhaseDownloading": "다운로드 중",
+  "skillDetailsTitle": "스킬 세부정보",
+  "skillNotFound": "스킬을 찾을 수 없음",
+  "skillDescription": "설명",
+  "skillSource": "소스",
+  "skillActive": "활성 및 실행 중",
+  "skillDisabled": "비활성화 / 일시 중지",
+  "skillInstructions": "스킬 지침"
 }

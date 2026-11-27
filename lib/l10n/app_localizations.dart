@@ -1337,6 +1337,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloading'**
   String get setupPhaseDownloading;
+
+  /// No description provided for @skillDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Details'**
+  String get skillDetailsTitle;
+
+  /// No description provided for @skillNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill not found'**
+  String get skillNotFound;
+
+  /// No description provided for @skillDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get skillDescription;
+
+  /// No description provided for @skillSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get skillSource;
+
+  /// No description provided for @skillActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active & Running'**
+  String get skillActive;
+
+  /// No description provided for @skillDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled / Paused'**
+  String get skillDisabled;
+
+  /// No description provided for @skillInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Instructions'**
+  String get skillInstructions;
 }
 
 class _AppLocalizationsDelegate

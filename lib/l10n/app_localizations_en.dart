@@ -709,4 +709,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupPhaseDownloading => 'Downloading';
+
+  @override
+  String get skillDetailsTitle => 'Skill Details';
+
+  @override
+  String get skillNotFound => 'Skill not found';
+
+  @override
+  String get skillDescription => 'Description';
+
+  @override
+  String get skillSource => 'Source';
+
+  @override
+  String get skillActive => 'Active & Running';
+
+  @override
+  String get skillDisabled => 'Disabled / Paused';
+
+  @override
+  String get skillInstructions => 'Skill Instructions';
 }

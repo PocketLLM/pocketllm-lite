@@ -199,5 +199,12 @@
   "setupDownloadFailed": "下载未完成：{error}。未安装任何内容，你可以重试或选择其他模型。",
   "setupDownload": "下载",
   "setupDeviceSummary": "此设备：{totalRam} 内存（可用 {freeRam}），{freeStorage} 可用存储。",
-  "setupPhaseDownloading": "下载中"
+  "setupPhaseDownloading": "下载中",
+  "skillDetailsTitle": "技能详情",
+  "skillNotFound": "未找到技能",
+  "skillDescription": "描述",
+  "skillSource": "来源",
+  "skillActive": "已启用并运行",
+  "skillDisabled": "已禁用／已暂停",
+  "skillInstructions": "技能说明"
 }

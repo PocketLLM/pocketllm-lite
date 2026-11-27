@@ -199,5 +199,12 @@
   "setupDownloadFailed": "La descarga no se completó: {error}. No se instaló nada; puedes reintentarlo o elegir otro modelo.",
   "setupDownload": "Descargar",
   "setupDeviceSummary": "Este dispositivo: {totalRam} RAM ({freeRam} libres), {freeStorage} de almacenamiento libre.",
-  "setupPhaseDownloading": "Descargando"
+  "setupPhaseDownloading": "Descargando",
+  "skillDetailsTitle": "Detalles de la habilidad",
+  "skillNotFound": "Habilidad no encontrada",
+  "skillDescription": "Descripción",
+  "skillSource": "Fuente",
+  "skillActive": "Activa y en ejecución",
+  "skillDisabled": "Desactivada / en pausa",
+  "skillInstructions": "Instrucciones de la habilidad"
 }
