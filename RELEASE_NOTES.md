@@ -5,6 +5,7 @@
 - **Sidebar Opens Without Errors:** The docked Liquid Glass sidebar now renders inside its own transparent `Material` surface. Opening it no longer throws `No Material widget found` from the `Recent Chats` link, header search/close buttons, or footer settings button, and the follow-on `RenderFlex overflowed by 99813 pixels` crash is gone.
 - **Intact Glass Styling & Interaction:** The frosted gradient, blurred scrim, parallax, drag-to-close, ink splashes, tooltips, and chat-history filters behave exactly as before — only the missing Material layer was added.
 - **Regression Guard:** A new widget test opens the sidebar with bare ink widgets and fails if the Material ancestor is ever removed again.
+- **Screenshots (emulator, v1.0.57 build):** `docs/screenshots/android/v1-0-57-sidebar.png`, `docs/screenshots/android/v1-0-57-whats-new-tour.png`.
 
 ---
 
