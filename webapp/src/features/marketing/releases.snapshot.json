@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T05:14:36.274Z",
+  "fetchedAt": "2026-11-28T05:41:53.743Z",
   "releases": [
+    {
+      "tag_name": "v1.0.54",
+      "name": "PocketLLM Lite v1.0.54",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T05:41:45Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.54",
+      "body": "﻿# PocketLLM Lite v1.0.54 — Polished Liquid Glass Composer, Docked Sidebar & Animated Spotlight Tour\n\n## Highlights\n- **Crisp Liquid Glass Chat Composer:** Eliminates idle white edge haze with a 1px specular lip, coupled spring focus lift, auto-sleeping ticker, frosted local `Enhance` pill, and 3-layer prismatic optics that illuminate strictly while refining a prompt locally (`Accept` / `Reject`). Existing Send/Stop and Voice Conversation controls remain untouched.\n- **Anchored Tap-to-Focus User Bubble Actions:** Tap any sent message to blur the backdrop, inspect `Sent · <time> · Edited`, and tap `Star`, `Copy`, or inline `Edit` (`Cancel` / `Save`).\n- **Docked Left Frosted Workspace Drawer:** Smooth chat parallax scaling, swipe-left drag-to-close physics, collapsible header search, pinned/recent chats, real workspace routes, and live model/Strict Offline status.\n- **Animated `\"What's New\"` Spotlight Tour:** Smooth spotlight transitions with tip callouts on first launch after updating (replayable anytime via Sidebar -> More).\r\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.54-arm64-v8a.apk",
+          "size": 160390256,
+          "digest": "sha256:fb147c9619ac074232d0dbaa14730960a5568dab43bf3f33ba64f0da7edba8a7",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.54-armeabi-v7a.apk",
+          "size": 53969820,
+          "digest": "sha256:9cefe117c0a9f35230b3e72860856e27ec1bdd60dec8771e2c4dc131a6b52656",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.54-x86_64.apk",
+          "size": 151827197,
+          "digest": "sha256:ee2f379a0c96ba3fecfa844ece9bff287d57ac348503cecb1cf6ebe91cfcffa1",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 311,
+          "digest": "sha256:01e5da6579fbd7d861604fdebb40d83f393fcdf1ca88f9a6bca591f17a0061a1",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.53",
       "name": "PocketLLM Lite v1.0.53",
