@@ -1,3 +1,13 @@
+# PocketLLM Lite v1.0.53 — Reliable In-App APK Installer & Auto-Resume Permissions
+
+## Highlights
+
+- **Working In-App Android Updates:** Fixes the post-download install failure so downloaded APK updates verify their SHA-256 checksum cleanly and immediately open Android's system Package Installer to replace the previous app version.
+- **Seamless `"Install unknown apps"` Permission Flow:** Automatically opens PocketLLM Lite's Android install-permission settings toggle if needed, then resumes downloading or installing the moment you return to the app.
+- **Fast Retry & Inline Cancel:** Shows MB download progress inside the button with working cancel (`X`), and caches verified APKs across permission grants or installer cancellations so you never have to re-download ~150 MB.
+
+---
+
 # PocketLLM Lite v1.0.52 — Liquid Glass Experience, Inline Downloads & Reliable Updates
 
 ## Highlights

@@ -188,6 +188,57 @@ class ReleaseTourRegistry {
   }) {
     final normalized = version.split('+').first.trim();
     switch (normalized) {
+      case '1.0.53':
+        return ReleaseTourDefinition(
+          version: '1.0.53',
+          headline: "What's New in v1.0.53",
+          steps: [
+            ReleaseTourStep(
+              id: 'liquid_glass_composer',
+              badge: 'v1.0.53',
+              icon: LucideIcons.messageSquare,
+              title: 'Liquid Glass Workspace',
+              description:
+                  'Your message bar floats over a frosted translucent layer so messages slide smoothly beneath, with 100% local Sparkles prompt refinement.',
+              targetKey: composerKey,
+              onBeforeShow: onCloseSidebar,
+              targetCornerRadius: 28,
+            ),
+            ReleaseTourStep(
+              id: 'local_prompt_enhance',
+              badge: '100% Local',
+              icon: LucideIcons.sparkles,
+              title: 'Refine Prompts On-Device',
+              description:
+                  'Tap the sparkles icon before sending to structure your prompt clearly on-device, with one-tap Keep or Revert.',
+              targetKey: enhanceButtonKey,
+              onBeforeShow: onCloseSidebar,
+              targetCornerRadius: 18,
+            ),
+            ReleaseTourStep(
+              id: 'docked_glass_sidebar',
+              badge: 'Navigation & OTA',
+              icon: LucideIcons.panelLeft,
+              title: 'Sidebar & Seamless In-App Updates',
+              description:
+                  'Open the docked glass drawer for chats, Personas, Tools, and manual GitHub update checks — now with guided install permissions and native APK installation.',
+              targetKey: menuButtonKey,
+              onBeforeShow: onCloseSidebar,
+              targetCornerRadius: 14,
+            ),
+            ReleaseTourStep(
+              id: 'toggles_and_tools',
+              badge: 'Tools & Controls',
+              icon: LucideIcons.slidersHorizontal,
+              title: 'Tactile Toggles & Permissions',
+              description:
+                  'Manage per-tool policies, phone app connectors, and Liquid Glass switches right inside Tools & Permissions.',
+              targetKey: sidebarToolsKey,
+              onBeforeShow: onOpenSidebar,
+              targetCornerRadius: 16,
+            ),
+          ],
+        );
       case '1.0.52':
         return ReleaseTourDefinition(
           version: '1.0.52',

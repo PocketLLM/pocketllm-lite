@@ -12,6 +12,14 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.53]
+
+### Fixed
+
+- **Android In-App APK Installation & Permission Flow (`ApkInstallerHandler` + `UpdateService`):** Replaced `ota_update` (which threw a `FileProvider` authority mismatch and failed silently after downloading) with an audited streaming downloader in `NetworkGateway.getStream` + SHA-256 verification and native Android `pocketllm_lite/updater` channel launching `ACTION_VIEW` via `${applicationId}.fileProvider`.
+- **Automatic Unknown-App-Sources Permission Resume (`UpdateDialog`):** Checks `canRequestPackageInstalls()`, deep-links straight to Android's `"Install unknown apps"` screen (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`), and automatically resumes downloading or launches the Android Package Installer upon returning to the app.
+- **Cached Verified APK Retry & Cancel:** Keeps verified APKs if installation permission is missing or Android's installer is dismissed (`"Install Update"` retries immediately without re-downloading) and wires inline cancel via `UpdateCancelToken`.
+
 ## [1.0.52]
 
 ### Added

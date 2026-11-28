@@ -106,6 +106,17 @@ void main() {
     expect(tour, isNotNull);
     expect(tour!.version, '1.0.52');
     expect(tour.steps.length, 4);
+
+    final v53Tour = ReleaseTourRegistry.forVersion(
+      '1.0.53+53',
+      composerKey: composerKey,
+      enhanceButtonKey: enhanceKey,
+      menuButtonKey: menuKey,
+      sidebarToolsKey: toolsKey,
+    );
+    expect(v53Tour, isNotNull);
+    expect(v53Tour!.version, '1.0.53');
+    expect(v53Tour.steps.length, 4);
   });
 
   testWidgets('ReleaseTourOverlay renders steps and finishes on Got it',

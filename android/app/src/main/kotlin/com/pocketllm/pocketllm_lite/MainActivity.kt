@@ -33,7 +33,9 @@ class MainActivity : FlutterActivity() {
     private val downloadsChannel = "pocketllm_lite/downloads"
     private val intentsChannel = "pocketllm_lite/intents"
     private val connectorsChannel = "pocketllm_lite/connectors"
+    private val updaterChannel = "pocketllm_lite/updater"
     private var connectorHandler: LocalAppConnectorHandler? = null
+    private var apkInstallerHandler: ApkInstallerHandler? = null
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
     private var shareMethodChannel: MethodChannel? = null
@@ -319,6 +321,17 @@ class MainActivity : FlutterActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
                 .setMethodCallHandler(handler)
         }
+        apkInstallerHandler = ApkInstallerHandler(this).also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
+                .setMethodCallHandler(handler)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (apkInstallerHandler?.onActivityResult(requestCode, resultCode, data) == true) {
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onRequestPermissionsResult(

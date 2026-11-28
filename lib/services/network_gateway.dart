@@ -81,6 +81,60 @@ class NetworkGateway {
     throw const NetworkPolicyError('Too many redirects.');
   }
 
+  /// Streaming GET with per-hop policy evaluation (including redirect hops).
+  /// Redirect responses are drained before following; callers must consume or
+  /// close the returned [http.StreamedResponse.stream].
+  Future<http.StreamedResponse> getStream(
+    Uri uri, {
+    required ConnectionPurpose purpose,
+    required String trigger,
+    required String infoSent,
+    Map<String, String>? headers,
+  }) async {
+    var current = uri;
+    var currentHeaders = headers == null ? null : Map.of(headers);
+    for (var hop = 0; hop <= _maxRedirects; hop++) {
+      _requireAllowed(
+        current,
+        purpose,
+        hop == 0 ? trigger : '${trigger}_redirect_$hop',
+        infoSent,
+      );
+      final request = http.Request('GET', current)..followRedirects = false;
+      if (currentHeaders != null) request.headers.addAll(currentHeaders);
+      final response = await _client.send(request);
+      if (!_isRedirect(response.statusCode)) return response;
+
+      final location = response.headers['location'];
+      if (location == null || location.trim().isEmpty) return response;
+
+      await response.stream.drain<void>();
+
+      final Uri target;
+      try {
+        target = current.resolve(location.trim());
+      } on FormatException {
+        throw const NetworkPolicyError('Invalid redirect location.');
+      }
+      final scheme = target.scheme.toLowerCase();
+      if (scheme != 'https' &&
+          !(scheme == 'http' && _policy.isLoopback(target))) {
+        throw const NetworkPolicyError(
+          'Refused a redirect to a non-HTTPS address.',
+        );
+      }
+      if (currentHeaders != null &&
+          target.host.toLowerCase() != current.host.toLowerCase()) {
+        currentHeaders.removeWhere((key, _) {
+          final name = key.toLowerCase();
+          return name == 'authorization' || name == 'cookie';
+        });
+      }
+      current = target;
+    }
+    throw const NetworkPolicyError('Too many redirects.');
+  }
+
   Future<http.Response> post(
     Uri uri, {
     required ConnectionPurpose purpose,
