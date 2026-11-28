@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T12:36:47.643Z",
+  "fetchedAt": "2026-11-28T13:16:58.544Z",
   "releases": [
+    {
+      "tag_name": "v1.0.57",
+      "name": "PocketLLM Lite v1.0.57",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T13:16:50Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.57",
+      "body": "# PocketLLM Lite v1.0.57 - Rock-Solid Sidebar Rendering\n\nPocketLLM Lite v1.0.57 fixes the crash that could hit when the docked workspace\nsidebar opened: `No Material widget found` followed by\n`A RenderFlex overflowed by 99813 pixels on the right`.\n\nThe sidebar panel is drawn beside the chat `Scaffold`, not inside it, so it had\nno `Material` ancestor. Bare ink widgets in the panel (the `Recent Chats` link,\nheader search/close buttons, and footer settings button) therefore failed to\nbuild and were replaced by the debug `ErrorWidget`, which then overflowed the\npanel. The panel now renders its content inside a transparent `Material`.\n\n## What changed\n\n- The docked Liquid Glass sidebar wraps its header, scrollable body, and footer\n  in `Material(type: MaterialType.transparency)`, so every `InkWell`,\n  `IconButton`, and `FilledButton` inside it has the ancestor Material Design\n  requires.\n- Frosted gradient, blurred scrim, parallax, drag-to-close physics, ink\n  splashes, tooltips, chat history search, and the `All` / `Pinned` filters are\n  unchanged.\n- Added a widget regression test that opens the sidebar with a bare `InkWell`\n  and `IconButton`, asserts a Material ancestor, taps through, and requires zero\n  exceptions.\n- CI and release workflows are pinned to Flutter `3.41.9`, the SDK this project\n  is developed and verified against, so newer stable SDKs no longer turn\n  `flutter analyze` red over the upstream `material_ui` deprecation.\n\n## Verification\n\n- App version: `1.0.57+57`\n- `flutter analyze`: passed with no issues\n- `flutter test`: 582 tests passed\n- Per-ABI Android release APKs: built\n- SHA-256 checksums: included in `SHA256SUMS.txt`\n\n## Signing notice\n\nThese APKs are signed with the Android debug certificate, consistent with the\nv1.0.52 - v1.0.56 engineering builds, because no production signing key is\navailable in this checkout. They install as upgrades over those releases (same\ncertificate). They are not Play Store production artifacts.\n\nChoose the APK matching your device architecture - most modern Android phones\nuse `arm64-v8a`. Checksums are provided in `SHA256SUMS.txt`.\n\nSee `RELEASE_NOTES.md`, `CHANGELOG.md`, and `docs/RELEASE_SIGNING.md` for the\ncomplete record.\n",
+      "assets": [
+        {
+          "name": "app-arm64-v8a-release.apk",
+          "size": 160390548,
+          "digest": "sha256:4992666e523a63ab881d3665e83cf42940b8f9c144c26e05f2af6fe6df4f100c",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/app-arm64-v8a-release.apk"
+        },
+        {
+          "name": "app-armeabi-v7a-release.apk",
+          "size": 54052032,
+          "digest": "sha256:da4210e954790e2730b04e64a805001d67fcb8af69712bce9105534678b0cbd6",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/app-armeabi-v7a-release.apk"
+        },
+        {
+          "name": "app-x86_64-release.apk",
+          "size": 151893029,
+          "digest": "sha256:50f49705c1b9fd06c73c2490c4db81f3c4bb959c55fecc40150b1520549a7bab",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/app-x86_64-release.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 275,
+          "digest": "sha256:3a9455919b5ae0fc419bbd443822fc8ec5037229f73c90aaca22ce7f64dec662",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.56",
       "name": "PocketLLM Lite v1.0.56",
