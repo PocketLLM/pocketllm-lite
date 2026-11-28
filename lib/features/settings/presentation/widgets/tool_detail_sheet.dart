@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../chat/domain/models/chat_persona.dart';
 import '../../../../services/local_app_connector_service.dart';
@@ -170,26 +171,24 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            SegmentedButton<ToolExecutionPolicy>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(
+            PocketGlassSegmentedControl<ToolExecutionPolicy>(
+              selected: _policy,
+              height: 44,
+              options: const [
+                PocketSegmentOption(
                   value: ToolExecutionPolicy.autoRun,
-                  label: Text('Auto-run'),
+                  label: 'Auto-run',
                 ),
-                ButtonSegment(
+                PocketSegmentOption(
                   value: ToolExecutionPolicy.askBeforeRunning,
-                  label: Text('Ask first'),
+                  label: 'Ask first',
                 ),
-                ButtonSegment(
+                PocketSegmentOption(
                   value: ToolExecutionPolicy.disabled,
-                  label: Text('Disabled'),
+                  label: 'Disabled',
                 ),
               ],
-              selected: {_policy},
-              onSelectionChanged: (set) {
-                if (set.isNotEmpty) _updatePolicy(set.first);
-              },
+              onChanged: _updatePolicy,
             ),
             const SizedBox(height: 20),
             Row(

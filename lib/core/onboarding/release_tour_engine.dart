@@ -139,6 +139,38 @@ class ReleaseTourRegistry {
         ];
 
     return {
+      '1.0.55': ReleaseTourDefinition(
+        version: '1.0.55',
+        badgeLabel: "What's New · v1.0.55",
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Cleaner Liquid Glass Composer',
+            description:
+                'Prompt Improve now lives cleanly inside the + menu, keeping your message bar focused while preserving prism review animations.',
+            tip: 'Tap + -> Improve to refine any draft locally before sending.',
+            spotlightRadius: 26,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Upgraded Workspace Sidebar',
+            description:
+                'Now branded with the PocketLLM logo, one-tap Check for Updates, tappable Recent Chats history, and a minimal profile footer.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Pocket Design System & Tool Cards',
+            description:
+                'Refreshed frosted pill switchers, precision sliders, and interactive color-jacketed tool cards across Settings and Chat.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
+      ),
       '1.0.54': ReleaseTourDefinition(
         version: '1.0.54',
         badgeLabel: "What's New · v1.0.54",

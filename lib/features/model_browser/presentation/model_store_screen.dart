@@ -14,9 +14,12 @@ import '../../../core/domain/background_task.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/download_progress_button.dart';
 import '../../../design_system/design_system.dart';
+import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
+import '../../../services/model_storage_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
+import '../../chat/presentation/providers/models_provider.dart';
 import '../domain/hf_model.dart';
 import '../domain/model_store_model.dart';
 import '../domain/ollama_command.dart';
@@ -427,8 +430,56 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             return true;
           }).toList(growable: false);
 
+    final catalogIds = filteredCatalog.map((m) => m.id).toSet();
+    final extraInstalledEntries = <_UnifiedStoreEntry>[];
+    if (_category == _StoreCategory.installed) {
+      final localModels = ref.watch(modelManagerProvider).models.values;
+      for (final local in localModels) {
+        if (local.status != DownloadStatus.downloaded) continue;
+        if (catalogIds.contains(local.id)) continue;
+        final matchesQuery = query.isEmpty ||
+            local.name.toLowerCase().contains(query) ||
+            local.id.toLowerCase().contains(query) ||
+            (local.provider?.toLowerCase().contains(query) ?? false);
+        if (!matchesQuery) continue;
+        final sizeMb = local.fileSizeInBytes > 0
+            ? (local.fileSizeInBytes / (1024 * 1024)).ceil()
+            : 1;
+        final quantBits = RegExp(r'Q(\d)', caseSensitive: false)
+                .firstMatch(local.manifest?.quantization ?? local.name)
+                ?.group(1) ??
+            '4';
+        extraInstalledEntries.add(
+          _UnifiedStoreEntry.catalog(
+            ModelStoreModel(
+              id: local.id,
+              name: local.name,
+              runtime: ModelStoreRuntime.onDevice,
+              sizeMb: sizeMb,
+              downloadUrl: '',
+              archiveFilename: local.localPath != null
+                  ? p.basename(local.localPath!)
+                  : local.name,
+              quantizationBits: int.tryParse(quantBits) ?? 4,
+              capabilities: {
+                'Text',
+                if (local.manifest?.supportsVision == true) 'Vision',
+              },
+              source: local.manifest?.source ?? 'Installed GGUF',
+              license: local.manifest?.license,
+              licenseUrl: local.manifest?.licenseUrl,
+              isGguf: local.localPath?.toLowerCase().endsWith('.gguf') ?? true,
+              sha256: local.manifest?.sha256,
+              sizeBytes: local.fileSizeInBytes,
+            ),
+          ),
+        );
+      }
+    }
+
     final items = <_UnifiedStoreEntry>[
       for (final m in filteredCatalog) _UnifiedStoreEntry.catalog(m),
+      ...extraInstalledEntries,
       for (final hf in filteredHf) _UnifiedStoreEntry.hf(hf),
     ];
 
@@ -482,9 +533,10 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
         child: _StoreProductTile(
           entry: entry,
           installed: isInstalled,
-          onInstalledChanged: () {
+          onInstalledChanged: () async {
             ref.invalidate(installedStoreModelIdsProvider);
-            ref.read(modelManagerProvider.notifier).scanLocalModels();
+            await ref.read(modelManagerProvider.notifier).scanLocalModels();
+            ref.invalidate(unifiedModelsProvider);
           },
         ),
       );
@@ -1206,8 +1258,17 @@ class _ModelProductDetailPageState
                   width: double.infinity,
                   height: 54,
                   child: FilledButton.icon(
-                    onPressed: () {
+                    onPressed: () async {
+                      final manager = ref.read(modelManagerProvider.notifier);
+                      if (!ref
+                          .read(modelManagerProvider)
+                          .models
+                          .containsKey(model.id)) {
+                        await manager.scanLocalModels();
+                      }
+                      ref.invalidate(unifiedModelsProvider);
                       ref.read(chatProvider.notifier).setModel(model.id);
+                      if (!context.mounted) return;
                       Navigator.of(context).pop();
                       context.go('/chat');
                     },
@@ -1364,12 +1425,23 @@ class _ModelProductDetailPageState
             ],
           ),
         ),
-        // Sticky Download bar for selected GGUF file
+        // Sticky Download / Use in Chat bar for selected GGUF file
         filesAsync.maybeWhen(
           data: (files) {
             if (files.isEmpty) return const SizedBox.shrink();
             final selectedFile =
                 files[_selectedHfFileIndex.clamp(0, files.length - 1)];
+            final selectedFolderId =
+                ModelStorageService.folderIdForFilename(selectedFile.filename);
+            final installedSet =
+                ref.watch(installedStoreModelIdsProvider).asData?.value ??
+                    <String>{};
+            final isVariantInstalled =
+                installedSet.contains(selectedFolderId) ||
+                    ref
+                        .watch(modelManagerProvider)
+                        .models
+                        .containsKey(selectedFolderId);
             final gb = selectedFile.sizeBytes / (1024 * 1024 * 1024);
             final sizeLabel = gb >= 1.0
                 ? '${gb.toStringAsFixed(2)} GB'
@@ -1384,16 +1456,45 @@ class _ModelProductDetailPageState
                   ),
                 ),
               ),
-              child: DownloadProgressButton(
-                isDownloading: _startingDownload,
-                progress: _downloadProgress,
-                idleLabel: 'Download ${selectedFile.type} ($sizeLabel)',
-                downloadingLabel: _downloadLabel ?? 'Starting download…',
-                onPressed: _startingDownload
-                    ? null
-                    : () => _downloadHfFile(model, selectedFile),
-                onCancel: _startingDownload ? _cancelCurrentDownload : null,
-              ),
+              child: isVariantInstalled && !_startingDownload
+                  ? SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          final nav = Navigator.of(context);
+                          final router = GoRouter.of(context);
+                          final manager =
+                              ref.read(modelManagerProvider.notifier);
+                          if (!ref
+                              .read(modelManagerProvider)
+                              .models
+                              .containsKey(selectedFolderId)) {
+                            await manager.scanLocalModels();
+                          }
+                          ref.invalidate(unifiedModelsProvider);
+                          ref
+                              .read(chatProvider.notifier)
+                              .setModel(selectedFolderId);
+                          if (!mounted) return;
+                          nav.pop();
+                          router.go('/chat');
+                        },
+                        icon: const Icon(LucideIcons.messageSquare, size: 18),
+                        label: const Text('Use in Chat'),
+                      ),
+                    )
+                  : DownloadProgressButton(
+                      isDownloading: _startingDownload,
+                      progress: _downloadProgress,
+                      idleLabel: 'Download ${selectedFile.type} ($sizeLabel)',
+                      downloadingLabel: _downloadLabel ?? 'Starting download…',
+                      onPressed: _startingDownload
+                          ? null
+                          : () => _downloadHfFile(model, selectedFile),
+                      onCancel:
+                          _startingDownload ? _cancelCurrentDownload : null,
+                    ),
             );
           },
           orElse: () => const SizedBox.shrink(),

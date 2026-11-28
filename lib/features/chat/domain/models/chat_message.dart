@@ -48,6 +48,11 @@ class ChatMessage {
   @HiveField(9)
   final bool? isEdited;
 
+  /// Generation speed in tokens per second, recorded once an assistant reply
+  /// completes. Null for user messages and replies saved before this field.
+  @HiveField(10)
+  final double? tokensPerSecond;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -64,6 +69,7 @@ class ChatMessage {
     this.avatarSeed,
     List<String>? toolCalls,
     this.isEdited,
+    this.tokensPerSecond,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
@@ -81,6 +87,7 @@ class ChatMessage {
     String? avatarSeed,
     List<String>? toolCalls,
     bool? isEdited,
+    double? tokensPerSecond,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -93,6 +100,7 @@ class ChatMessage {
       avatarSeed: avatarSeed ?? this.avatarSeed,
       toolCalls: toolCalls ?? this.toolCalls,
       isEdited: isEdited ?? this.isEdited,
+      tokensPerSecond: tokensPerSecond ?? this.tokensPerSecond,
     );
   }
 
@@ -110,7 +118,8 @@ class ChatMessage {
         listEquals(other.toolCalls, toolCalls) &&
         other.avatarSeed == avatarSeed &&
         other.thinkingContent == thinkingContent &&
-        other.isEdited == isEdited;
+        other.isEdited == isEdited &&
+        other.tokensPerSecond == tokensPerSecond;
   }
 
   @override
@@ -127,6 +136,7 @@ class ChatMessage {
       toolCalls != null ? Object.hashAll(toolCalls!) : null,
       avatarSeed,
       isEdited,
+      tokensPerSecond,
     );
     return _cachedHashCode!;
   }

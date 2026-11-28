@@ -1,3 +1,4 @@
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -370,32 +371,15 @@ class _PersonaManagementScreenState
                   const SizedBox(height: 16),
 
                   // Temperature Slider
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Temperature: ${temp.toStringAsFixed(1)}',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Tooltip(
-                        message:
-                            'Higher values produce more creative output, lower values are more precise.',
-                        child: AppIcon(
-                          AppIcons.infoOutline,
-                          size: 16,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Slider(
+                  PocketPrecisionBarSlider(
+                    label: 'Temperature',
+                    hint:
+                        'Higher values produce more creative output, lower values are more precise.',
                     value: temp,
                     min: 0.0,
                     max: 1.2,
-                    divisions: 12,
-                    label: temp.toStringAsFixed(1),
+                    step: 0.1,
+                    decimals: 1,
                     onChanged: (val) => setModalState(() => temp = val),
                   ),
                   const SizedBox(height: 16),

@@ -12,6 +12,26 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.55]
+
+### Fixed
+
+- **Model Discovery & Hugging Face GGUF Loading (`model_manager_provider.dart`, `huggingface_service.dart`, `model_store_provider.dart`, `llama_cpp_inference_service.dart`, `model_store_screen.dart`):**
+  - Fixed a scan crash where a single `mmproj`-only or incomplete folder aborted `scanLocalModels()` and hid all installed models from the Chat top bar (`+ Set up a model` / `No model ready`).
+  - Excluded `mmproj*.gguf` projectors and secondary split shards from selectable Hugging Face download lists, enabled recursive tree lookup, improved quantization detection (`Q4_K_M`, `Q4_K_S`, `IQ4_XS`, `BF16`, `F16`), and preferred `Q4_K_M` by default.
+  - Surfaced installed Hugging Face and imported GGUF models in `Model Store -> Installed`, added `"Use in Chat"` directly on installed HF GGUF variants, and synchronized `modelManagerProvider` + `unifiedModelsProvider` immediately on download completion.
+  - Added resilient case-insensitive model ID lookup, automatic `2048`-context fallback on low-memory GGUF loads, and broader prompt-tool fallback when a GGUF template rejects structured tool definitions.
+
+### Changed
+
+- **Chat, Token Speed & Sidebar Polish (`chat_screen.dart`, `chat_bubble.dart`, `chat_input.dart`, `pocket_glass_sidebar.dart`):**
+  - Removed live token speed from the Chat AppBar and moved completed response speed (`tok/s`) to the assistant message action row alongside Copy, Speaker, Share, Report, and Save.
+  - Replaced the generic sidebar brand icon with the real app logo (`assets/logo.png`), replaced the sidebar `Personas` item with `Check for Updates`, made `Recent Chats` navigate directly to `ChatHistoryScreen`, and simplified the sidebar footer to display only the user's name and Settings icon.
+  - Removed the redundant `Enhance` pill from the main chat composer toolbar (Prompt Improve remains inside the `+` menu while keeping the prism glow + `Accept`/`Reject` review flow).
+- **Pocket Design System & Component Engine (`lib/core/design_system/`):**
+  - Installed `PocketDesignTokens` (Light & Dark `ThemeExtension`), `PocketGlassSegmentedControl`, `PocketPrecisionBarSlider`, `PocketOdometerScrubber`, `PocketDotStepSelector`, `PocketSpectrumSlider`, `PocketMinimalField`, `PocketGlassSelectRow`, `PocketActionButton`, `PocketToolJacketCard` (Contacts, Calendar, Agent Tasks, Clock), and `PocketStatusModal` / `PocketGlassPickerSheet` / `PocketEditorialCallout`.
+  - Rolled out across Appearance & Themes, Tools & Permissions, Tool/Connector sheets, Knowledge Base, Prompt Lab, Chat Settings Dialog, Model Settings Dialog, Persona Management, and in-chat tool confirmation cards.
+
 ## [1.0.54]
 
 ### Changed

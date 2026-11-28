@@ -108,6 +108,8 @@ void main() {
     expect(find.text('Result'), findsOneWidget);
 
     // Tap Confirm on inline confirmation card
+    await tester.ensureVisible(find.text('Confirm'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     expect(confirmedId, 'r3');

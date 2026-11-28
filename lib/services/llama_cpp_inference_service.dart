@@ -242,8 +242,20 @@ class LlamaCppInferenceService implements InferenceService {
       return;
     }
     try {
-      final location = (await discover())
-          .where((model) => model.id == modelId)
+      final discovered = await discover();
+      final lowerModelId = modelId.toLowerCase();
+      GgufModelLocation? location;
+      for (final model in discovered) {
+        if (model.id == modelId) {
+          location = model;
+          break;
+        }
+      }
+      location ??= discovered
+          .where((model) =>
+              model.id.toLowerCase() == lowerModelId ||
+              p.basenameWithoutExtension(model.file.path).toLowerCase() ==
+                  lowerModelId)
           .cast<GgufModelLocation?>()
           .firstWhere((_) => true, orElse: () => null);
       if (location == null) {
@@ -277,7 +289,29 @@ class LlamaCppInferenceService implements InferenceService {
           await _log(error, stackTrace, 'Vision projector failed to load');
         }
       }
-      _engine ??= await _loader(location.file.path, contextSize, null);
+      if (_engine == null) {
+        try {
+          _engine = await _loader(location.file.path, contextSize, null);
+        } catch (error, stackTrace) {
+          // If a large Hugging Face GGUF exhausts memory at 4096 context,
+          // retry once with a 2048 context window before surfacing an error.
+          final msg = error.toString().toLowerCase();
+          final looksLikeMemory = msg.contains('memory') ||
+              msg.contains('alloc') ||
+              msg.contains('mmap') ||
+              msg.contains('context');
+          if (looksLikeMemory && contextSize > 2048) {
+            await _log(
+              error,
+              stackTrace,
+              'Retrying GGUF model load with 2048 context window',
+            );
+            _engine = await _loader(location.file.path, 2048, null);
+          } else {
+            rethrow;
+          }
+        }
+      }
       _loadedModelId = modelId;
       onProgress?.call(
         const InferenceProgress(progress: 1, status: 'Model loaded'),
@@ -595,7 +629,7 @@ class LlamaCppInferenceService implements InferenceService {
             if (chunk.usage != null) usage = chunk.usage;
           }
           break;
-        } on LlamaUnsupportedException catch (error, stackTrace) {
+        } on LlamaException catch (error, stackTrace) {
           if (usedTools != null && !emittedAny) {
             await _log(
               error,

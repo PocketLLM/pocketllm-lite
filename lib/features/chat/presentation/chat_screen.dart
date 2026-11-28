@@ -92,7 +92,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   Future<void> _replayCurrentTour() async {
-    var version = '1.0.54';
+    var version = '1.0.55';
     try {
       final info = await PackageInfo.fromPlatform();
       version = info.version;
@@ -100,7 +100,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (!mounted) return;
     await _tourController.startTour(version, force: true);
     if (!_tourController.isVisible && mounted) {
-      await _tourController.startTour('1.0.54', force: true);
+      await _tourController.startTour('1.0.55', force: true);
     }
   }
 
@@ -338,30 +338,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               ),
                             ),
                             const SizedBox(width: 4),
-                            Consumer(
-                              builder: (context, ref, child) {
-                                final chatState = ref.watch(chatProvider);
-                                final lastTps = chatState.lastTps;
-                                if (chatState.isGenerating &&
-                                    lastTps != null &&
-                                    lastTps > 0) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(right: 4),
-                                    child: Text(
-                                      '${lastTps.toStringAsFixed(1)} t/s',
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
-                                return const SizedBox.shrink();
-                              },
-                            ),
                             _TopBarSquareButton(
                               icon: LucideIcons.squarePen,
                               tooltip: 'New chat',

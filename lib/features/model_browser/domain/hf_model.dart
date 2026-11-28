@@ -99,10 +99,13 @@ class HFModelFile {
   }
 
   static String _extractQuantizationType(String filename) {
-    // Matches patterns like Q4_K_M, Q8_0, FP16
-    final regex = RegExp(r'(Q\d_[K_M\d]+|FP16|FP32)', caseSensitive: false);
+    // Matches patterns like Q4_K_M, Q4_K_S, Q6_K, Q8_0, IQ4_XS, IQ4_NL, BF16, F16, FP16
+    final regex = RegExp(
+      r'(I?Q\d(?:_[A-Z0-9]+)+|BF16|FP16|FP32|F16|F32)',
+      caseSensitive: false,
+    );
     final match = regex.firstMatch(filename);
-    return match != null ? match.group(0)!.toUpperCase() : 'Unknown';
+    return match != null ? match.group(0)!.toUpperCase() : 'GGUF';
   }
 }
 

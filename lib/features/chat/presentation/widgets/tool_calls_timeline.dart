@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/avatar/pixel_orb_seed.dart';
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../services/local_app_connector_service.dart';
 import '../../domain/models/tool_call_record.dart';
@@ -808,7 +809,7 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
   }
 }
 
-class _InlineConfirmationCard extends StatelessWidget {
+class _InlineConfirmationCard extends StatefulWidget {
   const _InlineConfirmationCard({
     required this.record,
     required this.onConfirmStep,
@@ -818,95 +819,198 @@ class _InlineConfirmationCard extends StatelessWidget {
   final ToolStepConfirmCallback onConfirmStep;
 
   @override
+  State<_InlineConfirmationCard> createState() =>
+      _InlineConfirmationCardState();
+}
+
+class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
+  double? _timerMinutes;
+  DateTime? _selectedDate;
+
+  PocketToolJacketTone _toneForTool(String name) {
+    switch (name) {
+      case 'search_contacts':
+      case 'dial_number':
+        return PocketToolJacketTone.contactsSky;
+      case 'create_calendar_event':
+      case 'list_calendar_events':
+        return PocketToolJacketTone.calendarCobalt;
+      case 'set_timer':
+      case 'set_alarm':
+        return PocketToolJacketTone.clockOrange;
+      case 'draft_sms':
+      case 'send_sms':
+      case 'read_sms':
+      case 'draft_email':
+        return PocketToolJacketTone.ragEmerald;
+      default:
+        return PocketToolJacketTone.tasksYellow;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final record = widget.record;
+    final tokens = PocketDesignTokens.of(context);
+
+    // Interactive Clock / Timer odometer scrubber card
+    if (record.toolName == 'set_timer') {
+      final rawSeconds = (record.arguments['seconds'] as num?)?.toDouble() ??
+          ((record.arguments['minutes'] as num?)?.toDouble() ?? 10.0) * 60.0;
+      final minutes = _timerMinutes ?? (rawSeconds / 60.0).clamp(1.0, 120.0);
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: PocketClockScrubberCard(
+            title: record.arguments['label']?.toString() ?? 'Set Timer',
+            minutes: minutes,
+            maxMinutes: 120,
+            endLabel: '+2h',
+            onMinutesChanged: (v) => setState(() => _timerMinutes = v),
+            onCancel: () {
+              HapticFeedback.lightImpact();
+              widget.onConfirmStep(record.id, false);
+            },
+            onConfirm: () {
+              HapticFeedback.mediumImpact();
+              final updated = Map<String, dynamic>.from(record.arguments);
+              if (updated.containsKey('seconds')) {
+                updated['seconds'] = (minutes * 60).round();
+              } else {
+                updated['minutes'] = minutes.round();
+              }
+              widget.onConfirmStep(record.id, true, editedArgs: updated);
+            },
+          ),
+        ),
+      );
+    }
+
+    // Interactive Calendar picker card
+    if (record.toolName == 'create_calendar_event') {
+      final parsedStart = DateTime.tryParse(
+        record.arguments['start_iso']?.toString() ??
+            record.arguments['date']?.toString() ??
+            '',
+      );
+      final currentDate = _selectedDate ?? parsedStart ?? DateTime.now();
+      final hour = parsedStart?.hour ?? 9;
+      final minute = (parsedStart?.minute ?? 0).toString().padLeft(2, '0');
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: PocketCalendarPickerCard(
+            eventTitle:
+                record.arguments['title']?.toString() ?? 'Calendar Event',
+            selectedDate: currentDate,
+            timeLabel: '$hour:$minute',
+            onDateChanged: (d) => setState(() => _selectedDate = d),
+            onCancel: () {
+              HapticFeedback.lightImpact();
+              widget.onConfirmStep(record.id, false);
+            },
+            onConfirm: () {
+              HapticFeedback.mediumImpact();
+              final updated = Map<String, dynamic>.from(record.arguments);
+              if (_selectedDate != null) {
+                final merged = DateTime(
+                  _selectedDate!.year,
+                  _selectedDate!.month,
+                  _selectedDate!.day,
+                  hour,
+                  parsedStart?.minute ?? 0,
+                );
+                updated['start_iso'] = merged.toIso8601String();
+              }
+              widget.onConfirmStep(record.id, true, editedArgs: updated);
+            },
+          ),
+        ),
+      );
+    }
+
     final prettyArgs = const JsonEncoder.withIndent('  ').convert(
       record.arguments,
     );
 
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(12),
-      constraints: const BoxConstraints(maxWidth: 600),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: colors.tertiary.withValues(alpha: 0.7),
-          width: 1.2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: PocketToolJacketCard(
+          tone: _toneForTool(record.toolName),
+          title: 'Confirm · ${record.appName ?? record.toolName}',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(LucideIcons.shieldAlert, size: 16, color: colors.tertiary),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Confirm action',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w600,
+              if (record.arguments.isNotEmpty) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: tokens.surface2,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: tokens.hairline),
+                  ),
+                  child: Text(
+                    prettyArgs,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                      color: tokens.textSecondary,
+                      height: 1.4,
+                    ),
                   ),
                 ),
+                const SizedBox(height: 12),
+              ],
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  PocketActionButton(
+                    label: 'Confirm',
+                    variant: PocketButtonVariant.primary,
+                    height: 38,
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      widget.onConfirmStep(record.id, true);
+                    },
+                  ),
+                  PocketActionButton(
+                    label: 'Edit',
+                    variant: PocketButtonVariant.secondary,
+                    height: 38,
+                    onPressed: () async {
+                      final edited = await _showEditArgsDialog(
+                        context,
+                        record.arguments,
+                      );
+                      if (edited != null) {
+                        widget.onConfirmStep(
+                          record.id,
+                          true,
+                          editedArgs: edited,
+                        );
+                      }
+                    },
+                  ),
+                  PocketActionButton(
+                    label: 'Cancel',
+                    variant: PocketButtonVariant.secondary,
+                    height: 38,
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      widget.onConfirmStep(record.id, false);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
-          if (record.arguments.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                prettyArgs,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontFamily: 'monospace',
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              FilledButton(
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  onConfirmStep(record.id, true);
-                },
-                child: const Text('Confirm'),
-              ),
-              OutlinedButton(
-                onPressed: () async {
-                  final edited = await _showEditArgsDialog(
-                    context,
-                    record.arguments,
-                  );
-                  if (edited != null) {
-                    onConfirmStep(record.id, true, editedArgs: edited);
-                  }
-                },
-                child: const Text('Edit'),
-              ),
-              TextButton(
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  onConfirmStep(record.id, false);
-                },
-                child: const Text('Cancel'),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

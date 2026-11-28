@@ -37,10 +37,17 @@ class LocalRuntimeRouter implements InferenceService {
 
   /// Which runtime owns [modelId], or null when neither has it installed.
   Future<LocalRuntime?> runtimeFor(String modelId) async {
+    final lower = modelId.toLowerCase();
     final gguf = await llama.listModels();
-    if (gguf.any((model) => model.id == modelId)) return LocalRuntime.llamaCpp;
+    if (gguf.any(
+        (model) => model.id == modelId || model.id.toLowerCase() == lower)) {
+      return LocalRuntime.llamaCpp;
+    }
     final bundles = await cactus.listModels();
-    if (bundles.any((model) => model.id == modelId)) return LocalRuntime.cactus;
+    if (bundles.any(
+        (model) => model.id == modelId || model.id.toLowerCase() == lower)) {
+      return LocalRuntime.cactus;
+    }
     return null;
   }
 

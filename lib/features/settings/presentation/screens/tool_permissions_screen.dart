@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../services/device_telemetry_service.dart';
@@ -93,9 +94,25 @@ class _ToolPermissionsScreenState extends ConsumerState<ToolPermissionsScreen>
                   onTapOffline: () => context.push('/settings/privacy-network'),
                 ),
                 const SizedBox(height: 12),
-                _SegmentedTabSwitcher(
-                  controller: _tabController,
-                  labels: const ['Tools', 'App Permissions'],
+                PocketGlassSegmentedControl<int>(
+                  selected: _tabController.index,
+                  height: 46,
+                  options: const [
+                    PocketSegmentOption(
+                      value: 0,
+                      label: 'Tools',
+                      icon: LucideIcons.wrench,
+                    ),
+                    PocketSegmentOption(
+                      value: 1,
+                      label: 'App Permissions',
+                      icon: LucideIcons.shieldCheck,
+                    ),
+                  ],
+                  onChanged: (idx) {
+                    HapticFeedback.selectionClick();
+                    _tabController.animateTo(idx);
+                  },
                 ),
               ],
             ),
@@ -212,71 +229,6 @@ class _GlobalStatusBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SegmentedTabSwitcher extends StatelessWidget {
-  const _SegmentedTabSwitcher({
-    required this.controller,
-    required this.labels,
-  });
-
-  final TabController controller;
-  final List<String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: AnimatedBuilder(
-        animation: controller.animation ?? controller,
-        builder: (context, _) {
-          return Row(
-            children: [
-              for (var i = 0; i < labels.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      controller.animateTo(i);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: controller.index == i
-                            ? colors.surface
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        labels[i],
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: controller.index == i
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: controller.index == i
-                              ? colors.onSurface
-                              : colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
       ),
     );
   }

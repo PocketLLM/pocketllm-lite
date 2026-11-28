@@ -810,7 +810,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                   composerKey: widget.composerKey,
                   enhanceButtonKey: widget.enhanceButtonKey,
                   focusNode: _focusNode,
-                  showEnhanceButton: !isListening,
+                  showEnhanceButton: false,
                   enhanceState: _enhanceState,
                   canEnhance: !isGenerating,
                   onEnhanceTap: isListening ? null : _enhancePrompt,

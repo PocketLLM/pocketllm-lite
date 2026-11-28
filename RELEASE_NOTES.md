@@ -1,3 +1,16 @@
+# PocketLLM Lite v1.0.55 — Reliable GGUF & Hugging Face Model Loading, Chat Polish & Unified Pocket Design System
+
+## Highlights
+
+- **Reliable On-Device & Hugging Face GGUF Discovery + Loading:** Fixes the bug where installed starter or Hugging Face GGUF models were invisible in the Chat top bar (`+ Set up a model`) or failed to load. Every downloaded model now appears immediately in `Model Store -> Installed` and the Chat picker, excludes standalone `mmproj` projectors from default HF downloads, offers `"Use in Chat"` directly on HF variants, and automatically retries with a 2048-token context if a large GGUF hits device memory limits.
+- **Cleaner Chat Bar, Post-Response Token Speed & Polished Sidebar:**
+  - Token speed (`tok/s`) now appears after an assistant reply finishes right next to Copy, Speaker, and Save instead of cluttering the top AppBar.
+  - Removed the redundant `Enhance` pill from the composer bar (Prompt Improve remains in the `+` menu).
+  - Updated the docked sidebar with the real PocketLLM app logo, a direct `Check for Updates` workspace button, tappable `Recent Chats` opening full Chat History, and a minimal footer showing only your username and Settings.
+- **Unified Pocket Design System (`lib/core/design_system/`):** Introduces frosted pill `PocketGlassSegmentedControl`, numeric `PocketPrecisionBarSlider`, `PocketOdometerScrubber`, `PocketDotStepSelector`, `PocketGlassPickerSheet`, and color-jacketed in-chat tool confirmation cards (`PocketToolJacketCard`, `PocketClockScrubberCard`, `PocketCalendarPickerCard`) across Appearance, Tools & Permissions, Prompt Lab, Chat Settings, Model Settings, Knowledge Base, and Tool Timelines.
+
+---
+
 # PocketLLM Lite v1.0.54 — Polished Liquid Glass Composer, Docked Sidebar & Animated Spotlight Tour
 
 ## Highlights

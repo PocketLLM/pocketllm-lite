@@ -855,6 +855,7 @@ class ChatNotifier extends Notifier<ChatState> {
         toolCalls: state.activeToolCalls.isEmpty
             ? null
             : [for (final r in state.activeToolCalls) r.encode()],
+        tokensPerSecond: finalTps > 0 ? finalTps : null,
       );
 
       state = state.copyWith(

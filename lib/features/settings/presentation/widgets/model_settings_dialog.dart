@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 
 class ModelSettingsDialog extends ConsumerStatefulWidget {
@@ -126,7 +127,6 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     if (_isLoading) {
       return const AlertDialog(
         content: SizedBox(
@@ -173,78 +173,38 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
                 vertical: 8,
               ),
               children: [
-                // Temperature
-                Row(
-                  children: [
-                    const Text('Temperature'),
-                    const Spacer(),
-                    Text(_temperature.toStringAsFixed(1)),
-                  ],
-                ),
-                Slider(
+                PocketPrecisionBarSlider(
+                  label: 'Temperature',
+                  hint: 'Higher values make output more random/creative.',
                   value: _temperature,
                   min: 0.0,
                   max: 1.0,
-                  divisions: 10,
-                  label: _temperature.toStringAsFixed(1),
+                  step: 0.1,
+                  decimals: 1,
                   onChanged: (val) => setState(() => _temperature = val),
                 ),
-                Text(
-                  'Higher values make output more random/creative.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Top P
-                Row(
-                  children: [
-                    const Text('Top P'),
-                    const Spacer(),
-                    Text(_topP.toStringAsFixed(1)),
-                  ],
-                ),
-                Slider(
+                const SizedBox(height: 14),
+                PocketPrecisionBarSlider(
+                  label: 'Top P',
+                  hint: 'Controls diversity via nucleus sampling.',
                   value: _topP,
                   min: 0.0,
                   max: 1.0,
-                  divisions: 10,
-                  label: _topP.toStringAsFixed(1),
+                  step: 0.05,
+                  decimals: 2,
                   onChanged: (val) => setState(() => _topP = val),
                 ),
-                Text(
-                  'Controls diversity via nucleus sampling.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Top K
-                Row(
-                  children: [
-                    const Text('Top K'),
-                    const Spacer(),
-                    Text(_topK.toString()),
-                  ],
-                ),
-                Slider(
+                const SizedBox(height: 14),
+                PocketPrecisionBarSlider(
+                  label: 'Top K',
+                  hint:
+                      'Limits the next token selection to K most likely tokens.',
                   value: _topK.toDouble(),
                   min: 1,
                   max: 100,
-                  divisions: 99,
-                  label: _topK.toString(),
-                  onChanged: (val) => setState(() => _topK = val.toInt()),
-                ),
-                Text(
-                  'Limits the next token selection to K most likely tokens.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  step: 1,
+                  decimals: 0,
+                  onChanged: (val) => setState(() => _topK = val.round()),
                 ),
               ],
             ),
@@ -252,11 +212,16 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        PocketActionButton(
+          label: 'Cancel',
+          variant: PocketButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
         ),
-        FilledButton(onPressed: _saveSettings, child: const Text('Save')),
+        PocketActionButton(
+          label: 'Save',
+          variant: PocketButtonVariant.primary,
+          onPressed: _saveSettings,
+        ),
       ],
     );
   }

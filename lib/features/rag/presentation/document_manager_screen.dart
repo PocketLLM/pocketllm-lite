@@ -1,3 +1,4 @@
+import '../../../core/design_system/pocket_design_system.dart';
 import '../../../design_system/design_system.dart';
 import 'dart:io';
 
@@ -153,29 +154,26 @@ class _SetupCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            SegmentedButton<RagRetrievalMode>(
-              segments: RagRetrievalMode.values
+            PocketGlassSegmentedControl<RagRetrievalMode>(
+              selected: mode,
+              height: 44,
+              options: RagRetrievalMode.values
                   .map(
-                    (value) => ButtonSegment(
+                    (value) => PocketSegmentOption(
                       value: value,
-                      label: Text(value.label),
+                      label: value.label,
                     ),
                   )
                   .toList(growable: false),
-              selected: {mode},
-              showSelectedIcon: false,
-              onSelectionChanged: isLoading
-                  ? null
-                  : (selection) {
-                      final next = selection.single;
-                      ref.read(ragDocumentsProvider.notifier).configure(
-                            mode: next,
-                            embeddingModelId: next.requiresEmbedding
-                                ? selectedModel ??
-                                    supportedEmbeddingModels.first.id
-                                : null,
-                          );
-                    },
+              onChanged: (next) {
+                if (isLoading) return;
+                ref.read(ragDocumentsProvider.notifier).configure(
+                      mode: next,
+                      embeddingModelId: next.requiresEmbedding
+                          ? selectedModel ?? supportedEmbeddingModels.first.id
+                          : null,
+                    );
+              },
             ),
             const SizedBox(height: 12),
             Text(mode.description, style: theme.textTheme.bodyMedium),

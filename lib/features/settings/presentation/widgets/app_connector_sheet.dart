@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../services/intent_action_service.dart';
 import '../../../../services/local_app_connector_service.dart';
@@ -226,29 +227,26 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
                 ),
               ),
               const SizedBox(height: 8),
-              SegmentedButton<ToolExecutionPolicy>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
+              PocketGlassSegmentedControl<ToolExecutionPolicy>(
+                selected: currentPolicy == ToolExecutionPolicy.autoRun
+                    ? ToolExecutionPolicy.autoRun
+                    : ToolExecutionPolicy.askBeforeRunning,
+                height: 44,
+                options: const [
+                  PocketSegmentOption(
                     value: ToolExecutionPolicy.autoRun,
-                    label: Text('Auto-run'),
+                    label: 'Auto-run',
                   ),
-                  ButtonSegment(
+                  PocketSegmentOption(
                     value: ToolExecutionPolicy.askBeforeRunning,
-                    label: Text('Confirm card'),
+                    label: 'Confirm card',
                   ),
                 ],
-                selected: {
-                  currentPolicy == ToolExecutionPolicy.autoRun
-                      ? ToolExecutionPolicy.autoRun
-                      : ToolExecutionPolicy.askBeforeRunning,
-                },
-                onSelectionChanged: (set) async {
-                  if (set.isEmpty) return;
+                onChanged: (policy) async {
                   HapticFeedback.selectionClick();
                   for (final cap in capabilities) {
                     if (widget.store.isToolEnabled(cap.toolId)) {
-                      await widget.store.setPolicyFor(cap.toolId, set.first);
+                      await widget.store.setPolicyFor(cap.toolId, policy);
                     }
                   }
                   setState(() {});

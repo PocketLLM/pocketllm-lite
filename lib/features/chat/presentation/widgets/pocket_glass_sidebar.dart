@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
 import '../../../../core/widgets/update_dialog.dart';
-import '../../../../providers/model_manager_provider.dart';
-import '../../../../services/network_policy_service.dart';
 import '../../../../services/update_service.dart';
 import '../../domain/models/chat_session.dart';
+import '../screens/chat_history_screen.dart';
 import '../providers/chat_provider.dart';
 
 enum SidebarHistoryFilter { all, pinned }
@@ -89,17 +90,23 @@ class PocketGlassSidebarHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      LucideIcons.bot,
-                      size: 18,
-                      color: colors.onPrimaryContainer,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      'assets/logo.png',
+                      width: 32,
+                      height: 32,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 32,
+                        height: 32,
+                        color: colors.primaryContainer,
+                        child: Icon(
+                          LucideIcons.sparkles,
+                          size: 18,
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -232,30 +239,29 @@ class PocketGlassSidebarBody extends ConsumerWidget {
                         horizontal: 8,
                         vertical: 4,
                       ),
-                      child: SegmentedButton<ThemeMode>(
-                        segments: const [
-                          ButtonSegment(
+                      child: PocketGlassSegmentedControl<ThemeMode>(
+                        selected: currentTheme,
+                        height: 44,
+                        options: const [
+                          PocketSegmentOption(
                             value: ThemeMode.system,
-                            icon: Icon(LucideIcons.monitor, size: 15),
-                            label: Text('System'),
+                            label: 'System',
+                            icon: LucideIcons.monitor,
                           ),
-                          ButtonSegment(
+                          PocketSegmentOption(
                             value: ThemeMode.light,
-                            icon: Icon(LucideIcons.sun, size: 15),
-                            label: Text('Light'),
+                            label: 'Light',
+                            icon: LucideIcons.sun,
                           ),
-                          ButtonSegment(
+                          PocketSegmentOption(
                             value: ThemeMode.dark,
-                            icon: Icon(LucideIcons.moon, size: 15),
-                            label: Text('Dark'),
+                            label: 'Dark',
+                            icon: LucideIcons.moon,
                           ),
                         ],
-                        selected: {currentTheme},
-                        onSelectionChanged: (selection) {
+                        onChanged: (mode) {
                           HapticFeedback.selectionClick();
-                          ref
-                              .read(themeProvider.notifier)
-                              .setThemeMode(selection.first);
+                          ref.read(themeProvider.notifier).setThemeMode(mode);
                         },
                       ),
                     ),
@@ -404,9 +410,27 @@ class PocketGlassSidebarBody extends ConsumerWidget {
                 ),
                 const _SidebarSectionLabel(label: 'Workspace'),
                 LiquidGlassSidebarTile(
-                  leading: const Icon(LucideIcons.sparkles),
-                  title: 'Personas',
-                  onTap: () => _navigateAndClose(context, '/settings/personas'),
+                  leading: const Icon(LucideIcons.refreshCw),
+                  title: 'Check for Updates',
+                  onTap: () async {
+                    HapticFeedback.selectionClick();
+                    controller.close();
+                    final result =
+                        await UpdateService().checkForUpdates(force: true);
+                    if (!context.mounted) return;
+                    if (result.updateAvailable && result.release != null) {
+                      await UpdateDialog.show(context, result.release!);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            result.error ?? 'You are on the latest version.',
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
+                  },
                 ),
                 LiquidGlassSidebarTile(
                   leading: const Icon(LucideIcons.store),
@@ -450,11 +474,40 @@ class PocketGlassSidebarBody extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
-                      Text(
-                        'Recent Chats',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          controller.close();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ChatHistoryScreen(),
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 2,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Recent Chats',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              Icon(
+                                LucideIcons.chevronRight,
+                                size: 13,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const Spacer(),
@@ -543,7 +596,7 @@ class PocketGlassSidebarBody extends ConsumerWidget {
   }
 }
 
-/// Sticky docked sidebar footer displaying active model / Strict Offline state + Settings.
+/// Sticky docked sidebar footer displaying the user's name and Settings icon.
 class PocketGlassSidebarFooter extends ConsumerWidget {
   const PocketGlassSidebarFooter({
     super.key,
@@ -556,35 +609,43 @@ class PocketGlassSidebarFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final activeLoadedId = ref.watch(
-      modelManagerProvider.select((s) => s.activeLoadedId),
+    final storage = ref.watch(storageServiceProvider);
+    final rawName = storage.getSetting(
+      AppConstants.profileNameKey,
+      defaultValue: 'User',
     );
-    final loadedModelName = activeLoadedId != null
-        ? ref.watch(modelManagerProvider).models[activeLoadedId]?.name ??
-            activeLoadedId
-        : null;
-    final isStrictOffline = NetworkPolicyService().isStrictOfflineMode;
+    final username = (rawName is String && rawName.trim().isNotEmpty)
+        ? rawName.trim()
+        : 'User';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
       child: Row(
         children: [
-          Icon(
-            isStrictOffline ? LucideIcons.shieldCheck : LucideIcons.cpu,
-            size: 15,
-            color: loadedModelName != null
-                ? colors.primary
-                : colors.onSurfaceVariant,
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              username[0].toUpperCase(),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              loadedModelName ??
-                  (isStrictOffline ? 'Strict Offline' : 'No model loaded'),
+              username,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.onSurfaceVariant,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: colors.onSurface,
                 fontWeight: FontWeight.w600,
               ),
             ),

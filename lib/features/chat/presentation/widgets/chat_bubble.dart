@@ -862,6 +862,19 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                 ),
                               ),
                             ),
+                            if (message.tokensPerSecond != null &&
+                                message.tokensPerSecond! > 0) ...[
+                              const Spacer(),
+                              Text(
+                                '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: textColor.withValues(alpha: 0.52),
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

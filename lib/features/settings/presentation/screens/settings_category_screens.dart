@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import '../../../../core/build_config.dart';
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -848,19 +849,28 @@ class _AppearanceThemesSettingsScreenState
                   ),
                 ),
                 const SizedBox(height: 12),
-                SegmentedButton<ThemeMode>(
-                  segments: const [
-                    ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-                    ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
-                    ButtonSegment(
-                        value: ThemeMode.system, label: Text('System')),
+                PocketGlassSegmentedControl<ThemeMode>(
+                  selected: themeMode,
+                  options: const [
+                    PocketSegmentOption(
+                      value: ThemeMode.light,
+                      label: 'Light',
+                      icon: Icons.light_mode_outlined,
+                    ),
+                    PocketSegmentOption(
+                      value: ThemeMode.dark,
+                      label: 'Dark',
+                      icon: Icons.dark_mode_outlined,
+                    ),
+                    PocketSegmentOption(
+                      value: ThemeMode.system,
+                      label: 'System',
+                      icon: Icons.brightness_auto_outlined,
+                    ),
                   ],
-                  selected: {themeMode},
-                  onSelectionChanged: (Set<ThemeMode> newSelection) {
+                  onChanged: (mode) {
                     HapticFeedback.selectionClick();
-                    ref
-                        .read(themeProvider.notifier)
-                        .setThemeMode(newSelection.first);
+                    ref.read(themeProvider.notifier).setThemeMode(mode);
                   },
                 ),
               ],
