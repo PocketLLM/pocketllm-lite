@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T04:43:01.793Z",
+  "fetchedAt": "2026-11-28T05:14:36.274Z",
   "releases": [
+    {
+      "tag_name": "v1.0.53",
+      "name": "PocketLLM Lite v1.0.53",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T05:14:28Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.53",
+      "body": "﻿# PocketLLM Lite v1.0.53 — Reliable In-App APK Installer & Auto-Resume Permissions\n\n## Highlights\n- **Fixes In-App Android APK Installation:** Replaces `ota_update` (which failed post-download due to a `FileProvider` authority mismatch and missing install launcher) with an audited streaming downloader (`NetworkGateway.getStream` + SHA-256 verification) and native Android `ApkInstallerHandler` launching the system Package Installer (`ACTION_VIEW` + `${applicationId}.fileProvider`).\n- **Automatic `\"Install unknown apps\"` Permission Resume:** Deep-links straight to PocketLLM Lite's `\"Allow from this source\"` settings screen (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`) and automatically resumes downloading or installing when you return to the app.\n- **Fast Retry & Inline Cancel:** Live MB progress and cancel (`X`) inside the download button, plus verified APK caching if permission is missing or Android's Package Installer is canceled (`Install Update` retries without re-downloading).\r\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.53-arm64-v8a.apk",
+          "size": 160324932,
+          "digest": "sha256:66fbb78ddeeb763325549af1117ef55c7d419b41e2f46ea5be27da5eec72cf5f",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.53-armeabi-v7a.apk",
+          "size": 53937264,
+          "digest": "sha256:327e263a834e1ea4573c53278ffdc211965c73cc2d32f68e0d1e41718a6354c7",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.53-x86_64.apk",
+          "size": 151827413,
+          "digest": "sha256:cb00281c231846733e386bd59be59ac39862fb586ad64582e7e54ed1aa1412ea",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 311,
+          "digest": "sha256:3e688cf364ca8300bd7048d07a944038fdf316268ff213215b25a0ae5d0f1434",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.52",
       "name": "PocketLLM Lite v1.0.52",
