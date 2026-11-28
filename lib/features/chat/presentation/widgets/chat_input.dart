@@ -713,7 +713,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -809,6 +809,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                 child: LiquidGlassComposerShell(
                   composerKey: widget.composerKey,
                   enhanceButtonKey: widget.enhanceButtonKey,
+                  focusNode: _focusNode,
+                  showEnhanceButton: !isListening,
                   enhanceState: _enhanceState,
                   canEnhance: !isGenerating,
                   onEnhanceTap: isListening ? null : _enhancePrompt,

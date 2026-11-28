@@ -1,21 +1,17 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../services/storage_service.dart';
 
-/// Persistence boundary for versioned "What's New" spotlight tours.
-///
-/// Using a tiny interface keeps unit tests lightweight (with an in-memory
-/// implementation) while app runtime persists to Hive via [StorageService].
+/// Storage abstraction so the app can plug in Hive, SharedPreferences, or SQLite
+/// without introducing any new package dependencies.
 abstract class ReleaseTourStorage {
-  Future<String?> getLastSeenVersion();
-  Future<void> setLastSeenVersion(String version);
+  Future<String?> getLastSeenTourVersion();
+  Future<void> setLastSeenTourVersion(String version);
 }
 
 /// Default Hive-backed storage implementation using [StorageService].
@@ -25,7 +21,7 @@ class StorageReleaseTourStorage implements ReleaseTourStorage {
   final StorageService _storage;
 
   @override
-  Future<String?> getLastSeenVersion() async {
+  Future<String?> getLastSeenTourVersion() async {
     final value = _storage.getSetting(
       AppConstants.lastSeenTourVersionKey,
       defaultValue: null,
@@ -34,633 +30,672 @@ class StorageReleaseTourStorage implements ReleaseTourStorage {
   }
 
   @override
-  Future<void> setLastSeenVersion(String version) async {
+  Future<void> setLastSeenTourVersion(String version) async {
     await _storage.saveSetting(AppConstants.lastSeenTourVersionKey, version);
   }
 }
 
-/// One spotlight step inside a [ReleaseTourDefinition].
-@immutable
+/// One spotlight step inside a release's guided "What's New" walkthrough.
 class ReleaseTourStep {
   const ReleaseTourStep({
-    required this.id,
+    required this.targetKey,
     required this.title,
     required this.description,
-    this.targetKey,
-    this.icon = LucideIcons.sparkles,
-    this.badge,
-    this.onBeforeShow,
-    this.targetCornerRadius = 18.0,
-    this.targetPadding = const EdgeInsets.all(6),
+    this.tip,
+    this.spotlightPadding = 6.0,
+    this.spotlightRadius = 16.0,
+    this.onBeforeEnter,
+    this.settleDelay = const Duration(milliseconds: 90),
   });
 
-  final String id;
+  /// `GlobalKey` attached to the widget to highlight.
+  final GlobalKey targetKey;
+
   final String title;
   final String description;
-  final GlobalKey? targetKey;
-  final IconData icon;
-  final String? badge;
-  final VoidCallback? onBeforeShow;
-  final double targetCornerRadius;
-  final EdgeInsets targetPadding;
+
+  /// Optional concise "how to use it" tip card inside the coachmark.
+  final String? tip;
+
+  final double spotlightPadding;
+  final double spotlightRadius;
+
+  /// Optional hook run before measuring [targetKey] (e.g. open/close sidebar).
+  final FutureOr<void> Function()? onBeforeEnter;
+
+  /// Delay after [onBeforeEnter] so drawer/sheet animations finish before measuring.
+  final Duration settleDelay;
 }
 
-/// Complete tour definition for one app version (e.g., `'1.0.52'`).
-@immutable
+/// Release-scoped collection of tour steps keyed by app semantic version.
 class ReleaseTourDefinition {
   const ReleaseTourDefinition({
     required this.version,
-    required this.headline,
+    required this.badgeLabel,
     required this.steps,
   });
 
+  /// Semantic version key (e.g. `'1.0.54'`). Bumping this triggers a fresh once-only tour.
   final String version;
-  final String headline;
+  final String badgeLabel;
   final List<ReleaseTourStep> steps;
-}
-
-/// Manages active step state and version-gated first-launch presentation for
-/// "What's New" spotlight tours.
-class ReleaseTourController extends ChangeNotifier {
-  ReleaseTourController({required ReleaseTourStorage storage})
-      : _storage = storage;
-
-  final ReleaseTourStorage _storage;
-
-  ReleaseTourDefinition? _activeTour;
-  int _stepIndex = 0;
-  bool _isShowing = false;
-  bool _markSeenPending = false;
-
-  bool get isShowing => _isShowing;
-  ReleaseTourDefinition? get activeTour => _activeTour;
-  int get stepIndex => _stepIndex;
-  int get stepCount => _activeTour?.steps.length ?? 0;
-
-  ReleaseTourStep? get currentStep {
-    if (!_isShowing || _activeTour == null) return null;
-    if (_stepIndex < 0 || _stepIndex >= _activeTour!.steps.length) return null;
-    return _activeTour!.steps[_stepIndex];
-  }
-
-  bool get isFirstStep => _stepIndex <= 0;
-  bool get isLastStep =>
-      _activeTour != null && _stepIndex >= _activeTour!.steps.length - 1;
-
-  /// Shows [tour] automatically if [tour.version] has not been seen yet.
-  Future<bool> maybeStartForVersion(ReleaseTourDefinition tour) async {
-    if (tour.steps.isEmpty) return false;
-    final lastSeen = await _storage.getLastSeenVersion();
-    if (lastSeen == tour.version) {
-      return false;
-    }
-    start(tour, markSeenOnComplete: true);
-    return true;
-  }
-
-  /// Starts [tour] immediately (used both automatically and for manual replay).
-  void start(
-    ReleaseTourDefinition tour, {
-    bool markSeenOnComplete = true,
-  }) {
-    if (tour.steps.isEmpty) return;
-    _activeTour = tour;
-    _stepIndex = 0;
-    _isShowing = true;
-    _markSeenPending = markSeenOnComplete;
-    currentStep?.onBeforeShow?.call();
-    notifyListeners();
-  }
-
-  void next() {
-    if (!_isShowing || _activeTour == null) return;
-    if (_stepIndex < _activeTour!.steps.length - 1) {
-      _stepIndex += 1;
-      currentStep?.onBeforeShow?.call();
-      notifyListeners();
-    } else {
-      unawaited(finish());
-    }
-  }
-
-  void back() {
-    if (!_isShowing || _activeTour == null) return;
-    if (_stepIndex > 0) {
-      _stepIndex -= 1;
-      currentStep?.onBeforeShow?.call();
-      notifyListeners();
-    }
-  }
-
-  Future<void> skip() => finish();
-
-  Future<void> finish() async {
-    final completedVersion = _activeTour?.version;
-    final shouldPersist = _markSeenPending && completedVersion != null;
-    _isShowing = false;
-    _activeTour = null;
-    _stepIndex = 0;
-    _markSeenPending = false;
-    notifyListeners();
-    if (shouldPersist) {
-      await _storage.setLastSeenVersion(completedVersion);
-    }
-  }
 }
 
 /// Central registry mapping release versions (`MAJOR.MINOR.PATCH`) to interactive
 /// "What's New" spotlight tours.
 ///
 /// STANDING RELEASE RULE (see `AGENTS.md` Section 3.6):
-/// Every future release MUST add a concise tour entry here highlighting only
-/// the genuinely new or changed user-facing features for that version.
+/// Whenever you ship a new release (e.g. `'1.0.55'`), register a new entry here
+/// highlighting only the genuinely new or changed user-facing features for that
+/// version — nothing else in the chat screen needs to change.
 class ReleaseTourRegistry {
   ReleaseTourRegistry._();
 
-  static ReleaseTourDefinition? forVersion(
-    String version, {
+  static Map<String, ReleaseTourDefinition> buildReleases({
     required GlobalKey composerKey,
     required GlobalKey enhanceButtonKey,
     required GlobalKey menuButtonKey,
-    GlobalKey? sidebarToolsKey,
+    required GlobalKey sidebarToolsKey,
     VoidCallback? onOpenSidebar,
     VoidCallback? onCloseSidebar,
   }) {
-    final normalized = version.split('+').first.trim();
-    switch (normalized) {
-      case '1.0.53':
-        return ReleaseTourDefinition(
-          version: '1.0.53',
-          headline: "What's New in v1.0.53",
-          steps: [
-            ReleaseTourStep(
-              id: 'liquid_glass_composer',
-              badge: 'v1.0.53',
-              icon: LucideIcons.messageSquare,
-              title: 'Liquid Glass Workspace',
-              description:
-                  'Your message bar floats over a frosted translucent layer so messages slide smoothly beneath, with 100% local Sparkles prompt refinement.',
-              targetKey: composerKey,
-              onBeforeShow: onCloseSidebar,
-              targetCornerRadius: 28,
-            ),
-            ReleaseTourStep(
-              id: 'local_prompt_enhance',
-              badge: '100% Local',
-              icon: LucideIcons.sparkles,
-              title: 'Refine Prompts On-Device',
-              description:
-                  'Tap the sparkles icon before sending to structure your prompt clearly on-device, with one-tap Keep or Revert.',
-              targetKey: enhanceButtonKey,
-              onBeforeShow: onCloseSidebar,
-              targetCornerRadius: 18,
-            ),
-            ReleaseTourStep(
-              id: 'docked_glass_sidebar',
-              badge: 'Navigation & OTA',
-              icon: LucideIcons.panelLeft,
-              title: 'Sidebar & Seamless In-App Updates',
-              description:
-                  'Open the docked glass drawer for chats, Personas, Tools, and manual GitHub update checks — now with guided install permissions and native APK installation.',
-              targetKey: menuButtonKey,
-              onBeforeShow: onCloseSidebar,
-              targetCornerRadius: 14,
-            ),
-            ReleaseTourStep(
-              id: 'toggles_and_tools',
-              badge: 'Tools & Controls',
-              icon: LucideIcons.slidersHorizontal,
-              title: 'Tactile Toggles & Permissions',
-              description:
-                  'Manage per-tool policies, phone app connectors, and Liquid Glass switches right inside Tools & Permissions.',
-              targetKey: sidebarToolsKey,
-              onBeforeShow: onOpenSidebar,
-              targetCornerRadius: 16,
-            ),
-          ],
-        );
-      case '1.0.52':
-        return ReleaseTourDefinition(
-          version: '1.0.52',
-          headline: "What's New in PocketLLM Lite",
-          steps: [
-            ReleaseTourStep(
-              id: 'liquid_glass_composer',
-              badge: 'v1.0.52',
-              icon: LucideIcons.messageSquare,
-              title: 'Liquid Glass Composer',
-              description:
-                  'Your message bar now floats over a frosted translucent layer so messages slide smoothly beneath as you read.',
-              targetKey: composerKey,
-              onBeforeShow: onCloseSidebar,
-              targetCornerRadius: 28,
-            ),
-            ReleaseTourStep(
-              id: 'local_prompt_enhance',
-              badge: '100% Local',
-              icon: LucideIcons.sparkles,
-              title: 'Refine Prompts Locally',
-              description:
-                  'Tap the sparkles icon before sending to structure your prompt clearly on-device, with one-tap Keep or Revert.',
-              targetKey: enhanceButtonKey,
-              onBeforeShow: onCloseSidebar,
-              targetCornerRadius: 18,
-            ),
-            ReleaseTourStep(
-              id: 'docked_glass_sidebar',
-              badge: 'Navigation',
-              icon: LucideIcons.panelLeft,
-              title: 'Docked Glass Workspace',
-              description:
-                  'Swipe from the left edge or tap here to open chats, Personas, Model Store, Knowledge Base, and Tools in one drawer.',
-              targetKey: menuButtonKey,
-              onBeforeShow: onCloseSidebar,
-              targetCornerRadius: 14,
-            ),
-            ReleaseTourStep(
-              id: 'toggles_tools_and_updates',
-              badge: 'Tools & OTA',
-              icon: LucideIcons.slidersHorizontal,
-              title: 'Toggles, Progress & Updates',
-              description:
-                  'Settings now feature tactile Liquid Glass switches, model buttons display inline download progress, and Tools & Permissions live right here.',
-              targetKey: sidebarToolsKey,
-              onBeforeShow: onOpenSidebar,
-              targetCornerRadius: 16,
-            ),
-          ],
-        );
-      default:
-        return null;
-    }
+    List<ReleaseTourStep> standardLiquidGlassSteps() => [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Liquid Glass Composer',
+            description:
+                'Your message bar floats cleanly over a frosted translucent layer with zero idle rim haze as messages scroll beneath.',
+            tip:
+                'Tap any user message bubble to focus, star, copy, or edit inline.',
+            spotlightRadius: 26,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: enhanceButtonKey,
+            title: 'On-Device Prompt Enhancer',
+            description:
+                'Refine rough drafts 100% locally before sending, then keep the improved version or revert with one tap.',
+            tip: 'Tap Enhance -> review changes -> choose Accept or Reject.',
+            spotlightRadius: 22,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Docked Glass Sidebar',
+            description:
+                'Swipe from the left edge or tap here to open chats, Personas, Model Store, Knowledge Base, and manual GitHub update checks.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Tools & Permissions',
+            description:
+                'Manage per-tool execution policies, real phone app connectors, and tactile Liquid Glass switches anytime.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ];
+
+    return {
+      '1.0.54': ReleaseTourDefinition(
+        version: '1.0.54',
+        badgeLabel: "What's New · v1.0.54",
+        steps: standardLiquidGlassSteps(),
+      ),
+      '1.0.53': ReleaseTourDefinition(
+        version: '1.0.53',
+        badgeLabel: "What's New · v1.0.53",
+        steps: standardLiquidGlassSteps(),
+      ),
+      '1.0.52': ReleaseTourDefinition(
+        version: '1.0.52',
+        badgeLabel: "What's New · v1.0.52",
+        steps: standardLiquidGlassSteps(),
+      ),
+    };
   }
 }
 
-/// Interactive spotlight overlay paired with [ReleaseTourController].
+/// Manages once-per-update tour triggering, Back/Next/Skip navigation, and persistence.
+class ReleaseTourController extends ChangeNotifier {
+  ReleaseTourController({
+    required this.storage,
+    required Map<String, ReleaseTourDefinition> releases,
+    this.onCompleteOrSkip,
+  }) : _releases = releases;
+
+  final ReleaseTourStorage storage;
+  final Map<String, ReleaseTourDefinition> _releases;
+  final VoidCallback? onCompleteOrSkip;
+
+  ReleaseTourDefinition? _activeRelease;
+  int _stepIndex = 0;
+  bool _isVisible = false;
+  Rect? _currentTargetRect;
+
+  bool get isVisible => _isVisible && _activeRelease != null;
+  ReleaseTourDefinition? get activeRelease => _activeRelease;
+  int get stepIndex => _stepIndex;
+  int get totalSteps => _activeRelease?.steps.length ?? 0;
+  ReleaseTourStep? get currentStep => (isVisible && _stepIndex < totalSteps)
+      ? _activeRelease!.steps[_stepIndex]
+      : null;
+  Rect? get currentTargetRect => _currentTargetRect;
+
+  /// Call once after the first frame of the main chat screen.
+  /// Automatically shows the tour ONLY if [currentAppVersion] has a registered
+  /// tour and differs from the persisted `last_seen_tour_version`.
+  Future<void> maybeStartForVersion(String currentAppVersion) async {
+    final normalized = currentAppVersion.split('+').first.trim();
+    final def = _releases[normalized];
+    if (def == null || def.steps.isEmpty) return;
+
+    final lastSeen = await storage.getLastSeenTourVersion();
+    if (lastSeen == normalized) return;
+
+    await startTour(normalized, force: true);
+  }
+
+  /// Launches a specific release tour (used for auto-launch or manual "What's New" replay).
+  Future<void> startTour(String version, {bool force = false}) async {
+    final normalized = version.split('+').first.trim();
+    final def = _releases[normalized];
+    if (def == null || def.steps.isEmpty) return;
+
+    if (!force) {
+      final lastSeen = await storage.getLastSeenTourVersion();
+      if (lastSeen == normalized) return;
+    }
+
+    _activeRelease = def;
+    _stepIndex = 0;
+    _isVisible = true;
+    notifyListeners();
+    await _prepareAndMeasureCurrentStep();
+  }
+
+  Future<void> next() async {
+    if (!isVisible) return;
+    HapticFeedback.selectionClick();
+    if (_stepIndex + 1 < totalSteps) {
+      _stepIndex++;
+      notifyListeners();
+      await _prepareAndMeasureCurrentStep();
+    } else {
+      await finish();
+    }
+  }
+
+  Future<void> back() async {
+    if (!isVisible || _stepIndex == 0) return;
+    HapticFeedback.selectionClick();
+    _stepIndex--;
+    notifyListeners();
+    await _prepareAndMeasureCurrentStep();
+  }
+
+  Future<void> skip() => finish();
+
+  Future<void> finish() async {
+    if (!_isVisible) return;
+    final seenVersion = _activeRelease?.version;
+    _isVisible = false;
+    _currentTargetRect = null;
+    notifyListeners();
+
+    if (seenVersion != null) {
+      await storage.setLastSeenTourVersion(seenVersion);
+    }
+    onCompleteOrSkip?.call();
+  }
+
+  /// Re-measures the current target rect (called on layout/orientation changes).
+  void remeasure(GlobalKey overlayRootKey) {
+    final step = currentStep;
+    if (step == null) return;
+    final rect = _computeTargetRect(step, overlayRootKey);
+    if (rect != null && rect != _currentTargetRect) {
+      _currentTargetRect = rect;
+      notifyListeners();
+    }
+  }
+
+  GlobalKey? _overlayRootKey;
+
+  void _attachOverlayKey(GlobalKey key) {
+    _overlayRootKey = key;
+  }
+
+  Future<void> _prepareAndMeasureCurrentStep() async {
+    final step = currentStep;
+    if (step == null) return;
+
+    if (step.onBeforeEnter != null) {
+      await step.onBeforeEnter!();
+    }
+    if (step.settleDelay > Duration.zero) {
+      await Future<void>.delayed(step.settleDelay);
+    }
+    if (!isVisible) return;
+
+    final isOverlayMounted = _overlayRootKey?.currentContext != null;
+    final rect = _computeTargetRect(step, _overlayRootKey);
+    if (isOverlayMounted && rect == null && _stepIndex + 1 < totalSteps) {
+      // Gracefully skip an unmounted target instead of trapping the user
+      _stepIndex++;
+      notifyListeners();
+      await _prepareAndMeasureCurrentStep();
+      return;
+    }
+
+    _currentTargetRect = rect;
+    notifyListeners();
+  }
+
+  Rect? _computeTargetRect(ReleaseTourStep step, GlobalKey? rootKey) {
+    final targetCtx = step.targetKey.currentContext;
+    if (targetCtx == null) return null;
+    final targetBox = targetCtx.findRenderObject() as RenderBox?;
+    if (targetBox == null || !targetBox.attached || !targetBox.hasSize) {
+      return null;
+    }
+
+    final rootBox = rootKey?.currentContext?.findRenderObject() as RenderBox?;
+    final topLeft = rootBox != null
+        ? targetBox.localToGlobal(Offset.zero, ancestor: rootBox)
+        : targetBox.localToGlobal(Offset.zero);
+    return (topLeft & targetBox.size).inflate(step.spotlightPadding);
+  }
+}
+
+/// Full-screen spotlight overlay + smartly positioned glass coachmark card.
+/// Wrap the Chat Screen (outside `LiquidGlassSidebarScaffold`) with this widget.
 class ReleaseTourOverlay extends StatefulWidget {
   const ReleaseTourOverlay({
     super.key,
     required this.controller,
+    required this.child,
   });
 
   final ReleaseTourController controller;
+  final Widget child;
 
   @override
   State<ReleaseTourOverlay> createState() => _ReleaseTourOverlayState();
 }
 
 class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
-  Rect? _targetRect;
-  String? _lastStepId;
+  final GlobalKey _rootKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    widget.controller.addListener(_onControllerChanged);
-    _scheduleRectMeasure();
+    widget.controller._attachOverlayKey(_rootKey);
   }
 
   @override
   void didUpdateWidget(covariant ReleaseTourOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_onControllerChanged);
-      widget.controller.addListener(_onControllerChanged);
-      _scheduleRectMeasure();
-    }
-  }
-
-  void _onControllerChanged() {
-    if (!mounted) return;
-    setState(() {});
-    _scheduleRectMeasure();
-  }
-
-  void _scheduleRectMeasure() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !widget.controller.isShowing) return;
-      _measureCurrentTarget();
-      // Remeasure shortly after any drawer/transition settles (e.g. sidebar open).
-      Future<void>.delayed(const Duration(milliseconds: 300), () {
-        if (mounted && widget.controller.isShowing) {
-          _measureCurrentTarget();
-        }
-      });
-    });
-  }
-
-  void _measureCurrentTarget() {
-    final step = widget.controller.currentStep;
-    if (step == null) return;
-
-    Rect? measured;
-    final ctx = step.targetKey?.currentContext;
-    if (ctx != null) {
-      final renderObj = ctx.findRenderObject();
-      if (renderObj is RenderBox && renderObj.hasSize && renderObj.attached) {
-        final topLeft = renderObj.localToGlobal(Offset.zero);
-        final rect = topLeft & renderObj.size;
-        measured = step.targetPadding.inflateRect(rect);
-      }
-    }
-
-    if (measured != _targetRect || _lastStepId != step.id) {
-      setState(() {
-        _targetRect = measured;
-        _lastStepId = step.id;
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onControllerChanged);
-    super.dispose();
+    widget.controller._attachOverlayKey(_rootKey);
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    if (!controller.isShowing) {
-      return const SizedBox.shrink();
-    }
+    return Stack(
+      key: _rootKey,
+      children: [
+        widget.child,
+        AnimatedBuilder(
+          animation: widget.controller,
+          builder: (context, _) {
+            final ctrl = widget.controller;
+            if (!ctrl.isVisible || ctrl.currentStep == null) {
+              return const SizedBox.shrink();
+            }
 
-    final step = controller.currentStep;
-    final tour = controller.activeTour;
-    if (step == null || tour == null) {
-      return const SizedBox.shrink();
-    }
+            final step = ctrl.currentStep!;
+            final mq = MediaQuery.of(context);
+            final size = mq.size;
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final targetRect = ctrl.currentTargetRect ??
+                Rect.fromCenter(
+                  center: Offset(size.width * 0.5, size.height * 0.45),
+                  width: 60,
+                  height: 60,
+                );
 
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final mq = MediaQuery.of(context);
-    final size = mq.size;
-    final cutout = _targetRect;
+            final cardWidth = (size.width - 32.0).clamp(260.0, 336.0);
+            const estimatedCardH = 205.0;
+            final spaceBelow =
+                size.height - targetRect.bottom - mq.padding.bottom - 18.0;
+            final placeAbove = spaceBelow < estimatedCardH + 20.0 &&
+                targetRect.top > estimatedCardH + mq.padding.top + 20.0;
 
-    // Position the tooltip card either below or above the spotlight target so
-    // it never covers the highlighted UI element.
-    const estimatedCardHeight = 228.0;
-    double? cardTop;
-    double? cardBottom;
+            final cardLeft = (targetRect.center.dx - cardWidth * 0.5)
+                .clamp(16.0, size.width - cardWidth - 16.0);
 
-    if (cutout == null) {
-      cardTop = (size.height - estimatedCardHeight) * 0.5;
-    } else {
-      final spaceBelow = size.height - cutout.bottom - mq.padding.bottom;
-      final spaceAbove = cutout.top - mq.padding.top;
-      if (spaceBelow >= estimatedCardHeight + 20 || spaceBelow >= spaceAbove) {
-        cardTop = math.min(
-          cutout.bottom + 14.0,
-          size.height - estimatedCardHeight - mq.padding.bottom - 12.0,
-        );
-      } else {
-        cardBottom = math.min(
-          size.height - cutout.top + 14.0,
-          size.height - mq.padding.top - estimatedCardHeight - 12.0,
-        );
-      }
-    }
+            final cardBg =
+                isDark ? const Color(0xEB1C1A28) : const Color(0xF0FFFFFF);
+            final cardBorder =
+                isDark ? const Color(0x24FFFFFF) : const Color(0x1C11101A);
+            final strongFg =
+                isDark ? const Color(0xFFF6F5FB) : const Color(0xFF11101A);
+            final mutedFg =
+                isDark ? const Color(0xFF9A96AA) : const Color(0xFF646277);
+            final badgeBg =
+                isDark ? const Color(0x33818CF8) : const Color(0x1F6366F1);
+            final badgeFg =
+                isDark ? const Color(0xFFC7D2FE) : const Color(0xFF4F46E5);
 
-    return Positioned.fill(
-      child: Material(
-        color: Colors.transparent,
-        child: Stack(
-          children: [
-            // Dimmed scrim with rounded spotlight cutout
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {},
-                child: CustomPaint(
-                  painter: _SpotlightScrimPainter(
-                    cutout: cutout,
-                    cornerRadius: step.targetCornerRadius,
-                    scrimColor: colors.scrim.withValues(alpha: 0.64),
-                    ringColor: colors.primary.withValues(alpha: 0.90),
-                  ),
-                ),
-              ),
-            ),
-
-            // Frosted Glass coachmark card
-            Positioned(
-              left: 16,
-              right: 16,
-              top: cardTop,
-              bottom: cardBottom,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: (isDark
-                                  ? colors.surfaceContainerHigh
-                                  : colors.surface)
-                              .withValues(alpha: 0.94),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color:
-                                colors.outlineVariant.withValues(alpha: 0.65),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors.shadow.withValues(alpha: 0.25),
-                              blurRadius: 24,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Header: step badge + progress counter + Skip
-                            Row(
-                              children: [
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: colors.primaryContainer,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Icon(
-                                    step.icon,
-                                    size: 18,
-                                    color: colors.onPrimaryContainer,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        tour.headline,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                          color: colors.primary,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Step ${controller.stepIndex + 1} of ${controller.stepCount}'
-                                        '${step.badge != null ? ' · ${step.badge}' : ''}',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                          color: colors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    HapticFeedback.selectionClick();
-                                    controller.skip();
-                                  },
-                                  style: TextButton.styleFrom(
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  child: const Text('Skip'),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 12),
-
-                            Text(
-                              step.title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: colors.onSurface,
+            return Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: Stack(
+                  children: [
+                    // 1. Animated Dimmed Spotlight Cutout
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: TweenAnimationBuilder<Rect?>(
+                          tween: RectTween(end: targetRect),
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, animatedRect, _) {
+                            final r = animatedRect ?? targetRect;
+                            return CustomPaint(
+                              painter: _SpotlightMaskPainter(
+                                cutoutRect: r,
+                                radius: step.spotlightRadius,
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              step.description,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                height: 1.38,
-                              ),
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // Dots + Back / Next / Got it
-                            Row(
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: List.generate(
-                                    controller.stepCount,
-                                    (i) {
-                                      final active = i == controller.stepIndex;
-                                      return AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 200),
-                                        margin: const EdgeInsets.only(right: 5),
-                                        width: active ? 18 : 6,
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          color: active
-                                              ? colors.primary
-                                              : colors.outlineVariant,
-                                          borderRadius:
-                                              BorderRadius.circular(3),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                const Spacer(),
-                                if (!controller.isFirstStep) ...[
-                                  TextButton(
-                                    onPressed: () {
-                                      HapticFeedback.selectionClick();
-                                      controller.back();
-                                    },
-                                    child: const Text('Back'),
-                                  ),
-                                  const SizedBox(width: 6),
-                                ],
-                                FilledButton(
-                                  onPressed: () {
-                                    HapticFeedback.lightImpact();
-                                    controller.next();
-                                  },
-                                  child: Text(
-                                    controller.isLastStep ? 'Got it' : 'Next',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                            );
+                          },
                         ),
                       ),
                     ),
-                  ),
+
+                    // 2. Smartly Positioned Liquid Glass Coachmark Card
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      left: cardLeft,
+                      top: placeAbove
+                          ? null
+                          : (targetRect.bottom + 14.0).clamp(
+                              mq.padding.top + 16.0,
+                              size.height - estimatedCardH - 16.0,
+                            ),
+                      bottom: placeAbove
+                          ? (size.height - targetRect.top + 14.0).clamp(
+                              mq.padding.bottom + 16.0,
+                              size.height - estimatedCardH - 16.0,
+                            )
+                          : null,
+                      width: cardWidth,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: BackdropFilter(
+                          filter: ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(17, 15, 17, 14),
+                            decoration: BoxDecoration(
+                              color: cardBg,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: cardBorder, width: 1.0),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x70000000),
+                                  blurRadius: 42,
+                                  offset: Offset(0, 18),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: badgeBg,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          '${ctrl.activeRelease!.badgeLabel} · ${ctrl.stepIndex + 1}/${ctrl.totalSteps}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 10.8,
+                                            fontWeight: FontWeight.w600,
+                                            color: badgeFg,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    TextButton(
+                                      onPressed: () {
+                                        unawaited(ctrl.skip());
+                                      },
+                                      style: TextButton.styleFrom(
+                                        minimumSize: Size.zero,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        'Skip',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: mutedFg,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  step.title,
+                                  style: TextStyle(
+                                    fontSize: 15.2,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.2,
+                                    color: strongFg,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  step.description,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    height: 1.46,
+                                    color: mutedFg,
+                                  ),
+                                ),
+                                if (step.tip != null) ...[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? const Color(0x12FFFFFF)
+                                          : const Color(0x0D11101A),
+                                      borderRadius: BorderRadius.circular(11),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? const Color(0x14FFFFFF)
+                                            : const Color(0x1211101A),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      step.tip!,
+                                      style: TextStyle(
+                                        fontSize: 11.8,
+                                        height: 1.4,
+                                        color: strongFg.withValues(alpha: 0.90),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 14),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        for (int i = 0;
+                                            i < ctrl.totalSteps;
+                                            i++)
+                                          AnimatedContainer(
+                                            duration: const Duration(
+                                              milliseconds: 200,
+                                            ),
+                                            margin:
+                                                const EdgeInsets.only(right: 5),
+                                            width: i == ctrl.stepIndex ? 18 : 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                              color: i == ctrl.stepIndex
+                                                  ? const Color(0xFF818CF8)
+                                                  : mutedFg.withValues(
+                                                      alpha: 0.30,
+                                                    ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        if (ctrl.stepIndex > 0) ...[
+                                          OutlinedButton(
+                                            onPressed: () {
+                                              unawaited(ctrl.back());
+                                            },
+                                            style: OutlinedButton.styleFrom(
+                                              minimumSize: const Size(0, 32),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 13,
+                                              ),
+                                              shape: const StadiumBorder(),
+                                              side: BorderSide(
+                                                color: cardBorder,
+                                              ),
+                                              foregroundColor: strongFg,
+                                            ),
+                                            child: const Text(
+                                              'Back',
+                                              style: TextStyle(fontSize: 12.2),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                        ],
+                                        FilledButton(
+                                          onPressed: () {
+                                            unawaited(ctrl.next());
+                                          },
+                                          style: FilledButton.styleFrom(
+                                            minimumSize: const Size(0, 32),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 15,
+                                            ),
+                                            shape: const StadiumBorder(),
+                                            backgroundColor:
+                                                const Color(0xFF6366F1),
+                                            foregroundColor: Colors.white,
+                                          ),
+                                          child: Text(
+                                            ctrl.stepIndex ==
+                                                    ctrl.totalSteps - 1
+                                                ? 'Got it'
+                                                : 'Next',
+                                            style: const TextStyle(
+                                              fontSize: 12.2,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            );
+          },
         ),
-      ),
+      ],
     );
   }
 }
 
-class _SpotlightScrimPainter extends CustomPainter {
-  _SpotlightScrimPainter({
-    required this.cutout,
-    required this.cornerRadius,
-    required this.scrimColor,
-    required this.ringColor,
+class _SpotlightMaskPainter extends CustomPainter {
+  const _SpotlightMaskPainter({
+    required this.cutoutRect,
+    required this.radius,
   });
 
-  final Rect? cutout;
-  final double cornerRadius;
-  final Color scrimColor;
-  final Color ringColor;
+  final Rect cutoutRect;
+  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final fullPath = Path()..addRect(Offset.zero & size);
-    if (cutout == null) {
-      canvas.drawPath(fullPath, Paint()..color = scrimColor);
-      return;
-    }
+    final holeRRect =
+        RRect.fromRectAndRadius(cutoutRect, Radius.circular(radius));
+    final holePath = Path()..addRRect(holeRRect);
+    final overlayPath =
+        Path.combine(PathOperation.difference, fullPath, holePath);
 
-    final rrect = RRect.fromRectAndRadius(
-      cutout!,
-      Radius.circular(cornerRadius),
+    canvas.drawPath(
+      overlayPath,
+      Paint()..color = const Color(0xB305040C),
     );
-    final holePath = Path()..addRRect(rrect);
-    final combined = Path.combine(PathOperation.difference, fullPath, holePath);
 
-    canvas.drawPath(combined, Paint()..color = scrimColor);
+    final haloPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.0
+      ..color = const Color(0x38818CF8)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
+    canvas.drawRRect(holeRRect, haloPaint);
 
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..color = ringColor;
-    canvas.drawRRect(rrect, ringPaint);
+      ..strokeWidth = 1.7
+      ..color = const Color(0xEB818CF8);
+    canvas.drawRRect(holeRRect, ringPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _SpotlightScrimPainter oldDelegate) {
-    return oldDelegate.cutout != cutout ||
-        oldDelegate.cornerRadius != cornerRadius ||
-        oldDelegate.scrimColor != scrimColor ||
-        oldDelegate.ringColor != ringColor;
-  }
+  bool shouldRepaint(covariant _SpotlightMaskPainter old) =>
+      old.cutoutRect != cutoutRect || old.radius != radius;
 }

@@ -12,6 +12,15 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.54]
+
+### Changed
+
+- **Liquid Glass Chat Composer & 3-Layer Enhancer Optics (`liquid_glass_composer.dart`):** Upgraded composer shell with zero idle edge haze (`0.0` glow at rest, crisp 1px top specular lip), coupled spring focus lift, auto-sleeping ticker, frosted `Enhance` pill, and compact `Reject` / `Accept` review pills while preserving Send/Stop and Voice Conversation buttons untouched.
+- **Anchored Tap-to-Focus Bubble Menu (`user_message_focus_overlay.dart`):** Reveals `Sent · <time> · Edited` directly below the elevated bubble, frosted `Star | Copy | Edit` pill, and keyboard-safe inline editor (`Cancel` / `Save`).
+- **Docked Frosted Sidebar (`liquid_glass_sidebar.dart` & `pocket_glass_sidebar.dart`):** Upgraded to header/body/footer docked drawer slots (`316dp` flush-left glass, `7dp` scrim blur, `0.96` scene parallax scale, swipe-left velocity snap) with collapsible inline search in the header and `LiquidGlassSidebarTile` rows.
+- **Animated `"What's New"` Spotlight Tour Engine (`release_tour_engine.dart`):** Smooth `TweenAnimationBuilder<Rect?>` spotlight morphing, tip callout card, unmounted-target auto-skip, and `ReleaseTourRegistry.buildReleases` supporting `v1.0.54`.
+
 ## [1.0.53]
 
 ### Fixed

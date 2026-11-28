@@ -2,61 +2,78 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Lifecycle states for the local prompt enhancement action inside the composer.
+/// Lifecycle states for the on-device Prompt Enhancer.
 enum PromptEnhanceState {
+  /// Completely idle — prismatic glow & review bar are strictly hidden (0% CPU).
   idle,
+
+  /// Actively rewriting the prompt locally — full moving rim & in-glass caustic wave.
   enhancing,
+
+  /// Enhanced text is ready — serene lingering shimmer + Accept / Reject bar visible.
   reviewing,
 }
 
-/// Floating Liquid Glass composer shell for the PocketLLM chat input bar.
+/// Crisp, Light/Dark-adaptive Liquid Glass composer shell.
 ///
-/// Key visual guarantees:
-/// - **Zero idle edge glow:** The prismatic shimmer rim and wave overlay stay
-///   at opacity `0.0` while `enhanceState == PromptEnhanceState.idle`. They
-///   animate strictly while enhancing or awaiting Accept/Reject.
-/// - **Non-intrusive action slots:** Preserves the exact existing `leadingActions`
-///   (`+`, Voice Mic / DictationDune) and `trailingAction` (Send / Stop / Voice
-///   Conversation button) without altering their behavior.
-/// - **Theme-pure glass:** Uses Material 3 `colorScheme` tokens so light mode
-///   renders bright translucent crystal glass and dark mode renders deep smoked
-///   glass with crisp `outlineVariant` borders.
+/// Preserves existing [leadingActions] (e.g. `+` button, Voice Input button)
+/// and [trailingAction] (existing Send / Stop / Voice button) completely untouched.
 class LiquidGlassComposerShell extends StatefulWidget {
   const LiquidGlassComposerShell({
     super.key,
     required this.inputChild,
-    required this.leadingActions,
     required this.trailingAction,
+    this.leadingActions = const [],
     this.topBanner,
+    this.footerNote,
     this.enhanceState = PromptEnhanceState.idle,
     this.canEnhance = true,
     this.onEnhanceTap,
     this.onAcceptEnhance,
     this.onRejectEnhance,
-    this.enhanceButtonKey,
+    this.focusNode,
     this.composerKey,
-    this.footerNote,
-    this.borderRadius = 28.0,
-    this.maxWidth = 760.0,
+    this.enhanceButtonKey,
+    this.borderRadius = 26.0,
+    this.blurSigma = 26.0,
+    this.padding = const EdgeInsets.fromLTRB(17, 14, 14, 12),
+    this.showEnhanceButton = true,
   });
 
+  /// Existing `TextField` / multiline input widget.
   final Widget inputChild;
-  final List<Widget> leadingActions;
+
+  /// Existing Send / Stop / Voice button widget — preserved completely unchanged.
   final Widget trailingAction;
+
+  /// Existing left toolbar buttons (`+`, Voice Input mic, Web Search).
+  final List<Widget> leadingActions;
+
+  /// Optional banner rendered inside the glass shell above [inputChild] (edit mode / attachments).
   final Widget? topBanner;
+
+  /// Optional compact note rendered below the composer capsule.
+  final Widget? footerNote;
+
   final PromptEnhanceState enhanceState;
   final bool canEnhance;
   final VoidCallback? onEnhanceTap;
   final VoidCallback? onAcceptEnhance;
   final VoidCallback? onRejectEnhance;
-  final Key? enhanceButtonKey;
+
+  /// Optional FocusNode linked to the TextField for subtle spring lift on focus.
+  final FocusNode? focusNode;
+
   final Key? composerKey;
-  final Widget? footerNote;
+  final Key? enhanceButtonKey;
+
   final double borderRadius;
-  final double maxWidth;
+  final double blurSigma;
+  final EdgeInsetsGeometry padding;
+  final bool showEnhanceButton;
 
   @override
   State<LiquidGlassComposerShell> createState() =>
@@ -64,246 +81,460 @@ class LiquidGlassComposerShell extends StatefulWidget {
 }
 
 class _LiquidGlassComposerShellState extends State<LiquidGlassComposerShell>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _shimmerController;
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final Ticker _ticker;
+  late final _ComposerMotionState _motion;
 
-  bool get _isEnhanceActive => widget.enhanceState != PromptEnhanceState.idle;
+  Duration _lastElapsed = Duration.zero;
+  bool _isFocused = false;
+  bool _appResumed = true;
+  bool _reducedMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _shimmerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    );
-    if (_isEnhanceActive) {
-      _shimmerController.repeat();
-    }
+    WidgetsBinding.instance.addObserver(this);
+    _motion = _ComposerMotionState();
+    _ticker = createTicker(_onTick);
+    _bindFocusNode(widget.focusNode);
+    _applyEnhanceTargets(widget.enhanceState, initial: true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reducedMotion = MediaQuery.disableAnimationsOf(context);
+    _syncTicker();
   }
 
   @override
   void didUpdateWidget(covariant LiquidGlassComposerShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_isEnhanceActive && !_shimmerController.isAnimating) {
-      _shimmerController.repeat();
-    } else if (!_isEnhanceActive && _shimmerController.isAnimating) {
-      _shimmerController.stop();
-      _shimmerController.value = 0.0;
+    if (oldWidget.focusNode != widget.focusNode) {
+      oldWidget.focusNode?.removeListener(_handleFocusChange);
+      _bindFocusNode(widget.focusNode);
+    }
+    if (oldWidget.enhanceState != widget.enhanceState) {
+      _applyEnhanceTargets(widget.enhanceState);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appResumed = state == AppLifecycleState.resumed;
+    _syncTicker();
+  }
+
+  void _bindFocusNode(FocusNode? node) {
+    _isFocused = node?.hasFocus ?? false;
+    node?.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    final nowFocused = widget.focusNode?.hasFocus ?? false;
+    if (nowFocused == _isFocused) return;
+    _isFocused = nowFocused;
+    _updateLiftTargets();
+    if (nowFocused && !_reducedMotion) {
+      _motion.scaleVel += 0.12;
+    }
+    _syncTicker();
+    if (mounted) setState(() {});
+  }
+
+  void _updateLiftTargets() {
+    switch (widget.enhanceState) {
+      case PromptEnhanceState.enhancing:
+        _motion.targetScale = 1.018;
+        _motion.targetLiftY = -2.4;
+        break;
+      case PromptEnhanceState.reviewing:
+        _motion.targetScale = 1.008;
+        _motion.targetLiftY = -1.2;
+        break;
+      case PromptEnhanceState.idle:
+        _motion.targetScale = _isFocused ? 1.008 : 1.0;
+        _motion.targetLiftY = _isFocused ? -1.4 : 0.0;
+        break;
+    }
+  }
+
+  void _applyEnhanceTargets(PromptEnhanceState state, {bool initial = false}) {
+    _updateLiftTargets();
+    switch (state) {
+      case PromptEnhanceState.enhancing:
+        _motion.targetGlow = 1.0;
+        _motion.targetSpeed = 3.9;
+        if (!initial) _motion.scaleVel += 0.22;
+        break;
+      case PromptEnhanceState.reviewing:
+        _motion.targetGlow = 0.56;
+        _motion.targetSpeed = 1.15;
+        break;
+      case PromptEnhanceState.idle:
+        _motion.targetGlow = 0.0;
+        _motion.targetSpeed = 1.4;
+        if (!initial) _motion.scaleVel += 0.14;
+        break;
+    }
+    if (_reducedMotion) {
+      _motion.snapToTargets();
+    }
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    if (!_appResumed || _reducedMotion) {
+      if (_ticker.isActive) _ticker.stop();
+      return;
+    }
+    if (!_motion.isAtRest && !_ticker.isActive) {
+      _lastElapsed = Duration.zero;
+      _ticker.start();
+    } else if (_motion.isAtRest && _ticker.isActive) {
+      _ticker.stop();
+    }
+  }
+
+  void _onTick(Duration elapsed) {
+    final dt = _lastElapsed == Duration.zero
+        ? 0.016
+        : ((elapsed - _lastElapsed).inMicroseconds / 1000000.0)
+            .clamp(0.001, 0.04);
+    _lastElapsed = elapsed;
+
+    _motion.step(dt,
+        activeGlow: widget.enhanceState != PromptEnhanceState.idle);
+    if (_motion.isAtRest && _ticker.isActive) {
+      _ticker.stop();
     }
   }
 
   @override
   void dispose() {
-    _shimmerController.dispose();
+    widget.focusNode?.removeListener(_handleFocusChange);
+    WidgetsBinding.instance.removeObserver(this);
+    _ticker.dispose();
+    _motion.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-
-    final glassFill = isDark
-        ? colors.surfaceContainerHigh.withValues(alpha: 0.78)
-        : colors.surface.withValues(alpha: 0.84);
-    final innerTint = isDark
-        ? colors.surfaceContainerHighest.withValues(alpha: 0.34)
-        : colors.surfaceContainerLow.withValues(alpha: 0.56);
-    final restBorder = colors.outlineVariant.withValues(
-      alpha: isDark ? 0.42 : 0.65,
-    );
-
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(widget.borderRadius);
+    final showReview = widget.enhanceState == PromptEnhanceState.reviewing;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: widget.maxWidth),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Animated review bar when local enhancement finishes
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                child: widget.enhanceState == PromptEnhanceState.reviewing
-                    ? Padding(
-                        key: const ValueKey('enhance_review_bar'),
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: _EnhanceReviewBar(
-                          onAccept: widget.onAcceptEnhance,
-                          onReject: widget.onRejectEnhance,
-                        ),
-                      )
-                    : const SizedBox.shrink(key: ValueKey('no_review_bar')),
-              ),
+    // Clean, haze-free Liquid Glass palette tuned separately for Dark & Light themes
+    final bodyGradient = isDark
+        ? const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xBD221F2E), Color(0xC7181523)],
+          )
+        : const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xBAFFFFFF), Color(0xA6F4F6FF)],
+          );
 
-              // Main Liquid Glass capsule
-              Container(
-                key: widget.composerKey,
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.shadow.withValues(
-                        alpha: isDark ? 0.36 : 0.12,
-                      ),
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: radius,
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                    child: AnimatedBuilder(
-                      animation: _shimmerController,
-                      builder: (context, child) {
-                        final shimmerPhase =
-                            disableAnimations ? 0.25 : _shimmerController.value;
-                        return CustomPaint(
-                          foregroundPainter: _EnhancePrismBorderPainter(
-                            progress: shimmerPhase,
-                            active: _isEnhanceActive,
-                            isReviewing: widget.enhanceState ==
-                                PromptEnhanceState.reviewing,
-                            borderRadius: widget.borderRadius,
-                            primary: colors.primary,
-                            secondary: colors.secondary,
-                            tertiary: colors.tertiary,
-                            restBorderColor: restBorder,
+    final idleBorderColor = _isFocused
+        ? (isDark ? const Color(0x47A78BFA) : const Color(0x576366F1))
+        : (isDark ? const Color(0x1AFFFFFF) : const Color(0x1711101A));
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _motion,
+            builder: (context, child) {
+              final glow = _motion.glowIntensity;
+              return Transform.translate(
+                offset: Offset(0.0, _motion.liftY),
+                child: Transform.scale(
+                  scale: _motion.scale,
+                  alignment: Alignment.center,
+                  child: Stack(
+                    key: widget.composerKey,
+                    clipBehavior: Clip.none,
+                    children: [
+                      // 1. Exterior Aurora Halo (strictly 0 when idle — zero resting edge haze!)
+                      if (glow > 0.005)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: _ComposerOuterAuraPainter(
+                                angleRad: _motion.glowAngle,
+                                intensity: glow * (isDark ? 0.84 : 0.50),
+                                borderRadius: widget.borderRadius,
+                              ),
+                            ),
                           ),
-                          child: child,
-                        );
-                      },
-                      child: DecoratedBox(
+                        ),
+
+                      // 2. Main Frosted Liquid Glass Surface
+                      Container(
                         decoration: BoxDecoration(
                           borderRadius: radius,
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [glassFill, innerTint],
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (widget.topBanner != null) widget.topBanner!,
-
-                            // TextField / DictationDune area
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                              child: widget.inputChild,
+                          boxShadow: [
+                            BoxShadow(
+                              color: isDark
+                                  ? const Color(0x70000000)
+                                  : const Color(0x1F1E293B),
+                              blurRadius: _isFocused ? 38 : 30,
+                              offset: const Offset(0, 12),
                             ),
-
-                            // Bottom controls toolbar
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
-                              child: Row(
+                            if (_isFocused)
+                              BoxShadow(
+                                color: (isDark
+                                        ? const Color(0xFF818CF8)
+                                        : const Color(0xFF6366F1))
+                                    .withValues(alpha: isDark ? 0.12 : 0.14),
+                                blurRadius: 20,
+                              ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: radius,
+                          child: BackdropFilter(
+                            filter: ui.ImageFilter.blur(
+                              sigmaX: widget.blurSigma,
+                              sigmaY: widget.blurSigma,
+                            ),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: bodyGradient,
+                                borderRadius: radius,
+                                border: Border.all(
+                                  color: idleBorderColor,
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Stack(
                                 children: [
-                                  ...widget.leadingActions,
-                                  if (widget.onEnhanceTap != null) ...[
-                                    const SizedBox(width: 2),
-                                    LiquidGlassEnhanceButton(
-                                      key: widget.enhanceButtonKey,
-                                      state: widget.enhanceState,
-                                      enabled: widget.canEnhance,
-                                      onPressed: widget.onEnhanceTap,
+                                  // Subtle 1px top specular glass lip (crisp, zero white wash)
+                                  Positioned(
+                                    top: 0,
+                                    left: widget.borderRadius * 0.6,
+                                    right: widget.borderRadius * 0.6,
+                                    height: 1.0,
+                                    child: IgnorePointer(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Colors.white.withValues(
+                                                alpha: 0.0,
+                                              ),
+                                              Colors.white.withValues(
+                                                alpha: isDark ? 0.18 : 0.85,
+                                              ),
+                                              Colors.white.withValues(
+                                                alpha: 0.0,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ],
-                                  const Spacer(),
-                                  widget.trailingAction,
+                                  ),
+
+                                  // 3. In-Glass Sweeping Caustic Aurora (ONLY during Enhance / Review)
+                                  if (glow > 0.005)
+                                    Positioned.fill(
+                                      child: IgnorePointer(
+                                        child: CustomPaint(
+                                          painter:
+                                              _ComposerInGlassCausticPainter(
+                                            sweepPhase: _motion.sweepPhase,
+                                            intensity: glow,
+                                            isDark: isDark,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+
+                                  // 4. Composer Content
+                                  child!,
+
+                                  // 5. Orbiting Prismatic Bevel Rim (strictly 0 when idle!)
+                                  if (glow > 0.005)
+                                    Positioned.fill(
+                                      child: IgnorePointer(
+                                        child: CustomPaint(
+                                          painter: _ComposerPrismRimPainter(
+                                            angleRad: _motion.glowAngle,
+                                            intensity: glow,
+                                            borderRadius: widget.borderRadius,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ),
+              );
+            },
+            child: Padding(
+              padding: widget.padding,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.topBanner != null) widget.topBanner!,
 
-              if (widget.footerNote != null) ...[
-                const SizedBox(height: 6),
-                widget.footerNote!,
-              ],
-            ],
+                  // Animated Accept / Reject Liquid Glass Bar
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topRight,
+                    child: showReview
+                        ? Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                _GlassDecisionButton(
+                                  label: 'Reject',
+                                  icon: Icons.close_rounded,
+                                  isAccept: false,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    widget.onRejectEnhance?.call();
+                                  },
+                                ),
+                                const SizedBox(width: 8),
+                                _GlassDecisionButton(
+                                  label: 'Accept',
+                                  icon: Icons.check_rounded,
+                                  isAccept: true,
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    widget.onAcceptEnhance?.call();
+                                  },
+                                ),
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+
+                  // Existing Chat TextField Slot
+                  widget.inputChild,
+
+                  const SizedBox(height: 10),
+
+                  // Bottom Toolbar: Existing Leading Actions + Enhance Pill + Trailing Send/Stop
+                  Row(
+                    children: [
+                      for (int i = 0;
+                          i < widget.leadingActions.length;
+                          i++) ...[
+                        widget.leadingActions[i],
+                        const SizedBox(width: 8),
+                      ],
+                      if (widget.showEnhanceButton)
+                        LiquidGlassEnhanceButton(
+                          key: widget.enhanceButtonKey,
+                          isEnhancing: widget.enhanceState ==
+                              PromptEnhanceState.enhancing,
+                          onTap: widget.canEnhance &&
+                                  widget.enhanceState !=
+                                      PromptEnhanceState.enhancing
+                              ? () {
+                                  HapticFeedback.selectionClick();
+                                  widget.onEnhanceTap?.call();
+                                }
+                              : null,
+                        ),
+                      const Spacer(),
+                      widget.trailingAction,
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
+        if (widget.footerNote != null) widget.footerNote!,
+      ],
     );
   }
 }
 
-/// Interactive Sparkles enhance trigger inside the composer toolbar.
+/// Frosted Liquid Glass "Enhance" pill button matching Dark & Light themes.
 class LiquidGlassEnhanceButton extends StatelessWidget {
   const LiquidGlassEnhanceButton({
     super.key,
-    required this.state,
-    required this.enabled,
-    this.onPressed,
+    required this.isEnhancing,
+    required this.onTap,
   });
 
-  final PromptEnhanceState state;
-  final bool enabled;
-  final VoidCallback? onPressed;
+  final bool isEnhancing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isBusy = state == PromptEnhanceState.enhancing;
-    final isReviewing = state == PromptEnhanceState.reviewing;
-    final isHighlighted = isBusy || isReviewing;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fg = isEnhancing
+        ? Colors.white
+        : (isDark ? const Color(0xFFE4DCFF) : const Color(0xFF4F3CC9));
 
-    return Tooltip(
-      message: isBusy
-          ? 'Refining prompt locally…'
-          : isReviewing
-              ? 'Review enhanced prompt'
-              : 'Enhance prompt locally',
+    final bgColors = isEnhancing
+        ? const [Color(0x6B38BDF8), Color(0x70A855F7)]
+        : isDark
+            ? const [Color(0x3D6366F1), Color(0x2EC084FC)]
+            : const [Color(0x246366F1), Color(0x1FA855F7)];
+
+    final borderCol = isEnhancing
+        ? const Color(0xA67DD3FC)
+        : (isDark ? const Color(0x4AC4B5FD) : const Color(0x426366F1));
+
+    return Opacity(
+      opacity: (onTap == null && !isEnhancing) ? 0.5 : 1.0,
       child: Material(
-        color: isHighlighted
-            ? colors.primaryContainer.withValues(alpha: 0.72)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        color: Colors.transparent,
         child: InkWell(
-          onTap: (enabled && !isBusy)
-              ? () {
-                  HapticFeedback.selectionClick();
-                  onPressed?.call();
-                }
-              : null,
-          borderRadius: BorderRadius.circular(18),
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Center(
-              child: isBusy
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colors.primary,
-                      ),
-                    )
-                  : Icon(
-                      LucideIcons.sparkles,
-                      size: 19,
-                      color: !enabled
-                          ? colors.onSurfaceVariant.withValues(alpha: 0.35)
-                          : isHighlighted
-                              ? colors.primary
-                              : colors.onSurfaceVariant,
-                    ),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 36,
+            padding: const EdgeInsets.only(left: 10, right: 13),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: bgColors,
+              ),
+              border: Border.all(color: borderCol, width: 1.0),
+              boxShadow: isEnhancing
+                  ? const [BoxShadow(color: Color(0x668B5CF6), blurRadius: 16)]
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.auto_awesome_rounded, size: 15, color: fg),
+                const SizedBox(width: 6),
+                Text(
+                  isEnhancing ? 'Enhancing' : 'Enhance',
+                  style: TextStyle(
+                    fontSize: 12.2,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.1,
+                    color: fg,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -312,74 +543,65 @@ class LiquidGlassEnhanceButton extends StatelessWidget {
   }
 }
 
-class _EnhanceReviewBar extends StatelessWidget {
-  const _EnhanceReviewBar({
-    this.onAccept,
-    this.onReject,
+class _GlassDecisionButton extends StatelessWidget {
+  const _GlassDecisionButton({
+    required this.label,
+    required this.icon,
+    required this.isAccept,
+    required this.onTap,
   });
 
-  final VoidCallback? onAccept;
-  final VoidCallback? onReject;
+  final String label;
+  final IconData icon;
+  final bool isAccept;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color fg;
+    final Color border;
+    final List<Color> bg;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+    if (isAccept) {
+      fg = isDark ? const Color(0xFFA7F3D0) : const Color(0xFF047857);
+      border = isDark ? const Color(0x616EE7B7) : const Color(0x57059669);
+      bg = isDark
+          ? const [Color(0x4210B981), Color(0x2934D399)]
+          : const [Color(0x2E10B981), Color(0x1F059669)];
+    } else {
+      fg = isDark ? const Color(0xFFFECDD3) : const Color(0xFFBE123C);
+      border = isDark ? const Color(0x52FDA4AF) : const Color(0x4DE11D48);
+      bg = isDark
+          ? const [Color(0x33F43F5E), Color(0x1FFB7185)]
+          : const [Color(0x24F43F5E), Color(0x17E11D48)];
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          height: 30,
+          padding: const EdgeInsets.only(left: 10, right: 12),
           decoration: BoxDecoration(
-            color: (isDark
-                    ? colors.surfaceContainerHigh
-                    : colors.surfaceContainerLow)
-                .withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: colors.primary.withValues(alpha: 0.38),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(999),
+            gradient: LinearGradient(colors: bg),
+            border: Border.all(color: border, width: 1.0),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.sparkles, size: 15, color: colors.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Prompt refined locally',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Icon(icon, size: 14, color: fg),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
                 ),
-              ),
-              TextButton.icon(
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  onReject?.call();
-                },
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: colors.onSurfaceVariant,
-                ),
-                icon: const Icon(LucideIcons.undo2, size: 14),
-                label: const Text('Revert'),
-              ),
-              const SizedBox(width: 4),
-              FilledButton.tonalIcon(
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  onAccept?.call();
-                },
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
-                icon: const Icon(LucideIcons.check, size: 14),
-                label: const Text('Keep'),
               ),
             ],
           ),
@@ -389,87 +611,201 @@ class _EnhanceReviewBar extends StatelessWidget {
   }
 }
 
-/// Draws a crisp rest border at rest (`0.0` glow), switching to a rotating
-/// multi-tone theme prism rim strictly while enhancing/reviewing.
-class _EnhancePrismBorderPainter extends CustomPainter {
-  _EnhancePrismBorderPainter({
-    required this.progress,
-    required this.active,
-    required this.isReviewing,
+class _ComposerMotionState extends ChangeNotifier {
+  double scale = 1.0;
+  double scaleVel = 0.0;
+  double targetScale = 1.0;
+
+  double liftY = 0.0;
+  double liftVel = 0.0;
+  double targetLiftY = 0.0;
+
+  double glowIntensity = 0.0;
+  double targetGlow = 0.0;
+  double glowAngle = 0.35;
+  double glowSpeed = 1.6;
+  double targetSpeed = 1.6;
+  double sweepPhase = 0.0;
+
+  bool get isAtRest {
+    if (targetGlow > 0.005 || glowIntensity > 0.004) return false;
+    return (targetScale - scale).abs() < 0.0004 &&
+        scaleVel.abs() < 0.001 &&
+        (targetLiftY - liftY).abs() < 0.02 &&
+        liftVel.abs() < 0.02;
+  }
+
+  void snapToTargets() {
+    scale = targetScale;
+    scaleVel = 0.0;
+    liftY = targetLiftY;
+    liftVel = 0.0;
+    glowIntensity = targetGlow;
+    glowSpeed = targetSpeed;
+    notifyListeners();
+  }
+
+  void step(double dt, {required bool activeGlow}) {
+    const subSteps = 3;
+    final sdt = dt / subSteps;
+    for (int i = 0; i < subSteps; i++) {
+      final fScale = (targetScale - scale) * 320.0 - scaleVel * 20.0;
+      scaleVel += fScale * sdt;
+      scale = (scale + scaleVel * sdt).clamp(0.96, 1.04);
+
+      final fLift = (targetLiftY - liftY) * 280.0 - liftVel * 19.0;
+      liftVel += fLift * sdt;
+      liftY = (liftY + liftVel * sdt).clamp(-6.0, 3.0);
+    }
+
+    glowIntensity += (targetGlow - glowIntensity) * (1.0 - math.exp(-7.0 * dt));
+    glowSpeed += (targetSpeed - glowSpeed) * (1.0 - math.exp(-4.5 * dt));
+
+    if (glowIntensity > 0.004) {
+      glowAngle = (glowAngle + glowSpeed * dt) % (math.pi * 2.0);
+      sweepPhase += dt * (activeGlow ? 2.4 : 1.0);
+    } else if (targetGlow <= 0.001) {
+      glowIntensity = 0.0;
+    }
+
+    notifyListeners();
+  }
+}
+
+class _ComposerOuterAuraPainter extends CustomPainter {
+  const _ComposerOuterAuraPainter({
+    required this.angleRad,
+    required this.intensity,
     required this.borderRadius,
-    required this.primary,
-    required this.secondary,
-    required this.tertiary,
-    required this.restBorderColor,
   });
 
-  final double progress;
-  final bool active;
-  final bool isReviewing;
+  final double angleRad;
+  final double intensity;
   final double borderRadius;
-  final Color primary;
-  final Color secondary;
-  final Color tertiary;
-  final Color restBorderColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.75),
-      Radius.circular(borderRadius),
-    );
-
-    if (!active) {
-      final restPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..color = restBorderColor;
-      canvas.drawRRect(rrect, restPaint);
-      return;
-    }
-
-    final angle = progress * math.pi * 2;
-    final sweep = SweepGradient(
-      center: Alignment.center,
-      colors: [
-        primary.withValues(alpha: isReviewing ? 0.55 : 0.85),
-        tertiary.withValues(alpha: isReviewing ? 0.45 : 0.85),
-        secondary.withValues(alpha: isReviewing ? 0.45 : 0.8),
-        primary.withValues(alpha: isReviewing ? 0.55 : 0.85),
-      ],
-      transform: GradientRotation(angle),
-    );
-
-    final glowPaint = Paint()
+    final rect = (Offset.zero & size).inflate(4.0);
+    final rrect =
+        RRect.fromRectAndRadius(rect, Radius.circular(borderRadius + 4));
+    final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = isReviewing ? 1.5 : 2.2
-      ..shader = sweep.createShader(rect);
-    canvas.drawRRect(rrect, glowPaint);
-
-    if (!isReviewing) {
-      final auraPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.0
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0)
-        ..shader = SweepGradient(
-          colors: [
-            primary.withValues(alpha: 0.24),
-            tertiary.withValues(alpha: 0.22),
-            secondary.withValues(alpha: 0.2),
-            primary.withValues(alpha: 0.24),
-          ],
-          transform: GradientRotation(angle),
-        ).createShader(rect);
-      canvas.drawRRect(rrect, auraPaint);
-    }
+      ..strokeWidth = 10.0
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14.0)
+      ..shader = SweepGradient(
+        transform: GradientRotation(angleRad),
+        colors: [
+          const Color(0xFF38BDF8).withValues(alpha: 0.72 * intensity),
+          const Color(0xFF6366F1).withValues(alpha: 0.80 * intensity),
+          const Color(0xFFD946EF).withValues(alpha: 0.78 * intensity),
+          const Color(0xFFFB923C).withValues(alpha: 0.48 * intensity),
+          const Color(0xFF10B981).withValues(alpha: 0.68 * intensity),
+          const Color(0xFF38BDF8).withValues(alpha: 0.72 * intensity),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _EnhancePrismBorderPainter oldDelegate) {
-    return oldDelegate.active != active ||
-        oldDelegate.isReviewing != isReviewing ||
-        (active && oldDelegate.progress != progress) ||
-        oldDelegate.restBorderColor != restBorderColor;
+  bool shouldRepaint(covariant _ComposerOuterAuraPainter old) =>
+      old.angleRad != angleRad || old.intensity != intensity;
+}
+
+class _ComposerInGlassCausticPainter extends CustomPainter {
+  const _ComposerInGlassCausticPainter({
+    required this.sweepPhase,
+    required this.intensity,
+    required this.isDark,
+  });
+
+  final double sweepPhase;
+  final double intensity;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final alphaMult = intensity * (isDark ? 0.50 : 0.24);
+    final sx = 0.5 + math.cos(sweepPhase) * 0.42;
+    final sy = 0.5 + math.sin(sweepPhase * 0.78) * 0.36;
+
+    void drawWave(Offset center, double rx, double ry, Color color) {
+      final rect =
+          Rect.fromCenter(center: center, width: rx * 2, height: ry * 2);
+      final paint = Paint()
+        ..blendMode = isDark ? BlendMode.screen : BlendMode.srcOver
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22.0)
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: alphaMult),
+            color.withValues(alpha: 0.0),
+          ],
+        ).createShader(rect);
+      canvas.drawOval(rect, paint);
+    }
+
+    drawWave(
+      Offset(size.width * sx, size.height * sy),
+      size.width * 0.36,
+      size.height * 0.75,
+      const Color(0xFF38BDF8),
+    );
+    drawWave(
+      Offset(size.width * (1.0 - sx), size.height * (1.0 - sy)),
+      size.width * 0.40,
+      size.height * 0.80,
+      const Color(0xFFD946EF),
+    );
+    drawWave(
+      Offset(size.width * 0.5, size.height * 0.96),
+      size.width * 0.34,
+      size.height * 0.55,
+      const Color(0xFF10B981),
+    );
   }
+
+  @override
+  bool shouldRepaint(covariant _ComposerInGlassCausticPainter old) =>
+      old.sweepPhase != sweepPhase ||
+      old.intensity != intensity ||
+      old.isDark != isDark;
+}
+
+class _ComposerPrismRimPainter extends CustomPainter {
+  const _ComposerPrismRimPainter({
+    required this.angleRad,
+    required this.intensity,
+    required this.borderRadius,
+  });
+
+  final double angleRad;
+  final double intensity;
+  final double borderRadius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.9);
+    final rrect =
+        RRect.fromRectAndRadius(rect, Radius.circular(borderRadius - 0.9));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..shader = SweepGradient(
+        transform: GradientRotation(angleRad),
+        colors: [
+          const Color(0xFF38BDF8).withValues(alpha: 0.12 * intensity),
+          const Color(0xFF38BDF8).withValues(alpha: 0.96 * intensity),
+          const Color(0xFFA78BFA).withValues(alpha: 1.00 * intensity),
+          const Color(0xFFEC4899).withValues(alpha: 0.92 * intensity),
+          Colors.white.withValues(alpha: 0.14 * intensity),
+          const Color(0xFF34D399).withValues(alpha: 0.85 * intensity),
+          const Color(0xFF38BDF8).withValues(alpha: 0.12 * intensity),
+        ],
+        stops: const [0.0, 0.13, 0.27, 0.42, 0.60, 0.82, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ComposerPrismRimPainter old) =>
+      old.angleRad != angleRad || old.intensity != intensity;
 }

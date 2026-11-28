@@ -7,11 +7,13 @@ import 'package:pocketllm_lite/core/widgets/liquid_glass_chat/user_message_focus
 
 void main() {
   testWidgets(
-      'LiquidGlassComposerShell shows Keep/Revert bar only while reviewing',
+      'LiquidGlassComposerShell preserves action slots and shows Accept/Reject only while reviewing',
       (tester) async {
     var enhanceState = PromptEnhanceState.idle;
     var accepted = false;
     var rejected = false;
+    var micTapped = false;
+    var sendTapped = false;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -33,11 +35,20 @@ void main() {
                     rejected = true;
                     setState(() => enhanceState = PromptEnhanceState.idle);
                   },
-                  leadingActions: const [
-                    Icon(Icons.add),
-                    Icon(Icons.mic),
+                  leadingActions: [
+                    IconButton(
+                      onPressed: () {},
+                      icon: const Icon(Icons.add),
+                    ),
+                    IconButton(
+                      onPressed: () => micTapped = true,
+                      icon: const Icon(Icons.mic),
+                    ),
                   ],
-                  trailingAction: const Icon(Icons.arrow_upward),
+                  trailingAction: IconButton(
+                    onPressed: () => sendTapped = true,
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
                   inputChild: const TextField(
                     decoration: InputDecoration(hintText: 'Message'),
                   ),
@@ -49,26 +60,31 @@ void main() {
       ),
     );
 
-    expect(find.text('Keep'), findsNothing);
-    expect(find.text('Revert'), findsNothing);
+    expect(find.text('Accept'), findsNothing);
+    expect(find.text('Reject'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.mic));
+    await tester.tap(find.byIcon(Icons.arrow_upward));
+    expect(micTapped, isTrue);
+    expect(sendTapped, isTrue);
 
     await tester.tap(find.byType(LiquidGlassEnhanceButton));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 260));
+    await tester.pump(const Duration(milliseconds: 280));
 
-    expect(find.text('Keep'), findsOneWidget);
-    expect(find.text('Revert'), findsOneWidget);
+    expect(find.text('Accept'), findsOneWidget);
+    expect(find.text('Reject'), findsOneWidget);
 
-    await tester.tap(find.text('Revert'));
+    await tester.tap(find.text('Reject'));
     await tester.pumpAndSettle();
 
     expect(rejected, isTrue);
     expect(accepted, isFalse);
-    expect(find.text('Keep'), findsNothing);
+    expect(find.text('Accept'), findsNothing);
   });
 
   testWidgets(
-      'UserMessageFocusOverlay opens anchored actions and submits inline edit',
+      'UserMessageFocusOverlay opens anchored actions, toggles Star, and submits inline edit',
       (tester) async {
     String? submittedEdit;
     var starred = false;
@@ -84,16 +100,13 @@ void main() {
                 onPressed: () {
                   UserMessageFocusOverlay.show(
                     context: context,
-                    bubblePosition: const Offset(120, 180),
-                    bubbleSize: const Size(200, 48),
-                    content: 'Original message',
-                    formattedTimestamp: 'Just now',
-                    bubbleColor: Theme.of(context).colorScheme.primaryContainer,
-                    textColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                    sourceRect: const Rect.fromLTWH(120, 180, 200, 48),
+                    messageText: 'Original message',
+                    formattedTime: 'Just now',
                     isStarred: starred,
-                    onToggleStar: () => starred = !starred,
+                    onToggleStar: (val) => starred = val,
                     onCopy: () => copied = true,
-                    onEditSubmitted: (val) => submittedEdit = val,
+                    onSaveEdit: (val) => submittedEdit = val,
                   );
                 },
                 child: const Text('Focus Bubble'),
@@ -107,21 +120,25 @@ void main() {
     await tester.tap(find.text('Focus Bubble'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Just now'), findsOneWidget);
-    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Sent · Just now'), findsOneWidget);
     expect(find.text('Star'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+
+    await tester.tap(find.text('Star'));
+    await tester.pump();
+    expect(starred, isTrue);
+    expect(find.text('Starred'), findsOneWidget);
 
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Updated message');
-    await tester.tap(find.text('Save & Send'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(submittedEdit, 'Updated message');
     expect(copied, isFalse);
-    expect(starred, isFalse);
   });
 
   testWidgets('LiquidGlassSidebarScaffold opens and closes cleanly',
@@ -133,8 +150,24 @@ void main() {
         theme: AppTheme.lightTheme,
         home: LiquidGlassSidebarScaffold(
           controller: controller,
-          sidebarBuilder: (context) => const Text('Sidebar Drawer'),
-          child: Scaffold(
+          sidebarHeader: const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Sidebar Header'),
+          ),
+          sidebarBody: ListView(
+            children: const [
+              LiquidGlassSidebarTile(
+                title: 'Personas',
+                leading: Icon(Icons.auto_awesome),
+                isActive: true,
+              ),
+            ],
+          ),
+          sidebarFooter: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Sidebar Footer'),
+          ),
+          body: Scaffold(
             body: Center(
               child: ElevatedButton(
                 onPressed: controller.open,
@@ -146,12 +179,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Sidebar Drawer'), findsNothing);
+    expect(find.text('Sidebar Header'), findsNothing);
 
     await tester.tap(find.text('Open Menu'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sidebar Drawer'), findsOneWidget);
+    expect(find.text('Sidebar Header'), findsOneWidget);
+    expect(find.text('Personas'), findsOneWidget);
+    expect(find.text('Sidebar Footer'), findsOneWidget);
     expect(controller.isOpen, isTrue);
 
     controller.close();

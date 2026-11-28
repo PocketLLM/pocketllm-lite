@@ -14,39 +14,189 @@ import '../../../../services/update_service.dart';
 import '../../domain/models/chat_session.dart';
 import '../providers/chat_provider.dart';
 
-enum _HistoryFilter { all, pinned }
+enum SidebarHistoryFilter { all, pinned }
 
-/// Docked frosted-glass workspace sidebar displaying real chats, search,
-/// real app destinations, theme controls, manual update check, and release tour.
-class PocketGlassSidebar extends ConsumerStatefulWidget {
-  const PocketGlassSidebar({
+/// Shared filter/search state across the docked sidebar header & body.
+class PocketSidebarFilterController extends ChangeNotifier {
+  final TextEditingController searchController = TextEditingController();
+  bool _searchVisible = false;
+  String _query = '';
+  SidebarHistoryFilter _filter = SidebarHistoryFilter.all;
+
+  bool get searchVisible => _searchVisible;
+  String get query => _query;
+  SidebarHistoryFilter get filter => _filter;
+
+  void toggleSearch() {
+    _searchVisible = !_searchVisible;
+    if (!_searchVisible) {
+      searchController.clear();
+      _query = '';
+    }
+    notifyListeners();
+  }
+
+  void setQuery(String value) {
+    final normalized = value.trim().toLowerCase();
+    if (_query == normalized) return;
+    _query = normalized;
+    notifyListeners();
+  }
+
+  void clearQuery() {
+    searchController.clear();
+    if (_query.isEmpty) return;
+    _query = '';
+    notifyListeners();
+  }
+
+  void setFilter(SidebarHistoryFilter next) {
+    if (_filter == next) return;
+    _filter = next;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+}
+
+/// Top header of the docked Liquid Glass sidebar (brand, search toggle, close).
+class PocketGlassSidebarHeader extends StatelessWidget {
+  const PocketGlassSidebarHeader({
     super.key,
     required this.controller,
+    required this.filterController,
+  });
+
+  final LiquidGlassSidebarController controller;
+  final PocketSidebarFilterController filterController;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return AnimatedBuilder(
+      animation: filterController,
+      builder: (context, _) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 10, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      LucideIcons.bot,
+                      size: 18,
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'PocketLLM',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: filterController.searchVisible
+                        ? 'Hide search'
+                        : 'Search chats',
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      filterController.toggleSearch();
+                    },
+                    icon: Icon(
+                      filterController.searchVisible
+                          ? LucideIcons.searchX
+                          : LucideIcons.search,
+                      size: 18,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close sidebar',
+                    onPressed: controller.close,
+                    icon: const Icon(LucideIcons.panelLeftClose, size: 19),
+                  ),
+                ],
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: filterController.searchVisible
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: TextField(
+                          controller: filterController.searchController,
+                          autofocus: true,
+                          onChanged: filterController.setQuery,
+                          style: theme.textTheme.bodyMedium,
+                          decoration: InputDecoration(
+                            hintText: 'Search chats…',
+                            isDense: true,
+                            prefixIcon:
+                                const Icon(LucideIcons.search, size: 16),
+                            suffixIcon: filterController.query.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(LucideIcons.x, size: 15),
+                                    onPressed: filterController.clearQuery,
+                                  )
+                                : null,
+                            filled: true,
+                            fillColor: colors.surfaceContainerHighest
+                                .withValues(alpha: 0.55),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Scrollable navigation + real chat history inside [LiquidGlassSidebarScaffold].
+class PocketGlassSidebarBody extends ConsumerWidget {
+  const PocketGlassSidebarBody({
+    super.key,
+    required this.controller,
+    required this.filterController,
     required this.onReplayTour,
     this.toolsTileKey,
   });
 
   final LiquidGlassSidebarController controller;
+  final PocketSidebarFilterController filterController;
   final VoidCallback onReplayTour;
   final GlobalKey? toolsTileKey;
 
-  @override
-  ConsumerState<PocketGlassSidebar> createState() => _PocketGlassSidebarState();
-}
-
-class _PocketGlassSidebarState extends ConsumerState<PocketGlassSidebar> {
-  final TextEditingController _searchController = TextEditingController();
-  String _query = '';
-  _HistoryFilter _filter = _HistoryFilter.all;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _navigateAndClose(String route) {
-    widget.controller.close();
+  void _navigateAndClose(BuildContext context, String route) {
+    HapticFeedback.selectionClick();
+    controller.close();
     context.push(route);
   }
 
@@ -111,49 +261,59 @@ class _PocketGlassSidebarState extends ConsumerState<PocketGlassSidebar> {
                     ),
                     const SizedBox(height: 8),
                     ListTile(
-                      leading:
-                          Icon(LucideIcons.flaskConical, color: colors.primary),
+                      leading: Icon(
+                        LucideIcons.flaskConical,
+                        color: colors.primary,
+                      ),
                       title: const Text('Prompt Lab'),
                       onTap: () {
                         Navigator.pop(sheetCtx);
-                        _navigateAndClose('/settings/prompt-lab');
+                        _navigateAndClose(context, '/settings/prompt-lab');
                       },
                     ),
                     ListTile(
-                      leading:
-                          Icon(LucideIcons.stickyNote, color: colors.primary),
+                      leading: Icon(
+                        LucideIcons.stickyNote,
+                        color: colors.primary,
+                      ),
                       title: const Text('Notes'),
                       onTap: () {
                         Navigator.pop(sheetCtx);
-                        _navigateAndClose('/settings/notes');
+                        _navigateAndClose(context, '/settings/notes');
                       },
                     ),
                     ListTile(
-                      leading:
-                          Icon(LucideIcons.activity, color: colors.primary),
+                      leading: Icon(
+                        LucideIcons.activity,
+                        color: colors.primary,
+                      ),
                       title: const Text('Activity Log'),
                       onTap: () {
                         Navigator.pop(sheetCtx);
-                        _navigateAndClose('/settings/activity-log');
+                        _navigateAndClose(context, '/settings/activity-log');
                       },
                     ),
                     ListTile(
-                      leading:
-                          Icon(LucideIcons.sparkles, color: colors.primary),
+                      leading: Icon(
+                        LucideIcons.sparkles,
+                        color: colors.primary,
+                      ),
                       title: const Text("Replay \"What's New\" Tour"),
                       onTap: () {
                         Navigator.pop(sheetCtx);
-                        widget.controller.close();
-                        widget.onReplayTour();
+                        controller.close();
+                        onReplayTour();
                       },
                     ),
                     ListTile(
-                      leading:
-                          Icon(LucideIcons.refreshCw, color: colors.primary),
+                      leading: Icon(
+                        LucideIcons.refreshCw,
+                        color: colors.primary,
+                      ),
                       title: const Text('Check for Updates'),
                       onTap: () async {
                         Navigator.pop(sheetCtx);
-                        widget.controller.close();
+                        controller.close();
                         final result =
                             await UpdateService().checkForUpdates(force: true);
                         if (!context.mounted) return;
@@ -183,13 +343,219 @@ class _PocketGlassSidebarState extends ConsumerState<PocketGlassSidebar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final storage = ref.watch(storageServiceProvider);
     final currentSessionId = ref.watch(
       chatProvider.select((s) => s.currentSessionId),
     );
+
+    return AnimatedBuilder(
+      animation: filterController,
+      builder: (context, _) {
+        final query = filterController.query;
+        final filter = filterController.filter;
+
+        return ValueListenableBuilder(
+          valueListenable: storage.chatBoxListenable,
+          builder: (context, _, __) {
+            final pinnedIds = storage.getPinnedChatIds().toSet();
+            final allSessions = storage.getChatSessions();
+
+            final filtered = allSessions.where((ChatSession s) {
+              if (filter == SidebarHistoryFilter.pinned &&
+                  !pinnedIds.contains(s.id)) {
+                return false;
+              }
+              if (query.isEmpty) return true;
+              if (s.title.toLowerCase().contains(query)) return true;
+              return s.messages.any(
+                (m) => m.content.toLowerCase().contains(query),
+              );
+            }).toList()
+              ..sort((a, b) {
+                final aPin = pinnedIds.contains(a.id) ? 0 : 1;
+                final bPin = pinnedIds.contains(b.id) ? 0 : 1;
+                if (aPin != bPin) return aPin.compareTo(bPin);
+                return b.createdAt.compareTo(a.createdAt);
+              });
+
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 12),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                  child: FilledButton.tonalIcon(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      ref.read(chatProvider.notifier).newChat();
+                      controller.close();
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(42),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(LucideIcons.squarePen, size: 17),
+                    label: const Text('New Chat'),
+                  ),
+                ),
+                const _SidebarSectionLabel(label: 'Workspace'),
+                LiquidGlassSidebarTile(
+                  leading: const Icon(LucideIcons.sparkles),
+                  title: 'Personas',
+                  onTap: () => _navigateAndClose(context, '/settings/personas'),
+                ),
+                LiquidGlassSidebarTile(
+                  leading: const Icon(LucideIcons.store),
+                  title: 'Model Store',
+                  onTap: () =>
+                      _navigateAndClose(context, '/settings/model-catalog'),
+                ),
+                LiquidGlassSidebarTile(
+                  leading: const Icon(LucideIcons.cpu),
+                  title: 'Local Models',
+                  onTap: () =>
+                      _navigateAndClose(context, '/settings/local-models'),
+                ),
+                LiquidGlassSidebarTile(
+                  leading: const Icon(LucideIcons.library),
+                  title: 'Knowledge Base',
+                  onTap: () => _navigateAndClose(context, '/document-manager'),
+                ),
+                LiquidGlassSidebarTile(
+                  leading: const Icon(LucideIcons.star),
+                  title: 'Starred Messages',
+                  onTap: () =>
+                      _navigateAndClose(context, '/settings/starred-messages'),
+                ),
+                Container(
+                  key: toolsTileKey,
+                  child: LiquidGlassSidebarTile(
+                    leading: const Icon(LucideIcons.slidersHorizontal),
+                    title: 'Tools & Permissions',
+                    onTap: () => _navigateAndClose(
+                        context, '/settings/tool-permissions'),
+                  ),
+                ),
+                LiquidGlassSidebarTile(
+                  leading: const Icon(LucideIcons.ellipsis),
+                  title: 'More (Theme, Updates, Tour)',
+                  onTap: () => _showMoreMenu(context),
+                ),
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Recent Chats',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      _FilterMiniChip(
+                        label: 'All',
+                        selected: filter == SidebarHistoryFilter.all,
+                        onTap: () => filterController
+                            .setFilter(SidebarHistoryFilter.all),
+                      ),
+                      const SizedBox(width: 4),
+                      _FilterMiniChip(
+                        label: 'Pinned',
+                        selected: filter == SidebarHistoryFilter.pinned,
+                        onTap: () => filterController
+                            .setFilter(SidebarHistoryFilter.pinned),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (filtered.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
+                    child: Text(
+                      query.isNotEmpty
+                          ? 'No matching chats.'
+                          : filter == SidebarHistoryFilter.pinned
+                              ? 'No pinned chats yet.'
+                              : 'Start a conversation to see history here.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                else
+                  ...filtered.take(25).map((session) {
+                    final isPinned = pinnedIds.contains(session.id);
+                    final isCurrent = session.id == currentSessionId;
+                    final displayTitle = session.title.trim().isNotEmpty
+                        ? session.title.trim()
+                        : (session.messages.isNotEmpty
+                            ? session.messages.first.content.split('\n').first
+                            : 'Untitled chat');
+
+                    return LiquidGlassSidebarTile(
+                      leading: Icon(
+                        isPinned
+                            ? Icons.push_pin_rounded
+                            : LucideIcons.messageSquare,
+                      ),
+                      title: displayTitle,
+                      isActive: isCurrent,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        ref.read(chatProvider.notifier).loadSession(session);
+                        controller.close();
+                      },
+                      trailing: IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: isPinned ? 'Unpin chat' : 'Pin chat',
+                        icon: Icon(
+                          isPinned
+                              ? Icons.push_pin_rounded
+                              : Icons.push_pin_outlined,
+                          size: 15,
+                          color: isPinned
+                              ? colors.primary
+                              : colors.onSurfaceVariant.withValues(alpha: 0.6),
+                        ),
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          storage.togglePin(session.id);
+                        },
+                      ),
+                    );
+                  }),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// Sticky docked sidebar footer displaying active model / Strict Offline state + Settings.
+class PocketGlassSidebarFooter extends ConsumerWidget {
+  const PocketGlassSidebarFooter({
+    super.key,
+    required this.controller,
+  });
+
+  final LiquidGlassSidebarController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final activeLoadedId = ref.watch(
       modelManagerProvider.select((s) => s.activeLoadedId),
     );
@@ -199,314 +565,41 @@ class _PocketGlassSidebarState extends ConsumerState<PocketGlassSidebar> {
         : null;
     final isStrictOffline = NetworkPolicyService().isStrictOfflineMode;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Top Header + New Chat
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 10, 8),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  LucideIcons.bot,
-                  size: 18,
-                  color: colors.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'PocketLLM',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Close sidebar',
-                onPressed: widget.controller.close,
-                icon: const Icon(LucideIcons.panelLeftClose, size: 19),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+      child: Row(
+        children: [
+          Icon(
+            isStrictOffline ? LucideIcons.shieldCheck : LucideIcons.cpu,
+            size: 15,
+            color: loadedModelName != null
+                ? colors.primary
+                : colors.onSurfaceVariant,
           ),
-        ),
-
-        // Primary New Chat + inline Search
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: FilledButton.tonalIcon(
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              loadedModelName ??
+                  (isStrictOffline ? 'Strict Offline' : 'No model loaded'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(LucideIcons.settings, size: 19),
             onPressed: () {
               HapticFeedback.selectionClick();
-              ref.read(chatProvider.notifier).newChat();
-              widget.controller.close();
-            },
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(44),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            icon: const Icon(LucideIcons.squarePen, size: 17),
-            label: const Text('New Chat'),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: TextField(
-            controller: _searchController,
-            onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-            style: theme.textTheme.bodyMedium,
-            decoration: InputDecoration(
-              hintText: 'Search chats…',
-              isDense: true,
-              prefixIcon: const Icon(LucideIcons.search, size: 16),
-              suffixIcon: _query.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(LucideIcons.x, size: 15),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.55),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 10),
-
-        // Scrollable workspace links + real chat history
-        Expanded(
-          child: ValueListenableBuilder(
-            valueListenable: storage.chatBoxListenable,
-            builder: (context, _, __) {
-              final pinnedIds = storage.getPinnedChatIds().toSet();
-              final allSessions = storage.getChatSessions();
-
-              final filtered = allSessions.where((ChatSession s) {
-                if (_filter == _HistoryFilter.pinned &&
-                    !pinnedIds.contains(s.id)) {
-                  return false;
-                }
-                if (_query.isEmpty) return true;
-                if (s.title.toLowerCase().contains(_query)) return true;
-                return s.messages.any(
-                  (m) => m.content.toLowerCase().contains(_query),
-                );
-              }).toList()
-                ..sort((a, b) {
-                  final aPin = pinnedIds.contains(a.id) ? 0 : 1;
-                  final bPin = pinnedIds.contains(b.id) ? 0 : 1;
-                  if (aPin != bPin) return aPin.compareTo(bPin);
-                  return b.createdAt.compareTo(a.createdAt);
-                });
-
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 12),
-                children: [
-                  _SidebarSectionLabel(label: 'Workspace'),
-                  LiquidGlassSidebarTile(
-                    icon: LucideIcons.sparkles,
-                    label: 'Personas',
-                    onTap: () => _navigateAndClose('/settings/personas'),
-                  ),
-                  LiquidGlassSidebarTile(
-                    icon: LucideIcons.store,
-                    label: 'Model Store',
-                    onTap: () => _navigateAndClose('/settings/model-catalog'),
-                  ),
-                  LiquidGlassSidebarTile(
-                    icon: LucideIcons.cpu,
-                    label: 'Local Models',
-                    onTap: () => _navigateAndClose('/settings/local-models'),
-                  ),
-                  LiquidGlassSidebarTile(
-                    icon: LucideIcons.library,
-                    label: 'Knowledge Base',
-                    onTap: () => _navigateAndClose('/document-manager'),
-                  ),
-                  LiquidGlassSidebarTile(
-                    icon: LucideIcons.star,
-                    label: 'Starred Messages',
-                    onTap: () =>
-                        _navigateAndClose('/settings/starred-messages'),
-                  ),
-                  Container(
-                    key: widget.toolsTileKey,
-                    child: LiquidGlassSidebarTile(
-                      icon: LucideIcons.slidersHorizontal,
-                      label: 'Tools & Permissions',
-                      onTap: () =>
-                          _navigateAndClose('/settings/tool-permissions'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        Text(
-                          'Recent Chats',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const Spacer(),
-                        _FilterMiniChip(
-                          label: 'All',
-                          selected: _filter == _HistoryFilter.all,
-                          onTap: () =>
-                              setState(() => _filter = _HistoryFilter.all),
-                        ),
-                        const SizedBox(width: 4),
-                        _FilterMiniChip(
-                          label: 'Pinned',
-                          selected: _filter == _HistoryFilter.pinned,
-                          onTap: () =>
-                              setState(() => _filter = _HistoryFilter.pinned),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  if (filtered.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 14,
-                      ),
-                      child: Text(
-                        _query.isNotEmpty
-                            ? 'No matching chats.'
-                            : _filter == _HistoryFilter.pinned
-                                ? 'No pinned chats yet.'
-                                : 'Start a conversation to see history here.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    )
-                  else
-                    ...filtered.take(25).map((session) {
-                      final isPinned = pinnedIds.contains(session.id);
-                      final isCurrent = session.id == currentSessionId;
-                      final displayTitle = session.title.trim().isNotEmpty
-                          ? session.title.trim()
-                          : (session.messages.isNotEmpty
-                              ? session.messages.first.content.split('\n').first
-                              : 'Untitled chat');
-
-                      return LiquidGlassSidebarTile(
-                        icon: isPinned
-                            ? Icons.push_pin_rounded
-                            : LucideIcons.messageSquare,
-                        label: displayTitle,
-                        isSelected: isCurrent,
-                        onTap: () {
-                          ref.read(chatProvider.notifier).loadSession(session);
-                          widget.controller.close();
-                        },
-                        trailing: IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: isPinned ? 'Unpin chat' : 'Pin chat',
-                          icon: Icon(
-                            isPinned
-                                ? Icons.push_pin_rounded
-                                : Icons.push_pin_outlined,
-                            size: 15,
-                            color: isPinned
-                                ? colors.primary
-                                : colors.onSurfaceVariant
-                                    .withValues(alpha: 0.6),
-                          ),
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            storage.togglePin(session.id);
-                          },
-                        ),
-                      );
-                    }),
-                ],
-              );
+              controller.close();
+              context.push('/settings');
             },
           ),
-        ),
-
-        // Docked footer: local model / offline status + More + Settings
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: colors.outlineVariant.withValues(alpha: 0.45),
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(
-                      isStrictOffline
-                          ? LucideIcons.shieldCheck
-                          : LucideIcons.cpu,
-                      size: 15,
-                      color: loadedModelName != null
-                          ? colors.primary
-                          : colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        loadedModelName ??
-                            (isStrictOffline
-                                ? 'Strict Offline'
-                                : 'No model loaded'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'More actions & theme',
-                icon: const Icon(LucideIcons.ellipsis, size: 19),
-                onPressed: () => _showMoreMenu(context),
-              ),
-              IconButton(
-                tooltip: 'Settings',
-                icon: const Icon(LucideIcons.settings, size: 19),
-                onPressed: () => _navigateAndClose('/settings'),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

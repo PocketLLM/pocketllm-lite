@@ -39,6 +39,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     with WidgetsBindingObserver {
   final LiquidGlassSidebarController _sidebarController =
       LiquidGlassSidebarController();
+  final PocketSidebarFilterController _sidebarFilterController =
+      PocketSidebarFilterController();
   late final ReleaseTourController _tourController;
 
   final GlobalKey _menuBtnKey = GlobalKey(debugLabel: 'tour_menu_btn');
@@ -53,6 +55,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     WidgetsBinding.instance.addObserver(this);
     _tourController = ReleaseTourController(
       storage: StorageReleaseTourStorage(ref.read(storageServiceProvider)),
+      releases: ReleaseTourRegistry.buildReleases(
+        composerKey: _composerKey,
+        enhanceButtonKey: _enhanceBtnKey,
+        menuButtonKey: _menuBtnKey,
+        sidebarToolsKey: _sidebarToolsKey,
+        onOpenSidebar: _sidebarController.open,
+        onCloseSidebar: _sidebarController.close,
+      ),
+      onCompleteOrSkip: _sidebarController.close,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -65,46 +76,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sidebarController.dispose();
+    _sidebarFilterController.dispose();
     _tourController.dispose();
     super.dispose();
-  }
-
-  ReleaseTourDefinition? _buildTourForVersion(String version) {
-    return ReleaseTourRegistry.forVersion(
-      version,
-      composerKey: _composerKey,
-      enhanceButtonKey: _enhanceBtnKey,
-      menuButtonKey: _menuBtnKey,
-      sidebarToolsKey: _sidebarToolsKey,
-      onOpenSidebar: _sidebarController.open,
-      onCloseSidebar: _sidebarController.close,
-    );
   }
 
   Future<void> _maybeStartReleaseTour() async {
     try {
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
-      final tour = _buildTourForVersion(info.version);
-      if (tour != null) {
-        await _tourController.maybeStartForVersion(tour);
-      }
+      await _tourController.maybeStartForVersion(info.version);
     } catch (_) {
       // Ignore in widget tests / environments without platform package info.
     }
   }
 
   Future<void> _replayCurrentTour() async {
-    var version = '1.0.53';
+    var version = '1.0.54';
     try {
       final info = await PackageInfo.fromPlatform();
       version = info.version;
     } catch (_) {}
     if (!mounted) return;
-    final tour =
-        _buildTourForVersion(version) ?? _buildTourForVersion('1.0.53');
-    if (tour != null) {
-      _tourController.start(tour, markSeenOnComplete: true);
+    await _tourController.startTour(version, force: true);
+    if (!_tourController.isVisible && mounted) {
+      await _tourController.startTour('1.0.54', force: true);
     }
   }
 
@@ -189,271 +185,271 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
 
     return AnimatedBuilder(
-      animation: Listenable.merge([_sidebarController, _tourController]),
+      animation: _tourController,
       builder: (context, child) {
         return PopScope(
-          canPop: !_sidebarController.isOpen && !_tourController.isShowing,
+          canPop: !_tourController.isVisible,
           onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            if (_tourController.isShowing) {
+            if (!didPop && _tourController.isVisible) {
               unawaited(_tourController.skip());
-            } else if (_sidebarController.isOpen) {
-              _sidebarController.close();
             }
           },
           child: child!,
         );
       },
-      child: Stack(
-        children: [
-          LiquidGlassSidebarScaffold(
+      child: ReleaseTourOverlay(
+        controller: _tourController,
+        child: LiquidGlassSidebarScaffold(
+          controller: _sidebarController,
+          sidebarHeader: PocketGlassSidebarHeader(
             controller: _sidebarController,
-            sidebarBuilder: (context) => PocketGlassSidebar(
-              controller: _sidebarController,
-              toolsTileKey: _sidebarToolsKey,
-              onReplayTour: _replayCurrentTour,
-            ),
-            child: Scaffold(
-              backgroundColor: colorScheme.surface,
-              body: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Subtle blurred botanical splash artwork ambient backdrop. The
-                  // empty state paints its own, sharper bloom instead.
-                  if (hasConversation) ...[
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: RepaintBoundary(
-                          child: ImageFiltered(
-                            imageFilter:
-                                ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                            child: const BotanicalMatrixSplash(
-                              showWordmark: false,
-                              subtleAmbient: true,
-                            ),
+            filterController: _sidebarFilterController,
+          ),
+          sidebarBody: PocketGlassSidebarBody(
+            controller: _sidebarController,
+            filterController: _sidebarFilterController,
+            toolsTileKey: _sidebarToolsKey,
+            onReplayTour: _replayCurrentTour,
+          ),
+          sidebarFooter: PocketGlassSidebarFooter(
+            controller: _sidebarController,
+          ),
+          body: Scaffold(
+            backgroundColor: colorScheme.surface,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Subtle blurred botanical splash artwork ambient backdrop. The
+                // empty state paints its own, sharper bloom instead.
+                if (hasConversation) ...[
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: RepaintBoundary(
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                          child: const BotanicalMatrixSplash(
+                            showWordmark: false,
+                            subtleAmbient: true,
                           ),
                         ),
                       ),
                     ),
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: ColoredBox(
-                          color: colorScheme.surface.withValues(
-                            alpha: isDark ? 0.80 : 0.86,
-                          ),
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ColoredBox(
+                        color: colorScheme.surface.withValues(
+                          alpha: isDark ? 0.80 : 0.86,
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ],
 
-                  // Foreground Chat UI
-                  SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        // Minimal sleek top bar (matching AI Chatbot reference)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
-                          child: Row(
-                            children: [
-                              _TopBarSquareButton(
-                                key: _menuBtnKey,
-                                icon: LucideIcons.alignLeft,
-                                tooltip: AppLocalizations.of(context).history,
-                                onTap: () {
-                                  haptic();
-                                  _sidebarController.toggle();
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              const ActivePersonaOrb(size: 30),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: modelsAsync.when(
-                                    data: (models) {
-                                      if (models.isNotEmpty &&
-                                          !models.any(
-                                              (m) => m.id == selectedModel)) {
-                                        final fallback = models.first.id;
-                                        Future.microtask(
-                                          () => ref
-                                              .read(chatProvider.notifier)
-                                              .setModel(fallback),
-                                        );
-                                      }
-                                      return ValueListenableBuilder(
-                                        valueListenable:
-                                            storage.chatBoxListenable,
-                                        builder: (context, _, __) =>
-                                            ModelPickerChip(
-                                          title: _resolveTitle(
-                                            storage,
-                                            sessionId,
-                                            firstUserLine,
-                                          ),
-                                          models: models,
-                                          selectedId: selectedModel,
-                                          activeLoadedId: activeLoadedId,
-                                          onGetModels: () => context
-                                              .push('/settings/model-catalog'),
-                                          onSelected: (newModel) {
-                                            if (newModel == selectedModel) {
-                                              return;
-                                            }
-                                            ref
-                                                .read(chatProvider.notifier)
-                                                .setModel(newModel);
-                                            final activeId = ref
-                                                .read(modelManagerProvider)
-                                                .activeLoadedId;
-                                            if (activeId != null &&
-                                                activeId != newModel) {
-                                              ref
-                                                  .read(modelManagerProvider
-                                                      .notifier)
-                                                  .unloadActiveModel();
-                                            }
-                                          },
-                                        ),
+                // Foreground Chat UI
+                SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      // Minimal sleek top bar (matching AI Chatbot reference)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
+                        child: Row(
+                          children: [
+                            _TopBarSquareButton(
+                              key: _menuBtnKey,
+                              icon: LucideIcons.alignLeft,
+                              tooltip: AppLocalizations.of(context).history,
+                              onTap: () {
+                                haptic();
+                                _sidebarController.toggle();
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            const ActivePersonaOrb(size: 30),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: modelsAsync.when(
+                                  data: (models) {
+                                    if (models.isNotEmpty &&
+                                        !models.any(
+                                            (m) => m.id == selectedModel)) {
+                                      final fallback = models.first.id;
+                                      Future.microtask(
+                                        () => ref
+                                            .read(chatProvider.notifier)
+                                            .setModel(fallback),
                                       );
-                                    },
-                                    loading: () => const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    ),
-                                    error: (e, s) => ActionChip(
-                                      avatar: AppIcon(
-                                        AppIcons.errorOutlineRounded,
-                                        color: colorScheme.error,
+                                    }
+                                    return ValueListenableBuilder(
+                                      valueListenable:
+                                          storage.chatBoxListenable,
+                                      builder: (context, _, __) =>
+                                          ModelPickerChip(
+                                        title: _resolveTitle(
+                                          storage,
+                                          sessionId,
+                                          firstUserLine,
+                                        ),
+                                        models: models,
+                                        selectedId: selectedModel,
+                                        activeLoadedId: activeLoadedId,
+                                        onGetModels: () => context
+                                            .push('/settings/model-catalog'),
+                                        onSelected: (newModel) {
+                                          if (newModel == selectedModel) {
+                                            return;
+                                          }
+                                          ref
+                                              .read(chatProvider.notifier)
+                                              .setModel(newModel);
+                                          final activeId = ref
+                                              .read(modelManagerProvider)
+                                              .activeLoadedId;
+                                          if (activeId != null &&
+                                              activeId != newModel) {
+                                            ref
+                                                .read(modelManagerProvider
+                                                    .notifier)
+                                                .unloadActiveModel();
+                                          }
+                                        },
                                       ),
-                                      label: const Text('Models unavailable'),
-                                      onPressed: () => context
-                                          .push('/settings/model-catalog'),
+                                    );
+                                  },
+                                  loading: () => const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  ),
+                                  error: (e, s) => ActionChip(
+                                    avatar: AppIcon(
+                                      AppIcons.errorOutlineRounded,
+                                      color: colorScheme.error,
                                     ),
+                                    label: const Text('Models unavailable'),
+                                    onPressed: () =>
+                                        context.push('/settings/model-catalog'),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              Consumer(
-                                builder: (context, ref, child) {
-                                  final chatState = ref.watch(chatProvider);
-                                  final lastTps = chatState.lastTps;
-                                  if (chatState.isGenerating &&
-                                      lastTps != null &&
-                                      lastTps > 0) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 4),
-                                      child: Text(
-                                        '${lastTps.toStringAsFixed(1)} t/s',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
+                            ),
+                            const SizedBox(width: 4),
+                            Consumer(
+                              builder: (context, ref, child) {
+                                final chatState = ref.watch(chatProvider);
+                                final lastTps = chatState.lastTps;
+                                if (chatState.isGenerating &&
+                                    lastTps != null &&
+                                    lastTps > 0) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 4),
+                                    child: Text(
+                                      '${lastTps.toStringAsFixed(1)} t/s',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
+                                    ),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+                            _TopBarSquareButton(
+                              icon: LucideIcons.squarePen,
+                              tooltip: 'New chat',
+                              onTap: () {
+                                haptic();
+                                ref.read(chatProvider.notifier).newChat();
+                              },
+                            ),
+                            ChatOverflowMenu(
+                              modelLoaded: activeLoadedId != null,
+                              onSelected: (action) {
+                                haptic();
+                                switch (action) {
+                                  case ChatMenuAction.chatSettings:
+                                    showDialog<void>(
+                                      context: context,
+                                      builder: (context) =>
+                                          const ChatSettingsDialog(),
                                     );
-                                  }
-                                  return const SizedBox.shrink();
-                                },
-                              ),
-                              _TopBarSquareButton(
-                                icon: LucideIcons.squarePen,
-                                tooltip: 'New chat',
-                                onTap: () {
-                                  haptic();
-                                  ref.read(chatProvider.notifier).newChat();
-                                },
-                              ),
-                              ChatOverflowMenu(
-                                modelLoaded: activeLoadedId != null,
-                                onSelected: (action) {
-                                  haptic();
-                                  switch (action) {
-                                    case ChatMenuAction.chatSettings:
-                                      showDialog<void>(
-                                        context: context,
-                                        builder: (context) =>
-                                            const ChatSettingsDialog(),
-                                      );
-                                    case ChatMenuAction.mediaGallery:
-                                      final sessionId = ref
-                                          .read(chatProvider)
-                                          .currentSessionId;
-                                      if (sessionId == null) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                                'No media yet for this chat.'),
-                                            behavior: SnackBarBehavior.floating,
-                                          ),
-                                        );
-                                        return;
-                                      }
-                                      final session = ref
-                                          .read(storageServiceProvider)
-                                          .getChatSession(sessionId);
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              MediaGalleryScreen(
-                                            chatId: sessionId,
-                                            chatTitle: session?.title ?? 'Chat',
-                                          ),
-                                        ),
-                                      );
-                                    case ChatMenuAction.appSettings:
-                                      context.push('/settings');
-                                    case ChatMenuAction.unloadModel:
-                                      ref
-                                          .read(modelManagerProvider.notifier)
-                                          .unloadActiveModel();
+                                  case ChatMenuAction.mediaGallery:
+                                    final sessionId =
+                                        ref.read(chatProvider).currentSessionId;
+                                    if (sessionId == null) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         const SnackBar(
                                           content: Text(
-                                            'Local model unloaded from memory.',
-                                          ),
+                                              'No media yet for this chat.'),
                                           behavior: SnackBarBehavior.floating,
                                         ),
                                       );
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
+                                      return;
+                                    }
+                                    final session = ref
+                                        .read(storageServiceProvider)
+                                        .getChatSession(sessionId);
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            MediaGalleryScreen(
+                                          chatId: sessionId,
+                                          chatTitle: session?.title ?? 'Chat',
+                                        ),
+                                      ),
+                                    );
+                                  case ChatMenuAction.appSettings:
+                                    context.push('/settings');
+                                  case ChatMenuAction.unloadModel:
+                                    ref
+                                        .read(modelManagerProvider.notifier)
+                                        .unloadActiveModel();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Local model unloaded from memory.',
+                                        ),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                }
+                              },
+                            ),
+                          ],
                         ),
-                        Expanded(
-                          child: Stack(
-                            children: [
-                              const Positioned.fill(child: ChatBody()),
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                child: ChatInput(
-                                  composerKey: _composerKey,
-                                  enhanceButtonKey: _enhanceBtnKey,
-                                ),
+                      ),
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            const Positioned.fill(child: ChatBody()),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: ChatInput(
+                                composerKey: _composerKey,
+                                enhanceButtonKey: _enhanceBtnKey,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          ReleaseTourOverlay(controller: _tourController),
-        ],
+        ),
       ),
     );
   }

@@ -1,3 +1,14 @@
+# PocketLLM Lite v1.0.54 — Polished Liquid Glass Composer, Docked Sidebar & Animated Spotlight Tour
+
+## Highlights
+
+- **Crisp Liquid Glass Chat Composer:** Completely eliminates idle white edge haze with a 1px specular lip, gentle focus spring lift, and 3-layer prismatic optics that illuminate strictly while refining a prompt locally (`Accept` / `Reject`). Existing Send/Stop and Voice Conversation controls remain untouched.
+- **Anchored Tap-to-Focus User Bubble Actions:** Tap any sent message to blur the backdrop cleanly, view exact sent/edited time, and tap `Star`, `Copy`, or inline `Edit` (`Cancel` / `Save`).
+- **Docked Left Frosted Workspace Drawer:** Features smooth chat parallax scaling, swipe-left drag-to-close physics, header search toggle, pinned/recent chats, real workspace routes, and live model/Strict Offline status.
+- **Animated `"What's New"` Spotlight Tour:** Smooth spotlight transitions with tip callouts on first launch after updating (replayable anytime via Sidebar -> More).
+
+---
+
 # PocketLLM Lite v1.0.53 — Reliable In-App APK Installer & Auto-Resume Permissions
 
 ## Highlights

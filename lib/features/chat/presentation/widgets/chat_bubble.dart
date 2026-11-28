@@ -894,14 +894,14 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     HapticFeedback.selectionClick();
     UserMessageFocusOverlay.show(
       context: context,
-      bubblePosition: offset,
-      bubbleSize: size,
-      content: widget.message.content,
-      formattedTimestamp: TimestampFormatter.format(widget.message.timestamp),
+      sourceRect: offset & size,
+      messageText: widget.message.content,
+      formattedTime: TimestampFormatter.format(widget.message.timestamp),
       bubbleColor: bubbleColor,
-      textColor: textColor,
+      bubbleTextColor: textColor,
       isStarred: isStarred,
-      onToggleStar: () async {
+      isEdited: widget.message.isEdited == true,
+      onToggleStar: (_) async {
         if (chatId != null) {
           await storage.toggleStarMessage(chatId, widget.message);
         }
@@ -918,7 +918,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
           );
         }
       },
-      onEditSubmitted: (newContent) {
+      onSaveEdit: (newContent) {
         ref.read(chatProvider.notifier).editMessage(widget.message, newContent);
       },
     );
