@@ -254,32 +254,42 @@ class _LiquidGlassSidebarScaffoldState extends State<LiquidGlassSidebarScaffold>
                                 ),
                               ],
                             ),
-                            child: SafeArea(
-                              bottom: false,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  widget.sidebarHeader,
-                                  Expanded(child: widget.sidebarBody),
-                                  if (widget.sidebarFooter != null)
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: footerBg,
-                                        border: Border(
-                                          top: BorderSide(
-                                            color: borderCol,
-                                            width: 1.0,
+                            // The sidebar panel is rendered beside (not inside)
+                            // the chat Scaffold, so it has no Material ancestor
+                            // of its own. Without this transparent Material the
+                            // InkWell/IconButton/FilledButton descendants throw
+                            // "No Material widget found" and fall back to an
+                            // ErrorWidget (which then overflows the panel).
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: SafeArea(
+                                bottom: false,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    widget.sidebarHeader,
+                                    Expanded(child: widget.sidebarBody),
+                                    if (widget.sidebarFooter != null)
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: footerBg,
+                                          border: Border(
+                                            top: BorderSide(
+                                              color: borderCol,
+                                              width: 1.0,
+                                            ),
                                           ),
                                         ),
+                                        padding: EdgeInsets.only(
+                                          bottom: mq.padding.bottom > 0
+                                              ? mq.padding.bottom
+                                              : 12,
+                                        ),
+                                        child: widget.sidebarFooter!,
                                       ),
-                                      padding: EdgeInsets.only(
-                                        bottom: mq.padding.bottom > 0
-                                            ? mq.padding.bottom
-                                            : 12,
-                                      ),
-                                      child: widget.sidebarFooter!,
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),

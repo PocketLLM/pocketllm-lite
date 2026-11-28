@@ -94,7 +94,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   Future<void> _replayCurrentTour() async {
-    var version = '1.0.56';
+    var version = '1.0.57';
     try {
       final info = await PackageInfo.fromPlatform();
       version = info.version;
@@ -102,7 +102,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (!mounted) return;
     await _tourController.startTour(version, force: true);
     if (!_tourController.isVisible && mounted) {
-      await _tourController.startTour('1.0.56', force: true);
+      await _tourController.startTour('1.0.57', force: true);
     }
   }
 

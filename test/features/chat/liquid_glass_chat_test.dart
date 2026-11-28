@@ -193,4 +193,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.isOpen, isFalse);
   });
+
+  testWidgets(
+      'LiquidGlassSidebarScaffold provides a Material ancestor for ink widgets',
+      (tester) async {
+    // Regression: the docked sidebar is a sibling of the chat Scaffold, so it
+    // used to have no Material ancestor. Bare InkWell/IconButton children then
+    // threw "No Material widget found" and overflowed the panel.
+    final controller = LiquidGlassSidebarController()..open();
+    var tapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: LiquidGlassSidebarScaffold(
+          controller: controller,
+          sidebarHeader: IconButton(
+            tooltip: 'Search chats',
+            onPressed: () {},
+            icon: const Icon(Icons.search),
+          ),
+          sidebarBody: ListView(
+            children: [
+              InkWell(
+                onTap: () => tapped = true,
+                child: const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('Recent Chats'),
+                ),
+              ),
+            ],
+          ),
+          body: const Scaffold(body: SizedBox.expand()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recent Chats'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(InkWell),
+        matching: find.byType(Material),
+      ),
+      findsWidgets,
+    );
+
+    await tester.tap(find.text('Recent Chats'));
+    await tester.pumpAndSettle();
+
+    expect(tapped, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }

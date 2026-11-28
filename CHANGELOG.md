@@ -12,6 +12,13 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.57]
+
+### Fixed
+
+- **Sidebar Crash & Overflow When Opening (`liquid_glass_sidebar.dart`):** The docked Liquid Glass sidebar is a sibling of the chat `Scaffold`, not a child, so it had no `Material` ancestor. Bare `InkWell`/`IconButton` descendants (the `Recent Chats` header link, header search/close buttons, and footer settings button) threw `No Material widget found`, were replaced by the debug `ErrorWidget`, and cascaded into `A RenderFlex overflowed by 99813 pixels on the right`. The sidebar panel now wraps its content in a transparent `Material`, restoring ink splashes, tooltips, and clean layout.
+- **Sidebar Regression Test (`liquid_glass_chat_test.dart`):** Added a widget test that opens the sidebar with a bare `InkWell` and `IconButton` and asserts a Material ancestor, a working tap, and zero thrown exceptions.
+
 ## [1.0.56]
 
 ### Fixed

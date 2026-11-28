@@ -101,6 +101,33 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.57': ReleaseTourDefinition(
+        version: '1.0.57',
+        badgeLabel: "What's New · v1.0.57",
+        steps: [
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Sidebar Opens Without Errors',
+            description:
+                'The docked workspace sidebar now draws on its own Material surface, so opening it no longer throws missing-Material errors or the huge horizontal overflow that followed.',
+            tip:
+                'Tap the menu button any time — frosted glass, parallax, and swipe-to-close are unchanged.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'History, Filters & Pins Render Cleanly',
+            description:
+                'Recent Chats, the All/Pinned filters, header search, and the profile footer all render and respond normally inside the sidebar again.',
+            tip:
+                'Open Recent Chats to browse, pin, or search your saved conversations.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
+      ),
       '1.0.56': ReleaseTourDefinition(
         version: '1.0.56',
         badgeLabel: "What's New · v1.0.56",

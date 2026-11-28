@@ -1,3 +1,13 @@
+# PocketLLM Lite v1.0.57 — Rock-Solid Sidebar Rendering
+
+## Highlights
+
+- **Sidebar Opens Without Errors:** The docked Liquid Glass sidebar now renders inside its own transparent `Material` surface. Opening it no longer throws `No Material widget found` from the `Recent Chats` link, header search/close buttons, or footer settings button, and the follow-on `RenderFlex overflowed by 99813 pixels` crash is gone.
+- **Intact Glass Styling & Interaction:** The frosted gradient, blurred scrim, parallax, drag-to-close, ink splashes, tooltips, and chat-history filters behave exactly as before — only the missing Material layer was added.
+- **Regression Guard:** A new widget test opens the sidebar with bare ink widgets and fails if the Material ancestor is ever removed again.
+
+---
+
 # PocketLLM Lite v1.0.56 — Tools Ready Out of the Box, Multi-Format Tool Calling & Unique Release Tours
 
 ## Highlights
