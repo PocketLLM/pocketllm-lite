@@ -625,6 +625,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       hasEnhancer: hasEnhancer,
       isEnhancing: _isEnhancing,
       useWebSearch: chat.useWebSearch,
+      useTools: chat.useTools,
       personas: ref.read(storageServiceProvider).getPersonas(),
       activePersonaId: chat.activePersonaId,
     );
@@ -644,8 +645,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
             await _enhancePrompt();
           case PlusAction.webSearch:
             await _toggleWebSearch();
+          case PlusAction.tools:
+            ref.read(chatProvider.notifier).toggleTools();
           case PlusAction.managePersonas:
-            context.push('/personas');
+            context.push('/settings/personas');
         }
     }
   }

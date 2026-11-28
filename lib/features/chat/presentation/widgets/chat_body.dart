@@ -491,6 +491,9 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     final thinking = ref.watch(
       chatProvider.select((s) => s.streamingThinkingContent),
     );
+    final activeToolCalls = ref.watch(
+      chatProvider.select((s) => s.activeToolCalls),
+    );
     final isModelLoading = ref.watch(
       chatProvider.select((s) => s.isModelLoading),
     );
@@ -498,7 +501,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
       chatProvider.select((s) => s.isSearchingWeb),
     );
 
-    if (isModelLoading) {
+    if (isModelLoading && activeToolCalls.isEmpty) {
       return _ThinkingStatus(
         title: AppLocalizations.of(context)
             .chatBodyLoadingModel
@@ -508,7 +511,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     }
 
     // Before the first token: only the orb, like a breath before speaking.
-    if (content.isEmpty && thinking.isEmpty) {
+    if (content.isEmpty && thinking.isEmpty && activeToolCalls.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
         child: Align(
@@ -539,6 +542,14 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     return ChatBubble(
       isStreaming: true,
       detailedTrace: widget.detailed,
+      streamingToolCalls: activeToolCalls,
+      onConfirmToolStep: (callId, approved, {editedArgs}) {
+        ref.read(chatProvider.notifier).resolveToolConfirmation(
+              callId,
+              approved,
+              editedArgs: editedArgs,
+            );
+      },
       message: ChatMessage(
         role: 'assistant',
         content: content,

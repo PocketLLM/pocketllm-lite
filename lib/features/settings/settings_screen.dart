@@ -271,7 +271,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.wrench,
-                    title: 'Tool permissions',
+                    title: 'Tools & Permissions',
                     onTap: () => _open('/settings/tool-permissions'),
                   ),
                   _SettingsArrowTile(

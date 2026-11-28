@@ -15,6 +15,7 @@ import '../../../../core/utils/image_decoder.dart';
 import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../domain/models/chat_message.dart';
+import '../../domain/models/tool_call_record.dart';
 import '../../../settings/presentation/providers/appearance_provider.dart';
 import '../providers/chat_provider.dart';
 import '../providers/draft_message_provider.dart';
@@ -23,6 +24,7 @@ import '../../../../core/providers.dart';
 import '../dialogs/report_response_dialog.dart';
 import 'activity_trace.dart';
 import 'thinking_trace.dart';
+import 'tool_calls_timeline.dart';
 import '../providers/audio_provider.dart';
 
 // Helper class for formatting timestamps
@@ -52,11 +54,19 @@ class ChatBubble extends ConsumerStatefulWidget {
   /// Show reasoning as an activity-rail row instead of the calm headline.
   final bool detailedTrace;
 
+  /// Live tool calls during streaming (committed calls live in `message.toolCalls`).
+  final List<ToolCallRecord> streamingToolCalls;
+
+  /// Handler for inline confirmation cards while a tool step awaits approval.
+  final ToolStepConfirmCallback? onConfirmToolStep;
+
   const ChatBubble({
     super.key,
     required this.message,
     this.isStreaming = false,
     this.detailedTrace = false,
+    this.streamingToolCalls = const [],
+    this.onConfirmToolStep,
   });
 
   @override
@@ -277,9 +287,13 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     final storage = ref.watch(storageServiceProvider);
     final hasThinking =
         message.thinkingContent != null && message.thinkingContent!.isNotEmpty;
+    final toolCalls = widget.streamingToolCalls.isNotEmpty
+        ? widget.streamingToolCalls
+        : message.decodedToolCalls;
+    final hasToolCalls = toolCalls.isNotEmpty;
 
-    // Show loading indicator only when BOTH content and thinking are empty.
-    if (!isUser && message.content.isEmpty && !hasThinking) {
+    // Show loading indicator only when content, thinking, and tool calls are all empty.
+    if (!isUser && message.content.isEmpty && !hasThinking && !hasToolCalls) {
       final isSearchingWeb =
           ref.watch(chatProvider.select((s) => s.isSearchingWeb));
 
@@ -481,7 +495,72 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                   : PixelOrbMotion.streaming),
                         ),
                       ),
-                    if (hasThinking || citations.isNotEmpty)
+                    if (hasToolCalls)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: ToolCallsTimeline(
+                                records: toolCalls,
+                                thinking: message.thinkingContent ?? '',
+                                live: widget.isStreaming &&
+                                    message.content.isEmpty,
+                                onConfirmStep: widget.onConfirmToolStep,
+                                onOpenUrl: (uri) async {
+                                  try {
+                                    await ref
+                                        .read(externalNavigationServiceProvider)
+                                        .openHttpUrl(
+                                          uri,
+                                          trigger: 'tool_source',
+                                        );
+                                  } catch (error) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(error.toString())),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                            if (citations.isNotEmpty) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      LucideIcons.bookOpen,
+                                      size: 13,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      )
+                    else if (hasThinking || citations.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(

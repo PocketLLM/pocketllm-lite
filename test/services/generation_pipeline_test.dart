@@ -190,4 +190,38 @@ void main() {
     expect(stored.embedding, [1, 0]);
     expect(stored.fact, 'The user prefers Vim.');
   });
+
+  test('attaches runtimeContext ephemerally to latest user turn only',
+      () async {
+    final backend = _FakeInference();
+    final pipeline = GenerationPipeline(
+      resolveInference: (_) async => backend,
+    );
+    const request = ChatRequest(
+      modelId: 'verified-model',
+      systemPrompt: 'You are concise.',
+      messages: [
+        ChatRequestMessage(role: 'user', content: 'First'),
+        ChatRequestMessage(role: 'assistant', content: 'Hi'),
+        ChatRequestMessage(role: 'user', content: 'What day is it?'),
+      ],
+    );
+
+    await pipeline.complete(
+      request,
+      options: const GenerationOptions(
+        runtimeContext:
+            '[RUNTIME_CONTEXT]\ndate: 2026-11-28 (Saturday)\n[/RUNTIME_CONTEXT]',
+      ),
+    );
+
+    expect(
+        backend.received!.systemPrompt, isNot(contains('[RUNTIME_CONTEXT]')));
+    expect(backend.received!.messages[0].content, 'First');
+    expect(
+      backend.received!.messages.last.content,
+      startsWith(
+          '[RUNTIME_CONTEXT]\ndate: 2026-11-28 (Saturday)\n[/RUNTIME_CONTEXT]\n\nWhat day is it?'),
+    );
+  });
 }

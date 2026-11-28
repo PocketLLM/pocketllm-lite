@@ -2,12 +2,16 @@ import 'dart:convert';
 import 'inference_service.dart' show ToolSchema;
 import 'intent_action_service.dart';
 import 'json_schema_validator.dart';
+import 'local_app_connector_service.dart';
+import 'natural_date_parser.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'safe_math_expression.dart';
 import 'device_spec_service.dart';
+import 'device_telemetry_service.dart';
 import 'app_secret_service.dart';
 import 'device_tool_action_service.dart';
+import 'tool_permission_store.dart';
 
 enum ToolRiskLevel { low, medium, high }
 
@@ -18,6 +22,7 @@ class ToolDefinition {
   final Future<String> Function(Map<String, dynamic> args) handler;
   final bool requiresNetwork;
   final bool requiresConfirmation;
+  final bool isExternalHandoff;
   final ToolRiskLevel riskLevel;
   final String networkScope;
 
@@ -39,6 +44,7 @@ class ToolDefinition {
     required this.handler,
     this.requiresNetwork = false,
     this.requiresConfirmation = false,
+    this.isExternalHandoff = false,
     this.riskLevel = ToolRiskLevel.low,
     this.networkScope = 'none',
     this.networkHost,
@@ -66,12 +72,16 @@ class ToolExecutionResult {
   final bool success;
   final String? output;
   final String? error;
+  final int? durationMs;
+  final bool blockedByPolicy;
 
   const ToolExecutionResult({
     required this.call,
     required this.success,
     this.output,
     this.error,
+    this.durationMs,
+    this.blockedByPolicy = false,
   });
 
   String get modelContent => jsonEncode({
@@ -86,26 +96,39 @@ class ToolCallingService {
   final Map<String, ToolDefinition> _tools = {};
   final NetworkGateway _network;
   final DeviceSpecService _deviceSpecs;
+  final DeviceTelemetryService _telemetry;
+  final LocalAppConnectorService _connectors;
   final AppSecretService _secrets;
   final DeviceToolActionService _deviceActions;
   final IntentActionService _intents;
   final NetworkPolicyService _policy;
+  final Future<String> Function(String query)? _ragSearchHandler;
+  final Future<String> Function(String personaId, String task)? _handoffHandler;
 
   ToolCallingService({
     NetworkGateway? network,
     DeviceSpecService? deviceSpecs,
+    DeviceTelemetryService? telemetry,
+    LocalAppConnectorService? connectors,
     AppSecretService? secrets,
     DeviceToolActionService? deviceActions,
     IntentActionService? intents,
     NetworkPolicyService? networkPolicy,
+    Future<String> Function(String query)? ragSearchHandler,
+    Future<String> Function(String personaId, String task)? handoffHandler,
   })  : _intents = intents ?? PlatformIntentActionService(),
         _network = network ?? NetworkGateway(),
         _policy = networkPolicy ?? NetworkPolicyService(),
         _deviceSpecs = deviceSpecs ?? DeviceSpecService(),
+        _telemetry = telemetry ?? DeviceTelemetryService(),
+        _connectors = connectors ?? LocalAppConnectorService(),
         _secrets = secrets ?? const AppSecretService(),
-        _deviceActions = deviceActions ?? PlatformDeviceToolActionService() {
+        _deviceActions = deviceActions ?? PlatformDeviceToolActionService(),
+        _ragSearchHandler = ragSearchHandler,
+        _handoffHandler = handoffHandler {
     _registerDefaultTools();
     _registerIntentTools();
+    _registerConnectorTools();
   }
 
   /// Tools that open another app for the person to finish. They are not
@@ -184,6 +207,7 @@ class ToolCallingService {
           'required': ['query'],
         },
         requiresConfirmation: true,
+        isExternalHandoff: true,
         riskLevel: ToolRiskLevel.medium,
         deviceScope: 'android-intent:maps',
         dataSent: 'The search text is handed to your maps app.',
@@ -209,6 +233,7 @@ class ToolCallingService {
           'required': ['number'],
         },
         requiresConfirmation: true,
+        isExternalHandoff: true,
         riskLevel: ToolRiskLevel.high,
         deviceScope: 'android-intent:dial',
         dataSent: 'The number is typed into your dialer. No call is made.',
@@ -313,21 +338,35 @@ class ToolCallingService {
         deviceScope: 'local-notification-schedule',
         timeout: const Duration(seconds: 30),
         handler: (args) async {
-          final raw = args['scheduled_at'] as String;
-          final when = DateTime.tryParse(raw);
-          if (when == null ||
-              (!raw.endsWith('Z') &&
-                  !RegExp(r'[+-]\d{2}:\d{2}$').hasMatch(raw))) {
-            throw const FormatException(
-              'scheduled_at must include Z or an explicit UTC offset.',
-            );
+          final raw = (args['scheduled_at'] as String).trim();
+          final looksBareIso =
+              RegExp(r'^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}').hasMatch(raw);
+          DateTime? when;
+          if (looksBareIso) {
+            when = DateTime.tryParse(raw);
+            if (when == null || !NaturalDateParser.hasExplicitOffset(raw)) {
+              throw const FormatException(
+                'scheduled_at must include Z or an explicit UTC offset.',
+              );
+            }
+          } else {
+            when = NaturalDateParser.parseDateTime(raw);
+            if (when == null) {
+              throw const FormatException(
+                'scheduled_at must include Z or an explicit UTC offset, or a clear relative time like "in 20 minutes".',
+              );
+            }
           }
           final id = await _deviceActions.scheduleReminder(
             args['title'] as String,
             args['body'] as String,
             when,
           );
-          return jsonEncode({'scheduled': true, 'notification_id': id});
+          return jsonEncode({
+            'scheduled': true,
+            'notification_id': id,
+            'scheduled_at': when.toIso8601String(),
+          });
         },
       ),
     );
@@ -347,6 +386,7 @@ class ToolCallingService {
           'required': ['recipient', 'subject', 'body'],
         },
         requiresConfirmation: true,
+        isExternalHandoff: true,
         riskLevel: ToolRiskLevel.medium,
         deviceScope: 'external-email-composer',
         handler: (args) async {
@@ -397,24 +437,44 @@ class ToolCallingService {
         parameters: {'type': 'object', 'properties': {}},
         handler: (args) async {
           final profile = await _deviceSpecs.getHardwareProfile(refresh: true);
-          final now = DateTime.now();
-          final localTime =
-              '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+          final snap = await _telemetry.collect();
           String measured(double? value, String unit) => value == null
               ? 'unavailable'
               : '${value.toStringAsFixed(2)} $unit';
           return jsonEncode({
-            'localDate': now.toIso8601String().split('T')[0],
-            'localTime': localTime,
-            'timezone': now.timeZoneName,
+            'localDate': snap.isoDate,
+            'localTime': snap.time24,
+            'weekday': snap.weekday,
+            'timezone': snap.timezoneName,
+            'utcOffset': snap.utcOffset,
             'cpuArchitecture': profile.cpuArchitecture,
             'cpuCores': profile.cpuCores,
             'totalRam': measured(profile.totalRamGB, 'GiB'),
             'availableRam': measured(profile.availableRamGB, 'GiB'),
             'availableStorage': measured(profile.availableStorageGB, 'GiB'),
             'gpuAcceleration': profile.hasGpuAcceleration ?? 'unavailable',
-            'thermalState': profile.thermalState ?? 'unavailable',
-            'batteryLevel': profile.batteryLevel ?? 'unavailable',
+            'thermalState': snap.thermalStatus,
+            'batteryLevel':
+                snap.batteryPct ?? profile.batteryLevel ?? 'unavailable',
+            'networkTransport': snap.networkTransport,
+            'strictOffline': _policy.isStrictOfflineMode,
+          });
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'device_telemetry',
+        description:
+            'Inspect live device telemetry (date, time, timezone, RAM, storage, battery, thermal status, and network mode). Input format: {}',
+        parameters: {'type': 'object', 'properties': {}},
+        deviceScope: 'device-telemetry-readonly',
+        handler: (args) async {
+          final snap = await _telemetry.collect();
+          return jsonEncode({
+            ...snap.toJson(),
+            'strictOffline': _policy.isStrictOfflineMode,
           });
         },
       ),
@@ -507,6 +567,277 @@ class ToolCallingService {
           } catch (e) {
             throw StateError('Web search failed: $e');
           }
+        },
+      ),
+    );
+  }
+
+  void _registerConnectorTools() {
+    registerTool(
+      ToolDefinition(
+        name: 'read_clipboard',
+        description:
+            'Read current text from the system clipboard while PocketLLM is in the foreground. Input: {}',
+        parameters: {'type': 'object', 'properties': {}},
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'clipboard-read',
+        handler: (args) async {
+          final data = await _connectors.readClipboard();
+          return jsonEncode(data);
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'list_calendar_events',
+        description:
+            'List upcoming events from the local Android Calendar. Input: {"start": "today", "end": "tomorrow", "limit": 10}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'start': {'type': 'string'},
+            'end': {'type': 'string'},
+            'limit': {'type': 'integer', 'minimum': 1, 'maximum': 20},
+          },
+        },
+        deviceScope: 'android-calendar:read',
+        handler: (args) async {
+          final now = DateTime.now();
+          final rawStart = args['start'] as String?;
+          final rawEnd = args['end'] as String?;
+          final startDt = (rawStart != null && rawStart.trim().isNotEmpty)
+              ? (NaturalDateParser.parseDateTime(rawStart, now: now) ?? now)
+              : now;
+          final endDt = (rawEnd != null && rawEnd.trim().isNotEmpty)
+              ? (NaturalDateParser.parseDateTime(rawEnd, now: now) ??
+                  startDt.add(const Duration(days: 7)))
+              : startDt.add(const Duration(days: 7));
+          final events = await _connectors.listCalendarEvents(
+            startMs: startDt.millisecondsSinceEpoch,
+            endMs: endDt.millisecondsSinceEpoch,
+            limit: (args['limit'] as int?) ?? 10,
+          );
+          return jsonEncode({'events': events, 'count': events.length});
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'create_calendar_event',
+        description:
+            'Create an event on the primary local Android Calendar after confirmation. Accepts ISO or natural dates like "tomorrow at 2 PM". Input: {"title": "Team Sync", "start": "tomorrow at 2 PM", "duration_minutes": 30}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'title': {'type': 'string', 'minLength': 1, 'maxLength': 120},
+            'start': {'type': 'string', 'minLength': 1},
+            'end': {'type': 'string'},
+            'duration_minutes': {
+              'type': 'integer',
+              'minimum': 5,
+              'maximum': 1440,
+            },
+            'location': {'type': 'string', 'maxLength': 160},
+            'description': {'type': 'string', 'maxLength': 400},
+          },
+          'required': ['title', 'start'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-calendar:write',
+        handler: (args) async {
+          final now = DateTime.now();
+          final startDt = NaturalDateParser.parseDateTime(
+            args['start'] as String,
+            now: now,
+          );
+          if (startDt == null) {
+            throw const FormatException(
+              'Could not understand start date/time.',
+            );
+          }
+          final rawEnd = args['end'] as String?;
+          final durationMin = (args['duration_minutes'] as int?) ?? 60;
+          final endDt = (rawEnd != null && rawEnd.trim().isNotEmpty)
+              ? (NaturalDateParser.parseDateTime(rawEnd, now: startDt) ??
+                  startDt.add(Duration(minutes: durationMin)))
+              : startDt.add(Duration(minutes: durationMin));
+          final created = await _connectors.createCalendarEvent(
+            title: args['title'] as String,
+            startMs: startDt.millisecondsSinceEpoch,
+            endMs: endDt.millisecondsSinceEpoch,
+            location: (args['location'] as String?) ?? '',
+            description: (args['description'] as String?) ?? '',
+          );
+          return jsonEncode(created);
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'search_contacts',
+        description:
+            'Search local contacts by name, phone number, or email (max 5 results). Input: {"query": "Alex"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'minLength': 1, 'maxLength': 80},
+          },
+          'required': ['query'],
+        },
+        deviceScope: 'android-contacts:read',
+        handler: (args) async {
+          final contacts =
+              await _connectors.searchContacts(args['query'] as String);
+          return jsonEncode({'contacts': contacts, 'count': contacts.length});
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'draft_sms',
+        description:
+            'Open the default SMS app with recipient and message filled in (never sends silently). Input: {"number": "+15550100", "body": "On my way"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'number': {
+              'type': 'string',
+              'pattern': r'^\+?[0-9 ()\-]{3,20}$',
+            },
+            'body': {'type': 'string', 'minLength': 1, 'maxLength': 500},
+          },
+          'required': ['number', 'body'],
+        },
+        requiresConfirmation: true,
+        isExternalHandoff: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:sms-draft',
+        dataSent:
+            'The phone number and message draft are handed to your SMS app.',
+        handler: (args) async {
+          final ok = await _connectors.draftSms(
+            number: args['number'] as String,
+            body: args['body'] as String,
+          );
+          if (!ok) {
+            throw StateError('No SMS app is available on this device.');
+          }
+          return jsonEncode({'draft_opened': true, 'sent': false});
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'read_sms',
+        description:
+            'Read up to 5 recent SMS messages from the local inbox (opt-in READ_SMS). Input: {"limit": 5}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'limit': {'type': 'integer', 'minimum': 1, 'maximum': 5},
+          },
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.high,
+        deviceScope: 'android-sms:read',
+        handler: (args) async {
+          final msgs = await _connectors.readRecentSms(
+            limit: (args['limit'] as int?) ?? 5,
+          );
+          return jsonEncode({'messages': msgs, 'count': msgs.length});
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'send_sms',
+        description:
+            'Send an SMS directly after explicit user confirmation (opt-in SEND_SMS). Input: {"number": "+15550100", "body": "Running 5 mins late"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'number': {
+              'type': 'string',
+              'pattern': r'^\+?[0-9 ()\-]{3,20}$',
+            },
+            'body': {'type': 'string', 'minLength': 1, 'maxLength': 480},
+          },
+          'required': ['number', 'body'],
+        },
+        requiresConfirmation: true,
+        isExternalHandoff: true,
+        riskLevel: ToolRiskLevel.high,
+        deviceScope: 'android-sms:send',
+        dataSent: 'Sends an SMS message over your carrier network.',
+        handler: (args) async {
+          final res = await _connectors.sendDirectSms(
+            number: args['number'] as String,
+            body: args['body'] as String,
+          );
+          return jsonEncode(res);
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'local_rag_search',
+        description:
+            'Search your imported offline Knowledge Base documents locally. Input: {"query": "search terms"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'minLength': 1, 'maxLength': 300},
+          },
+          'required': ['query'],
+        },
+        filesystemScope: 'app-private-rag-read',
+        handler: (args) async {
+          final query = args['query'] as String;
+          if (_ragSearchHandler == null) {
+            return jsonEncode({
+              'results': const [],
+              'note': 'No local Knowledge Base documents are indexed yet.',
+            });
+          }
+          return _ragSearchHandler(query);
+        },
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'handoff_persona',
+        description:
+            'Delegate a focused subtask to a specialized local persona/assistant. Input: {"persona_id": "scheduling", "task": "Draft agenda"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'persona_id': {'type': 'string', 'minLength': 1, 'maxLength': 80},
+            'task': {'type': 'string', 'minLength': 1, 'maxLength': 500},
+          },
+          'required': ['persona_id', 'task'],
+        },
+        deviceScope: 'local-persona-handoff',
+        handler: (args) async {
+          final personaId = args['persona_id'] as String;
+          final task = args['task'] as String;
+          if (_handoffHandler != null) {
+            return _handoffHandler(personaId, task);
+          }
+          return jsonEncode({
+            'delegated': true,
+            'persona_id': personaId,
+            'task': task,
+          });
         },
       ),
     );
@@ -649,12 +980,16 @@ class ToolCallingService {
     ParsedToolCall call, {
     Set<String>? allowedTools,
     Future<bool> Function(ToolDefinition tool, ParsedToolCall call)? confirm,
+    ToolExecutionPolicy Function(ToolDefinition tool)? policyResolver,
   }) async {
+    final stopwatch = Stopwatch()..start();
     if (allowedTools != null && !allowedTools.contains(call.name)) {
       return ToolExecutionResult(
         call: call,
         success: false,
+        blockedByPolicy: true,
         error: 'Tool is not enabled for this request: ${call.name}',
+        durationMs: stopwatch.elapsedMilliseconds,
       );
     }
     final tool = getTool(call.name);
@@ -663,6 +998,7 @@ class ToolCallingService {
         call: call,
         success: false,
         error: 'Unknown tool: ${call.name}',
+        durationMs: stopwatch.elapsedMilliseconds,
       );
     }
     final validation = validateArguments(tool, call.arguments);
@@ -671,41 +1007,75 @@ class ToolCallingService {
         call: call,
         success: false,
         error: 'Tool validation failed: $validation',
+        durationMs: stopwatch.elapsedMilliseconds,
       );
     }
-    final networkHost = tool.networkHost;
-    if (tool.requiresNetwork &&
-        networkHost != null &&
-        !_policy.isLoopback(Uri.parse('https://$networkHost')) &&
-        _policy.isStrictOfflineMode) {
+    final effectivePolicy = policyResolver?.call(tool);
+    if (effectivePolicy == ToolExecutionPolicy.disabled) {
       return ToolExecutionResult(
         call: call,
         success: false,
-        error: 'Blocked by Strict Offline Mode: ${tool.name} needs '
-            '$networkHost and nothing was sent.',
+        blockedByPolicy: true,
+        error: 'Tool is disabled in Tools & Permissions: ${tool.name}',
+        durationMs: stopwatch.elapsedMilliseconds,
       );
     }
-    if (tool.requiresConfirmation) {
+
+    final networkHost = tool.networkHost;
+    if (_policy.isStrictOfflineMode) {
+      if (tool.requiresNetwork &&
+          networkHost != null &&
+          !_policy.isLoopback(Uri.parse('https://$networkHost'))) {
+        return ToolExecutionResult(
+          call: call,
+          success: false,
+          blockedByPolicy: true,
+          error: 'Blocked by Strict Offline Mode: ${tool.name} needs '
+              '$networkHost and nothing was sent.',
+          durationMs: stopwatch.elapsedMilliseconds,
+        );
+      }
+      if (tool.requiresNetwork || tool.isExternalHandoff) {
+        return ToolExecutionResult(
+          call: call,
+          success: false,
+          blockedByPolicy: true,
+          error:
+              'Blocked by Strict Offline Mode: ${tool.name} cannot leave the app sandbox.',
+          durationMs: stopwatch.elapsedMilliseconds,
+        );
+      }
+    }
+
+    final needsConfirmation = effectivePolicy != null
+        ? (effectivePolicy == ToolExecutionPolicy.askBeforeRunning ||
+            tool.riskLevel == ToolRiskLevel.high)
+        : tool.requiresConfirmation;
+    if (needsConfirmation) {
       final approved = confirm != null && await confirm(tool, call);
       if (!approved) {
         return ToolExecutionResult(
           call: call,
           success: false,
           error: 'Tool execution was not confirmed by the user.',
+          durationMs: stopwatch.elapsedMilliseconds,
         );
       }
     }
     try {
+      final out = await tool.handler(call.arguments).timeout(tool.timeout);
       return ToolExecutionResult(
         call: call,
         success: true,
-        output: await tool.handler(call.arguments).timeout(tool.timeout),
+        output: out,
+        durationMs: stopwatch.elapsedMilliseconds,
       );
     } catch (error) {
       return ToolExecutionResult(
         call: call,
         success: false,
         error: error.toString(),
+        durationMs: stopwatch.elapsedMilliseconds,
       );
     }
   }

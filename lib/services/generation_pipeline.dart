@@ -8,6 +8,7 @@ import 'inference_service_factory.dart';
 import 'local_memory_service.dart';
 import 'prompt_composer.dart';
 import 'tool_calling_service.dart';
+import 'tool_permission_store.dart';
 
 class GenerationCancelledError implements Exception {
   const GenerationCancelledError();
@@ -67,10 +68,16 @@ class GenerationOptions {
   final String? modelInstructions;
   final Iterable<String> skillInstructions;
   final String? documentContext;
+
+  /// Ephemeral per-turn runtime context (date/time/device telemetry) attached
+  /// to the latest user turn right before inference without modifying
+  /// [systemPrompt] (keeping KV prefix caching warm) or permanent chat history.
+  final String? runtimeContext;
   final GenerationCancellationToken? cancellationToken;
   final Future<void> Function(GenerationToolEvent event)? onToolEvent;
   final Future<bool> Function(ToolDefinition tool, ParsedToolCall call)?
       confirmTool;
+  final ToolExecutionPolicy Function(ToolDefinition tool)? toolPolicyResolver;
 
   const GenerationOptions({
     this.enableMemory = true,
@@ -84,9 +91,11 @@ class GenerationOptions {
     this.modelInstructions,
     this.skillInstructions = const [],
     this.documentContext,
+    this.runtimeContext,
     this.cancellationToken,
     this.onToolEvent,
     this.confirmTool,
+    this.toolPolicyResolver,
   });
 }
 
@@ -269,18 +278,34 @@ class GenerationPipeline {
       );
     }
 
+    final preparedMessages = fitted.fittedMessages
+        .map(
+          (message) => ChatRequestMessage(
+            role: message.role,
+            content: message.content,
+            images: message.images,
+          ),
+        )
+        .toList(growable: true);
+
+    final runtimeCtx = options.runtimeContext?.trim();
+    if (runtimeCtx != null && runtimeCtx.isNotEmpty) {
+      final lastUserIdx =
+          preparedMessages.lastIndexWhere((m) => m.role == 'user');
+      if (lastUserIdx >= 0) {
+        final target = preparedMessages[lastUserIdx];
+        preparedMessages[lastUserIdx] = ChatRequestMessage(
+          role: target.role,
+          content: '$runtimeCtx\n\n${target.content}',
+          images: target.images,
+        );
+      }
+    }
+
     return PreparedGeneration(
       ChatRequest(
         modelId: request.modelId,
-        messages: fitted.fittedMessages
-            .map(
-              (message) => ChatRequestMessage(
-                role: message.role,
-                content: message.content,
-                images: message.images,
-              ),
-            )
-            .toList(growable: false),
+        messages: List.unmodifiable(preparedMessages),
         systemPrompt: systemPrompt.isEmpty ? null : systemPrompt,
         temperature: request.temperature,
         topP: request.topP,
@@ -380,6 +405,7 @@ class GenerationPipeline {
           call,
           allowedTools: options.allowedTools,
           confirm: options.confirmTool,
+          policyResolver: options.toolPolicyResolver,
         );
         results.add(result);
         await options.onToolEvent?.call(

@@ -1277,6 +1277,7 @@ class StorageService {
         'thinkingContent': message.thinkingContent,
       if (message.citations != null) 'citations': message.citations,
       if (message.avatarSeed != null) 'avatarSeed': message.avatarSeed,
+      if (message.toolCalls != null) 'toolCalls': message.toolCalls,
     };
   }
 
@@ -1308,6 +1309,7 @@ class StorageService {
       case AppConstants.tavilySearchEnabledKey:
       case AppConstants.githubSkillsEnabledKey:
       case AppConstants.autoMemoryExtractionKey:
+      case AppConstants.runtimeContextEnabledKey:
         return value is bool;
       case AppConstants.userMsgColorKey:
       case AppConstants.aiMsgColorKey:
@@ -1326,6 +1328,8 @@ class StorageService {
       case AppConstants.localNotesKey:
         return value is List;
       case AppConstants.chatTagsKey:
+      case AppConstants.toolConfigKey:
+      case AppConstants.appConnectorCapsKey:
         return value is Map;
       case AppConstants.starredMessagesKey:
         return value is List;
@@ -1372,6 +1376,9 @@ class StorageService {
       AppConstants.ragRetrievalModeKey,
       AppConstants.ragEmbeddingModelKey,
       AppConstants.audioLanguageKey,
+      AppConstants.runtimeContextEnabledKey,
+      AppConstants.toolConfigKey,
+      AppConstants.appConnectorCapsKey,
     };
   }
 
@@ -1623,6 +1630,12 @@ class StorageService {
             ]
           : null,
       avatarSeed: _validSeedOrNull(json['avatarSeed']),
+      toolCalls: json['toolCalls'] is List
+          ? [
+              for (final raw in json['toolCalls'] as List)
+                if (raw is String) raw,
+            ]
+          : null,
     );
   }
 

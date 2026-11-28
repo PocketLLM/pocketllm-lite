@@ -77,6 +77,11 @@ class AppConstants {
   // How reasoning and tool use are shown in chat: auto, simple or detailed.
   static const String traceStyleKey = 'trace_style_v1';
 
+  // Tools, Local App Connectors & Telemetry
+  static const String runtimeContextEnabledKey = 'runtime_context_enabled_v1';
+  static const String toolConfigKey = 'tool_config_v2';
+  static const String appConnectorCapsKey = 'app_connector_caps_v1';
+
   // Prompt Enhancer
   static const String promptEnhancerModelKey = 'prompt_enhancer_model';
 

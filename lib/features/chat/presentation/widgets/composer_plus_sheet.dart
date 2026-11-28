@@ -23,7 +23,15 @@ class PlusSheetPersona extends PlusSheetResult {
   final ChatPersona persona;
 }
 
-enum PlusAction { image, file, template, enhance, webSearch, managePersonas }
+enum PlusAction {
+  image,
+  file,
+  template,
+  enhance,
+  webSearch,
+  tools,
+  managePersonas
+}
 
 /// Opens the glass "plus" sheet: attachments, prompt tools, web search and the
 /// persona picker in one place.
@@ -34,6 +42,7 @@ Future<PlusSheetResult?> showComposerPlusSheet({
   required bool hasEnhancer,
   required bool isEnhancing,
   required bool useWebSearch,
+  bool useTools = false,
   required List<ChatPersona> personas,
   required String? activePersonaId,
 }) {
@@ -46,6 +55,7 @@ Future<PlusSheetResult?> showComposerPlusSheet({
       hasEnhancer: hasEnhancer,
       isEnhancing: isEnhancing,
       useWebSearch: useWebSearch,
+      useTools: useTools,
       personas: personas,
       activePersonaId: activePersonaId,
     ),
@@ -59,6 +69,7 @@ class _PlusSheet extends StatelessWidget {
     required this.hasEnhancer,
     required this.isEnhancing,
     required this.useWebSearch,
+    required this.useTools,
     required this.personas,
     required this.activePersonaId,
   });
@@ -68,6 +79,7 @@ class _PlusSheet extends StatelessWidget {
   final bool hasEnhancer;
   final bool isEnhancing;
   final bool useWebSearch;
+  final bool useTools;
   final List<ChatPersona> personas;
   final String? activePersonaId;
 
@@ -138,9 +150,19 @@ class _PlusSheet extends StatelessWidget {
             ),
           const SizedBox(height: 12),
           _WebSearchRow(
+            icon: AppIcons.globe,
+            title: 'Web search',
             enabled: !isGenerating,
             on: useWebSearch,
             onTap: () => _pick(context, PlusAction.webSearch),
+          ),
+          const SizedBox(height: 8),
+          _WebSearchRow(
+            icon: AppIcons.tools,
+            title: 'Tools & Local Apps',
+            enabled: !isGenerating,
+            on: useTools,
+            onTap: () => _pick(context, PlusAction.tools),
           ),
           const SizedBox(height: 18),
           Row(
@@ -252,11 +274,15 @@ class _ActionTile extends StatelessWidget {
 
 class _WebSearchRow extends StatelessWidget {
   const _WebSearchRow({
+    required this.icon,
+    required this.title,
     required this.enabled,
     required this.on,
     required this.onTap,
   });
 
+  final AppIconSpec icon;
+  final String title;
   final bool enabled;
   final bool on;
   final VoidCallback onTap;
@@ -280,14 +306,14 @@ class _WebSearchRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
           child: Row(
             children: [
-              AppIcon(AppIcons.globe, size: 22, color: colors.onSurface),
+              AppIcon(icon, size: 22, color: colors.onSurface),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Web search',
+                      title,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

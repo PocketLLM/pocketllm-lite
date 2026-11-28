@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'message_citation.dart';
 import 'text_file_attachment.dart';
+import 'tool_call_record.dart';
 
 part 'chat_message.g.dart';
 
@@ -38,6 +39,11 @@ class ChatMessage {
   @HiveField(7)
   final String? avatarSeed;
 
+  /// Tool calls executed during this assistant turn, each stored as JSON from
+  /// `ToolCallRecord.encode`. Null for plain replies and older chats.
+  @HiveField(8)
+  final List<String>? toolCalls;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -52,10 +58,12 @@ class ChatMessage {
     this.thinkingContent,
     List<String>? citations,
     this.avatarSeed,
+    List<String>? toolCalls,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
-        citations = citations != null ? List.unmodifiable(citations) : null;
+        citations = citations != null ? List.unmodifiable(citations) : null,
+        toolCalls = toolCalls != null ? List.unmodifiable(toolCalls) : null;
 
   ChatMessage copyWith({
     String? role,
@@ -66,6 +74,7 @@ class ChatMessage {
     String? thinkingContent,
     List<String>? citations,
     String? avatarSeed,
+    List<String>? toolCalls,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -76,6 +85,7 @@ class ChatMessage {
       thinkingContent: thinkingContent ?? this.thinkingContent,
       citations: citations ?? this.citations,
       avatarSeed: avatarSeed ?? this.avatarSeed,
+      toolCalls: toolCalls ?? this.toolCalls,
     );
   }
 
@@ -90,6 +100,7 @@ class ChatMessage {
         listEquals(other.images, images) &&
         listEquals(other.attachments, attachments) &&
         listEquals(other.citations, citations) &&
+        listEquals(other.toolCalls, toolCalls) &&
         other.avatarSeed == avatarSeed &&
         other.thinkingContent == thinkingContent;
   }
@@ -105,6 +116,7 @@ class ChatMessage {
       attachments != null ? Object.hashAll(attachments!) : null,
       thinkingContent,
       citations != null ? Object.hashAll(citations!) : null,
+      toolCalls != null ? Object.hashAll(toolCalls!) : null,
       avatarSeed,
     );
     return _cachedHashCode!;
@@ -116,5 +128,13 @@ extension ChatMessageCitations on ChatMessage {
   List<MessageCitation> get decodedCitations => [
         for (final raw in citations ?? const <String>[])
           if (MessageCitation.tryDecode(raw) case final c?) c,
+      ];
+}
+
+extension ChatMessageToolCalls on ChatMessage {
+  /// Decoded tool-call timeline entries for this message.
+  List<ToolCallRecord> get decodedToolCalls => [
+        for (final raw in toolCalls ?? const <String>[])
+          if (ToolCallRecord.tryDecode(raw) case final r?) r,
       ];
 }

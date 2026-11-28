@@ -1,8 +1,8 @@
 import '../../../../core/avatar/avatar_identity_service.dart';
 import '../../../../core/avatar/pixel_orb_seed.dart';
 import '../../domain/models/message_citation.dart';
+import '../../domain/models/tool_call_record.dart';
 import 'dart:async';
-import '../dialogs/tool_confirmation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,11 +21,12 @@ import '../../../../models/local_model.dart';
 import '../../../../services/generation_pipeline.dart';
 import '../../../../services/interrupted_reply_store.dart';
 import '../../../../services/keep_alive_service.dart';
+import '../../../../services/network_policy_service.dart';
 import '../../../../services/thermal_guard.dart';
+import '../../../../services/tool_calling_service.dart';
 import '../../../../services/tool_permission_store.dart';
 import 'thermal_provider.dart';
 import '../../../../services/inference_error_messages.dart';
-import '../../../../core/navigation.dart';
 
 const Object _chatStateUnset = Object();
 
@@ -118,6 +119,7 @@ class ChatState {
   final bool useTools;
   final bool useWebSearch;
   final bool isSearchingWeb;
+  final List<ToolCallRecord> activeToolCalls;
 
   ChatState({
     required this.messages,
@@ -139,6 +141,7 @@ class ChatState {
     this.useTools = false,
     this.useWebSearch = false,
     this.isSearchingWeb = false,
+    this.activeToolCalls = const [],
   });
 
   ChatState copyWith({
@@ -161,6 +164,7 @@ class ChatState {
     bool? useTools,
     bool? useWebSearch,
     bool? isSearchingWeb,
+    List<ToolCallRecord>? activeToolCalls,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
@@ -187,6 +191,7 @@ class ChatState {
       useTools: useTools ?? this.useTools,
       useWebSearch: useWebSearch ?? this.useWebSearch,
       isSearchingWeb: isSearchingWeb ?? this.isSearchingWeb,
+      activeToolCalls: activeToolCalls ?? this.activeToolCalls,
     );
   }
 }
@@ -196,6 +201,8 @@ class ChatNotifier extends Notifier<ChatState> {
   GenerationCancellationToken? _activeCancellation;
   ThermalWatcher? _thermalWatcher;
   bool _thermalStopped = false;
+  final Map<String, ({Completer<bool> completer, ParsedToolCall call})>
+      _pendingConfirmations = {};
 
   @override
   ChatState build() {
@@ -553,76 +560,175 @@ class ChatNotifier extends Notifier<ChatState> {
       );
 
       final toolsEnabled = state.useTools || state.useWebSearch;
-      // Tools that open other apps are offered only when the person turned
-      // them on in Settings, Tool permissions.
-      final optionalTools = ToolPermissionStore(
-        ref.read(storageServiceProvider),
-      ).enabledIntentTools();
-      final allowedTools = state.useTools
-          ? (state.useWebSearch
-              ? null
-              : <String>{
-                  'calculator',
-                  'system_info',
-                  'clipboard',
-                  'notes',
-                  'reminders',
-                  'draft_email',
-                  'open_url',
-                  ...optionalTools,
-                })
-          : (state.useWebSearch ? const <String>{'web_search'} : null);
+      final storage = ref.read(storageServiceProvider);
+      final permissionStore = ToolPermissionStore(storage);
+      final strictOffline = NetworkPolicyService().isStrictOfflineMode;
+      final connectors = ref.read(localAppConnectorServiceProvider);
+      if (!connectors.isLoaded) {
+        unawaited(connectors.resolveAllApps());
+      }
+
+      String? runtimeContext;
+      if (permissionStore.isRuntimeContextEnabled) {
+        try {
+          final snap = await ref.read(deviceTelemetryServiceProvider).collect();
+          runtimeContext = snap.formatRuntimeContext(
+            strictOffline: strictOffline,
+          );
+        } catch (_) {
+          // Non-fatal: generation proceeds cleanly if telemetry fails.
+        }
+      }
+
+      final allowedTools = permissionStore.allowedToolsForTurn(
+        personaId: state.activePersonaId,
+        toolsEnabled: state.useTools,
+        webSearchEnabled: state.useWebSearch,
+        strictOffline: strictOffline,
+      );
+
+      final Map<String, ParsedToolCall> activeParsedCalls = {};
+
       final stream = ref.read(generationPipelineProvider).stream(
             request,
             options: GenerationOptions(
-              enableTools: toolsEnabled,
-              enableMemoryExtraction:
-                  ref.read(storageServiceProvider).getSetting(
-                            AppConstants.autoMemoryExtractionKey,
-                            defaultValue: false,
-                          ) ==
-                      true,
+              enableTools: toolsEnabled && allowedTools.isNotEmpty,
+              enableMemoryExtraction: storage.getSetting(
+                    AppConstants.autoMemoryExtractionKey,
+                    defaultValue: false,
+                  ) ==
+                  true,
               allowedTools: allowedTools,
               conversationId: conversationId,
               documentContext: documentContext,
+              runtimeContext: runtimeContext,
               skillInstructions: activeSkills.map(
                 (skill) => '${skill.title} (/${skill.id})\n${skill.body}',
               ),
               cancellationToken: _activeCancellation,
+              toolPolicyResolver: (tool) =>
+                  permissionStore.policyFor(tool.name),
               confirmTool: (tool, call) async {
-                final context = rootNavigatorKey.currentContext;
-                if (context == null || !context.mounted) return false;
-                return ToolConfirmationDialog.show(
-                  context,
-                  tool: tool,
+                activeParsedCalls[call.id] = call;
+                final updated = [
+                  for (final r in state.activeToolCalls)
+                    if (r.id == call.id)
+                      r.copyWith(
+                        status: ToolCallStatus.awaitingConfirmation,
+                        humanSummary: ToolCallRecord.buildHumanSummary(
+                          call.name,
+                          call.arguments,
+                          status: ToolCallStatus.awaitingConfirmation,
+                          appName: r.appName,
+                        ),
+                      )
+                    else
+                      r,
+                ];
+                state = state.copyWith(
+                  isModelLoading: false,
+                  activeToolCalls: updated,
+                );
+                final completer = Completer<bool>();
+                _pendingConfirmations[call.id] = (
+                  completer: completer,
                   call: call,
                 );
+                try {
+                  return await completer.future;
+                } finally {
+                  _pendingConfirmations.remove(call.id);
+                }
               },
               onToolEvent: (event) async {
-                final content = event.type == GenerationToolEventType.call
-                    ? '🔧 [TOOL_CALL] ${event.call.name}\n'
-                        '${event.call.arguments}'
-                    : '🔧 [TOOL_RESPONSE] ${event.call.name}\n'
-                        '${event.result?.modelContent ?? "No result"}';
                 if (event.call.name == 'web_search') {
                   state = state.copyWith(
                     isSearchingWeb: event.type == GenerationToolEventType.call,
                   );
                 }
-                state = state.copyWith(
-                  messages: [
-                    ...state.messages,
-                    ChatMessage(
-                      role: event.type == GenerationToolEventType.call
-                          ? 'assistant'
-                          : 'user',
-                      content: content,
-                      timestamp: DateTime.now(),
+                final connectorId =
+                    ToolCallRecord.connectorFor(event.call.name);
+                final appInfo = connectorId != null
+                    ? connectors.getCachedApp(connectorId)
+                    : null;
+                final appName = appInfo?.appName;
+                final packageName = appInfo?.packageName;
+
+                if (event.type == GenerationToolEventType.call) {
+                  activeParsedCalls[event.call.id] = event.call;
+                  String? targetPersonaId;
+                  String? targetAvatarSeed;
+                  if (event.call.name == 'handoff_persona') {
+                    final rawTarget = event.call.arguments['persona_id'];
+                    if (rawTarget is String && rawTarget.isNotEmpty) {
+                      targetPersonaId = rawTarget;
+                      final lowerTarget = rawTarget.toLowerCase();
+                      for (final p in storage.getPersonas()) {
+                        if (p.id.toLowerCase() == lowerTarget ||
+                            p.name.toLowerCase().contains(lowerTarget)) {
+                          targetPersonaId = p.id;
+                          targetAvatarSeed = p.avatarSeed;
+                          break;
+                        }
+                      }
+                    }
+                  }
+                  final record = ToolCallRecord(
+                    id: event.call.id,
+                    toolName: event.call.name,
+                    connectorId: connectorId,
+                    packageName: packageName,
+                    appName: appName,
+                    humanSummary: ToolCallRecord.buildHumanSummary(
+                      event.call.name,
+                      event.call.arguments,
+                      status: ToolCallStatus.running,
+                      appName: appName,
                     ),
-                  ],
-                  streamingContent: '',
-                  streamingThinkingContent: '',
-                );
+                    status: ToolCallStatus.running,
+                    arguments: Map<String, dynamic>.from(event.call.arguments),
+                    targetPersonaId: targetPersonaId,
+                    targetAvatarSeed: targetAvatarSeed,
+                  );
+                  state = state.copyWith(
+                    isModelLoading: false,
+                    activeToolCalls: [...state.activeToolCalls, record],
+                  );
+                } else {
+                  final res = event.result;
+                  final isSuccess = res?.success == true;
+                  final errorText = res?.error;
+                  final status = isSuccess
+                      ? ToolCallStatus.success
+                      : (res?.blockedByPolicy == true
+                          ? ToolCallStatus.blocked
+                          : (errorText?.contains('not confirmed') == true
+                              ? ToolCallStatus.cancelled
+                              : ToolCallStatus.failed));
+                  final updated = [
+                    for (final r in state.activeToolCalls)
+                      if (r.id == event.call.id)
+                        r.copyWith(
+                          status: status,
+                          arguments: Map<String, dynamic>.from(
+                            event.call.arguments,
+                          ),
+                          humanSummary: ToolCallRecord.buildHumanSummary(
+                            event.call.name,
+                            event.call.arguments,
+                            status: status,
+                            appName: r.appName,
+                          ),
+                          rawOutput: res?.output,
+                          outputSummary: _summarizeOutput(res?.output),
+                          error: errorText,
+                          durationMs: res?.durationMs,
+                        )
+                      else
+                        r,
+                  ];
+                  state = state.copyWith(activeToolCalls: updated);
+                }
               },
             ),
           );
@@ -727,12 +833,16 @@ class ChatNotifier extends Notifier<ChatState> {
             ? null
             : [for (final c in replyCitations) c.encode()],
         avatarSeed: activeAvatarSeed,
+        toolCalls: state.activeToolCalls.isEmpty
+            ? null
+            : [for (final r in state.activeToolCalls) r.encode()],
       );
 
       state = state.copyWith(
         messages: [...state.messages, assistantMessage],
         streamingContent: '',
         streamingThinkingContent: '',
+        activeToolCalls: const [],
         lastTps: finalTps,
         lastTtftMs: timeToFirstTokenMs ?? elapsed,
       );
@@ -759,11 +869,16 @@ class ChatNotifier extends Notifier<ChatState> {
       );
       state = state.copyWith(messages: [...state.messages, errorMessage]);
     } finally {
+      for (final entry in _pendingConfirmations.values) {
+        if (!entry.completer.isCompleted) entry.completer.complete(false);
+      }
+      _pendingConfirmations.clear();
       state = state.copyWith(
         isGenerating: false,
         isModelLoading: false,
         streamingContent: '',
         streamingThinkingContent: '',
+        activeToolCalls: const [],
       );
       _activeCancellation = null;
       unawaited(replyStore.clear());
@@ -774,7 +889,55 @@ class ChatNotifier extends Notifier<ChatState> {
     }
   }
 
+  void resolveToolConfirmation(
+    String callId,
+    bool approved, {
+    Map<String, dynamic>? editedArgs,
+  }) {
+    final nextStatus =
+        approved ? ToolCallStatus.running : ToolCallStatus.cancelled;
+    state = state.copyWith(
+      activeToolCalls: [
+        for (final r in state.activeToolCalls)
+          if (r.id == callId)
+            r.copyWith(
+              status: nextStatus,
+              arguments: editedArgs ?? r.arguments,
+              humanSummary: ToolCallRecord.buildHumanSummary(
+                r.toolName,
+                editedArgs ?? r.arguments,
+                status: nextStatus,
+                appName: r.appName,
+              ),
+            )
+          else
+            r,
+      ],
+    );
+    final pending = _pendingConfirmations.remove(callId);
+    if (pending != null) {
+      if (editedArgs != null) {
+        pending.call.arguments
+          ..clear()
+          ..addAll(editedArgs);
+      }
+      if (!pending.completer.isCompleted) {
+        pending.completer.complete(approved);
+      }
+    }
+  }
+
+  String? _summarizeOutput(String? output) {
+    if (output == null || output.trim().isEmpty) return null;
+    final clean = output.trim().replaceAll(RegExp(r'\s+'), ' ');
+    return clean.length > 140 ? '${clean.substring(0, 140)}...' : clean;
+  }
+
   void cancelGeneration() {
+    for (final entry in _pendingConfirmations.values) {
+      if (!entry.completer.isCompleted) entry.completer.complete(false);
+    }
+    _pendingConfirmations.clear();
     _activeCancellation?.cancel();
   }
 

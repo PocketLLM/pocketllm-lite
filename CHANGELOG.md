@@ -12,6 +12,17 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.50]
+
+### Added
+
+- **Unified Tools & Permissions screen:** Swipeable two-tab interface (`Tools` | `App Permissions`) with a paired segmented pill switcher, live active-tool / granted-app / Strict Offline status bar, and automatic `AppLifecycleState.resumed` permission refresh.
+- **Per-tool execution policy & persona scoping:** Configure every tool (`Auto-run`, `Ask first`, `Disabled`) and scope tools to specific personas (`PixelOrbAvatar` chips) so small local models stay accurate.
+- **Native Android Local App Connectors (`pocketllm_lite/connectors`):** Dynamically resolves the user's real default apps (`Calendar`, `Messages`, `Clock`, `Contacts`, `Email`, `Maps`, `Phone`, `Notifications`), safely rasterizes `AdaptiveIconDrawable` / `VectorDrawable` logos off the main thread, and exposes Calendar read/create (`CalendarContract.Instances` / `Events`), Contacts lookup (capped at 5), safe SMS drafts (`ACTION_SENDTO smsto:`), opt-in Power Mode SMS read/send (`READ_SMS` / `SEND_SMS`), foreground-only clipboard read, and a guided 3-step Android 13–16 Restricted Settings unlock card.
+- **Always-on ephemeral date, time & live device telemetry:** Zero-permission `DeviceTelemetryCollector` + `DeviceTelemetryService` attaches a compact `[RUNTIME_CONTEXT]` block to the latest user turn right before inference (keeping the system prompt static for KV prefix caching and out of saved chat history), plus an on-demand `device_telemetry` tool.
+- **Natural date/time normalization (`NaturalDateParser`):** Defensively normalizes relative and natural-language dates/times (`"tomorrow at 2 PM"`, `"in 20 minutes"`, `"next Monday at 9:30 AM"`) for Calendar, Clock, and Reminders.
+- **Integrated Tool Calls Timeline UI (`ToolCallsTimeline`):** Collapsible summary header with tightly overlapping rounded-square icon stack (`"Used N tools"`), vertical step-by-step timeline with real phone app logos, tinted internal tool icons, `PixelOrbAvatar` handoffs, inline Confirm / Edit / Cancel cards, Strict Offline / permission quick-fix actions, expandable monospace parameter/result drawers with latency, and persistent `ChatMessage.toolCalls` storage (`HiveField(8)`).
+
 ## [1.0.49]
 
 ### Added

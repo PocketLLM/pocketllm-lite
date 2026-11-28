@@ -1,3 +1,18 @@
+# PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline
+
+## Highlights
+
+- **Swipeable Tools & Permissions centre.** Switch between **Tools** and **App Permissions** with a tap or a swipe. Scope tools per persona, set execution policies (`Auto-run`, `Ask first`, `Disabled`), and see active tools alongside Strict Offline status at a glance.
+- **Real on-device app connectors.** PocketLLM detects your phone's actual Calendar, Messages, Clock, Contacts, Email, Maps, and Phone apps with their real icons and labels. Supports Calendar read/create, top-5 Contacts lookup, safe zero-permission SMS drafts, opt-in direct SMS (with a guided Android 13–16 Restricted Settings unlock flow), and foreground clipboard reads.
+- **Always-on date, time & live device telemetry.** Local models now know the current date, time, timezone, RAM, storage, battery, thermal status, and network mode via an ephemeral `[RUNTIME_CONTEXT]` turn header that preserves KV prefix caching, plus an on-demand `device_telemetry` tool.
+- **Integrated Tool Calls Timeline.** Thinking and tool calls live together in a collapsible summary header with overlapping app icons, a clean vertical timeline with real app logos, inline Confirm / Edit / Cancel cards, expandable parameter/result drawers, and persistent history across chats.
+
+### Media
+- Screenshots: `docs/screenshots/android/v1-0-50-tools-tab.png`, `docs/screenshots/android/v1-0-50-tool-detail-sheet.png`, `docs/screenshots/android/v1-0-50-app-permissions-tab.png`, `docs/screenshots/android/v1-0-50-app-connector-sheet.png`
+- Demo video: `docs/videos/v1-0-50-tools-permissions-demo.mp4`
+
+---
+
 # PocketLLM Lite v1.0.49 — Pixel Orb Avatars
 
 ## Highlights
