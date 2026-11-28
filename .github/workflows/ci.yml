@@ -16,6 +16,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          # Pinned to the SDK the project is developed and verified against
+          # (see README). Newer stable SDKs now flag `package:flutter/material.dart`
+          # as deprecated in favour of `material_ui`, which this project does not
+          # depend on yet, so an unpinned "stable" turns CI red without a code bug.
+          flutter-version: "3.41.9"
           channel: stable
           cache: true
       - run: flutter pub get
