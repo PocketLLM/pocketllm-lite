@@ -60,18 +60,6 @@ export const NAV_LINKS: { label: string; href: string; soon?: boolean }[] = [
   { label: 'Web app', href: '#/app', soon: true },
 ];
 
-/** The bottom strip of the hero: runtimes and guarantees, all real. */
-export const STRIP: { label: string; mono?: boolean }[] = [
-  { label: 'llama.cpp (GGUF)' },
-  { label: 'Ollama' },
-  { label: 'OpenAI-compatible' },
-  { label: 'Local RAG' },
-  { label: 'Strict Offline' },
-  { label: 'AES-256-GCM', mono: true },
-  { label: 'Whisper voice' },
-  { label: 'MIT licensed' },
-];
-
 export type FluidTone = 'blue' | 'pink' | 'green';
 
 export const STATS: { value: string; unit?: string; body: string; tone: FluidTone }[] = [

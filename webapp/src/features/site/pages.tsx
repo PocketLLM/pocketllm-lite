@@ -16,12 +16,12 @@ import {
   FEATURE_SECTIONS,
   GITHUB_REPO,
   SCREENS,
-  STRIP,
   STATS,
   VIDEOS,
 } from './data';
 import { FluidCard } from './fluid-card';
 import { HandHero } from './hand-hero';
+import { LogoMarquee } from './logo-marquee';
 
 /* ------------------------------------------------------------------ */
 /* Release cache shared by the shell and the release pages             */
@@ -166,14 +166,7 @@ export function HomePage({ apkUrl, version }: { apkUrl?: string; version?: strin
             </p>
           ) : null}
         </div>
-        <div className="hero-strip" aria-label="What PocketLLM Lite runs and guarantees">
-          {STRIP.map((item) => (
-            <span key={item.label} className={`strip-item${item.mono ? ' mono' : ''}`}>
-              {item.mono ? null : <span className="strip-dot" aria-hidden="true" />}
-              {item.label}
-            </span>
-          ))}
-        </div>
+        <LogoMarquee />
       </section>
 
       <section className="principle section" aria-labelledby="principle-label">
