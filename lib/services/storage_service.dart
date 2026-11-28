@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/avatar/avatar_identity_service.dart';
+import '../core/avatar/pixel_orb_seed.dart';
 import '../core/constants/app_constants.dart';
 import '../features/chat/domain/models/chat_session.dart';
 import '../features/chat/domain/models/chat_message.dart';
@@ -125,11 +127,29 @@ class StorageService {
           avatarIcon: '✍️',
         ),
       ];
-      await _personaBox.putAll({for (final p in initialPersonas) p.id: p});
+      await _personaBox.putAll({
+        for (final p in initialPersonas) p.id: _avatars.ensureSeed(p),
+      });
     }
+    await _backfillPersonaAvatarSeeds();
 
     // Update cache when chat box changes
     _chatBox.watch().listen(_onChatBoxEvent);
+  }
+
+  static const AvatarIdentityService _avatars = AvatarIdentityService();
+
+  /// Gives every persona that predates avatars a stable seed and saves it, so
+  /// its look never changes afterwards. Safe to run on every start: personas
+  /// that already have a valid seed are left untouched.
+  Future<void> _backfillPersonaAvatarSeeds() async {
+    final updates = <String, ChatPersona>{};
+    for (final persona in _personaBox.values) {
+      if (!PixelOrbSeedGenerator.isValidSeed(persona.avatarSeed)) {
+        updates[persona.id] = _avatars.ensureSeed(persona);
+      }
+    }
+    if (updates.isNotEmpty) await _personaBox.putAll(updates);
   }
 
   void _onChatBoxEvent(BoxEvent event) {
@@ -290,6 +310,17 @@ class StorageService {
 
   Future<void> savePersona(ChatPersona persona) async {
     final isNew = !_personaBox.containsKey(persona.id);
+    if (!PixelOrbSeedGenerator.isValidSeed(persona.avatarSeed)) {
+      // A new persona gets a hue-spaced seed. An existing one keeps the seed
+      // it already has, so an edit can never change its look.
+      final existing = _personaBox.get(persona.id)?.avatarSeed;
+      persona = PixelOrbSeedGenerator.isValidSeed(existing)
+          ? persona.copyWith(avatarSeed: existing)
+          : _avatars.ensureSeedForNew(
+              persona,
+              _personaBox.values.map((p) => p.avatarSeed),
+            );
+    }
     await _personaBox.put(persona.id, persona);
     if (isNew) {
       await logActivity(
@@ -930,6 +961,8 @@ class StorageService {
             'temperature': persona.temperature,
             'avatarIcon': persona.avatarIcon,
             'modelId': persona.modelId,
+            // Only the seed travels, never a rendered image.
+            if (persona.avatarSeed != null) 'avatarSeed': persona.avatarSeed,
           },
         )
         .toList(growable: false);
@@ -1243,6 +1276,7 @@ class StorageService {
       if (message.thinkingContent != null)
         'thinkingContent': message.thinkingContent,
       if (message.citations != null) 'citations': message.citations,
+      if (message.avatarSeed != null) 'avatarSeed': message.avatarSeed,
     };
   }
 
@@ -1588,8 +1622,13 @@ class StorageService {
                   raw,
             ]
           : null,
+      avatarSeed: _validSeedOrNull(json['avatarSeed']),
     );
   }
+
+  /// A seed from a backup, or null when it is missing or malformed.
+  String? _validSeedOrNull(Object? raw) =>
+      raw is String && PixelOrbSeedGenerator.isValidSeed(raw) ? raw : null;
 
   SystemPrompt _systemPromptFromJson(Map<String, dynamic> json) {
     return SystemPrompt(
@@ -1600,14 +1639,17 @@ class StorageService {
   }
 
   ChatPersona _personaFromJson(Map<String, dynamic> json) {
-    return ChatPersona(
+    // Backups made before avatars have no seed: derive the same stable one the
+    // app would, so a restored persona looks like it did before the backup.
+    return _avatars.ensureSeed(ChatPersona(
       id: json['id'] as String,
       name: json['name'] as String,
       systemPrompt: json['systemPrompt'] as String,
       temperature: (json['temperature'] as num?)?.toDouble() ?? 0.7,
       avatarIcon: json['avatarIcon'] as String? ?? '🤖',
       modelId: json['modelId'] as String?,
-    );
+      avatarSeed: _validSeedOrNull(json['avatarSeed']),
+    ));
   }
 
   Skill _skillFromJson(Map<String, dynamic> json) {

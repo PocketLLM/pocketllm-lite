@@ -1,3 +1,5 @@
+import '../../../../core/avatar/pixel_orb_avatar.dart';
+import '../../../../core/avatar/pixel_orb_engine.dart';
 import 'citation_chips.dart';
 import '../../../../design_system/design_system.dart';
 import 'dart:ui';
@@ -461,6 +463,24 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Optional author orb (Settings › Customization). It
+                    // reflects what the model is doing while it writes.
+                    if (appearance.showAvatars)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: PixelOrbAvatar(
+                          seed: message.avatarSeed,
+                          fallbackKey: 'assistant',
+                          size: 24,
+                          ringWidth: 0,
+                          pulseOnTap: false,
+                          motion: !widget.isStreaming
+                              ? PixelOrbMotion.staticFrame
+                              : (message.content.isEmpty
+                                  ? PixelOrbMotion.thinking
+                                  : PixelOrbMotion.streaming),
+                        ),
+                      ),
                     if (hasThinking || citations.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),

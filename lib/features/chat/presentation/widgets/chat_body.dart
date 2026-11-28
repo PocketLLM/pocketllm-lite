@@ -544,6 +544,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
         content: content,
         timestamp: _timestamp,
         thinkingContent: thinking.isNotEmpty ? thinking : null,
+        avatarSeed: ref.read(chatProvider.notifier).activeAvatarSeed,
       ),
     );
   }

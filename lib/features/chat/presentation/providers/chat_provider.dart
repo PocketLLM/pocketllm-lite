@@ -1,3 +1,5 @@
+import '../../../../core/avatar/avatar_identity_service.dart';
+import '../../../../core/avatar/pixel_orb_seed.dart';
 import '../../domain/models/message_citation.dart';
 import 'dart:async';
 import '../dialogs/tool_confirmation_dialog.dart';
@@ -233,6 +235,21 @@ class ChatNotifier extends Notifier<ChatState> {
     if (persona.modelId != null) {
       setModel(persona.modelId!);
     }
+  }
+
+  /// The PixelOrb seed of the persona answering now, so a reply keeps the look
+  /// of whoever wrote it. Falls back to the id-derived seed for personas that
+  /// predate avatars.
+  String? get activeAvatarSeed {
+    final id = state.activePersonaId;
+    if (id == null) return null;
+    final storage = ref.read(storageServiceProvider);
+    for (final persona in storage.getPersonas()) {
+      if (persona.id == id) {
+        return const AvatarIdentityService().ensureSeed(persona).avatarSeed;
+      }
+    }
+    return PixelOrbSeedGenerator.fromLegacyKey(id);
   }
 
   void setModel(String model) {
@@ -709,6 +726,7 @@ class ChatNotifier extends Notifier<ChatState> {
         citations: replyCitations.isEmpty
             ? null
             : [for (final c in replyCitations) c.encode()],
+        avatarSeed: activeAvatarSeed,
       );
 
       state = state.copyWith(

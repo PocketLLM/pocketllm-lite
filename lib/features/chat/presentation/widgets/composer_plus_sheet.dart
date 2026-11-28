@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/avatar/pixel_orb_avatar.dart';
+import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../design_system/design_system.dart';
 import '../../domain/models/chat_persona.dart';
 
@@ -310,8 +312,8 @@ class _WebSearchRow extends StatelessWidget {
   }
 }
 
-/// Persona card: a circular emoji avatar, an outline in the primary colour
-/// when active, and the persona's temperature as a small tag.
+/// Persona card: the persona's pixel orb (alive while active) with a ring in
+/// its own accent colour, and its temperature as a small tag.
 class _PersonaCard extends StatelessWidget {
   const _PersonaCard({
     required this.persona,
@@ -329,6 +331,8 @@ class _PersonaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final accent =
+        PixelOrbEngine.accentColor(persona.avatarSeed, fallbackKey: persona.id);
     return Semantics(
       button: true,
       selected: active,
@@ -342,34 +346,15 @@ class _PersonaCard extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 4),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 60,
-                height: 60,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: active ? colors.primary : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.surfaceBright.withValues(
-                      alpha: theme.brightness == Brightness.dark ? 0.12 : 0.8,
-                    ),
-                    border: Border.all(
-                      color: colors.outlineVariant.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    persona.avatarIcon,
-                    style: const TextStyle(fontSize: 24),
-                  ),
-                ),
+              PixelOrbAvatar(
+                seed: persona.avatarSeed,
+                fallbackKey: persona.id,
+                size: 56,
+                motion:
+                    active ? PixelOrbMotion.calm : PixelOrbMotion.staticFrame,
+                ringColor: active ? accent : accent.withValues(alpha: 0),
+                ringWidth: 2.5,
+                pulseOnTap: false,
               ),
               const SizedBox(height: 6),
               Text(

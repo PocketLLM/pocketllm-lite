@@ -31,7 +31,8 @@
 - **Cards & Surfaces**: Use `Card.filled()` or `Card.outlined()` with M3 styling from theme. Avoid manual shadows/elevation unless specified.
 
 ### 1.4 Persona & Tool-Calling UI Rules
-- **Dynamic Persona Cards**: Horizontal picker cards inside the chat list view must render a circular container with an emoji avatar, active outline highlights using `colorScheme.primary`, and dynamic temperature tags.
+- **Dynamic Persona Cards**: Horizontal picker cards render the persona's `PixelOrbAvatar` (`lib/core/avatar/`), calm when active and still otherwise, with the active ring in the orb's own accent colour (`PixelOrbEngine.accentColor`) and dynamic temperature tags. Do not show the emoji `avatarIcon` as the avatar.
+- **Pixel Orb Avatars**: Every persona, agent, subagent and swarm member needs a stored `avatarSeed` (`av1_` plus 8 lowercase hex digits). Mint seeds only through `AvatarIdentityService`; never derive them from a name, and never store a rendered image. A seed changes only on an explicit Reroll. Orbs must stay inside a `RepaintBoundary`, use `PixelOrbMotion.staticFrame` in lists, and use theme colours for everything except the orb itself.
 - **Agentic Tool Cards**: Must render as a centered, max 600px block container with a `1.2` border using `colorScheme.tertiary` for tool calls and `colorScheme.primary` for response returns. Custom parameters/returned values must be displayed inside structured monospace code blocks.
 
 ---

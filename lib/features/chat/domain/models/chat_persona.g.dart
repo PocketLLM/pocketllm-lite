@@ -23,13 +23,14 @@ class ChatPersonaAdapter extends TypeAdapter<ChatPersona> {
       temperature: fields[3] == null ? 0.7 : (fields[3] as num).toDouble(),
       avatarIcon: fields[4] == null ? '🤖' : fields[4] as String,
       modelId: fields[5] as String?,
+      avatarSeed: fields[6] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatPersona obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class ChatPersonaAdapter extends TypeAdapter<ChatPersona> {
       ..writeByte(4)
       ..write(obj.avatarIcon)
       ..writeByte(5)
-      ..write(obj.modelId);
+      ..write(obj.modelId)
+      ..writeByte(6)
+      ..write(obj.avatarSeed);
   }
 
   @override

@@ -31,6 +31,13 @@ class ChatMessage {
   @HiveField(6)
   final List<String>? citations;
 
+  /// The PixelOrb seed of the persona or agent that wrote this reply, stamped
+  /// when the reply is created so old messages keep their look after the
+  /// persona is renamed, switched or deleted. Null for user messages and for
+  /// chats saved before this field existed.
+  @HiveField(7)
+  final String? avatarSeed;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -44,6 +51,7 @@ class ChatMessage {
     List<TextFileAttachment>? attachments,
     this.thinkingContent,
     List<String>? citations,
+    this.avatarSeed,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
@@ -57,6 +65,7 @@ class ChatMessage {
     List<TextFileAttachment>? attachments,
     String? thinkingContent,
     List<String>? citations,
+    String? avatarSeed,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -66,6 +75,7 @@ class ChatMessage {
       attachments: attachments ?? this.attachments,
       thinkingContent: thinkingContent ?? this.thinkingContent,
       citations: citations ?? this.citations,
+      avatarSeed: avatarSeed ?? this.avatarSeed,
     );
   }
 
@@ -80,6 +90,7 @@ class ChatMessage {
         listEquals(other.images, images) &&
         listEquals(other.attachments, attachments) &&
         listEquals(other.citations, citations) &&
+        other.avatarSeed == avatarSeed &&
         other.thinkingContent == thinkingContent;
   }
 
@@ -94,6 +105,7 @@ class ChatMessage {
       attachments != null ? Object.hashAll(attachments!) : null,
       thinkingContent,
       citations != null ? Object.hashAll(citations!) : null,
+      avatarSeed,
     );
     return _cachedHashCode!;
   }

@@ -1,3 +1,4 @@
+import 'widgets/active_persona_orb.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -152,6 +153,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         },
                       ),
                       const SizedBox(width: 8),
+                      const ActivePersonaOrb(size: 30),
+                      const SizedBox(width: 4),
                       Expanded(
                         child: Center(
                           child: modelsAsync.when(

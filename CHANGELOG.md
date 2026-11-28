@@ -12,6 +12,28 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.49]
+
+### Added
+
+- **Pixel orbs.** Every persona now has a living pixel-mosaic avatar (`PixelOrbAvatar`): an 8 by 8 grid of tiles whose colours drift smoothly, always the same for the same seed. The engine (`lib/core/avatar/`) is pure Dart: versioned seeds (`av1_` plus 8 hex digits), a Mulberry32 generator checked against the JavaScript reference, five-stop colour ramps, 3D gradient noise and a typed-array frame solver.
+- Persona avatar seeds are stored on the persona (`ChatPersona.avatarSeed`, Hive field 6) and on each reply (`ChatMessage.avatarSeed`, field 7). Both are nullable, so older data and older app versions keep working. Only the seed is stored and exported, never an image.
+- Personas that predate orbs get a stable seed derived from their id, saved on first start, so they look the same on every device and after a restore. A new persona gets a seed spaced in hue from the others.
+- Persona editor: a live orb preview and a **Reroll** button. Renaming or editing never changes the seed; only Reroll does.
+- Chat header: the active persona's orb. It rests calmly, speeds up while the model thinks, drifts while a reply streams and breathes while you dictate, then eases back.
+- Settings › Customization › Show avatars now draws the replying persona's orb above each reply (kept with the reply, so it does not change if you switch persona later).
+- `AvatarIdentityService` (with a Riverpod provider): one place that mints seeds for personas, agents, subagents (`mintSubagent`, optionally in the parent's hue family) and swarms (`mintSwarm`), plus `PixelOrbSwarmCluster` for showing a group. Future multi-agent features should use these.
+- Tests: seed format, determinism, hue spacing, legacy stability and Node reference values; engine determinism and speed; widget behaviour (static orbs schedule no frames, reduced motion, taps reach the parent); storage migration, backup round-trip and damaged-seed handling.
+
+### Changed
+
+- Persona cards in the plus sheet and the persona list show the orb instead of an emoji; the active persona's ring uses the orb's own accent colour. The persona emoji is still stored but no longer shown.
+- `AGENTS.md` section 1.4 describes the orb persona cards.
+
+### Notes
+
+- Orbs paint inside a `RepaintBoundary`, repaint without rebuilding widgets, stop their ticker when still, off-screen or in the background, and hold still when the system asks for reduced motion.
+
 ## [1.0.48]
 
 ### Added

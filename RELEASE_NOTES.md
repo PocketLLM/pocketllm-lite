@@ -1,3 +1,17 @@
+# PocketLLM Lite v1.0.49 — Pixel Orb Avatars
+
+## Highlights
+
+- **A living avatar for every persona.** A small mosaic of drifting colour, unique to each persona and always the same for it. It lives in the persona picker, the persona list, the chat header and, if you turn on "Show avatars", above each reply.
+- **It shows what the AI is doing.** Calm at rest, quicker while the model thinks, flowing while a reply streams, breathing while you dictate.
+- **Make it yours.** In the persona editor, tap Reroll until you like the orb. Renaming a persona never changes it.
+- **Safe for your data.** Existing personas keep working and get a stable orb on first start. Backups store only a short seed, never an image, and older backups restore fine.
+- **Ready for agents.** Subagents and swarms mint their own orbs from one shared service, so future multi-agent features look consistent.
+
+Screenshots and demo videos for this version are not included yet: this build has not been captured on a device.
+
+---
+
 # PocketLLM Lite v1.0.48 — Agent Orbs, Activity View, Liquid Glass Everywhere
 
 ## Highlights
