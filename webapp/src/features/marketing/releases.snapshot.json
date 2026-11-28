@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T05:41:53.743Z",
+  "fetchedAt": "2026-11-28T11:40:13.209Z",
   "releases": [
+    {
+      "tag_name": "v1.0.55",
+      "name": "PocketLLM Lite v1.0.55",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T11:39:54Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.55",
+      "body": "﻿## Highlights\n\n- **Reliable On-Device & Hugging Face GGUF Discovery + Loading:**\n  - Fixes a scan crash where a single `mmproj`-only or incomplete folder aborted `scanLocalModels()` and hid all installed models from the Chat top bar (`+ Set up a model` / `No model ready`).\n  - Excludes `mmproj*.gguf` vision projectors and secondary split shards from selectable Hugging Face download lists, enables recursive HF tree discovery, improves quantization detection (`Q4_K_M`, `Q4_K_S`, `IQ4_XS`, `BF16`, `F16`), and prefers mobile-friendly `Q4_K_M` first.\n  - Surfaces installed Hugging Face and locally imported GGUF models in `Model Store -> Installed`, adds direct `\"Use in Chat\"` on installed HF variants, and refreshes `modelManagerProvider` + `unifiedModelsProvider` immediately after download.\n  - Adds case-insensitive model ID resolution, automatic `2048`-context retry on low-memory GGUF loads, and broader prompt-tool fallback when a GGUF template rejects structured tools.\n- **Chat, Token Speed & Sidebar Polish:**\n  - Moved token speed (`tok/s`) out of the Chat AppBar and onto completed assistant messages alongside Copy, Speaker, Share, Report, and Save.\n  - Removed the redundant `Enhance` pill from the main composer bar (Prompt Improve remains in the `+` menu with full prism glow + `Accept`/`Reject` review).\n  - Updated the docked sidebar with the real PocketLLM app logo (`assets/logo.png`), replaced `Personas` with `Check for Updates`, made `Recent Chats` open full Chat History, and simplified the footer to show only your username and Settings.\n- **Unified Pocket Design System (`lib/core/design_system/`):**\n  - Rolled out `PocketDesignTokens` (Light & Dark), frosted pill `PocketGlassSegmentedControl`, `PocketPrecisionBarSlider`, `PocketOdometerScrubber`, `PocketDotStepSelector`, `PocketGlassPickerSheet`, and color-jacketed in-chat tool confirmation cards (`PocketToolJacketCard`, `PocketClockScrubberCard`, `PocketCalendarPickerCard`) across Appearance, Tools & Permissions, Prompt Lab, Chat Settings, Model Settings, Knowledge Base, and Tool Timelines.\n\n## Downloads\nChoose the APK matching your device architecture (most modern Android phones use `arm64-v8a`). Checksums are provided in `SHA256SUMS.txt`.\r\n",
+      "assets": [
+        {
+          "name": "app-arm64-v8a-release.apk",
+          "size": 160390920,
+          "digest": "sha256:7a69e7316ddb2de4fbf5a69547e155b0f0a1c8b862c1c53d3ef893a88746c2e6",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/app-arm64-v8a-release.apk"
+        },
+        {
+          "name": "app-armeabi-v7a-release.apk",
+          "size": 54036020,
+          "digest": "sha256:2397660ff0119dff5e30f71c98381fab8abd21767d39a35d2e51d4217fbbe6e6",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/app-armeabi-v7a-release.apk"
+        },
+        {
+          "name": "app-x86_64-release.apk",
+          "size": 151893401,
+          "digest": "sha256:51ac8037d6587c1fca6cd3594434c393179ec781300b3ed14c1b24476b30ef23",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/app-x86_64-release.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 276,
+          "digest": "sha256:c0790986601109ff2d342554c1c050c54e8295e9bf0e232d236c4fcff339a722",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.54",
       "name": "PocketLLM Lite v1.0.54",
