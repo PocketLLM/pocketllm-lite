@@ -177,7 +177,7 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
             ListView.builder(
               controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.only(top: 12, bottom: 20),
+              padding: const EdgeInsets.only(top: 12, bottom: 196),
               itemCount: items.length + (isGenerating ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index < items.length) {
@@ -209,7 +209,7 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
             const Positioned(top: 0, left: 0, right: 0, child: ThermalBanner()),
             Positioned(
               right: 16,
-              bottom: 16,
+              bottom: 184,
               child: AnimatedSwitcher(
                 duration: AppMotion.durationSM,
                 transitionBuilder: (child, animation) => ScaleTransition(

@@ -8,6 +8,7 @@ import 'package:ota_update/ota_update.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../services/external_navigation_service.dart';
 import '../../services/update_service.dart';
+import 'download_progress_button.dart';
 
 /// Dialog to show update information and download progress
 class UpdateDialog extends StatefulWidget {
@@ -323,271 +324,164 @@ class _UpdateDialogState extends State<UpdateDialog>
             ),
 
             if (_isDownloading) ...[
-              // Modern, Expressive Download HUD
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24.0, vertical: 32.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const WaveformLoader(
-                        maxHeight: 48,
-                        minHeight: 12,
-                        barWidth: 5,
-                        barCount: 9,
-                      ),
-                      const SizedBox(height: 32),
-                      TweenAnimationBuilder<double>(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        tween: Tween<double>(begin: 0, end: _downloadProgress),
-                        builder: (context, animatedValue, child) {
-                          return Column(
-                            children: [
-                              Text(
-                                '${(animatedValue * 100).toStringAsFixed(0)}%',
-                                style: theme.textTheme.displayMedium?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w900,
-                                  fontFamily: 'monospace',
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _status,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 24),
-                              Container(
-                                height: 16,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color:
-                                      theme.colorScheme.surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(3),
-                                  child: FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor: animatedValue.clamp(0.0, 1.0),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            theme.colorScheme.primary,
-                                            theme.colorScheme.tertiary,
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(5),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: theme.colorScheme.primary
-                                                .withValues(alpha: 0.3),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Installing the update will automatically replace the old application. Please keep the app open.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.7),
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // Bottom spacer for aesthetics
-              Container(
-                height: 24,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.1),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(20),
-                    bottomRight: Radius.circular(20),
-                  ),
-                ),
-              ),
-            ] else ...[
-              // Content
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (widget.release.body.isNotEmpty) ...[
-                        Text(
-                          "What's New",
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest
-                                .withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: theme.colorScheme.outline
-                                  .withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: MarkdownBody(
-                            data: widget.release.body,
-                            styleSheet:
-                                MarkdownStyleSheet.fromTheme(theme).copyWith(
-                              p: theme.textTheme.bodyMedium,
-                              listBullet: theme.textTheme.bodyMedium,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (widget.release.apkDownloadUrl == null ||
-                          widget.release.apkSha256 == null) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.tertiaryContainer
-                                .withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              AppIcon(
-                                AppIcons.infoOutline,
-                                color: theme.colorScheme.onTertiaryContainer,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  widget.release.apkDownloadUrl == null
-                                      ? 'No APK is attached. Open GitHub Releases for available assets.'
-                                      : 'The release has no matching SHA-256 asset, so direct installation is disabled.',
-                                  style: TextStyle(
-                                    color:
-                                        theme.colorScheme.onTertiaryContainer,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (_error != null) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color:
-                                theme.colorScheme.error.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              AppIcon(
-                                AppIcons.errorOutline,
-                                color: theme.colorScheme.error,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _error!,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.error,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-
-              // Actions
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.3),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(20),
-                    bottomRight: Radius.circular(20),
-                  ),
-                ),
+              // Release summary stays scrollable while the inline progress bar
+              // in the button below shows live download & install progress.
+              const SizedBox(height: 4),
+            ],
+            // Content
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        if (widget.release.apkDownloadUrl != null &&
-                            widget.release.apkSha256 != null)
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: _startDownload,
-                              icon: const AppIcon(AppIcons.download),
-                              label: const Text('Download & Install'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: theme.colorScheme.onPrimary,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                    if (widget.release.body.isNotEmpty) ...[
+                      Text(
+                        "What's New",
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: theme.colorScheme.outline
+                                .withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: MarkdownBody(
+                          data: widget.release.body,
+                          styleSheet:
+                              MarkdownStyleSheet.fromTheme(theme).copyWith(
+                            p: theme.textTheme.bodyMedium,
+                            listBullet: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (widget.release.apkDownloadUrl == null ||
+                        widget.release.apkSha256 == null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.tertiaryContainer
+                              .withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            AppIcon(
+                              AppIcons.infoOutline,
+                              color: theme.colorScheme.onTertiaryContainer,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                widget.release.apkDownloadUrl == null
+                                    ? 'No APK is attached. Open GitHub Releases for available assets.'
+                                    : 'The release has no matching SHA-256 asset, so direct installation is disabled.',
+                                style: TextStyle(
+                                  color: theme.colorScheme.onTertiaryContainer,
+                                  fontSize: 13,
                                 ),
                               ),
                             ),
-                          )
-                        else
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: _openReleasePage,
-                              icon: const AppIcon(AppIcons.openInNew),
-                              label: const Text('Open GitHub Releases'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: theme.colorScheme.onPrimary,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (_error != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.error.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            AppIcon(
+                              AppIcons.errorOutline,
+                              color: theme.colorScheme.error,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _error!,
+                                style: TextStyle(
+                                  color: theme.colorScheme.error,
+                                  fontSize: 13,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // Actions
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.3),
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(20),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      if (widget.release.apkDownloadUrl != null &&
+                          widget.release.apkSha256 != null)
+                        Expanded(
+                          child: DownloadProgressButton(
+                            isDownloading: _isDownloading,
+                            progress: _downloadProgress,
+                            idleLabel: 'Download & Install',
+                            downloadingLabel: _status.isNotEmpty
+                                ? _status
+                                : 'Downloading update…',
+                            onPressed: _startDownload,
+                            height: 50,
+                            borderRadius: 12,
+                          ),
+                        )
+                      else
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _openReleasePage,
+                            icon: const AppIcon(AppIcons.openInNew),
+                            label: const Text('Open GitHub Releases'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: theme.colorScheme.primary,
+                              foregroundColor: theme.colorScheme.onPrimary,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
+                  ),
+                  if (!_isDownloading) ...[
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -607,9 +501,9 @@ class _UpdateDialogState extends State<UpdateDialog>
                       ],
                     ),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
       ),

@@ -1,9 +1,12 @@
 import '../core/build_config.dart';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:ota_update/ota_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'device_spec_service.dart';
 import 'network_policy_service.dart';
 import 'network_gateway.dart';
 
@@ -31,23 +34,42 @@ class AppRelease {
     required this.publishedAt,
   });
 
-  factory AppRelease.fromJson(Map<String, dynamic> json) {
+  factory AppRelease.fromJson(
+    Map<String, dynamic> json, {
+    String? preferredAbi,
+  }) {
     String? apkUrl;
     String? apkFilename;
     String? checksumUrl;
+    final apkAssets = <({String name, String url})>[];
     final assets = json['assets'] as List<dynamic>?;
     if (assets != null && assets.isNotEmpty) {
       for (final asset in assets) {
         final name = asset['name'] as String?;
-        if (name != null && name.endsWith('.apk')) {
-          apkUrl = asset['browser_download_url'] as String?;
-          apkFilename = name;
+        final url = asset['browser_download_url'] as String?;
+        if (name != null && url != null && name.endsWith('.apk')) {
+          apkAssets.add((name: name, url: url));
         }
         final lower = name?.toLowerCase() ?? '';
         if (lower == 'sha256sums.txt' || lower.endsWith('.sha256')) {
-          checksumUrl = asset['browser_download_url'] as String?;
+          checksumUrl = url;
         }
       }
+    }
+
+    if (apkAssets.isNotEmpty) {
+      final abi = preferredAbi?.toLowerCase();
+      final chosen = (abi != null && abi.isNotEmpty)
+          ? apkAssets
+              .where((a) => a.name.toLowerCase().contains(abi))
+              .firstOrNull
+          : null;
+      final arm64Fallback = apkAssets
+          .where((a) => a.name.toLowerCase().contains('arm64-v8a'))
+          .firstOrNull;
+      final picked = chosen ?? arm64Fallback ?? apkAssets.first;
+      apkFilename = picked.name;
+      apkUrl = picked.url;
     }
 
     final tagName = json['tag_name'] as String? ?? '';
@@ -207,8 +229,9 @@ class UpdateService {
         );
       }
 
+      final preferredAbi = await _detectDeviceAbi();
       final json = jsonDecode(response.body) as Map<String, dynamic>;
-      var release = AppRelease.fromJson(json);
+      var release = AppRelease.fromJson(json, preferredAbi: preferredAbi);
       release = await _resolveChecksum(release, manual: force);
 
       // Save last update check time
@@ -318,5 +341,56 @@ class UpdateService {
   /// Get direct download URL for latest release
   String getLatestReleaseUrl() {
     return 'https://github.com/$_githubRepo/releases/latest';
+  }
+
+  Future<String> _detectDeviceAbi() async {
+    try {
+      final profile = await DeviceSpecService().getHardwareProfile();
+      final arch = profile.cpuArchitecture.toLowerCase();
+      if (arch.contains('x86_64') || arch.contains('amd64')) return 'x86_64';
+      if (arch.contains('armeabi') || arch == 'arm' || arch.contains('armv7')) {
+        return 'armeabi-v7a';
+      }
+    } catch (_) {}
+    return 'arm64-v8a';
+  }
+
+  /// Shows an OS local notification when a new GitHub release is detected.
+  Future<void> notifyUpdateAvailable(AppRelease release) async {
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+    try {
+      final plugin = FlutterLocalNotificationsPlugin();
+      const initSettings = InitializationSettings(
+        android: AndroidInitializationSettings('launcher_icon'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      );
+      final ready = await plugin.initialize(initSettings);
+      if (ready == false) return;
+      const details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'pocketllm_updates',
+          'App Updates',
+          channelDescription:
+              'Notifications when a new GitHub release is ready',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      );
+      await plugin.show(
+        release.version.hashCode & 0x7fffffff,
+        'PocketLLM Lite v${release.version} is available',
+        'Open the app to download and install the verified update.',
+        details,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('Update notification skipped: $e');
+      }
+    }
   }
 }

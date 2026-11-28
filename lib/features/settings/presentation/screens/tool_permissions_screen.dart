@@ -492,7 +492,7 @@ class _RuntimeContextTile extends StatelessWidget {
         : '${snapshot!.isoDate} · ${snapshot!.time24.substring(0, 5)} · '
             '${snapshot!.batteryPct ?? "?"}% battery · ${snapshot!.thermalStatus}';
 
-    return SwitchListTile(
+    return LiquidGlassToggleListTile(
       secondary: Container(
         width: 36,
         height: 36,
@@ -609,8 +609,11 @@ class _ToolEntryTile extends StatelessWidget {
           color: colors.onSurfaceVariant,
         ),
       ),
-      trailing: Switch(
+      trailing: LiquidGlassToggle(
         value: enabled && !blockedOffline,
+        preset: LiquidGlassTogglePreset.snappy,
+        style: LiquidGlassToggleStyle.compact,
+        enabled: !blockedOffline,
         onChanged: blockedOffline ? null : onToggle,
       ),
     );

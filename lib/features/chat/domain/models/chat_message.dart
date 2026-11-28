@@ -44,6 +44,10 @@ class ChatMessage {
   @HiveField(8)
   final List<String>? toolCalls;
 
+  /// True after the user edits this prompt in-place.
+  @HiveField(9)
+  final bool? isEdited;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -59,6 +63,7 @@ class ChatMessage {
     List<String>? citations,
     this.avatarSeed,
     List<String>? toolCalls,
+    this.isEdited,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
@@ -75,6 +80,7 @@ class ChatMessage {
     List<String>? citations,
     String? avatarSeed,
     List<String>? toolCalls,
+    bool? isEdited,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -86,6 +92,7 @@ class ChatMessage {
       citations: citations ?? this.citations,
       avatarSeed: avatarSeed ?? this.avatarSeed,
       toolCalls: toolCalls ?? this.toolCalls,
+      isEdited: isEdited ?? this.isEdited,
     );
   }
 
@@ -102,7 +109,8 @@ class ChatMessage {
         listEquals(other.citations, citations) &&
         listEquals(other.toolCalls, toolCalls) &&
         other.avatarSeed == avatarSeed &&
-        other.thinkingContent == thinkingContent;
+        other.thinkingContent == thinkingContent &&
+        other.isEdited == isEdited;
   }
 
   @override
@@ -118,6 +126,7 @@ class ChatMessage {
       citations != null ? Object.hashAll(citations!) : null,
       toolCalls != null ? Object.hashAll(toolCalls!) : null,
       avatarSeed,
+      isEdited,
     );
     return _cachedHashCode!;
   }

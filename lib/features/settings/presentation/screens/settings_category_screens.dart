@@ -678,7 +678,7 @@ class _ChatsDataSettingsScreenState
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SwitchListTile(
+          LiquidGlassToggleListTile(
             title: const Text('Auto-save chats'),
             subtitle: const Text('Persist chat history session databases'),
             value: autoSave,
@@ -867,7 +867,7 @@ class _AppearanceThemesSettingsScreenState
             ),
           ),
           const Divider(height: 1),
-          SwitchListTile(
+          LiquidGlassToggleListTile(
             title: const Text('Haptic Feedback'),
             subtitle:
                 const Text('Subtle haptic sensations on touch interaction'),
@@ -1057,7 +1057,7 @@ class _SystemToolsSettingsScreenState
             ),
           ),
           const SizedBox(height: 12),
-          SwitchListTile(
+          LiquidGlassToggleListTile(
             title: const Text('Auto-check for Updates'),
             subtitle:
                 const Text('Check for updates when the application opens'),

@@ -436,6 +436,7 @@ class ChatNotifier extends Notifier<ChatState> {
       content: newContent,
       attachments: attachments,
       timestamp: DateTime.now(),
+      isEdited: true,
     );
 
     final updatedMessages = [...state.messages.take(index), updated];

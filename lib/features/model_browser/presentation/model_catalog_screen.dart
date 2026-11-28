@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:async';
+import '../../../core/widgets/download_progress_button.dart';
 import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
@@ -1237,73 +1238,29 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
     final isLoaded = state.activeLoadedId == model.id;
     final isAnyDownloading = state.activeDownloadId != null;
 
-    if (model.status == DownloadStatus.notDownloaded) {
-      return SizedBox(
-        width: double.infinity,
+    if (model.status == DownloadStatus.notDownloaded || isDownloading) {
+      final pct = (model.downloadProgress * 100).round();
+      return DownloadProgressButton(
+        isDownloading: isDownloading,
+        progress: model.downloadProgress > 0 ? model.downloadProgress : null,
+        idleLabel: 'Download Model File',
+        downloadingLabel: 'Downloading… $pct%',
         height: 48,
-        child: FilledButton.icon(
-          onPressed: isAnyDownloading
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  ref
-                      .read(modelManagerProvider.notifier)
-                      .triggerDownload(model.id);
-                  Navigator.pop(
-                      context); // Close details sheet to show catalog progress
-                },
-          icon: const AppIcon(AppIcons.downloadRounded),
-          label: const Text('Download Model File'),
-        ),
-      );
-    }
-
-    if (isDownloading) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: model.downloadProgress,
-                  borderRadius: BorderRadius.circular(4),
-                  backgroundColor: colorScheme.surfaceContainerHighest,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '${(model.downloadProgress * 100).toStringAsFixed(0)}%',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: model.isCustomImport
-                  ? () {
-                      HapticFeedback.selectionClick();
-                      ref
-                          .read(modelManagerProvider.notifier)
-                          .cancelActiveDownload();
-                    }
-                  : null,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: colorScheme.error,
-                side: BorderSide(color: colorScheme.error),
-              ),
-              icon: const AppIcon(AppIcons.cancelRounded),
-              label: const Text('Cancel Download'),
-            ),
-          ),
-        ],
+        borderRadius: 16,
+        onPressed: isAnyDownloading
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                ref
+                    .read(modelManagerProvider.notifier)
+                    .triggerDownload(model.id);
+              },
+        onCancel: isDownloading && model.isCustomImport
+            ? () {
+                HapticFeedback.selectionClick();
+                ref.read(modelManagerProvider.notifier).cancelActiveDownload();
+              }
+            : null,
       );
     }
 

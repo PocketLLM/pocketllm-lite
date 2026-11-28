@@ -143,20 +143,20 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                           border: border,
                         ),
                       ),
-                      SwitchListTile(
+                      LiquidGlassToggleListTile(
                         title: const Text('Streaming'),
                         value: streaming,
                         onChanged: (value) =>
                             setDialogState(() => streaming = value),
                       ),
-                      SwitchListTile(
+                      LiquidGlassToggleListTile(
                         title: const Text('Vision support'),
                         subtitle: const Text('Enable only if verified.'),
                         value: supportsVision,
                         onChanged: (value) =>
                             setDialogState(() => supportsVision = value),
                       ),
-                      SwitchListTile(
+                      LiquidGlassToggleListTile(
                         title: const Text('Tool support'),
                         subtitle: const Text('Enable only if verified.'),
                         value: supportsTools,
@@ -495,7 +495,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
 
           // ── Strict Offline Mode ──
           Card(
-            child: SwitchListTile(
+            child: LiquidGlassToggleListTile(
               secondary: AppIcon(
                 AppIcons.cloudOffRounded,
                 color: strictOffline
@@ -659,7 +659,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SwitchListTile(
+                  LiquidGlassToggleListTile(
                     contentPadding: EdgeInsets.zero,
                     secondary: const AppIcon(AppIcons.apiRounded),
                     title: const Text('OpenAI-compatible local API'),
@@ -689,7 +689,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: SwitchListTile(
+                        child: LiquidGlassToggleListTile(
                           title: const Text('Localhost only'),
                           value: _serverLocalhostOnly,
                           onChanged: localApiServer.isRunning
@@ -757,7 +757,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
             child: Column(
               children: [
                 if (BuildConfig.updaterAvailable)
-                  SwitchListTile(
+                  LiquidGlassToggleListTile(
                     secondary: const AppIcon(AppIcons.systemUpdateRounded),
                     title: const Text('Automatic GitHub Update Check'),
                     subtitle: const Text(
@@ -772,7 +772,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                           },
                   ),
                 const Divider(),
-                SwitchListTile(
+                LiquidGlassToggleListTile(
                   secondary: const AppIcon(AppIcons.exploreRounded),
                   title: const Text('Hugging Face Model Discovery'),
                   subtitle: const Text(
@@ -787,7 +787,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         },
                 ),
                 const Divider(),
-                SwitchListTile(
+                LiquidGlassToggleListTile(
                   secondary: const AppIcon(AppIcons.searchRounded),
                   title: const Text('Tavily Web Search'),
                   subtitle: const Text(
@@ -802,7 +802,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         },
                 ),
                 const Divider(),
-                SwitchListTile(
+                LiquidGlassToggleListTile(
                   secondary: const AppIcon(AppIcons.extensionRounded),
                   title: const Text('GitHub Skill Installation'),
                   subtitle: const Text(

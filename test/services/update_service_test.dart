@@ -51,6 +51,39 @@ void main() {
     expect(release.isNewerThan('1.0.36'), isFalse);
   });
 
+  test('release metadata prefers matching split-ABI APK asset', () {
+    final release = AppRelease.fromJson(
+      {
+        'tag_name': 'v1.0.52',
+        'name': 'PocketLLM Lite 1.0.52',
+        'body': 'Split APKs',
+        'published_at': '2026-11-28T05:00:00Z',
+        'assets': [
+          {
+            'name': 'PocketLLM-Lite-v1.0.52-armeabi-v7a.apk',
+            'browser_download_url': 'https://example.test/v7a.apk',
+          },
+          {
+            'name': 'PocketLLM-Lite-v1.0.52-arm64-v8a.apk',
+            'browser_download_url': 'https://example.test/arm64.apk',
+          },
+          {
+            'name': 'PocketLLM-Lite-v1.0.52-x86_64.apk',
+            'browser_download_url': 'https://example.test/x86_64.apk',
+          },
+          {
+            'name': 'SHA256SUMS.txt',
+            'browser_download_url': 'https://example.test/SHA256SUMS.txt',
+          },
+        ],
+      },
+      preferredAbi: 'arm64-v8a',
+    );
+
+    expect(release.apkFilename, 'PocketLLM-Lite-v1.0.52-arm64-v8a.apk');
+    expect(release.apkDownloadUrl, 'https://example.test/arm64.apk');
+  });
+
   test('direct installation fails closed without a valid SHA-256', () async {
     final stream = UpdateService().downloadAndInstallUpdate(
       'https://example.test/release.apk',

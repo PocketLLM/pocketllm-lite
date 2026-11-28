@@ -251,7 +251,7 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
               ),
             ),
             const SizedBox(height: 24),
-            SwitchListTile(
+            LiquidGlassToggleListTile(
               title: const Text('Knowledge Base (RAG)'),
               subtitle: const Text(
                 'Search and include offline documents in answers',
@@ -262,7 +262,7 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                 setState(() => _useRag = val);
               },
             ),
-            SwitchListTile(
+            LiquidGlassToggleListTile(
               title: const Text('Native Agentic Tools'),
               subtitle: const Text(
                 'Allow local models to query math and system tools',

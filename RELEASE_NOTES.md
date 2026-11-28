@@ -1,3 +1,15 @@
+# PocketLLM Lite v1.0.52 — Liquid Glass Experience, Inline Downloads & Reliable Updates
+
+## Highlights
+
+- **Liquid Glass UI & Tactile Physics Toggles:** Every switch in PocketLLM Lite now uses a custom 4-oscillator Liquid Glass toggle engine with automatic sleep at rest, crisp light/dark optics, and smooth rubber-band drag.
+- **Inline Download Progress Inside Buttons:** Tapping Download in the Model Store, Model Catalog, or Update dialog morphs the button itself into a smooth animated progress fill bar with live `%` and cancel controls.
+- **Floating Glass Composer, Focus Overlay & Docked Workspace Sidebar:** Scroll messages cleanly beneath a translucent composer with zero idle rim glare, refine prompts 100% locally with one-tap Keep/Revert, tap your own messages for instant frosted Edit/Star/Copy focus actions, and swipe open a docked left glass drawer for chats, Personas, Model Store, Knowledge Base, and Tools.
+- **GitHub Update Notifications & Split-ABI Matching:** Fixes background/resume update checks to target `rootNavigatorKey`, automatically match your device's ABI APK, and raise an OS update notification when Auto-Update is enabled.
+- **Interactive "What's New" Tour:** Highlights each major new control once per update (replayable anytime from the sidebar).
+
+---
+
 # PocketLLM Lite v1.0.51 — Reliable On-Device Chat & Tool Calling Fix
 
 ## Highlights

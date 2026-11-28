@@ -1,4 +1,5 @@
 import '../../design_system/tokens/app_radii.dart';
+import '../widgets/liquid_glass_toggle/liquid_glass_toggle.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 Expressive Design System for PocketLLM Lite.
@@ -468,6 +469,13 @@ class AppTheme {
           TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
         },
       ),
+      extensions: [
+        LiquidGlassToggleTheme.fromPreset(
+          LiquidGlassTogglePreset.silky,
+          activeColor: colorScheme.primary,
+          style: LiquidGlassToggleStyle.compact,
+        ),
+      ],
     );
   }
 
@@ -828,6 +836,13 @@ class AppTheme {
           TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
         },
       ),
+      extensions: [
+        LiquidGlassToggleTheme.fromPreset(
+          LiquidGlassTogglePreset.silky,
+          activeColor: colorScheme.primary,
+          style: LiquidGlassToggleStyle.compact,
+        ),
+      ],
     );
   }
 }

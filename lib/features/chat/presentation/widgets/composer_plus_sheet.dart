@@ -328,7 +328,12 @@ class _WebSearchRow extends StatelessWidget {
                 ),
               ),
               IgnorePointer(
-                child: Switch(value: on, onChanged: enabled ? (_) {} : null),
+                child: LiquidGlassToggle(
+                  value: on,
+                  style: LiquidGlassToggleStyle.compact,
+                  enabled: enabled,
+                  onChanged: enabled ? (_) {} : null,
+                ),
               ),
             ],
           ),

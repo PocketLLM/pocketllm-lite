@@ -98,6 +98,11 @@ We use a specific increment pattern for `pubspec.yaml`:
 - **Privacy**: crop or retake anything that shows personal data (notifications, phone numbers, other apps, the home screen). Never commit such captures.
 - List the new media in `RELEASE_NOTES.md` under the release's highlights.
 
+### 3.6 Versioned "What's New" Spotlight Tour (Mandatory on Every Release)
+- **Every new release** (`pubspec.yaml` version bump) MUST register an interactive spotlight tour entry in `ReleaseTourRegistry` (`lib/core/onboarding/release_tour_engine.dart`) highlighting the key new or updated features of that release.
+- **Show Once Per Update**: First launch on a new app version triggers `ReleaseTourController.maybeStartForVersion(...)` after initial layout settles, persisting `lastSeenTourVersionKey` only when the user completes or skips it.
+- **Replay Access**: Users must remain able to replay the current release tour manually from the workspace sidebar menu (`What's New Tour`).
+
 ### 3.4 Multi-Language Localization (l10n)
 - **Infrastructure**: App uses standard `flutter_localizations` code generators with `l10n.yaml`.
 - **Languages**: Supported translation resources reside in `lib/l10n/` for English (`en`), Spanish (`es`), Chinese (`zh`), Japanese (`ja`), Korean (`ko`), and Hindi (`hi`).

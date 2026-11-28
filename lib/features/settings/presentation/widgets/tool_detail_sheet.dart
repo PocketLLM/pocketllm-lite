@@ -213,8 +213,10 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
                     ],
                   ),
                 ),
-                Switch(
+                LiquidGlassToggle(
                   value: allAllowed,
+                  preset: LiquidGlassTogglePreset.snappy,
+                  style: LiquidGlassToggleStyle.compact,
                   onChanged: _toggleAllPersonas,
                 ),
               ],

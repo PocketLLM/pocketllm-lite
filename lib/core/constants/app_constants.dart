@@ -85,6 +85,9 @@ class AppConstants {
   // Prompt Enhancer
   static const String promptEnhancerModelKey = 'prompt_enhancer_model';
 
+  // Versioned "What's New" Spotlight Tour
+  static const String lastSeenTourVersionKey = 'last_seen_tour_version_v1';
+
   // Fixed System Prompt for Enhancer
   static const String promptEnhancerSystemPrompt =
       '''You are an expert prompt engineer. Improve the user's prompt while preserving its intent. Make requirements specific, structured, and testable; add only context that is clearly implied; use delimiters such as headings where useful; and request concise verification rationale when appropriate without asking for hidden chain-of-thought. Output only the enhanced prompt, with no introduction or commentary.''';

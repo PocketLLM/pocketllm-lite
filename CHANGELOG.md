@@ -12,6 +12,19 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.52]
+
+### Added
+
+- **Liquid Glass Toggle Engine (`lib/core/widgets/liquid_glass_toggle/`):** Zero-dependency 4-oscillator coupled physics engine with automatic ticker sleep, diffused dome glow, convex track refraction, presets (`standard`, `silky`, `snappy`, `vivid`, `subtle`), and `ThemeExtension` integration across Light & Dark themes — systematically replacing every toggle across the app.
+- **Inline Download Progress Bar Buttons (`DownloadProgressButton`):** Model downloads in Model Store, Model Catalog, and the OTA Update dialog now animate an inline progress bar with live percentage and cancel controls directly inside the download button.
+- **Floating Liquid Glass Chat Composer & Docked Workspace Sidebar:** Translucent glass composer shell (`LiquidGlassComposerShell`) with zero idle white edge glow, 100% local Sparkles prompt refinement (`Keep` / `Revert`, Strict Offline safe), anchored frosted `UserMessageFocusOverlay` (`Edit`, `Star`, `Copy`, with `isEdited` Hive badge), and edge-swipeable docked left sidebar (`PocketGlassSidebar`) surfacing live search, pinned chats, workspace screens, theme switcher, manual update checks, and `"What's New"` tour replay.
+- **Versioned `"What's New"` Spotlight Tour Engine (`ReleaseTourRegistry` / `ReleaseTourOverlay`):** First-launch spotlight walkthrough (`Skip`, `Back`, `Next`, `Got it`) persisted per release version, established as a standing release requirement in `AGENTS.md` Section 3.6.
+
+### Fixed
+
+- **GitHub Auto-Update Detection & Notification Delivery:** Switched update dialog routing to `rootNavigatorKey`, added split-ABI APK asset selection matching the device ABI (`arm64-v8a` / `armeabi-v7a` / `x86_64`), added OS update notifications via `UpdateService.notifyUpdateAvailable`, and re-enabled resume checks (respecting Strict Offline and Auto-Update preferences).
+
 ## [1.0.51]
 
 ### Fixed

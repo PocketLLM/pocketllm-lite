@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
+import '../../../../models/local_model.dart';
+import '../../../../providers/model_manager_provider.dart';
 import '../../../../services/generation_pipeline.dart';
 import '../../../../services/inference_service.dart';
+import '../../../../services/network_policy_service.dart';
 
 class PromptEnhancerState {
   static const _unset = Object();
@@ -45,18 +48,46 @@ class PromptEnhancerNotifier extends Notifier<PromptEnhancerState> {
     state = state.copyWith(isLoading: loading);
   }
 
-  Future<String> enhancePrompt(String input) async {
-    final modelId = state.selectedModelId;
-    if (modelId == null || modelId.isEmpty) {
-      throw Exception('No enhancer model selected');
+  Future<String> enhancePrompt(
+    String input, {
+    String? fallbackModelId,
+  }) async {
+    final trimmed = input.trim();
+    if (trimmed.isEmpty) return input;
+
+    final localState = ref.read(modelManagerProvider);
+    final isStrictOffline = NetworkPolicyService().isStrictOfflineMode;
+
+    bool isDownloadedLocal(String? id) {
+      if (id == null || id.isEmpty) return false;
+      return localState.models[id]?.status == DownloadStatus.downloaded;
+    }
+
+    String? resolvedModelId = state.selectedModelId;
+    if (resolvedModelId == null || resolvedModelId.isEmpty) {
+      resolvedModelId = fallbackModelId;
+    }
+
+    // In Strict Offline Mode, never route enhancement to a non-local model.
+    if (isStrictOffline && !isDownloadedLocal(resolvedModelId)) {
+      resolvedModelId = isDownloadedLocal(localState.activeLoadedId)
+          ? localState.activeLoadedId
+          : localState.models.values
+              .where((m) => m.status == DownloadStatus.downloaded)
+              .map((m) => m.id)
+              .firstOrNull;
+    }
+
+    if (resolvedModelId == null || resolvedModelId.isEmpty) {
+      return _deterministicLocalEnhance(trimmed);
     }
 
     state = state.copyWith(isLoading: true);
     try {
       final result = await ref.read(generationPipelineProvider).complete(
             ChatRequest(
-              modelId: modelId,
-              messages: [ChatRequestMessage(role: 'user', content: input)],
+              modelId: resolvedModelId,
+              messages: [ChatRequestMessage(role: 'user', content: trimmed)],
               systemPrompt: AppConstants.promptEnhancerSystemPrompt,
               temperature: 0.2,
               topP: 0.8,
@@ -65,13 +96,30 @@ class PromptEnhancerNotifier extends Notifier<PromptEnhancerState> {
             options: const GenerationOptions(
               enableMemory: false,
               enableTools: false,
-              contextLength: 2048,
             ),
           );
-      return result.text;
+      final enhanced = result.text.trim();
+      return enhanced.isNotEmpty
+          ? enhanced
+          : _deterministicLocalEnhance(trimmed);
+    } catch (_) {
+      // Fall back cleanly to on-device deterministic structuring so the user
+      // never hits a dead-end error when local inference is busy or unloaded.
+      return _deterministicLocalEnhance(trimmed);
     } finally {
       state = state.copyWith(isLoading: false);
     }
+  }
+
+  /// Zero-network deterministic prompt structuring fallback when no local or
+  /// reachable model can be invoked right now.
+  String _deterministicLocalEnhance(String raw) {
+    final cleaned = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (cleaned.length < 12) {
+      return 'Task:\n$cleaned\n\nRequirements:\n- Be direct and accurate.\n- Verify assumptions briefly.';
+    }
+    final capitalized = cleaned[0].toUpperCase() + cleaned.substring(1);
+    return 'Task:\n$capitalized\n\nRequirements:\n- Provide a clear, structured response.\n- State any key edge cases or assumptions concisely.';
   }
 }
 

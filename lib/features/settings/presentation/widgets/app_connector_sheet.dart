@@ -186,7 +186,7 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
               child: Column(
                 children: [
                   for (var i = 0; i < capabilities.length; i++) ...[
-                    SwitchListTile(
+                    LiquidGlassToggleListTile(
                       title: Text(capabilities[i].title),
                       subtitle: Text(
                         capabilities[i].subtitle,
@@ -194,6 +194,7 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
+                      preset: LiquidGlassTogglePreset.snappy,
                       value: widget.store.isToolEnabled(capabilities[i].toolId),
                       onChanged: (value) async {
                         HapticFeedback.selectionClick();

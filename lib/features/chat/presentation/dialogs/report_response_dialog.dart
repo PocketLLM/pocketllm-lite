@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pocketllm_lite/core/widgets/liquid_glass_toggle/liquid_glass_toggle.dart';
 import 'package:pocketllm_lite/design_system/components/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -129,7 +130,7 @@ class _ReportSheetState extends State<_ReportSheet> {
               ),
             ),
             if (hasPrompt)
-              SwitchListTile(
+              LiquidGlassToggleListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Include my message'),
                 subtitle: const Text('The message that led to this response.'),
