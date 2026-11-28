@@ -31,7 +31,8 @@
 - **Cards & Surfaces**: Use `Card.filled()` or `Card.outlined()` with M3 styling from theme. Avoid manual shadows/elevation unless specified.
 
 ### 1.4 Persona & Tool-Calling UI Rules
-- **Dynamic Persona Cards**: Horizontal picker cards inside the chat list view must render a circular container with an emoji avatar, active outline highlights using `colorScheme.primary`, and dynamic temperature tags.
+- **Dynamic Persona Cards**: Horizontal picker cards render the persona's `PixelOrbAvatar` (`lib/core/avatar/`), calm when active and still otherwise, with the active ring in the orb's own accent colour (`PixelOrbEngine.accentColor`) and dynamic temperature tags. Do not show the emoji `avatarIcon` as the avatar.
+- **Pixel Orb Avatars**: Every persona, agent, subagent and swarm member needs a stored `avatarSeed` (`av1_` plus 8 lowercase hex digits). Mint seeds only through `AvatarIdentityService`; never derive them from a name, and never store a rendered image. A seed changes only on an explicit Reroll. Orbs must stay inside a `RepaintBoundary`, use `PixelOrbMotion.staticFrame` in lists, and use theme colours for everything except the orb itself.
 - **Agentic Tool Cards**: Must render as a centered, max 600px block container with a `1.2` border using `colorScheme.tertiary` for tool calls and `colorScheme.primary` for response returns. Custom parameters/returned values must be displayed inside structured monospace code blocks.
 
 ---
@@ -96,6 +97,11 @@ We use a specific increment pattern for `pubspec.yaml`:
 - **Location & naming**: `docs/screenshots/android/v<version>-<feature>.png` (for example `v1-0-48-model-sheet.png`) and `docs/videos/v<version>-<feature>.mp4`.
 - **Privacy**: crop or retake anything that shows personal data (notifications, phone numbers, other apps, the home screen). Never commit such captures.
 - List the new media in `RELEASE_NOTES.md` under the release's highlights.
+
+### 3.6 Versioned "What's New" Spotlight Tour (Mandatory on Every Release)
+- **Every new release** (`pubspec.yaml` version bump) MUST register an interactive spotlight tour entry in `ReleaseTourRegistry` (`lib/core/onboarding/release_tour_engine.dart`) highlighting the key new or updated features of that release.
+- **Show Once Per Update**: First launch on a new app version triggers `ReleaseTourController.maybeStartForVersion(...)` after initial layout settles, persisting `lastSeenTourVersionKey` only when the user completes or skips it.
+- **Replay Access**: Users must remain able to replay the current release tour manually from the workspace sidebar menu (`What's New Tour`).
 
 ### 3.4 Multi-Language Localization (l10n)
 - **Infrastructure**: App uses standard `flutter_localizations` code generators with `l10n.yaml`.

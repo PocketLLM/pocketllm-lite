@@ -22,6 +22,13 @@ class ChatPersona {
   @HiveField(5)
   final String? modelId; // Associated default model
 
+  /// Versioned PixelOrb avatar seed (`av1_xxxxxxxx`). Null only for personas
+  /// saved before avatars existed; the storage layer persists a stable seed
+  /// for them on first read. Renaming never changes it; only an explicit
+  /// "Reroll" does.
+  @HiveField(6)
+  final String? avatarSeed;
+
   ChatPersona({
     required this.id,
     required this.name,
@@ -29,6 +36,7 @@ class ChatPersona {
     this.temperature = 0.7,
     this.avatarIcon = '🤖',
     this.modelId,
+    this.avatarSeed,
   });
 
   ChatPersona copyWith({
@@ -38,6 +46,7 @@ class ChatPersona {
     double? temperature,
     String? avatarIcon,
     String? modelId,
+    String? avatarSeed,
   }) {
     return ChatPersona(
       id: id ?? this.id,
@@ -46,6 +55,7 @@ class ChatPersona {
       temperature: temperature ?? this.temperature,
       avatarIcon: avatarIcon ?? this.avatarIcon,
       modelId: modelId ?? this.modelId,
+      avatarSeed: avatarSeed ?? this.avatarSeed,
     );
   }
 }

@@ -1,6 +1,8 @@
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/providers.dart';
 import '../../../../services/generation_pipeline.dart';
@@ -120,92 +122,159 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               : models.any((model) => model.id == chatModel)
                   ? chatModel
                   : models.first.id;
+          final selectedModelObj = models.firstWhere(
+            (m) => m.id == _selectedModel,
+            orElse: () => models.first,
+          );
+          final tokens = PocketDesignTokens.of(context);
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              DropdownButtonFormField<String>(
-                initialValue: _selectedModel,
-                decoration: const InputDecoration(labelText: 'Model'),
-                items: models
-                    .map(
-                      (model) => DropdownMenuItem(
-                        value: model.id,
-                        child: Text('${model.name} · ${model.backend}'),
-                      ),
-                    )
-                    .toList(growable: false),
-                onChanged: _isRunning
-                    ? null
-                    : (value) => setState(() => _selectedModel = value),
+              Text(
+                'MODEL',
+                style: TextStyle(
+                  fontSize: 11.2,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: tokens.textMuted,
+                ),
               ),
-              const SizedBox(height: 12),
-              TextField(
+              const SizedBox(height: 6),
+              PocketGlassSelectRow(
+                value: selectedModelObj.name,
+                metaBadge: selectedModelObj.backend,
+                statusDotColor:
+                    selectedModelObj.isLocal ? tokens.success : tokens.accent,
+                onTap: _isRunning
+                    ? () {}
+                    : () async {
+                        final picked =
+                            await PocketGlassPickerSheet.show<String>(
+                          context: context,
+                          title: 'Select Model',
+                          selectedValue: _selectedModel,
+                          items: models
+                              .map(
+                                (m) => PocketPickerItem<String>(
+                                  value: m.id,
+                                  title: m.name,
+                                  trailingMeta: m.backend,
+                                ),
+                              )
+                              .toList(growable: false),
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => _selectedModel = picked);
+                        }
+                      },
+              ),
+              const SizedBox(height: 16),
+              PocketMinimalField(
+                label: 'System prompt',
                 controller: _systemPromptController,
                 minLines: 2,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: 'System prompt'),
               ),
-              const SizedBox(height: 12),
-              TextField(
+              const SizedBox(height: 16),
+              PocketMinimalField(
+                label: 'User prompt template',
                 controller: _userPromptController,
                 minLines: 2,
                 maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'User prompt template',
-                  helperText: 'Use {{topic}} to insert the variable below.',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _variableController,
-                decoration: const InputDecoration(labelText: '{{topic}} value'),
+                helperText: 'Use {{topic}} to insert the variable below.',
+                badgeText: '{{topic}}',
               ),
               const SizedBox(height: 16),
-              Text('Temperature: ${_temperature.toStringAsFixed(2)}'),
-              Slider(
+              PocketMinimalField(
+                label: 'Variable value',
+                controller: _variableController,
+                badgeText: '{{topic}}',
+              ),
+              const SizedBox(height: 20),
+              PocketPrecisionBarSlider(
+                label: 'Temperature',
+                hint: 'Higher values increase creativity and variety.',
                 value: _temperature,
                 min: 0,
                 max: 1.5,
-                divisions: 30,
-                onChanged: _isRunning
-                    ? null
-                    : (value) => setState(() => _temperature = value),
+                step: 0.05,
+                decimals: 2,
+                onChanged: (value) {
+                  if (!_isRunning) setState(() => _temperature = value);
+                },
               ),
-              Text('Top P: ${_topP.toStringAsFixed(2)}'),
-              Slider(
+              const SizedBox(height: 16),
+              PocketPrecisionBarSlider(
+                label: 'Top P',
+                hint: 'Controls diversity via nucleus sampling.',
                 value: _topP,
                 min: 0.1,
-                max: 1,
-                divisions: 18,
-                onChanged: _isRunning
-                    ? null
-                    : (value) => setState(() => _topP = value),
+                max: 1.0,
+                step: 0.05,
+                decimals: 2,
+                onChanged: (value) {
+                  if (!_isRunning) setState(() => _topP = value);
+                },
               ),
-              Text('Top K: $_topK'),
-              Slider(
+              const SizedBox(height: 16),
+              PocketPrecisionBarSlider(
+                label: 'Top K',
+                hint: 'Limits token selection to top K candidates.',
                 value: _topK.toDouble(),
                 min: 1,
                 max: 100,
-                divisions: 99,
-                onChanged: _isRunning
-                    ? null
-                    : (value) => setState(() => _topK = value.round()),
+                step: 1,
+                decimals: 0,
+                onChanged: (value) {
+                  if (!_isRunning) setState(() => _topK = value.round());
+                },
               ),
-              Text('Max tokens: $_maxTokens'),
-              Slider(
-                value: _maxTokens.toDouble(),
-                min: 64,
-                max: 2048,
-                divisions: 31,
-                onChanged: _isRunning
-                    ? null
-                    : (value) => setState(() => _maxTokens = value.round()),
+              const SizedBox(height: 16),
+              PocketDotStepSelector<int>(
+                label: 'Max tokens',
+                options: const [
+                  PocketSegmentOption(value: 256, label: '256'),
+                  PocketSegmentOption(value: 512, label: '512'),
+                  PocketSegmentOption(value: 1024, label: '1K'),
+                  PocketSegmentOption(value: 1536, label: '1.5K'),
+                  PocketSegmentOption(value: 2048, label: '2K'),
+                ],
+                selected:
+                    const [256, 512, 1024, 1536, 2048].contains(_maxTokens)
+                        ? _maxTokens
+                        : 512,
+                onChanged: (value) {
+                  if (!_isRunning) setState(() => _maxTokens = value);
+                },
               ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: _isRunning ? null : _runExperiment,
-                icon: const AppIcon(AppIcons.playArrowRounded),
-                label: Text(_isRunning ? 'Running…' : 'Run experiment'),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  PocketActionButton(
+                    label: 'Reset',
+                    variant: PocketButtonVariant.secondary,
+                    onPressed: _isRunning
+                        ? null
+                        : () {
+                            setState(() {
+                              _temperature = 0.6;
+                              _topP = 0.95;
+                              _topK = 40;
+                              _maxTokens = 512;
+                            });
+                          },
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: PocketActionButton(
+                      label: _isRunning ? 'Running…' : 'Run experiment',
+                      icon: LucideIcons.play,
+                      variant: PocketButtonVariant.primary,
+                      loading: _isRunning,
+                      onPressed: _isRunning ? null : _runExperiment,
+                    ),
+                  ),
+                ],
               ),
               if (_isRunning) ...[
                 const SizedBox(height: 12),

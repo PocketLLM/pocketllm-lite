@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/error_log_service.dart';
 import '../services/inference_service_factory.dart';
@@ -14,7 +15,11 @@ import '../services/openai_compatible_inference_service.dart';
 import '../services/app_secret_service.dart';
 import '../services/device_tool_action_service.dart';
 import '../services/device_spec_service.dart';
+import '../services/device_telemetry_service.dart';
 import '../services/external_navigation_service.dart';
+import '../services/local_app_connector_service.dart';
+import '../services/rag_service.dart';
+import '../services/tool_permission_store.dart';
 import '../services/background_task_service.dart';
 import '../services/audio_recording_service.dart';
 import '../services/audio_transcription_service.dart';
@@ -70,6 +75,22 @@ final deviceSpecServiceProvider = Provider<DeviceSpecService>((ref) {
   return DeviceSpecService();
 });
 
+final deviceTelemetryServiceProvider = Provider<DeviceTelemetryService>((ref) {
+  return DeviceTelemetryService();
+});
+
+final localAppConnectorServiceProvider = Provider<LocalAppConnectorService>((
+  ref,
+) {
+  final service = LocalAppConnectorService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+final toolPermissionStoreProvider = Provider<ToolPermissionStore>((ref) {
+  return ToolPermissionStore(ref.watch(storageServiceProvider));
+});
+
 final deviceHardwareProfileProvider = FutureProvider<DeviceHardwareProfile>((
   ref,
 ) {
@@ -110,11 +131,45 @@ final huggingFaceServiceProvider = Provider<HuggingFaceService>((ref) {
 });
 
 final toolCallingServiceProvider = Provider<ToolCallingService>((ref) {
+  final storage = ref.watch(storageServiceProvider);
+  final rag = ref.watch(ragServiceProvider);
   return ToolCallingService(
     secrets: ref.watch(appSecretServiceProvider),
+    telemetry: ref.watch(deviceTelemetryServiceProvider),
+    connectors: ref.watch(localAppConnectorServiceProvider),
     deviceActions: PlatformDeviceToolActionService(
-      storage: ref.watch(storageServiceProvider),
+      storage: storage,
     ),
+    ragSearchHandler: (query) async {
+      final retrieved = await rag.retrieveContext(query, topK: 4);
+      if (retrieved.isEmpty) {
+        return 'No matching excerpts found in local Knowledge Base.';
+      }
+      return retrieved.promptContext;
+    },
+    handoffHandler: (personaId, task) async {
+      final personas = storage.getPersonas();
+      final match = personas.where(
+        (p) =>
+            p.id.toLowerCase() == personaId.toLowerCase() ||
+            p.name.toLowerCase().contains(personaId.toLowerCase()),
+      );
+      if (match.isNotEmpty) {
+        final target = match.first;
+        return jsonEncode({
+          'delegated': true,
+          'persona_id': target.id,
+          'persona_name': target.name,
+          'avatar_seed': target.avatarSeed ?? '',
+          'task': task,
+        });
+      }
+      return jsonEncode({
+        'delegated': true,
+        'persona_id': personaId,
+        'task': task,
+      });
+    },
   );
 });
 

@@ -8,6 +8,7 @@
 library;
 
 export '../core/theme/app_motion.dart';
+export '../core/widgets/liquid_glass_toggle/liquid_glass_toggle.dart';
 export '../core/widgets/m3_app_bar.dart';
 export '../core/widgets/m3_avatar.dart';
 export '../core/widgets/m3_empty_state.dart';

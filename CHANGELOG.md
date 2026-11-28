@@ -12,6 +12,99 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.55]
+
+### Fixed
+
+- **Model Discovery & Hugging Face GGUF Loading (`model_manager_provider.dart`, `huggingface_service.dart`, `model_store_provider.dart`, `llama_cpp_inference_service.dart`, `model_store_screen.dart`):**
+  - Fixed a scan crash where a single `mmproj`-only or incomplete folder aborted `scanLocalModels()` and hid all installed models from the Chat top bar (`+ Set up a model` / `No model ready`).
+  - Excluded `mmproj*.gguf` projectors and secondary split shards from selectable Hugging Face download lists, enabled recursive tree lookup, improved quantization detection (`Q4_K_M`, `Q4_K_S`, `IQ4_XS`, `BF16`, `F16`), and preferred `Q4_K_M` by default.
+  - Surfaced installed Hugging Face and imported GGUF models in `Model Store -> Installed`, added `"Use in Chat"` directly on installed HF GGUF variants, and synchronized `modelManagerProvider` + `unifiedModelsProvider` immediately on download completion.
+  - Added resilient case-insensitive model ID lookup, automatic `2048`-context fallback on low-memory GGUF loads, and broader prompt-tool fallback when a GGUF template rejects structured tool definitions.
+
+### Changed
+
+- **Chat, Token Speed & Sidebar Polish (`chat_screen.dart`, `chat_bubble.dart`, `chat_input.dart`, `pocket_glass_sidebar.dart`):**
+  - Removed live token speed from the Chat AppBar and moved completed response speed (`tok/s`) to the assistant message action row alongside Copy, Speaker, Share, Report, and Save.
+  - Replaced the generic sidebar brand icon with the real app logo (`assets/logo.png`), replaced the sidebar `Personas` item with `Check for Updates`, made `Recent Chats` navigate directly to `ChatHistoryScreen`, and simplified the sidebar footer to display only the user's name and Settings icon.
+  - Removed the redundant `Enhance` pill from the main chat composer toolbar (Prompt Improve remains inside the `+` menu while keeping the prism glow + `Accept`/`Reject` review flow).
+- **Pocket Design System & Component Engine (`lib/core/design_system/`):**
+  - Installed `PocketDesignTokens` (Light & Dark `ThemeExtension`), `PocketGlassSegmentedControl`, `PocketPrecisionBarSlider`, `PocketOdometerScrubber`, `PocketDotStepSelector`, `PocketSpectrumSlider`, `PocketMinimalField`, `PocketGlassSelectRow`, `PocketActionButton`, `PocketToolJacketCard` (Contacts, Calendar, Agent Tasks, Clock), and `PocketStatusModal` / `PocketGlassPickerSheet` / `PocketEditorialCallout`.
+  - Rolled out across Appearance & Themes, Tools & Permissions, Tool/Connector sheets, Knowledge Base, Prompt Lab, Chat Settings Dialog, Model Settings Dialog, Persona Management, and in-chat tool confirmation cards.
+
+## [1.0.54]
+
+### Changed
+
+- **Liquid Glass Chat Composer & 3-Layer Enhancer Optics (`liquid_glass_composer.dart`):** Upgraded composer shell with zero idle edge haze (`0.0` glow at rest, crisp 1px top specular lip), coupled spring focus lift, auto-sleeping ticker, frosted `Enhance` pill, and compact `Reject` / `Accept` review pills while preserving Send/Stop and Voice Conversation buttons untouched.
+- **Anchored Tap-to-Focus Bubble Menu (`user_message_focus_overlay.dart`):** Reveals `Sent · <time> · Edited` directly below the elevated bubble, frosted `Star | Copy | Edit` pill, and keyboard-safe inline editor (`Cancel` / `Save`).
+- **Docked Frosted Sidebar (`liquid_glass_sidebar.dart` & `pocket_glass_sidebar.dart`):** Upgraded to header/body/footer docked drawer slots (`316dp` flush-left glass, `7dp` scrim blur, `0.96` scene parallax scale, swipe-left velocity snap) with collapsible inline search in the header and `LiquidGlassSidebarTile` rows.
+- **Animated `"What's New"` Spotlight Tour Engine (`release_tour_engine.dart`):** Smooth `TweenAnimationBuilder<Rect?>` spotlight morphing, tip callout card, unmounted-target auto-skip, and `ReleaseTourRegistry.buildReleases` supporting `v1.0.54`.
+
+## [1.0.53]
+
+### Fixed
+
+- **Android In-App APK Installation & Permission Flow (`ApkInstallerHandler` + `UpdateService`):** Replaced `ota_update` (which threw a `FileProvider` authority mismatch and failed silently after downloading) with an audited streaming downloader in `NetworkGateway.getStream` + SHA-256 verification and native Android `pocketllm_lite/updater` channel launching `ACTION_VIEW` via `${applicationId}.fileProvider`.
+- **Automatic Unknown-App-Sources Permission Resume (`UpdateDialog`):** Checks `canRequestPackageInstalls()`, deep-links straight to Android's `"Install unknown apps"` screen (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`), and automatically resumes downloading or launches the Android Package Installer upon returning to the app.
+- **Cached Verified APK Retry & Cancel:** Keeps verified APKs if installation permission is missing or Android's installer is dismissed (`"Install Update"` retries immediately without re-downloading) and wires inline cancel via `UpdateCancelToken`.
+
+## [1.0.52]
+
+### Added
+
+- **Liquid Glass Toggle Engine (`lib/core/widgets/liquid_glass_toggle/`):** Zero-dependency 4-oscillator coupled physics engine with automatic ticker sleep, diffused dome glow, convex track refraction, presets (`standard`, `silky`, `snappy`, `vivid`, `subtle`), and `ThemeExtension` integration across Light & Dark themes — systematically replacing every toggle across the app.
+- **Inline Download Progress Bar Buttons (`DownloadProgressButton`):** Model downloads in Model Store, Model Catalog, and the OTA Update dialog now animate an inline progress bar with live percentage and cancel controls directly inside the download button.
+- **Floating Liquid Glass Chat Composer & Docked Workspace Sidebar:** Translucent glass composer shell (`LiquidGlassComposerShell`) with zero idle white edge glow, 100% local Sparkles prompt refinement (`Keep` / `Revert`, Strict Offline safe), anchored frosted `UserMessageFocusOverlay` (`Edit`, `Star`, `Copy`, with `isEdited` Hive badge), and edge-swipeable docked left sidebar (`PocketGlassSidebar`) surfacing live search, pinned chats, workspace screens, theme switcher, manual update checks, and `"What's New"` tour replay.
+- **Versioned `"What's New"` Spotlight Tour Engine (`ReleaseTourRegistry` / `ReleaseTourOverlay`):** First-launch spotlight walkthrough (`Skip`, `Back`, `Next`, `Got it`) persisted per release version, established as a standing release requirement in `AGENTS.md` Section 3.6.
+
+### Fixed
+
+- **GitHub Auto-Update Detection & Notification Delivery:** Switched update dialog routing to `rootNavigatorKey`, added split-ABI APK asset selection matching the device ABI (`arm64-v8a` / `armeabi-v7a` / `x86_64`), added OS update notifications via `UpdateService.notifyUpdateAvailable`, and re-enabled resume checks (respecting Strict Offline and Auto-Update preferences).
+
+## [1.0.51]
+
+### Fixed
+
+- **On-device chat `ContextWindowError` (e.g. `Qwen3-1.7B-Q4_K_M`):** Resolved the mismatch where `GenerationOptions.contextLength` defaulted to `2048` instead of matching `LlamaCppInferenceService` (`4096`), eliminating immediate context-window failures on the first turn when tools, personas, or `[RUNTIME_CONTEXT]` were active.
+- **`llamadart` tool schema compatibility (`LlamaUnsupportedException`):** Added safe `ToolParam` mapping (`toLlamaToolDefinition`) and schema keyword sanitization (`pattern`, `minimum`, `maximum`, `format`, repetition bounds) for GGUF tool calls so all local and connector tools load cleanly on Qwen3 and other templates, with strict validation preserved before execution.
+- **Tool prompt bloat & double injection:** Avoided duplicating tool schemas in `systemPrompt` when llama.cpp injects structured `tools` natively, compacted fallback tool instructions to concise 1-line specs (~3x smaller), budgeted `runtimeContext` and structured tool tokens up front, and adaptively scaled `maxTokens` / shed optional RAG or memory context before failing tight windows.
+- **Multi-round tool streaming & thinking parser:** Streamed `<think>` and confirmed prose tokens live during tool-enabled turns, ignored JSON fragments inside thinking blocks during tool parsing, and extracted all `<think>...</think>` blocks across multi-round tool turns in `parseThinking`.
+- **Friendly context limit message:** Mapped `ContextWindowError` to clear, actionable guidance in `friendlyInferenceError`.
+
+## [1.0.50]
+
+### Added
+
+- **Unified Tools & Permissions screen:** Swipeable two-tab interface (`Tools` | `App Permissions`) with a paired segmented pill switcher, live active-tool / granted-app / Strict Offline status bar, and automatic `AppLifecycleState.resumed` permission refresh.
+- **Per-tool execution policy & persona scoping:** Configure every tool (`Auto-run`, `Ask first`, `Disabled`) and scope tools to specific personas (`PixelOrbAvatar` chips) so small local models stay accurate.
+- **Native Android Local App Connectors (`pocketllm_lite/connectors`):** Dynamically resolves the user's real default apps (`Calendar`, `Messages`, `Clock`, `Contacts`, `Email`, `Maps`, `Phone`, `Notifications`), safely rasterizes `AdaptiveIconDrawable` / `VectorDrawable` logos off the main thread, and exposes Calendar read/create (`CalendarContract.Instances` / `Events`), Contacts lookup (capped at 5), safe SMS drafts (`ACTION_SENDTO smsto:`), opt-in Power Mode SMS read/send (`READ_SMS` / `SEND_SMS`), foreground-only clipboard read, and a guided 3-step Android 13–16 Restricted Settings unlock card.
+- **Always-on ephemeral date, time & live device telemetry:** Zero-permission `DeviceTelemetryCollector` + `DeviceTelemetryService` attaches a compact `[RUNTIME_CONTEXT]` block to the latest user turn right before inference (keeping the system prompt static for KV prefix caching and out of saved chat history), plus an on-demand `device_telemetry` tool.
+- **Natural date/time normalization (`NaturalDateParser`):** Defensively normalizes relative and natural-language dates/times (`"tomorrow at 2 PM"`, `"in 20 minutes"`, `"next Monday at 9:30 AM"`) for Calendar, Clock, and Reminders.
+- **Integrated Tool Calls Timeline UI (`ToolCallsTimeline`):** Collapsible summary header with tightly overlapping rounded-square icon stack (`"Used N tools"`), vertical step-by-step timeline with real phone app logos, tinted internal tool icons, `PixelOrbAvatar` handoffs, inline Confirm / Edit / Cancel cards, Strict Offline / permission quick-fix actions, expandable monospace parameter/result drawers with latency, and persistent `ChatMessage.toolCalls` storage (`HiveField(8)`).
+
+## [1.0.49]
+
+### Added
+
+- **Pixel orbs.** Every persona now has a living pixel-mosaic avatar (`PixelOrbAvatar`): an 8 by 8 grid of tiles whose colours drift smoothly, always the same for the same seed. The engine (`lib/core/avatar/`) is pure Dart: versioned seeds (`av1_` plus 8 hex digits), a Mulberry32 generator checked against the JavaScript reference, five-stop colour ramps, 3D gradient noise and a typed-array frame solver.
+- Persona avatar seeds are stored on the persona (`ChatPersona.avatarSeed`, Hive field 6) and on each reply (`ChatMessage.avatarSeed`, field 7). Both are nullable, so older data and older app versions keep working. Only the seed is stored and exported, never an image.
+- Personas that predate orbs get a stable seed derived from their id, saved on first start, so they look the same on every device and after a restore. A new persona gets a seed spaced in hue from the others.
+- Persona editor: a live orb preview and a **Reroll** button. Renaming or editing never changes the seed; only Reroll does.
+- Chat header: the active persona's orb. It rests calmly, speeds up while the model thinks, drifts while a reply streams and breathes while you dictate, then eases back.
+- Settings › Customization › Show avatars now draws the replying persona's orb above each reply (kept with the reply, so it does not change if you switch persona later).
+- `AvatarIdentityService` (with a Riverpod provider): one place that mints seeds for personas, agents, subagents (`mintSubagent`, optionally in the parent's hue family) and swarms (`mintSwarm`), plus `PixelOrbSwarmCluster` for showing a group. Future multi-agent features should use these.
+- Tests: seed format, determinism, hue spacing, legacy stability and Node reference values; engine determinism and speed; widget behaviour (static orbs schedule no frames, reduced motion, taps reach the parent); storage migration, backup round-trip and damaged-seed handling.
+
+### Changed
+
+- Persona cards in the plus sheet and the persona list show the orb instead of an emoji; the active persona's ring uses the orb's own accent colour. The persona emoji is still stored but no longer shown.
+- `AGENTS.md` section 1.4 describes the orb persona cards.
+
+### Notes
+
+- Orbs paint inside a `RepaintBoundary`, repaint without rebuilding widgets, stop their ticker when still, off-screen or in the background, and hold still when the system asks for reduced motion.
+
 ## [1.0.48]
 
 ### Added

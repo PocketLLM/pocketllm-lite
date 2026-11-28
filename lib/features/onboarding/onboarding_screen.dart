@@ -306,7 +306,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         },
                       ),
                       const Divider(height: 1),
-                      SwitchListTile(
+                      LiquidGlassToggleListTile(
                         title: Text(
                           AppLocalizations.of(context)
                               .onboardingStrictOfflineTitle,

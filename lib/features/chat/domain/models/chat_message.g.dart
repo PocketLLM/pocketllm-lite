@@ -24,13 +24,17 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       attachments: (fields[4] as List?)?.cast<TextFileAttachment>(),
       thinkingContent: fields[5] as String?,
       citations: (fields[6] as List?)?.cast<String>(),
+      avatarSeed: fields[7] as String?,
+      toolCalls: (fields[8] as List?)?.cast<String>(),
+      isEdited: fields[9] as bool?,
+      tokensPerSecond: (fields[10] as num?)?.toDouble(),
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatMessage obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.role)
       ..writeByte(1)
@@ -44,7 +48,15 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       ..writeByte(5)
       ..write(obj.thinkingContent)
       ..writeByte(6)
-      ..write(obj.citations);
+      ..write(obj.citations)
+      ..writeByte(7)
+      ..write(obj.avatarSeed)
+      ..writeByte(8)
+      ..write(obj.toolCalls)
+      ..writeByte(9)
+      ..write(obj.isEdited)
+      ..writeByte(10)
+      ..write(obj.tokensPerSecond);
   }
 
   @override

@@ -7,8 +7,10 @@ import 'package:http/testing.dart';
 import 'package:pocketllm_lite/services/app_secret_service.dart';
 import 'package:pocketllm_lite/services/network_gateway.dart';
 import 'package:pocketllm_lite/services/network_policy_service.dart';
+import 'package:pocketllm_lite/services/context_budget_manager.dart';
 import 'package:pocketllm_lite/services/device_tool_action_service.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart';
+import 'package:pocketllm_lite/services/tool_permission_store.dart';
 
 class _RecordingDeviceActions implements DeviceToolActionService {
   String? clipboard;
@@ -172,6 +174,35 @@ void main() {
     expect(result.success, isFalse);
     expect(result.error, contains('explicit UTC offset'));
     expect(actions.reminderTime, isNull);
+  });
+
+  test('compact tool instructions fit comfortably under 500 tokens', () {
+    final instructions = service.getToolSystemInstructions(
+      allowedTools: {
+        for (final entry in ToolCatalog.entries)
+          if (entry.defaultEnabled) entry.id,
+      },
+    );
+    final tokens = ContextBudgetManager().estimateTokens(
+      instructions,
+      modelId: 'Qwen3-1.7B',
+    );
+    expect(tokens, lessThan(500));
+    expect(instructions, contains('calculator(expression*)'));
+    expect(instructions, contains('draft_email(recipient*, subject*, body*)'));
+  });
+
+  test(
+      'parseToolCalls ignores JSON inside think tags and supports Hermes tool_call',
+      () {
+    const raw =
+        '<think>I could call {"tool":"calculator","arguments":{"expression":"1+1"}} '
+        'or check calendar.</think>\n'
+        '<tool_call>{"name":"calculator","arguments":{"expression":"6 * 7"}}</tool_call>';
+    final calls = service.parseToolCalls(raw);
+    expect(calls, hasLength(1));
+    expect(calls.single.name, 'calculator');
+    expect(calls.single.arguments, {'expression': '6 * 7'});
   });
 }
 

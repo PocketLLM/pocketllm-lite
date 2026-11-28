@@ -2,10 +2,18 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Required permissions for app functionality -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- Optional local app connector permissions (requested on demand only). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <!-- Keeps a model download or long generation alive while the app is in
          the background. Used only while such a task runs; see KeepAliveService. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -24,8 +32,8 @@
         android:name="android.permission.INSTALL_PACKAGES"
         tools:node="remove" />
     
-    <!-- Android 11+ package visibility: which intents the intent tools may
-         resolve. Nothing here reads other apps' data. -->
+    <!-- Android 11+ package visibility: which intents the intent tools and
+         local app connectors may resolve. -->
     <queries>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
         <intent>
@@ -34,6 +42,30 @@
         </intent>
         <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
         <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+        <!-- Default SMS / Messaging app -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <!-- Default Calendar app -->
+        <intent>
+            <action android:name="android.intent.action.INSERT" />
+            <data android:mimeType="vnd.android.cursor.dir/event" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALENDAR" />
+        </intent>
+        <!-- Default Email app -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <!-- Default Contacts app -->
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/contact" />
+        </intent>
     </queries>
 
     <application

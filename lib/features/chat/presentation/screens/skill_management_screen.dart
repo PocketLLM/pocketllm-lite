@@ -203,15 +203,14 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                       const SizedBox(width: 8),
                       Column(
                         children: [
-                          Switch(
+                          LiquidGlassToggle(
                             value: skill.isEnabled,
+                            style: LiquidGlassToggleStyle.compact,
                             onChanged: (val) {
                               HapticFeedback.selectionClick();
                               final updated = skill.copyWith(isEnabled: val);
                               storage.saveSkill(updated);
                             },
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
                           ),
                           Row(
                             children: [

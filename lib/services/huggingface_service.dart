@@ -126,7 +126,7 @@ class HuggingFaceService {
     final uri = Uri.https(
       'huggingface.co',
       '/api/models/$modelId/tree/main',
-      const {'expand': 'true'},
+      const {'expand': 'true', 'recursive': 'true'},
     );
 
     final response = await _network.get(
@@ -139,19 +139,47 @@ class HuggingFaceService {
 
     if (response.statusCode == 200) {
       final List<dynamic> jsonList = jsonDecode(response.body);
+      final nonFirstShardPattern = RegExp(
+        r'-0*(?:[2-9]|[1-9]\d+)-of-\d+\.gguf$',
+        caseSensitive: false,
+      );
 
-      // Filter only .gguf files
+      // Keep only standalone runnable .gguf weights:
+      // - Exclude vision projectors (mmproj*.gguf) so users never accidentally
+      //   download a projector as their primary chat model.
+      // - Exclude secondary split shards (-00002-of-0000N.gguf) which cannot
+      //   be loaded standalone.
       final files = jsonList
-          .where(
-            (item) =>
-                item['type'] == 'file' &&
-                item['path'].toString().endsWith('.gguf'),
-          )
-          .map((item) => HFModelFile.fromJson(item, modelId))
+          .where((item) {
+            if (item is! Map) return false;
+            if (item['type'] != 'file') return false;
+            final path = item['path']?.toString() ?? '';
+            final lower = path.toLowerCase();
+            if (!lower.endsWith('.gguf')) return false;
+            final basename = lower.split('/').last;
+            if (basename.contains('mmproj')) return false;
+            if (nonFirstShardPattern.hasMatch(basename)) return false;
+            return true;
+          })
+          .map((item) =>
+              HFModelFile.fromJson(Map<String, dynamic>.from(item), modelId))
           .toList();
 
-      // Sort by size ascending
-      files.sort((a, b) => a.sizeBytes.compareTo(b.sizeBytes));
+      // Prefer mobile-friendly Q4_K_M / Q4_K_S / Q4_0 first, then sort by size.
+      int rank(HFModelFile f) {
+        final t = f.type.toUpperCase();
+        if (t == 'Q4_K_M') return 0;
+        if (t == 'Q4_K_S' || t == 'IQ4_XS' || t == 'IQ4_NL') return 1;
+        if (t == 'Q4_0' || t == 'Q5_K_M') return 2;
+        if (t == 'Q8_0') return 3;
+        return 4;
+      }
+
+      files.sort((a, b) {
+        final r = rank(a).compareTo(rank(b));
+        if (r != 0) return r;
+        return a.sizeBytes.compareTo(b.sizeBytes);
+      });
       return files;
     } else {
       throw Exception('Failed to get model files: ${response.statusCode}');

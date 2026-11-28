@@ -24,6 +24,7 @@ import '../icons/app_icons.dart';
 import '../pages/app_pages.dart';
 import '../tokens/app_radii.dart';
 import '../tokens/app_spacing.dart';
+import '../../core/widgets/liquid_glass_toggle/liquid_glass_toggle.dart';
 import '../../core/widgets/m3_empty_state.dart';
 import '../../core/widgets/m3_section_header.dart';
 import '../../core/widgets/pulso/pulso_icon.dart';
@@ -362,7 +363,7 @@ class _IconsTabState extends State<_IconsTab> {
       valueListenable: AppIconStyleSetting.notifier,
       builder: (context, style, _) => Column(
         children: [
-          SwitchListTile(
+          LiquidGlassToggleListTile(
             title: const Text('Animated icons'),
             subtitle: Text(
               '${entries.where((e) => e.$2.pulso != null).length} of '

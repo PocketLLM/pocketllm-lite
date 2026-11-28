@@ -177,7 +177,7 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
             ListView.builder(
               controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.only(top: 12, bottom: 20),
+              padding: const EdgeInsets.only(top: 12, bottom: 196),
               itemCount: items.length + (isGenerating ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index < items.length) {
@@ -209,7 +209,7 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
             const Positioned(top: 0, left: 0, right: 0, child: ThermalBanner()),
             Positioned(
               right: 16,
-              bottom: 16,
+              bottom: 184,
               child: AnimatedSwitcher(
                 duration: AppMotion.durationSM,
                 transitionBuilder: (child, animation) => ScaleTransition(
@@ -491,6 +491,9 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     final thinking = ref.watch(
       chatProvider.select((s) => s.streamingThinkingContent),
     );
+    final activeToolCalls = ref.watch(
+      chatProvider.select((s) => s.activeToolCalls),
+    );
     final isModelLoading = ref.watch(
       chatProvider.select((s) => s.isModelLoading),
     );
@@ -498,7 +501,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
       chatProvider.select((s) => s.isSearchingWeb),
     );
 
-    if (isModelLoading) {
+    if (isModelLoading && activeToolCalls.isEmpty) {
       return _ThinkingStatus(
         title: AppLocalizations.of(context)
             .chatBodyLoadingModel
@@ -508,7 +511,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     }
 
     // Before the first token: only the orb, like a breath before speaking.
-    if (content.isEmpty && thinking.isEmpty) {
+    if (content.isEmpty && thinking.isEmpty && activeToolCalls.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
         child: Align(
@@ -539,11 +542,20 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     return ChatBubble(
       isStreaming: true,
       detailedTrace: widget.detailed,
+      streamingToolCalls: activeToolCalls,
+      onConfirmToolStep: (callId, approved, {editedArgs}) {
+        ref.read(chatProvider.notifier).resolveToolConfirmation(
+              callId,
+              approved,
+              editedArgs: editedArgs,
+            );
+      },
       message: ChatMessage(
         role: 'assistant',
         content: content,
         timestamp: _timestamp,
         thinkingContent: thinking.isNotEmpty ? thinking : null,
+        avatarSeed: ref.read(chatProvider.notifier).activeAvatarSeed,
       ),
     );
   }

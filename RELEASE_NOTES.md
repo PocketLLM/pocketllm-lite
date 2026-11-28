@@ -1,3 +1,88 @@
+# PocketLLM Lite v1.0.55 — Reliable GGUF & Hugging Face Model Loading, Chat Polish & Unified Pocket Design System
+
+## Highlights
+
+- **Reliable On-Device & Hugging Face GGUF Discovery + Loading:** Fixes the bug where installed starter or Hugging Face GGUF models were invisible in the Chat top bar (`+ Set up a model`) or failed to load. Every downloaded model now appears immediately in `Model Store -> Installed` and the Chat picker, excludes standalone `mmproj` projectors from default HF downloads, offers `"Use in Chat"` directly on HF variants, and automatically retries with a 2048-token context if a large GGUF hits device memory limits.
+- **Cleaner Chat Bar, Post-Response Token Speed & Polished Sidebar:**
+  - Token speed (`tok/s`) now appears after an assistant reply finishes right next to Copy, Speaker, and Save instead of cluttering the top AppBar.
+  - Removed the redundant `Enhance` pill from the composer bar (Prompt Improve remains in the `+` menu).
+  - Updated the docked sidebar with the real PocketLLM app logo, a direct `Check for Updates` workspace button, tappable `Recent Chats` opening full Chat History, and a minimal footer showing only your username and Settings.
+- **Unified Pocket Design System (`lib/core/design_system/`):** Introduces frosted pill `PocketGlassSegmentedControl`, numeric `PocketPrecisionBarSlider`, `PocketOdometerScrubber`, `PocketDotStepSelector`, `PocketGlassPickerSheet`, and color-jacketed in-chat tool confirmation cards (`PocketToolJacketCard`, `PocketClockScrubberCard`, `PocketCalendarPickerCard`) across Appearance, Tools & Permissions, Prompt Lab, Chat Settings, Model Settings, Knowledge Base, and Tool Timelines.
+
+---
+
+# PocketLLM Lite v1.0.54 — Polished Liquid Glass Composer, Docked Sidebar & Animated Spotlight Tour
+
+## Highlights
+
+- **Crisp Liquid Glass Chat Composer:** Completely eliminates idle white edge haze with a 1px specular lip, gentle focus spring lift, and 3-layer prismatic optics that illuminate strictly while refining a prompt locally (`Accept` / `Reject`). Existing Send/Stop and Voice Conversation controls remain untouched.
+- **Anchored Tap-to-Focus User Bubble Actions:** Tap any sent message to blur the backdrop cleanly, view exact sent/edited time, and tap `Star`, `Copy`, or inline `Edit` (`Cancel` / `Save`).
+- **Docked Left Frosted Workspace Drawer:** Features smooth chat parallax scaling, swipe-left drag-to-close physics, header search toggle, pinned/recent chats, real workspace routes, and live model/Strict Offline status.
+- **Animated `"What's New"` Spotlight Tour:** Smooth spotlight transitions with tip callouts on first launch after updating (replayable anytime via Sidebar -> More).
+
+---
+
+# PocketLLM Lite v1.0.53 — Reliable In-App APK Installer & Auto-Resume Permissions
+
+## Highlights
+
+- **Working In-App Android Updates:** Fixes the post-download install failure so downloaded APK updates verify their SHA-256 checksum cleanly and immediately open Android's system Package Installer to replace the previous app version.
+- **Seamless `"Install unknown apps"` Permission Flow:** Automatically opens PocketLLM Lite's Android install-permission settings toggle if needed, then resumes downloading or installing the moment you return to the app.
+- **Fast Retry & Inline Cancel:** Shows MB download progress inside the button with working cancel (`X`), and caches verified APKs across permission grants or installer cancellations so you never have to re-download ~150 MB.
+
+---
+
+# PocketLLM Lite v1.0.52 — Liquid Glass Experience, Inline Downloads & Reliable Updates
+
+## Highlights
+
+- **Liquid Glass UI & Tactile Physics Toggles:** Every switch in PocketLLM Lite now uses a custom 4-oscillator Liquid Glass toggle engine with automatic sleep at rest, crisp light/dark optics, and smooth rubber-band drag.
+- **Inline Download Progress Inside Buttons:** Tapping Download in the Model Store, Model Catalog, or Update dialog morphs the button itself into a smooth animated progress fill bar with live `%` and cancel controls.
+- **Floating Glass Composer, Focus Overlay & Docked Workspace Sidebar:** Scroll messages cleanly beneath a translucent composer with zero idle rim glare, refine prompts 100% locally with one-tap Keep/Revert, tap your own messages for instant frosted Edit/Star/Copy focus actions, and swipe open a docked left glass drawer for chats, Personas, Model Store, Knowledge Base, and Tools.
+- **GitHub Update Notifications & Split-ABI Matching:** Fixes background/resume update checks to target `rootNavigatorKey`, automatically match your device's ABI APK, and raise an OS update notification when Auto-Update is enabled.
+- **Interactive "What's New" Tour:** Highlights each major new control once per update (replayable anytime from the sidebar).
+
+---
+
+# PocketLLM Lite v1.0.51 — Reliable On-Device Chat & Tool Calling Fix
+
+## Highlights
+
+- **Fixes first-turn context overflow on local GGUF models (`Qwen3-1.7B-Q4_K_M`, etc.):** Aligns pipeline context budgeting with llama.cpp (`4096` tokens), accounts for ephemeral `[RUNTIME_CONTEXT]` and structured tool schemas cleanly, eliminates duplicate tool prompt dumps, and adapts reply headroom smoothly on tighter contexts.
+- **Fixes `llamadart` GGUF tool-schema errors:** Safely maps tool schemas (Calendar, SMS, Clock, Contacts, Search, Math, Telemetry) so `pattern`, `minimum`, and `maximum` constraints no longer trip `llamadart`'s grammar converter while preserving strict validation before any tool executes.
+- **Live streaming & multi-round `<think>` support with tools:** Reasoning and prose now stream live during tool-enabled turns, and multi-round `<think>` blocks stay cleanly folded in the Thinking UI.
+
+---
+
+# PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline
+
+## Highlights
+
+- **Swipeable Tools & Permissions centre.** Switch between **Tools** and **App Permissions** with a tap or a swipe. Scope tools per persona, set execution policies (`Auto-run`, `Ask first`, `Disabled`), and see active tools alongside Strict Offline status at a glance.
+- **Real on-device app connectors.** PocketLLM detects your phone's actual Calendar, Messages, Clock, Contacts, Email, Maps, and Phone apps with their real icons and labels. Supports Calendar read/create, top-5 Contacts lookup, safe zero-permission SMS drafts, opt-in direct SMS (with a guided Android 13–16 Restricted Settings unlock flow), and foreground clipboard reads.
+- **Always-on date, time & live device telemetry.** Local models now know the current date, time, timezone, RAM, storage, battery, thermal status, and network mode via an ephemeral `[RUNTIME_CONTEXT]` turn header that preserves KV prefix caching, plus an on-demand `device_telemetry` tool.
+- **Integrated Tool Calls Timeline.** Thinking and tool calls live together in a collapsible summary header with overlapping app icons, a clean vertical timeline with real app logos, inline Confirm / Edit / Cancel cards, expandable parameter/result drawers, and persistent history across chats.
+
+### Media
+- Screenshots: `docs/screenshots/android/v1-0-50-tools-tab.png`, `docs/screenshots/android/v1-0-50-tool-detail-sheet.png`, `docs/screenshots/android/v1-0-50-app-permissions-tab.png`, `docs/screenshots/android/v1-0-50-app-connector-sheet.png`
+- Demo video: `docs/videos/v1-0-50-tools-permissions-demo.mp4`
+
+---
+
+# PocketLLM Lite v1.0.49 — Pixel Orb Avatars
+
+## Highlights
+
+- **A living avatar for every persona.** A small mosaic of drifting colour, unique to each persona and always the same for it. It lives in the persona picker, the persona list, the chat header and, if you turn on "Show avatars", above each reply.
+- **It shows what the AI is doing.** Calm at rest, quicker while the model thinks, flowing while a reply streams, breathing while you dictate.
+- **Make it yours.** In the persona editor, tap Reroll until you like the orb. Renaming a persona never changes it.
+- **Safe for your data.** Existing personas keep working and get a stable orb on first start. Backups store only a short seed, never an image, and older backups restore fine.
+- **Ready for agents.** Subagents and swarms mint their own orbs from one shared service, so future multi-agent features look consistent.
+
+Screenshots and demo videos for this version are not included yet: this build has not been captured on a device.
+
+---
+
 # PocketLLM Lite v1.0.48 — Agent Orbs, Activity View, Liquid Glass Everywhere
 
 ## Highlights

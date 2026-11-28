@@ -108,7 +108,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
             title: 'Memory controls',
             icon: Icons.shield_outlined,
           ),
-          SwitchListTile(
+          LiquidGlassToggleListTile(
             title: const Text('Automatic local extraction'),
             subtitle: const Text(
               'After a reply, the selected local model may save explicit, '
@@ -178,8 +178,9 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Switch(
+                              LiquidGlassToggle(
                                 value: mem.enabled,
+                                style: LiquidGlassToggleStyle.compact,
                                 onChanged: (val) async {
                                   await memoryService.toggleMemory(mem.id, val);
                                   if (!mounted) return;

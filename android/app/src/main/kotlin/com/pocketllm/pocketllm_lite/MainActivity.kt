@@ -32,6 +32,10 @@ class MainActivity : FlutterActivity() {
     private val pdfChannel = "pocketllm_lite/pdf"
     private val downloadsChannel = "pocketllm_lite/downloads"
     private val intentsChannel = "pocketllm_lite/intents"
+    private val connectorsChannel = "pocketllm_lite/connectors"
+    private val updaterChannel = "pocketllm_lite/updater"
+    private var connectorHandler: LocalAppConnectorHandler? = null
+    private var apkInstallerHandler: ApkInstallerHandler? = null
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
     private var shareMethodChannel: MethodChannel? = null
@@ -313,6 +317,32 @@ class MainActivity : FlutterActivity() {
                 result.error("OCR_INPUT_ERROR", error.localizedMessage, null)
             }
         }
+        connectorHandler = LocalAppConnectorHandler(this).also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
+                .setMethodCallHandler(handler)
+        }
+        apkInstallerHandler = ApkInstallerHandler(this).also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
+                .setMethodCallHandler(handler)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (apkInstallerHandler?.onActivityResult(requestCode, resultCode, data) == true) {
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (connectorHandler?.onRequestPermissionsResult(requestCode, permissions, grantResults) == true) {
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     /** Maps a launcher shortcut or Quick Settings intent to an action name. */

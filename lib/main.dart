@@ -2,6 +2,7 @@ import 'core/build_config.dart';
 import 'features/model_browser/providers/download_resume_provider.dart';
 import 'core/localization/app_locale.dart';
 import 'l10n/app_localizations.dart';
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart'
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/constants/app_constants.dart';
+import 'core/navigation.dart';
 import 'core/theme/app_theme.dart';
 import 'design_system/design_system.dart';
 import 'core/router.dart';
@@ -31,8 +33,7 @@ import 'services/local_memory_service.dart';
 import 'services/app_secret_service.dart';
 import 'services/background_task_service.dart';
 
-// Global navigator key for showing dialogs from anywhere
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+bool _isUpdateDialogOpen = false;
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -86,8 +87,9 @@ void main() async {
     ),
   );
 
-  // Check for updates only if auto-update is explicitly opted into by user
+  // Check for updates only if explicitly allowed and not in Strict Offline Mode.
   if (BuildConfig.updaterAvailable &&
+      !NetworkPolicyService().isStrictOfflineMode &&
       NetworkPolicyService().isAutoUpdateCheckEnabled) {
     Future.delayed(const Duration(seconds: 3), () {
       _checkForUpdates();
@@ -97,14 +99,21 @@ void main() async {
 
 // Check for updates from GitHub releases
 Future<void> _checkForUpdates() async {
+  if (_isUpdateDialogOpen || NetworkPolicyService().isStrictOfflineMode) return;
   try {
     final updateService = UpdateService();
     final result = await updateService.checkForUpdates();
 
     if (result.updateAvailable && result.release != null) {
-      final context = navigatorKey.currentContext;
-      if (context != null && context.mounted) {
-        UpdateDialog.show(context, result.release!);
+      unawaited(updateService.notifyUpdateAvailable(result.release!));
+      final context = rootNavigatorKey.currentContext;
+      if (context != null && context.mounted && !_isUpdateDialogOpen) {
+        _isUpdateDialogOpen = true;
+        try {
+          await UpdateDialog.show(context, result.release!);
+        } finally {
+          _isUpdateDialogOpen = false;
+        }
       }
     }
   } catch (e) {
@@ -131,11 +140,48 @@ void _installErrorLogging(ErrorLogService errorLogService) {
   };
 }
 
-class PocketLLMApp extends ConsumerWidget {
+class PocketLLMApp extends ConsumerStatefulWidget {
   const PocketLLMApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PocketLLMApp> createState() => _PocketLLMAppState();
+}
+
+class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    if (!BuildConfig.updaterAvailable ||
+        NetworkPolicyService().isStrictOfflineMode ||
+        !NetworkPolicyService().isAutoUpdateCheckEnabled) {
+      return;
+    }
+    unawaited(_maybeRecheckOnResume());
+  }
+
+  Future<void> _maybeRecheckOnResume() async {
+    final last = await UpdateService().getLastUpdateCheck();
+    if (last != null && DateTime.now().difference(last).inHours < 6) {
+      return;
+    }
+    await _checkForUpdates();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     ref.watch(shareCoordinatorProvider);
     ref.watch(launcherCoordinatorProvider);
@@ -144,7 +190,6 @@ class PocketLLMApp extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
 
     return MaterialApp.router(
-      key: navigatorKey,
       title: 'Pocket LLM Lite',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

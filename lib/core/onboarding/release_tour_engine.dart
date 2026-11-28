@@ -1,0 +1,733 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../services/storage_service.dart';
+
+/// Storage abstraction so the app can plug in Hive, SharedPreferences, or SQLite
+/// without introducing any new package dependencies.
+abstract class ReleaseTourStorage {
+  Future<String?> getLastSeenTourVersion();
+  Future<void> setLastSeenTourVersion(String version);
+}
+
+/// Default Hive-backed storage implementation using [StorageService].
+class StorageReleaseTourStorage implements ReleaseTourStorage {
+  StorageReleaseTourStorage(this._storage);
+
+  final StorageService _storage;
+
+  @override
+  Future<String?> getLastSeenTourVersion() async {
+    final value = _storage.getSetting(
+      AppConstants.lastSeenTourVersionKey,
+      defaultValue: null,
+    );
+    return value?.toString();
+  }
+
+  @override
+  Future<void> setLastSeenTourVersion(String version) async {
+    await _storage.saveSetting(AppConstants.lastSeenTourVersionKey, version);
+  }
+}
+
+/// One spotlight step inside a release's guided "What's New" walkthrough.
+class ReleaseTourStep {
+  const ReleaseTourStep({
+    required this.targetKey,
+    required this.title,
+    required this.description,
+    this.tip,
+    this.spotlightPadding = 6.0,
+    this.spotlightRadius = 16.0,
+    this.onBeforeEnter,
+    this.settleDelay = const Duration(milliseconds: 90),
+  });
+
+  /// `GlobalKey` attached to the widget to highlight.
+  final GlobalKey targetKey;
+
+  final String title;
+  final String description;
+
+  /// Optional concise "how to use it" tip card inside the coachmark.
+  final String? tip;
+
+  final double spotlightPadding;
+  final double spotlightRadius;
+
+  /// Optional hook run before measuring [targetKey] (e.g. open/close sidebar).
+  final FutureOr<void> Function()? onBeforeEnter;
+
+  /// Delay after [onBeforeEnter] so drawer/sheet animations finish before measuring.
+  final Duration settleDelay;
+}
+
+/// Release-scoped collection of tour steps keyed by app semantic version.
+class ReleaseTourDefinition {
+  const ReleaseTourDefinition({
+    required this.version,
+    required this.badgeLabel,
+    required this.steps,
+  });
+
+  /// Semantic version key (e.g. `'1.0.54'`). Bumping this triggers a fresh once-only tour.
+  final String version;
+  final String badgeLabel;
+  final List<ReleaseTourStep> steps;
+}
+
+/// Central registry mapping release versions (`MAJOR.MINOR.PATCH`) to interactive
+/// "What's New" spotlight tours.
+///
+/// STANDING RELEASE RULE (see `AGENTS.md` Section 3.6):
+/// Whenever you ship a new release (e.g. `'1.0.55'`), register a new entry here
+/// highlighting only the genuinely new or changed user-facing features for that
+/// version — nothing else in the chat screen needs to change.
+class ReleaseTourRegistry {
+  ReleaseTourRegistry._();
+
+  static Map<String, ReleaseTourDefinition> buildReleases({
+    required GlobalKey composerKey,
+    required GlobalKey enhanceButtonKey,
+    required GlobalKey menuButtonKey,
+    required GlobalKey sidebarToolsKey,
+    VoidCallback? onOpenSidebar,
+    VoidCallback? onCloseSidebar,
+  }) {
+    List<ReleaseTourStep> standardLiquidGlassSteps() => [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Liquid Glass Composer',
+            description:
+                'Your message bar floats cleanly over a frosted translucent layer with zero idle rim haze as messages scroll beneath.',
+            tip:
+                'Tap any user message bubble to focus, star, copy, or edit inline.',
+            spotlightRadius: 26,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: enhanceButtonKey,
+            title: 'On-Device Prompt Enhancer',
+            description:
+                'Refine rough drafts 100% locally before sending, then keep the improved version or revert with one tap.',
+            tip: 'Tap Enhance -> review changes -> choose Accept or Reject.',
+            spotlightRadius: 22,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Docked Glass Sidebar',
+            description:
+                'Swipe from the left edge or tap here to open chats, Personas, Model Store, Knowledge Base, and manual GitHub update checks.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Tools & Permissions',
+            description:
+                'Manage per-tool execution policies, real phone app connectors, and tactile Liquid Glass switches anytime.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ];
+
+    return {
+      '1.0.55': ReleaseTourDefinition(
+        version: '1.0.55',
+        badgeLabel: "What's New · v1.0.55",
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Cleaner Liquid Glass Composer',
+            description:
+                'Prompt Improve now lives cleanly inside the + menu, keeping your message bar focused while preserving prism review animations.',
+            tip: 'Tap + -> Improve to refine any draft locally before sending.',
+            spotlightRadius: 26,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Upgraded Workspace Sidebar',
+            description:
+                'Now branded with the PocketLLM logo, one-tap Check for Updates, tappable Recent Chats history, and a minimal profile footer.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Pocket Design System & Tool Cards',
+            description:
+                'Refreshed frosted pill switchers, precision sliders, and interactive color-jacketed tool cards across Settings and Chat.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
+      ),
+      '1.0.54': ReleaseTourDefinition(
+        version: '1.0.54',
+        badgeLabel: "What's New · v1.0.54",
+        steps: standardLiquidGlassSteps(),
+      ),
+      '1.0.53': ReleaseTourDefinition(
+        version: '1.0.53',
+        badgeLabel: "What's New · v1.0.53",
+        steps: standardLiquidGlassSteps(),
+      ),
+      '1.0.52': ReleaseTourDefinition(
+        version: '1.0.52',
+        badgeLabel: "What's New · v1.0.52",
+        steps: standardLiquidGlassSteps(),
+      ),
+    };
+  }
+}
+
+/// Manages once-per-update tour triggering, Back/Next/Skip navigation, and persistence.
+class ReleaseTourController extends ChangeNotifier {
+  ReleaseTourController({
+    required this.storage,
+    required Map<String, ReleaseTourDefinition> releases,
+    this.onCompleteOrSkip,
+  }) : _releases = releases;
+
+  final ReleaseTourStorage storage;
+  final Map<String, ReleaseTourDefinition> _releases;
+  final VoidCallback? onCompleteOrSkip;
+
+  ReleaseTourDefinition? _activeRelease;
+  int _stepIndex = 0;
+  bool _isVisible = false;
+  Rect? _currentTargetRect;
+
+  bool get isVisible => _isVisible && _activeRelease != null;
+  ReleaseTourDefinition? get activeRelease => _activeRelease;
+  int get stepIndex => _stepIndex;
+  int get totalSteps => _activeRelease?.steps.length ?? 0;
+  ReleaseTourStep? get currentStep => (isVisible && _stepIndex < totalSteps)
+      ? _activeRelease!.steps[_stepIndex]
+      : null;
+  Rect? get currentTargetRect => _currentTargetRect;
+
+  /// Call once after the first frame of the main chat screen.
+  /// Automatically shows the tour ONLY if [currentAppVersion] has a registered
+  /// tour and differs from the persisted `last_seen_tour_version`.
+  Future<void> maybeStartForVersion(String currentAppVersion) async {
+    final normalized = currentAppVersion.split('+').first.trim();
+    final def = _releases[normalized];
+    if (def == null || def.steps.isEmpty) return;
+
+    final lastSeen = await storage.getLastSeenTourVersion();
+    if (lastSeen == normalized) return;
+
+    await startTour(normalized, force: true);
+  }
+
+  /// Launches a specific release tour (used for auto-launch or manual "What's New" replay).
+  Future<void> startTour(String version, {bool force = false}) async {
+    final normalized = version.split('+').first.trim();
+    final def = _releases[normalized];
+    if (def == null || def.steps.isEmpty) return;
+
+    if (!force) {
+      final lastSeen = await storage.getLastSeenTourVersion();
+      if (lastSeen == normalized) return;
+    }
+
+    _activeRelease = def;
+    _stepIndex = 0;
+    _isVisible = true;
+    notifyListeners();
+    await _prepareAndMeasureCurrentStep();
+  }
+
+  Future<void> next() async {
+    if (!isVisible) return;
+    HapticFeedback.selectionClick();
+    if (_stepIndex + 1 < totalSteps) {
+      _stepIndex++;
+      notifyListeners();
+      await _prepareAndMeasureCurrentStep();
+    } else {
+      await finish();
+    }
+  }
+
+  Future<void> back() async {
+    if (!isVisible || _stepIndex == 0) return;
+    HapticFeedback.selectionClick();
+    _stepIndex--;
+    notifyListeners();
+    await _prepareAndMeasureCurrentStep();
+  }
+
+  Future<void> skip() => finish();
+
+  Future<void> finish() async {
+    if (!_isVisible) return;
+    final seenVersion = _activeRelease?.version;
+    _isVisible = false;
+    _currentTargetRect = null;
+    notifyListeners();
+
+    if (seenVersion != null) {
+      await storage.setLastSeenTourVersion(seenVersion);
+    }
+    onCompleteOrSkip?.call();
+  }
+
+  /// Re-measures the current target rect (called on layout/orientation changes).
+  void remeasure(GlobalKey overlayRootKey) {
+    final step = currentStep;
+    if (step == null) return;
+    final rect = _computeTargetRect(step, overlayRootKey);
+    if (rect != null && rect != _currentTargetRect) {
+      _currentTargetRect = rect;
+      notifyListeners();
+    }
+  }
+
+  GlobalKey? _overlayRootKey;
+
+  void _attachOverlayKey(GlobalKey key) {
+    _overlayRootKey = key;
+  }
+
+  Future<void> _prepareAndMeasureCurrentStep() async {
+    final step = currentStep;
+    if (step == null) return;
+
+    if (step.onBeforeEnter != null) {
+      await step.onBeforeEnter!();
+    }
+    if (step.settleDelay > Duration.zero) {
+      await Future<void>.delayed(step.settleDelay);
+    }
+    if (!isVisible) return;
+
+    final isOverlayMounted = _overlayRootKey?.currentContext != null;
+    final rect = _computeTargetRect(step, _overlayRootKey);
+    if (isOverlayMounted && rect == null && _stepIndex + 1 < totalSteps) {
+      // Gracefully skip an unmounted target instead of trapping the user
+      _stepIndex++;
+      notifyListeners();
+      await _prepareAndMeasureCurrentStep();
+      return;
+    }
+
+    _currentTargetRect = rect;
+    notifyListeners();
+  }
+
+  Rect? _computeTargetRect(ReleaseTourStep step, GlobalKey? rootKey) {
+    final targetCtx = step.targetKey.currentContext;
+    if (targetCtx == null) return null;
+    final targetBox = targetCtx.findRenderObject() as RenderBox?;
+    if (targetBox == null || !targetBox.attached || !targetBox.hasSize) {
+      return null;
+    }
+
+    final rootBox = rootKey?.currentContext?.findRenderObject() as RenderBox?;
+    final topLeft = rootBox != null
+        ? targetBox.localToGlobal(Offset.zero, ancestor: rootBox)
+        : targetBox.localToGlobal(Offset.zero);
+    return (topLeft & targetBox.size).inflate(step.spotlightPadding);
+  }
+}
+
+/// Full-screen spotlight overlay + smartly positioned glass coachmark card.
+/// Wrap the Chat Screen (outside `LiquidGlassSidebarScaffold`) with this widget.
+class ReleaseTourOverlay extends StatefulWidget {
+  const ReleaseTourOverlay({
+    super.key,
+    required this.controller,
+    required this.child,
+  });
+
+  final ReleaseTourController controller;
+  final Widget child;
+
+  @override
+  State<ReleaseTourOverlay> createState() => _ReleaseTourOverlayState();
+}
+
+class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
+  final GlobalKey _rootKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller._attachOverlayKey(_rootKey);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReleaseTourOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    widget.controller._attachOverlayKey(_rootKey);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      key: _rootKey,
+      children: [
+        widget.child,
+        AnimatedBuilder(
+          animation: widget.controller,
+          builder: (context, _) {
+            final ctrl = widget.controller;
+            if (!ctrl.isVisible || ctrl.currentStep == null) {
+              return const SizedBox.shrink();
+            }
+
+            final step = ctrl.currentStep!;
+            final mq = MediaQuery.of(context);
+            final size = mq.size;
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final targetRect = ctrl.currentTargetRect ??
+                Rect.fromCenter(
+                  center: Offset(size.width * 0.5, size.height * 0.45),
+                  width: 60,
+                  height: 60,
+                );
+
+            final cardWidth = (size.width - 32.0).clamp(260.0, 336.0);
+            const estimatedCardH = 205.0;
+            final spaceBelow =
+                size.height - targetRect.bottom - mq.padding.bottom - 18.0;
+            final placeAbove = spaceBelow < estimatedCardH + 20.0 &&
+                targetRect.top > estimatedCardH + mq.padding.top + 20.0;
+
+            final cardLeft = (targetRect.center.dx - cardWidth * 0.5)
+                .clamp(16.0, size.width - cardWidth - 16.0);
+
+            final cardBg =
+                isDark ? const Color(0xEB1C1A28) : const Color(0xF0FFFFFF);
+            final cardBorder =
+                isDark ? const Color(0x24FFFFFF) : const Color(0x1C11101A);
+            final strongFg =
+                isDark ? const Color(0xFFF6F5FB) : const Color(0xFF11101A);
+            final mutedFg =
+                isDark ? const Color(0xFF9A96AA) : const Color(0xFF646277);
+            final badgeBg =
+                isDark ? const Color(0x33818CF8) : const Color(0x1F6366F1);
+            final badgeFg =
+                isDark ? const Color(0xFFC7D2FE) : const Color(0xFF4F46E5);
+
+            return Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: Stack(
+                  children: [
+                    // 1. Animated Dimmed Spotlight Cutout
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: TweenAnimationBuilder<Rect?>(
+                          tween: RectTween(end: targetRect),
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, animatedRect, _) {
+                            final r = animatedRect ?? targetRect;
+                            return CustomPaint(
+                              painter: _SpotlightMaskPainter(
+                                cutoutRect: r,
+                                radius: step.spotlightRadius,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+
+                    // 2. Smartly Positioned Liquid Glass Coachmark Card
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      left: cardLeft,
+                      top: placeAbove
+                          ? null
+                          : (targetRect.bottom + 14.0).clamp(
+                              mq.padding.top + 16.0,
+                              size.height - estimatedCardH - 16.0,
+                            ),
+                      bottom: placeAbove
+                          ? (size.height - targetRect.top + 14.0).clamp(
+                              mq.padding.bottom + 16.0,
+                              size.height - estimatedCardH - 16.0,
+                            )
+                          : null,
+                      width: cardWidth,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: BackdropFilter(
+                          filter: ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(17, 15, 17, 14),
+                            decoration: BoxDecoration(
+                              color: cardBg,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: cardBorder, width: 1.0),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x70000000),
+                                  blurRadius: 42,
+                                  offset: Offset(0, 18),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: badgeBg,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          '${ctrl.activeRelease!.badgeLabel} · ${ctrl.stepIndex + 1}/${ctrl.totalSteps}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 10.8,
+                                            fontWeight: FontWeight.w600,
+                                            color: badgeFg,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    TextButton(
+                                      onPressed: () {
+                                        unawaited(ctrl.skip());
+                                      },
+                                      style: TextButton.styleFrom(
+                                        minimumSize: Size.zero,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        'Skip',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: mutedFg,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  step.title,
+                                  style: TextStyle(
+                                    fontSize: 15.2,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.2,
+                                    color: strongFg,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  step.description,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    height: 1.46,
+                                    color: mutedFg,
+                                  ),
+                                ),
+                                if (step.tip != null) ...[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? const Color(0x12FFFFFF)
+                                          : const Color(0x0D11101A),
+                                      borderRadius: BorderRadius.circular(11),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? const Color(0x14FFFFFF)
+                                            : const Color(0x1211101A),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      step.tip!,
+                                      style: TextStyle(
+                                        fontSize: 11.8,
+                                        height: 1.4,
+                                        color: strongFg.withValues(alpha: 0.90),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 14),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        for (int i = 0;
+                                            i < ctrl.totalSteps;
+                                            i++)
+                                          AnimatedContainer(
+                                            duration: const Duration(
+                                              milliseconds: 200,
+                                            ),
+                                            margin:
+                                                const EdgeInsets.only(right: 5),
+                                            width: i == ctrl.stepIndex ? 18 : 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                              color: i == ctrl.stepIndex
+                                                  ? const Color(0xFF818CF8)
+                                                  : mutedFg.withValues(
+                                                      alpha: 0.30,
+                                                    ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        if (ctrl.stepIndex > 0) ...[
+                                          OutlinedButton(
+                                            onPressed: () {
+                                              unawaited(ctrl.back());
+                                            },
+                                            style: OutlinedButton.styleFrom(
+                                              minimumSize: const Size(0, 32),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 13,
+                                              ),
+                                              shape: const StadiumBorder(),
+                                              side: BorderSide(
+                                                color: cardBorder,
+                                              ),
+                                              foregroundColor: strongFg,
+                                            ),
+                                            child: const Text(
+                                              'Back',
+                                              style: TextStyle(fontSize: 12.2),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                        ],
+                                        FilledButton(
+                                          onPressed: () {
+                                            unawaited(ctrl.next());
+                                          },
+                                          style: FilledButton.styleFrom(
+                                            minimumSize: const Size(0, 32),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 15,
+                                            ),
+                                            shape: const StadiumBorder(),
+                                            backgroundColor:
+                                                const Color(0xFF6366F1),
+                                            foregroundColor: Colors.white,
+                                          ),
+                                          child: Text(
+                                            ctrl.stepIndex ==
+                                                    ctrl.totalSteps - 1
+                                                ? 'Got it'
+                                                : 'Next',
+                                            style: const TextStyle(
+                                              fontSize: 12.2,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _SpotlightMaskPainter extends CustomPainter {
+  const _SpotlightMaskPainter({
+    required this.cutoutRect,
+    required this.radius,
+  });
+
+  final Rect cutoutRect;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fullPath = Path()..addRect(Offset.zero & size);
+    final holeRRect =
+        RRect.fromRectAndRadius(cutoutRect, Radius.circular(radius));
+    final holePath = Path()..addRRect(holeRRect);
+    final overlayPath =
+        Path.combine(PathOperation.difference, fullPath, holePath);
+
+    canvas.drawPath(
+      overlayPath,
+      Paint()..color = const Color(0xB305040C),
+    );
+
+    final haloPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.0
+      ..color = const Color(0x38818CF8)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
+    canvas.drawRRect(holeRRect, haloPaint);
+
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..color = const Color(0xEB818CF8);
+    canvas.drawRRect(holeRRect, ringPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpotlightMaskPainter old) =>
+      old.cutoutRect != cutoutRect || old.radius != radius;
+}

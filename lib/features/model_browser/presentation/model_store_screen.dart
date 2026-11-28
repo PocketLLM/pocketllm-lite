@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:animations/animations.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -11,10 +12,14 @@ import 'package:path/path.dart' as p;
 
 import '../../../core/domain/background_task.dart';
 import '../../../core/providers.dart';
+import '../../../core/widgets/download_progress_button.dart';
 import '../../../design_system/design_system.dart';
+import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
+import '../../../services/model_storage_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
+import '../../chat/presentation/providers/models_provider.dart';
 import '../domain/hf_model.dart';
 import '../domain/model_store_model.dart';
 import '../domain/ollama_command.dart';
@@ -425,8 +430,56 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             return true;
           }).toList(growable: false);
 
+    final catalogIds = filteredCatalog.map((m) => m.id).toSet();
+    final extraInstalledEntries = <_UnifiedStoreEntry>[];
+    if (_category == _StoreCategory.installed) {
+      final localModels = ref.watch(modelManagerProvider).models.values;
+      for (final local in localModels) {
+        if (local.status != DownloadStatus.downloaded) continue;
+        if (catalogIds.contains(local.id)) continue;
+        final matchesQuery = query.isEmpty ||
+            local.name.toLowerCase().contains(query) ||
+            local.id.toLowerCase().contains(query) ||
+            (local.provider?.toLowerCase().contains(query) ?? false);
+        if (!matchesQuery) continue;
+        final sizeMb = local.fileSizeInBytes > 0
+            ? (local.fileSizeInBytes / (1024 * 1024)).ceil()
+            : 1;
+        final quantBits = RegExp(r'Q(\d)', caseSensitive: false)
+                .firstMatch(local.manifest?.quantization ?? local.name)
+                ?.group(1) ??
+            '4';
+        extraInstalledEntries.add(
+          _UnifiedStoreEntry.catalog(
+            ModelStoreModel(
+              id: local.id,
+              name: local.name,
+              runtime: ModelStoreRuntime.onDevice,
+              sizeMb: sizeMb,
+              downloadUrl: '',
+              archiveFilename: local.localPath != null
+                  ? p.basename(local.localPath!)
+                  : local.name,
+              quantizationBits: int.tryParse(quantBits) ?? 4,
+              capabilities: {
+                'Text',
+                if (local.manifest?.supportsVision == true) 'Vision',
+              },
+              source: local.manifest?.source ?? 'Installed GGUF',
+              license: local.manifest?.license,
+              licenseUrl: local.manifest?.licenseUrl,
+              isGguf: local.localPath?.toLowerCase().endsWith('.gguf') ?? true,
+              sha256: local.manifest?.sha256,
+              sizeBytes: local.fileSizeInBytes,
+            ),
+          ),
+        );
+      }
+    }
+
     final items = <_UnifiedStoreEntry>[
       for (final m in filteredCatalog) _UnifiedStoreEntry.catalog(m),
+      ...extraInstalledEntries,
       for (final hf in filteredHf) _UnifiedStoreEntry.hf(hf),
     ];
 
@@ -480,9 +533,10 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
         child: _StoreProductTile(
           entry: entry,
           installed: isInstalled,
-          onInstalledChanged: () {
+          onInstalledChanged: () async {
             ref.invalidate(installedStoreModelIdsProvider);
-            ref.read(modelManagerProvider.notifier).scanLocalModels();
+            await ref.read(modelManagerProvider.notifier).scanLocalModels();
+            ref.invalidate(unifiedModelsProvider);
           },
         ),
       );
@@ -763,14 +817,47 @@ class _ModelProductDetailPage extends ConsumerStatefulWidget {
 class _ModelProductDetailPageState
     extends ConsumerState<_ModelProductDetailPage> {
   bool _startingDownload = false;
+  double? _downloadProgress;
+  String? _downloadLabel;
+  CancelToken? _cancelToken;
+  String? _managedTaskId;
   int _selectedHfFileIndex = 0;
 
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   Future<void> _downloadCatalogModel(ModelStoreModel model) async {
-    setState(() => _startingDownload = true);
+    final cancelToken = CancelToken();
+    setState(() {
+      _startingDownload = true;
+      _downloadProgress = null;
+      _downloadLabel = 'Starting download…';
+      _cancelToken = cancelToken;
+      _managedTaskId = null;
+    });
     try {
       final downloads = ref.read(modelDownloadServiceProvider);
       if (model.isGguf) {
-        await downloads.downloadGgufModel(model, trigger: 'model_store_gguf');
+        await downloads.downloadGgufModel(
+          model,
+          trigger: 'model_store_gguf',
+          cancelToken: cancelToken,
+          onProgress: (p) {
+            if (!mounted) return;
+            final mbDone =
+                (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
+            final mbTotal = p.totalBytes > 0
+                ? (p.totalBytes / (1024 * 1024)).toStringAsFixed(0)
+                : '${model.sizeMb}';
+            setState(() {
+              _downloadProgress = p.progress.clamp(0.0, 1.0);
+              _downloadLabel =
+                  'Downloading ${(p.progress * 100).round()}% · $mbDone/$mbTotal MB';
+            });
+          },
+        );
       } else {
         await downloads.downloadManagedBundle(
           modelId: model.id,
@@ -778,6 +865,19 @@ class _ModelProductDetailPageState
           url: model.downloadUrl,
           archiveFilename: model.archiveFilename,
           catalogSizeMb: model.sizeMb,
+          onTaskCreated: (taskId) {
+            if (mounted) setState(() => _managedTaskId = taskId);
+          },
+          onProgress: (p, phase) {
+            if (!mounted) return;
+            final mbDone =
+                (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
+            setState(() {
+              _downloadProgress = p.progress.clamp(0.0, 1.0);
+              _downloadLabel =
+                  '$phase · ${(p.progress * 100).round()}% ($mbDone MB)';
+            });
+          },
         );
       }
       widget.onInstalledChanged();
@@ -791,15 +891,26 @@ class _ModelProductDetailPageState
       }
     } catch (error) {
       if (mounted) {
+        final cancelled = error is DioException && CancelToken.isCancel(error);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Download stopped: $error'),
+            content: Text(
+              cancelled ? 'Download cancelled.' : 'Download stopped: $error',
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } finally {
-      if (mounted) setState(() => _startingDownload = false);
+      if (mounted) {
+        setState(() {
+          _startingDownload = false;
+          _downloadProgress = null;
+          _downloadLabel = null;
+          _cancelToken = null;
+          _managedTaskId = null;
+        });
+      }
     }
   }
 
@@ -807,44 +918,96 @@ class _ModelProductDetailPageState
     final service = ref.read(modelDownloadServiceProvider);
     final token = await ref.read(huggingFaceServiceProvider).getToken();
     if (!mounted) return;
-    final path = await service.downloadModelWithDialog(
-      context,
-      modelName: '${repo.name} (${file.type})',
-      url: file.url,
-      expectedFilename: file.filename,
-      expectedSizeBytes: file.sizeBytes,
-      expectedSha256: file.sha256,
-      headers:
-          token?.isNotEmpty == true ? {'Authorization': 'Bearer $token'} : null,
-    );
-    if (path == null) return;
-    final id = p.basename(p.dirname(path));
-    final manifest = ModelManifest(
-      id: id,
-      displayName: file.filename.split('/').last,
-      source: 'huggingface:${repo.id}',
-      provider: repo.author,
-      quantization: file.type == 'Unknown' ? null : file.type,
-      fileSizeBytes: file.sizeBytes,
-      license: repo.license ?? 'See Hugging Face repository',
-      licenseUrl: repo.licenseUrl,
-      backendCompatibility: const ['llama.cpp (GGUF)'],
-      minimumBackendVersion: '0.21.0',
-      sha256: file.sha256,
-      status: ModelSupportStatus.installedUntested,
-      lastVerified: DateTime.now().toUtc(),
-    );
-    ref
-        .read(modelManagerProvider.notifier)
-        .addCustomImport(path, file.filename, manifest: manifest);
-    widget.onInstalledChanged();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${file.filename.split('/').last} installed.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+    final cancelToken = CancelToken();
+    setState(() {
+      _startingDownload = true;
+      _downloadProgress = null;
+      _downloadLabel = 'Starting ${file.type} download…';
+      _cancelToken = cancelToken;
+    });
+    try {
+      final path = await service.downloadGguf(
+        modelName: '${repo.name} (${file.type})',
+        url: file.url,
+        expectedFilename: file.filename,
+        expectedSizeBytes: file.sizeBytes,
+        expectedSha256: file.sha256,
+        headers: token?.isNotEmpty == true
+            ? {'Authorization': 'Bearer $token'}
+            : null,
+        cancelToken: cancelToken,
+        trigger: 'model_store_hf_gguf',
+        onProgress: (p) {
+          if (!mounted) return;
+          final mbDone = (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
+          final mbTotal = p.totalBytes > 0
+              ? (p.totalBytes / (1024 * 1024)).toStringAsFixed(0)
+              : '?';
+          setState(() {
+            _downloadProgress = p.progress.clamp(0.0, 1.0);
+            _downloadLabel =
+                'Downloading ${(p.progress * 100).round()}% · $mbDone/$mbTotal MB';
+          });
+        },
       );
+      final id = p.basename(p.dirname(path));
+      final manifest = ModelManifest(
+        id: id,
+        displayName: file.filename.split('/').last,
+        source: 'huggingface:${repo.id}',
+        provider: repo.author,
+        quantization: file.type == 'Unknown' ? null : file.type,
+        fileSizeBytes: file.sizeBytes,
+        license: repo.license ?? 'See Hugging Face repository',
+        licenseUrl: repo.licenseUrl,
+        backendCompatibility: const ['llama.cpp (GGUF)'],
+        minimumBackendVersion: '0.21.0',
+        sha256: file.sha256,
+        status: ModelSupportStatus.installedUntested,
+        lastVerified: DateTime.now().toUtc(),
+      );
+      ref
+          .read(modelManagerProvider.notifier)
+          .addCustomImport(path, file.filename, manifest: manifest);
+      widget.onInstalledChanged();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${file.filename.split('/').last} installed.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        final cancelled = error is DioException && CancelToken.isCancel(error);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              cancelled ? 'Download cancelled.' : 'Download stopped: $error',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _startingDownload = false;
+          _downloadProgress = null;
+          _downloadLabel = null;
+          _cancelToken = null;
+        });
+      }
+    }
+  }
+
+  void _cancelCurrentDownload() {
+    HapticFeedback.selectionClick();
+    _cancelToken?.cancel('User cancelled model download');
+    final id = _managedTaskId;
+    if (id != null) {
+      ref.read(modelDownloadServiceProvider).cancelManagedDownload(id);
     }
   }
 
@@ -1065,39 +1228,72 @@ class _ModelProductDetailPageState
               ),
             ),
           ),
-          child: SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: isInstalled
-                ? FilledButton.icon(
-                    onPressed: () {
+          child: ValueListenableBuilder<List<BackgroundTask>>(
+            valueListenable: ref.watch(backgroundTaskServiceProvider).tasks,
+            builder: (context, tasks, _) {
+              BackgroundTask? activeTask;
+              for (final t in tasks) {
+                if (t.type == BackgroundTaskType.modelDownload &&
+                    (t.state == BackgroundTaskState.running ||
+                        t.state == BackgroundTaskState.queued) &&
+                    (t.metadata['modelId'] == model.id ||
+                        t.metadata['expectedFilename'] ==
+                            model.archiveFilename ||
+                        t.title == 'Download ${model.name}')) {
+                  activeTask = t;
+                  break;
+                }
+              }
+              final downloading = _startingDownload || activeTask != null;
+              final effectiveProgress =
+                  activeTask?.progress ?? _downloadProgress;
+              final effectiveLabel = activeTask != null
+                  ? (effectiveProgress != null
+                      ? '${activeTask.phase} · ${(effectiveProgress * 100).round()}%'
+                      : activeTask.phase)
+                  : _downloadLabel;
+
+              if (isInstalled && !downloading) {
+                return SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      final manager = ref.read(modelManagerProvider.notifier);
+                      if (!ref
+                          .read(modelManagerProvider)
+                          .models
+                          .containsKey(model.id)) {
+                        await manager.scanLocalModels();
+                      }
+                      ref.invalidate(unifiedModelsProvider);
                       ref.read(chatProvider.notifier).setModel(model.id);
+                      if (!context.mounted) return;
                       Navigator.of(context).pop();
                       context.go('/chat');
                     },
                     icon: const Icon(LucideIcons.messageSquare, size: 18),
                     label: const Text('Use in Chat'),
-                  )
-                : FilledButton.icon(
-                    onPressed: _startingDownload
-                        ? null
-                        : () => _downloadCatalogModel(model),
-                    icon: _startingDownload
-                        ? SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colors.onPrimary,
-                            ),
-                          )
-                        : const Icon(LucideIcons.download, size: 18),
-                    label: Text(
-                      _startingDownload
-                          ? 'Downloading…'
-                          : 'Download Model (${model.sizeMb} MB)',
-                    ),
                   ),
+                );
+              }
+
+              return DownloadProgressButton(
+                isDownloading: downloading,
+                progress: effectiveProgress,
+                idleLabel: 'Download Model (${model.sizeMb} MB)',
+                downloadingLabel: effectiveLabel ?? 'Starting download…',
+                onPressed: () => _downloadCatalogModel(model),
+                onCancel: () {
+                  if (activeTask != null) {
+                    ref
+                        .read(modelDownloadServiceProvider)
+                        .cancelManagedDownload(activeTask.id);
+                  }
+                  _cancelCurrentDownload();
+                },
+              );
+            },
           ),
         ),
       ],
@@ -1229,12 +1425,23 @@ class _ModelProductDetailPageState
             ],
           ),
         ),
-        // Sticky Download bar for selected GGUF file
+        // Sticky Download / Use in Chat bar for selected GGUF file
         filesAsync.maybeWhen(
           data: (files) {
             if (files.isEmpty) return const SizedBox.shrink();
             final selectedFile =
                 files[_selectedHfFileIndex.clamp(0, files.length - 1)];
+            final selectedFolderId =
+                ModelStorageService.folderIdForFilename(selectedFile.filename);
+            final installedSet =
+                ref.watch(installedStoreModelIdsProvider).asData?.value ??
+                    <String>{};
+            final isVariantInstalled =
+                installedSet.contains(selectedFolderId) ||
+                    ref
+                        .watch(modelManagerProvider)
+                        .models
+                        .containsKey(selectedFolderId);
             final gb = selectedFile.sizeBytes / (1024 * 1024 * 1024);
             final sizeLabel = gb >= 1.0
                 ? '${gb.toStringAsFixed(2)} GB'
@@ -1249,17 +1456,45 @@ class _ModelProductDetailPageState
                   ),
                 ),
               ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: FilledButton.icon(
-                  onPressed: () => _downloadHfFile(model, selectedFile),
-                  icon: const Icon(LucideIcons.download, size: 18),
-                  label: Text(
-                    'Download ${selectedFile.type} ($sizeLabel)',
-                  ),
-                ),
-              ),
+              child: isVariantInstalled && !_startingDownload
+                  ? SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          final nav = Navigator.of(context);
+                          final router = GoRouter.of(context);
+                          final manager =
+                              ref.read(modelManagerProvider.notifier);
+                          if (!ref
+                              .read(modelManagerProvider)
+                              .models
+                              .containsKey(selectedFolderId)) {
+                            await manager.scanLocalModels();
+                          }
+                          ref.invalidate(unifiedModelsProvider);
+                          ref
+                              .read(chatProvider.notifier)
+                              .setModel(selectedFolderId);
+                          if (!mounted) return;
+                          nav.pop();
+                          router.go('/chat');
+                        },
+                        icon: const Icon(LucideIcons.messageSquare, size: 18),
+                        label: const Text('Use in Chat'),
+                      ),
+                    )
+                  : DownloadProgressButton(
+                      isDownloading: _startingDownload,
+                      progress: _downloadProgress,
+                      idleLabel: 'Download ${selectedFile.type} ($sizeLabel)',
+                      downloadingLabel: _downloadLabel ?? 'Starting download…',
+                      onPressed: _startingDownload
+                          ? null
+                          : () => _downloadHfFile(model, selectedFile),
+                      onCancel:
+                          _startingDownload ? _cancelCurrentDownload : null,
+                    ),
             );
           },
           orElse: () => const SizedBox.shrink(),

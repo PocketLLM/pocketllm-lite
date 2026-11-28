@@ -115,15 +115,19 @@ class ModelStorageService {
     return copiedFile;
   }
 
-  Future<String> targetPathFor(String filename) async {
-    final modelDir = await getModelDirectory();
+  static String folderIdForFilename(String filename) {
     final base = p
         .basenameWithoutExtension(filename)
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9._-]+'), '-')
         .replaceAll(RegExp(r'-+'), '-')
         .replaceAll(RegExp(r'^-|-$'), '');
-    final id = base.isEmpty ? 'imported-model' : base;
+    return base.isEmpty ? 'imported-model' : base;
+  }
+
+  Future<String> targetPathFor(String filename) async {
+    final modelDir = await getModelDirectory();
+    final id = folderIdForFilename(filename);
     return p.join(modelDir.path, id, p.basename(filename));
   }
 

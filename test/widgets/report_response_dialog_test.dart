@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/providers.dart';
+import 'package:pocketllm_lite/core/widgets/liquid_glass_toggle/liquid_glass_toggle.dart';
 import 'package:pocketllm_lite/features/chat/presentation/dialogs/report_response_dialog.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 
@@ -77,7 +78,8 @@ void main() {
     await _open(tester, prompt: 'My question');
     final toggle = find.text('Include my message');
     expect(toggle, findsOneWidget);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+    expect(
+        tester.widget<LiquidGlassToggle>(find.byType(LiquidGlassToggle)).value,
         isFalse);
   });
 }

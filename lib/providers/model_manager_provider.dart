@@ -1,3 +1,4 @@
+import '../services/llama_cpp_inference_service.dart';
 import '../services/model_bundle_validator.dart';
 import 'dart:async';
 import 'dart:io';
@@ -60,86 +61,95 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       final persisted = _loadPersistedManifests();
       final discovered = <String, LocalModel>{};
       await for (final entity in modelDirectory.list(followLinks: false)) {
-        if (entity is Directory) {
-          if (p.basename(entity.path).startsWith('.')) continue;
-          final inspection = await const ModelBundleValidator().inspect(entity);
-          final id = p.basename(entity.path);
-          if (inspection.isRunnable) {
-            // A Cactus bundle. `config.txt` stands in as the registered file so
-            // removing the model deletes the whole folder.
-            final manifest = persisted[id]?.copyWith(
-                  status: persisted[id]!.status ==
-                          ModelSupportStatus.backendUnsupported
-                      ? ModelSupportStatus.installedUntested
-                      : persisted[id]!.status,
-                ) ??
-                _manifestForLocalFile(
-                  id: id,
-                  filename: id,
-                  sizeBytes: inspection.totalBytes,
-                  status: ModelSupportStatus.installedUntested,
-                );
-            discovered[id] = _localModelFromManifest(
-              manifest,
-              localPath: p.join(entity.path, 'config.txt'),
-              customImport: manifest.source != 'cactus-download',
-            );
-          } else if (inspection.format == LocalModelFormat.gguf) {
-            // GGUF folders run through llama.cpp. Older builds marked these
-            // as unsupported, so that stale status is upgraded here.
-            final ggufFile = await entity
-                .list(recursive: true, followLinks: false)
-                .where((item) =>
-                    item is File &&
-                    item.path.toLowerCase().endsWith('.gguf') &&
-                    !p.basename(item.path).toLowerCase().startsWith('mmproj'))
-                .cast<File>()
-                .first;
-            final manifest = (persisted[id] ??
+        try {
+          if (entity is Directory) {
+            if (p.basename(entity.path).startsWith('.')) continue;
+            final inspection =
+                await const ModelBundleValidator().inspect(entity);
+            final id = p.basename(entity.path);
+            if (inspection.isRunnable) {
+              // A Cactus bundle. `config.txt` stands in as the registered file so
+              // removing the model deletes the whole folder.
+              final manifest = persisted[id]?.copyWith(
+                    status: persisted[id]!.status ==
+                            ModelSupportStatus.backendUnsupported
+                        ? ModelSupportStatus.installedUntested
+                        : persisted[id]!.status,
+                  ) ??
+                  _manifestForLocalFile(
+                    id: id,
+                    filename: id,
+                    sizeBytes: inspection.totalBytes,
+                    status: ModelSupportStatus.installedUntested,
+                  );
+              discovered[id] = _localModelFromManifest(
+                manifest,
+                localPath: p.join(entity.path, 'config.txt'),
+                customImport: manifest.source != 'cactus-download',
+              );
+            } else if (inspection.format == LocalModelFormat.gguf) {
+              // GGUF folders run through llama.cpp. Use the exact same primary
+              // file selection as LlamaCppInferenceService so a folder with
+              // only an mmproj projector never aborts scanning other models.
+              final files = await entity
+                  .list(recursive: true, followLinks: false)
+                  .where((item) => item is File)
+                  .cast<File>()
+                  .where((file) => !ModelBundleValidator.isArchiveJunk(
+                      p.relative(file.path, from: entity.path)))
+                  .toList();
+              final ggufFile = pickPrimaryGguf(files);
+              if (ggufFile == null) continue;
+              final manifest = (persisted[id] ??
+                      _manifestForLocalFile(
+                        id: id,
+                        filename: p.basename(ggufFile.path),
+                        sizeBytes: inspection.totalBytes,
+                        status: ModelSupportStatus.installedUntested,
+                        isGguf: true,
+                      ))
+                  .copyWith(
+                      status: _upgradeLegacyStatus(persisted[id]?.status));
+              // A projector file next to the model means it can read images.
+              final hasProjector = findProjector(files) != null;
+              discovered[id] = _localModelFromManifest(
+                hasProjector
+                    ? manifest.copyWith(
+                        supportsVision: true,
+                        capabilities: {...manifest.capabilities, 'Vision'}
+                            .toList(growable: false),
+                      )
+                    : manifest,
+                localPath: ggufFile.path,
+                customImport: true,
+              );
+            }
+          } else if (entity is File &&
+              entity.path.toLowerCase().endsWith('.gguf') &&
+              !p.basename(entity.path).toLowerCase().contains('mmproj')) {
+            // Older builds stored GGUF files directly in /models. llama.cpp can
+            // open loose files directly, so they are runnable too.
+            final id = p.basenameWithoutExtension(entity.path);
+            final existing = persisted[id];
+            final manifest = (existing ??
                     _manifestForLocalFile(
                       id: id,
-                      filename: p.basename(ggufFile.path),
-                      sizeBytes: inspection.totalBytes,
+                      filename: p.basename(entity.path),
+                      sizeBytes: await entity.length(),
                       status: ModelSupportStatus.installedUntested,
+                      isGguf: true,
                     ))
-                .copyWith(status: _upgradeLegacyStatus(persisted[id]?.status));
-            // A projector file next to the model means it can read images.
-            final hasProjector = await entity
-                .list(recursive: true, followLinks: false)
-                .any((item) =>
-                    item is File &&
-                    p.basename(item.path).toLowerCase().startsWith('mmproj'));
+                .copyWith(status: _upgradeLegacyStatus(existing?.status));
             discovered[id] = _localModelFromManifest(
-              hasProjector
-                  ? manifest.copyWith(
-                      supportsVision: true,
-                      capabilities: {...manifest.capabilities, 'Vision'}
-                          .toList(growable: false),
-                    )
-                  : manifest,
-              localPath: ggufFile.path,
+              manifest,
+              localPath: entity.path,
               customImport: true,
             );
           }
-        } else if (entity is File &&
-            entity.path.toLowerCase().endsWith('.gguf')) {
-          // Older builds stored GGUF files directly in /models. llama.cpp can
-          // open loose files directly, so they are runnable too.
-          final id = p.basenameWithoutExtension(entity.path);
-          final existing = persisted[id];
-          final manifest = (existing ??
-                  _manifestForLocalFile(
-                    id: id,
-                    filename: p.basename(entity.path),
-                    sizeBytes: await entity.length(),
-                    status: ModelSupportStatus.installedUntested,
-                  ))
-              .copyWith(status: _upgradeLegacyStatus(existing?.status));
-          discovered[id] = _localModelFromManifest(
-            manifest,
-            localPath: entity.path,
-            customImport: true,
-          );
+        } catch (entryError) {
+          // One unreadable or incomplete model entry must never hide valid models.
+          debugPrint(
+              'Skipping malformed model entry ${entity.path}: $entryError');
         }
       }
       state = state.copyWith(models: discovered, error: null);
@@ -307,9 +317,10 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
     required String filename,
     required int sizeBytes,
     required ModelSupportStatus status,
+    bool isGguf = false,
   }) {
     final quantization = RegExp(
-      r'(Q\d(?:_[A-Z0-9]+)+|F16|F32|BF16)',
+      r'(I?Q\d(?:_[A-Z0-9]+)+|BF16|FP16|FP32|F16|F32)',
       caseSensitive: false,
     ).firstMatch(filename)?.group(0)?.toUpperCase();
     return ModelManifest(
@@ -318,8 +329,9 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       source: 'local-import',
       quantization: quantization,
       fileSizeBytes: sizeBytes,
-      backendCompatibility: const ['Cactus bundle runtime'],
-      minimumBackendVersion: '1.3.0',
+      backendCompatibility:
+          isGguf ? const ['llama.cpp (GGUF)'] : const ['Cactus bundle runtime'],
+      minimumBackendVersion: isGguf ? '0.21.0' : '1.3.0',
       status: status,
       lastVerified: DateTime.now().toUtc(),
     );

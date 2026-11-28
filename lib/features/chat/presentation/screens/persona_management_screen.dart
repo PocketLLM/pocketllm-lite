@@ -1,9 +1,13 @@
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/avatar/avatar_identity_service.dart';
+import '../../../../core/avatar/pixel_orb_avatar.dart';
+import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/providers.dart';
 import '../../domain/models/chat_persona.dart';
 import '../providers/models_provider.dart';
@@ -18,29 +22,6 @@ class PersonaManagementScreen extends ConsumerStatefulWidget {
 
 class _PersonaManagementScreenState
     extends ConsumerState<PersonaManagementScreen> {
-  final List<String> _emojis = [
-    '🤖',
-    '🐍',
-    '🎓',
-    '✍️',
-    '🧙',
-    '🎨',
-    '💼',
-    '🔍',
-    '🚀',
-    '🧠',
-    '👾',
-    '🦸',
-    '🕵️',
-    '🦷',
-    '🌍',
-    '🔥',
-    '⚙️',
-    '📈',
-    '🩺',
-    '⚖️',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -99,19 +80,11 @@ class _PersonaManagementScreenState
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
                     children: [
-                      AppShapeContainer(
-                        AppShape.circle,
-                        width: 48,
-                        height: 48,
-                        color: colorScheme.primaryContainer.withValues(
-                          alpha: 0.5,
-                        ),
-                        child: Center(
-                          child: Text(
-                            persona.avatarIcon,
-                            style: const TextStyle(fontSize: 24),
-                          ),
-                        ),
+                      PixelOrbAvatar(
+                        seed: persona.avatarSeed,
+                        fallbackKey: persona.id,
+                        size: 48,
+                        semanticLabel: '${persona.name} avatar',
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -265,7 +238,17 @@ class _PersonaManagementScreenState
       text: persona?.systemPrompt ?? '',
     );
     double temp = persona?.temperature ?? 0.7;
-    String selectedEmoji = persona?.avatarIcon ?? '🤖';
+    const avatars = AvatarIdentityService();
+    final storage = ref.read(storageServiceProvider);
+    final otherSeeds = [
+      for (final p in storage.getPersonas())
+        if (p.id != persona?.id) p.avatarSeed,
+    ];
+    // An existing persona keeps its stored seed; a new one previews the exact
+    // seed it will be saved with, so what you see is what you get.
+    String avatarSeed = persona != null
+        ? avatars.ensureSeed(persona).avatarSeed!
+        : avatars.mintSeed(existingSeeds: otherSeeds);
     String? selectedModelId = persona?.modelId;
 
     showGlassSheet(
@@ -308,52 +291,51 @@ class _PersonaManagementScreenState
                   ),
                   const SizedBox(height: 16),
 
-                  // Avatar Emoji Selector
-                  Text(
-                    'Choose Emoji Avatar',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 52,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _emojis.length,
-                      itemBuilder: (context, idx) {
-                        final emo = _emojis[idx];
-                        final isSel = selectedEmoji == emo;
-                        return GestureDetector(
-                          onTap: () => setModalState(() => selectedEmoji = emo),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            margin: const EdgeInsets.only(right: 8),
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: isSel
-                                  ? colorScheme.primaryContainer
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isSel
-                                    ? colorScheme.primary
-                                    : colorScheme.outlineVariant.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                width: isSel ? 2 : 1,
+                  // Pixel orb avatar: preview and Reroll
+                  Row(
+                    children: [
+                      PixelOrbAvatar(
+                        seed: avatarSeed,
+                        size: 72,
+                        motion: PixelOrbMotion.calm,
+                        semanticLabel: 'Persona avatar preview',
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Avatar',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            child: Center(
-                              child: Text(
-                                emo,
-                                style: const TextStyle(fontSize: 22),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Made for this persona. Renaming keeps it.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.tonalIcon(
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          setModalState(() {
+                            avatarSeed = avatars.reroll(
+                              current: avatarSeed,
+                              existingSeeds: otherSeeds,
+                            );
+                          });
+                        },
+                        icon: const AppIcon(AppIcons.refresh, size: 18),
+                        label: const Text('Reroll'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
 
@@ -389,32 +371,15 @@ class _PersonaManagementScreenState
                   const SizedBox(height: 16),
 
                   // Temperature Slider
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Temperature: ${temp.toStringAsFixed(1)}',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Tooltip(
-                        message:
-                            'Higher values produce more creative output, lower values are more precise.',
-                        child: AppIcon(
-                          AppIcons.infoOutline,
-                          size: 16,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Slider(
+                  PocketPrecisionBarSlider(
+                    label: 'Temperature',
+                    hint:
+                        'Higher values produce more creative output, lower values are more precise.',
                     value: temp,
                     min: 0.0,
                     max: 1.2,
-                    divisions: 12,
-                    label: temp.toStringAsFixed(1),
+                    step: 0.1,
+                    decimals: 1,
                     onChanged: (val) => setModalState(() => temp = val),
                   ),
                   const SizedBox(height: 16),
@@ -488,8 +453,9 @@ class _PersonaManagementScreenState
                           name: nameController.text.trim(),
                           systemPrompt: promptController.text.trim(),
                           temperature: temp,
-                          avatarIcon: selectedEmoji,
+                          avatarIcon: persona?.avatarIcon ?? '🤖',
                           modelId: selectedModelId,
+                          avatarSeed: avatarSeed,
                         );
 
                         HapticFeedback.heavyImpact();

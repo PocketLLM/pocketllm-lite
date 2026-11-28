@@ -304,7 +304,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
               ),
               child: Column(
                 children: [
-                  SwitchListTile(
+                  LiquidGlassToggleListTile(
                     title: const Text('Show Avatars'),
                     subtitle: const Text(
                       'Display sender icons next to messages',
@@ -318,7 +318,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                   const Divider(height: 1),
                   ValueListenableBuilder<AppIconStyle>(
                     valueListenable: AppIconStyleSetting.notifier,
-                    builder: (context, style, _) => SwitchListTile(
+                    builder: (context, style, _) => LiquidGlassToggleListTile(
                       title: const Text('Animated icons'),
                       subtitle: const Text(
                         'Icons move when you tap them. Turn off for plain icons '

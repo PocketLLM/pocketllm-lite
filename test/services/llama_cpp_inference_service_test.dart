@@ -6,6 +6,8 @@ import 'package:llamadart/llamadart.dart';
 import 'package:path/path.dart' as p;
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
+import 'package:pocketllm_lite/services/tool_calling_service.dart'
+    show ToolCallingService;
 
 void main() {
   late Directory root;
@@ -166,6 +168,68 @@ void main() {
     test('findProjector ignores ordinary model files', () {
       final a = writeGguf('x/a.gguf');
       expect(findProjector([a]), isNull);
+    });
+  });
+
+  group('tool schema conversion for llamadart', () {
+    test(
+        'every registered tool converts cleanly without LlamaUnsupportedException',
+        () {
+      final schemas = ToolCallingService().toolSchemas();
+      expect(schemas, isNotEmpty);
+
+      for (final schema in schemas) {
+        final def = LlamaCppInferenceService.toLlamaToolDefinition(schema);
+        final json = def.toJson();
+        expect(json['type'], 'function');
+        final fn = json['function'] as Map<String, dynamic>;
+        expect(fn['name'], schema.name);
+        expect(fn['parameters'], isA<Map<String, dynamic>>());
+      }
+    });
+
+    test(
+        'sanitizeJsonSchemaForLlama strips unsupported keywords and clamps lengths',
+        () {
+      final cleaned = LlamaCppInferenceService.sanitizeJsonSchemaForLlama({
+        'type': 'object',
+        'properties': {
+          'code': {
+            'type': 'string',
+            'pattern': r'^\d+$',
+            'maxLength': 5000,
+          },
+          'count': {
+            'type': 'integer',
+            'minimum': 1,
+            'maximum': 10,
+          },
+          'nested': {
+            'type': 'object',
+            'properties': {
+              'tag': {'type': 'string', 'format': 'uuid'},
+            },
+          },
+        },
+        'required': ['code'],
+      });
+
+      final def = ToolDefinition.fromJsonSchema(
+        name: 'custom_nested',
+        description: 'Nested test',
+        schema: cleaned,
+      );
+      final encoded = def.toJsonSchema();
+      final props = encoded['properties'] as Map<String, dynamic>;
+      expect((props['code'] as Map).containsKey('pattern'), isFalse);
+      expect((props['code'] as Map)['maxLength'], 2000);
+      expect((props['count'] as Map).containsKey('minimum'), isFalse);
+      expect((props['count'] as Map).containsKey('maximum'), isFalse);
+      expect(
+        (((props['nested'] as Map)['properties'] as Map)['tag'] as Map)
+            .containsKey('format'),
+        isFalse,
+      );
     });
   });
 }
