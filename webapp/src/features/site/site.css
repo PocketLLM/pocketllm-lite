@@ -151,27 +151,48 @@ html { scroll-behavior: smooth; }
 .site .btn-outline:hover { border-color: var(--ink); }
 .site .btn-outline.small { min-height: 36px; padding: 0 14px; }
 
-/* ---------------- hero ---------------- */
+/* ---------------- hero (animated halftone hands) ---------------- */
 .site .hero {
-  position: relative; min-height: min(100svh, 900px); display: flex; flex-direction: column;
-  align-items: center; justify-content: center; padding: 120px 16px 40px; overflow: hidden;
+  position: relative; min-height: min(100svh, 940px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 96px 16px 0; overflow: hidden;
 }
-.site .hero-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.site .hero-copy { position: relative; text-align: center; max-width: 640px; margin-top: auto; }
-.site .hero-lede { color: var(--muted); font-size: 15px; max-width: 420px; margin: 18px auto 0; line-height: 1.5; }
-.site .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
+.site .hands-stage { position: absolute; inset: 0; z-index: 0; }
+.site .hands-canvas-layer { position: absolute; inset: 0; z-index: 1; }
+.site .hands-canvas {
+  display: block; width: 100%; height: 100%;
+  touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+/* A tight veil keeps the headline and button crisp while fingertips stay sharp. */
+.site .hands-veil {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 21% 25% at 50% 38%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.7) 56%, rgba(255,255,255,0) 100%);
+}
+.site .hands-hint {
+  position: absolute; bottom: 74px; left: 50%; transform: translateX(-50%); z-index: 8;
+  pointer-events: none; font-size: 11px; font-weight: 450; letter-spacing: .01em;
+  color: var(--muted); opacity: .75; white-space: nowrap; transition: opacity .4s ease;
+}
+/* Copy sits above the canvas but lets the pointer through to the hands. */
+.site .hero-copy {
+  position: relative; z-index: 10; text-align: center; width: min(560px, 100%);
+  margin: auto 0; transform: translateY(-58px); pointer-events: none;
+}
+.site .hero-copy .hero-title { font-size: clamp(34px, 4.1vw, 56px); white-space: nowrap; }
+.site .hero-copy .hero-actions, .site .hero-copy .hero-actions a, .site .hero-copy .hero-version { pointer-events: auto; }
+.site .hero-lede { color: var(--ink-2); font-size: 14px; max-width: 400px; margin: 16px auto 0; line-height: 1.55; }
+.site .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
 .site .center-row { justify-content: center; }
-.site .hero-version { margin-top: 18px; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
-.site .hero-version .dot { width: 6px; height: 6px; border-radius: 50%; background: #3ccf7a; box-shadow: 0 0 0 4px rgba(60, 207, 122, .15); }
-.site .hero-logos {
-  position: relative; margin-top: auto; padding-top: 64px; width: min(1160px, 100%);
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 28px;
+.site .hero-version { margin-top: 16px; font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+.site .hero-version .dot { width: 6px; height: 6px; border-radius: 50%; background: #3ccf7a; box-shadow: 0 0 0 4px rgba(60,207,122,.15); }
+.site .hero-strip {
+  position: relative; z-index: 12; width: calc(100% + 32px); margin: 0 -16px;
+  border-top: 1px solid var(--line); background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+  padding: 18px max(20px, calc(50vw - 590px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
 }
-.site .wordmark { font-size: 15px; color: var(--ink); opacity: .8; letter-spacing: -0.01em; }
-.site .wm-0 { font-weight: 700; }
-.site .wm-1 { font-family: var(--serif); font-size: 19px; }
-.site .wm-2 { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
-.site .wm-3 { font-weight: 500; font-style: italic; }
+.site .strip-item { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 550; letter-spacing: -.015em; color: #18181b; opacity: .78; white-space: nowrap; user-select: none; }
+.site .strip-item.mono { font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .01em; }
+.site .strip-dot { width: 5px; height: 5px; border-radius: 1px; background: #18181b; opacity: .5; }
 
 /* ---------------- principle ---------------- */
 .site .serif-quote {
@@ -396,9 +417,12 @@ html { scroll-behavior: smooth; }
   .site .abi-grid div:last-child { border-bottom: 0; }
 }
 @media (max-width: 640px) {
-  .site .hero { min-height: auto; padding-top: 110px; }
-  .site .hero-copy { margin-top: 24px; }
-  .site .hero-logos { justify-content: center; padding-top: 220px; gap: 14px 22px; }
+  .site .hero { min-height: 860px; padding-top: 84px; justify-content: flex-start; }
+  .site .hero-copy { transform: none; margin: 12px 0 auto; }
+  .site .hero-copy .hero-title { white-space: normal; font-size: clamp(32px, 9vw, 44px); }
+  .site .hands-veil { background: radial-gradient(ellipse 62% 34% at 50% 38%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.78) 58%, rgba(255,255,255,0) 100%); }
+  .site .hands-hint { display: none; }
+  .site .hero-strip { justify-content: center; gap: 12px 18px; }
   .site .hairline-grid { grid-template-columns: 1fr; }
   .site .hairline-cell { min-height: 0; }
   .site .hairline-cell h3 { margin-top: 22px; }

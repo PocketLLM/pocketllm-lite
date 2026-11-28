@@ -15,13 +15,13 @@ import {
   FEATURE_GRID,
   FEATURE_SECTIONS,
   GITHUB_REPO,
-  MODEL_FAMILIES,
   SCREENS,
+  STRIP,
   STATS,
   VIDEOS,
 } from './data';
 import { FluidCard } from './fluid-card';
-import { HalftoneField } from './halftone-field';
+import { HandHero } from './hand-hero';
 
 /* ------------------------------------------------------------------ */
 /* Release cache shared by the shell and the release pages             */
@@ -142,8 +142,8 @@ function DownloadButton({ href, label = 'Download for Android' }: { href?: strin
 export function HomePage({ apkUrl, version }: { apkUrl?: string; version?: string }) {
   return (
     <>
-      <section className="hero">
-        <HalftoneField className="hero-field" />
+      <section className="hero hero-hands">
+        <HandHero className="hands-stage" />
         <div className="hero-copy">
           <h1 className="hero-title">
             <span className="display-muted">Private AI that lives</span>
@@ -166,10 +166,11 @@ export function HomePage({ apkUrl, version }: { apkUrl?: string; version?: strin
             </p>
           ) : null}
         </div>
-        <div className="hero-logos" aria-label="Runs models from these families">
-          {MODEL_FAMILIES.map((name, i) => (
-            <span key={name} className={`wordmark wm-${i % 4}`}>
-              {name}
+        <div className="hero-strip" aria-label="What PocketLLM Lite runs and guarantees">
+          {STRIP.map((item) => (
+            <span key={item.label} className={`strip-item${item.mono ? ' mono' : ''}`}>
+              {item.mono ? null : <span className="strip-dot" aria-hidden="true" />}
+              {item.label}
             </span>
           ))}
         </div>
