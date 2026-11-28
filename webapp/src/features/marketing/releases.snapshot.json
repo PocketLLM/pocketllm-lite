@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T00:37:40.850Z",
+  "fetchedAt": "2026-11-28T03:03:14.440Z",
   "releases": [
+    {
+      "tag_name": "v1.0.50",
+      "name": "PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T03:03:06Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.50",
+      "body": "# PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline\n\n## Highlights\n\n- **Swipeable Tools & Permissions centre.** Switch between **Tools** and **App Permissions** with a tap or a swipe. Scope tools per persona, set execution policies (`Auto-run`, `Ask first`, `Disabled`), and see active tools alongside Strict Offline status at a glance.\n- **Real on-device app connectors.** PocketLLM detects your phone's actual Calendar, Messages, Clock, Contacts, Email, Maps, and Phone apps with their real icons and labels. Supports Calendar read/create, top-5 Contacts lookup, safe zero-permission SMS drafts, opt-in direct SMS (with a guided Android 13–16 Restricted Settings unlock flow), and foreground clipboard reads.\n- **Always-on date, time & live device telemetry.** Local models now know the current date, time, timezone, RAM, storage, battery, thermal status, and network mode via an ephemeral `[RUNTIME_CONTEXT]` turn header that preserves KV prefix caching, plus an on-demand `device_telemetry` tool.\n- **Integrated Tool Calls Timeline.** Thinking and tool calls live together in a collapsible summary header with overlapping app icons, a clean vertical timeline with real app logos, inline Confirm / Edit / Cancel cards, expandable parameter/result drawers, and persistent history across chats.\n\n## Downloads & Checksums\n\nVerify APK integrity with `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`):\n- `PocketLLM-Lite-v1.0.50-arm64-v8a.apk` — 64-bit ARM (most modern Android phones)\n- `PocketLLM-Lite-v1.0.50-armeabi-v7a.apk` — 32-bit ARM\n- `PocketLLM-Lite-v1.0.50-x86_64.apk` — 64-bit x86 emulators / tablets\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.50-arm64-v8a.apk",
+          "size": 160322752,
+          "digest": "sha256:fb0fddc2164ff5849f106c7754118625d28fc7d8244a25395dcc843c6b121f9e",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.50-armeabi-v7a.apk",
+          "size": 53902320,
+          "digest": "sha256:7cc3b6c76af72c3f24f3ee295a569178b06474c5c1fa7992b88ca1fca6e44665",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.50-x86_64.apk",
+          "size": 151825237,
+          "digest": "sha256:090fa9b9526d325ccb333a9c82e33438b32e555a9b0d15610b44ce1fd9740962",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 311,
+          "digest": "sha256:e2acc49f4ef636fdf07ddb407118bfabc2d382cba4b8cd1c48b070d7281eedd2",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.48",
       "name": "PocketLLM Lite v1.0.48 — Agent Orbs, Activity View, Liquid Glass",
