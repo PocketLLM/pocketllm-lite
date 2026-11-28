@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-27T19:12:14.624Z",
+  "fetchedAt": "2026-11-28T00:37:40.850Z",
   "releases": [
+    {
+      "tag_name": "v1.0.48",
+      "name": "PocketLLM Lite v1.0.48 — Agent Orbs, Activity View, Liquid Glass",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T00:36:06Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.48",
+      "body": "## Highlights\n\n- **Answers from reasoning models arrive.** Qwen3 and other thinking models used to run out of room while still thinking and never write an answer. Replies can now use 1,536 tokens and the on-device context is 4,096 tokens. If a reply still ends mid-thought, a note under it says why.\n- **Thinking you can follow.** While a model reasons, a short headline names the current step and the newest thoughts stream beside a slim rail. When the answer starts it folds into **Show thinking ›**, which opens a **Steps** sheet.\n- **Detailed activity view.** Every thought and tool call as a row on a rail, with what was asked and what came back. Choose Automatic, Simple or Detailed in **Settings › Thinking & tools display**.\n- **Agent orbs.** Eight states and 15 looks of an animated dotted sphere: waiting, reasoning, searching, working, loading and more.\n- **Liquid glass.** Every bottom sheet and menu shares one frosted-glass look. The model picker is a floating glass card with company logos.\n- **Everything behind the plus.** Photos, files, templates, web search and the persona picker live in one sheet. \"Voice conversation\" left the 3-dot menu because the composer's voice button already opens it.\n- **Dictation Dune.** While you dictate, a mound of glyphs rises with your voice and carries each word into place.\n- **Since v1.0.43:** a botanical splash, an open chat layout with a blurred bloom on the empty chat, an illustrated avatar maker, a two-column Model Store with brand logos, and a redesigned voice conversation screen. \"All Recordings\" is a preview marked *Coming soon*.\n\n<img src=\"https://raw.githubusercontent.com/PocketLLM/pocketllm-lite/main/docs/screenshots/android/v1-0-48-live-thinking.png\" width=\"240\" alt=\"Live thinking\"> <img src=\"https://raw.githubusercontent.com/PocketLLM/pocketllm-lite/main/docs/screenshots/android/v1-0-48-steps-sheet.png\" width=\"240\" alt=\"Steps sheet\"> <img src=\"https://raw.githubusercontent.com/PocketLLM/pocketllm-lite/main/docs/screenshots/android/v1-0-48-model-sheet-glass.png\" width=\"240\" alt=\"Glass model picker\">\n\nEvery screenshot and demo video, with explanations: [docs/WHATS_NEW_1_0_48.md](https://github.com/PocketLLM/pocketllm-lite/blob/main/docs/WHATS_NEW_1_0_48.md).\n\n## Which file to download\n\n| File | For |\n| --- | --- |\n| `PocketLLM-Lite-v1.0.48-arm64-v8a.apk` | Most phones from 2017 onward. Contains the llama.cpp (GGUF) and Cactus on-device runtimes. |\n| `PocketLLM-Lite-v1.0.48-x86_64.apk` | Emulators and x86 devices. Contains llama.cpp, not Cactus. |\n| `PocketLLM-Lite-v1.0.48-armeabi-v7a.apk` | Older 32-bit phones. **No on-device model runtime**: remote servers (Ollama, OpenAI-compatible), OCR and documents only. |\n\nCompare the file against `SHA256SUMS.txt`. Android 7.0 (API 24) or newer.\n\n## Please read\n\n- These APKs are **debug-signed**, with the same signer as v1.0.13 to v1.0.40 (certificate SHA-256 `f11e9769…`), so they install over those versions. They are engineering builds, not production-signed releases. A debug certificate gives no publisher identity. See `docs/SIGNING_INCIDENT.md`.\n- **What was verified on a phone:** a Pixel 10 (Android 17) ran this version's code, as a debug build, through full chats with Qwen3 1.7B including its reasoning phase, and the screens in the linked screenshots. Five models were benchmarked on it (`docs/DEVICE_COMPATIBILITY.md`).\n- **What was not:** these exact release APKs have not been launched on a device yet. Only that one phone has been measured. Llama 3.2 3B, Qwen3 4B, Phi-4 mini and Gemma 3 4B have not been run. Dictation was tried in English on one phone. Reports with device and model details are welcome.\n- The larger 4,096-token context uses more memory; it has not been measured on phones with less than 8 GB of RAM.\n\nFull details: `CHANGELOG.md` and `docs/KNOWN_LIMITATIONS.md`.\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.48-arm64-v8a.apk",
+          "size": 160041128,
+          "digest": "sha256:f5e7740626208deb6582189aa43f7c8e27128c247486f6f6b82edc3fd89fe63d",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.48-armeabi-v7a.apk",
+          "size": 53620692,
+          "digest": "sha256:19605157e0bece6736dc5b6abfa428a9c0c816213eeca2d2814650d346f02f68",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.48-x86_64.apk",
+          "size": 151543609,
+          "digest": "sha256:d8816dfe90d1bbbf8bb9694251d53e015e118b86c04798e10b8da68371b04901",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 308,
+          "digest": "sha256:3b358c5bfcc9fce0771b75f04af350ebe7c50ee031ed89956ad04ee6ffb6fba8",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.40",
       "name": "PocketLLM Lite v1.0.40 — Model Loading Fixed, Share to PocketLLM",
