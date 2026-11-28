@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:llamadart/llamadart.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -304,6 +305,190 @@ class LlamaCppInferenceService implements InferenceService {
   /// they did not fit the context window. Zero when everything fit.
   int get lastDroppedTurns => _lastDroppedTurns;
 
+  /// Converts an internal [ToolSchema] into a `llamadart` [ToolDefinition]
+  /// that is guaranteed not to throw [LlamaUnsupportedException] on keywords
+  /// such as `pattern`, `minimum`, or `maximum`, or on templates that do not
+  /// qualify for canonical JSON Schema grammars.
+  ///
+  /// Strict constraint checks (`pattern`, numeric ranges, bounds) continue to
+  /// be enforced by `ToolCallingService.validateArguments` before execution.
+  @visibleForTesting
+  static ToolDefinition toLlamaToolDefinition(ToolSchema tool) {
+    final schema = tool.parameters;
+    final rawProps = schema['properties'];
+    final props = rawProps is Map ? rawProps : const <String, dynamic>{};
+    final required =
+        (schema['required'] as List? ?? const []).whereType<String>().toSet();
+
+    var hasNested = schema.containsKey('anyOf');
+    if (!hasNested) {
+      for (final value in props.values) {
+        if (value is! Map) {
+          hasNested = true;
+          break;
+        }
+        final type = value['type'];
+        if (type == 'object' ||
+            type == 'array' ||
+            type is List ||
+            value.containsKey('anyOf')) {
+          hasNested = true;
+          break;
+        }
+      }
+    }
+
+    if (!hasNested) {
+      final params = <ToolParam>[];
+      for (final entry in props.entries) {
+        if (entry.key is! String || (entry.key as String).isEmpty) continue;
+        final name = entry.key as String;
+        final prop = entry.value is Map
+            ? Map<String, dynamic>.from(entry.value as Map)
+            : const <String, dynamic>{};
+        final desc = prop['description'] as String?;
+        final isReq = required.contains(name);
+        final enumVals = prop['enum'];
+        if (enumVals is List && enumVals.isNotEmpty) {
+          params.add(
+            ToolParam.enumType(
+              name,
+              values: [for (final v in enumVals) v.toString()],
+              description: desc,
+              required: isReq,
+            ),
+          );
+          continue;
+        }
+        switch (prop['type']) {
+          case 'integer':
+            params.add(
+              ToolParam.integer(name, description: desc, required: isReq),
+            );
+          case 'number':
+            params.add(
+              ToolParam.number(name, description: desc, required: isReq),
+            );
+          case 'boolean':
+            params.add(
+              ToolParam.boolean(name, description: desc, required: isReq),
+            );
+          case 'null':
+            params.add(
+              ToolParam.nullType(name, description: desc, required: isReq),
+            );
+          default:
+            params.add(
+              ToolParam.string(name, description: desc, required: isReq),
+            );
+        }
+      }
+      return ToolDefinition(
+        name: tool.name,
+        description: tool.description,
+        parameters: params,
+      );
+    }
+
+    return ToolDefinition.fromJsonSchema(
+      name: tool.name,
+      description: tool.description,
+      schema: sanitizeJsonSchemaForLlama(schema),
+    );
+  }
+
+  /// Strips JSON Schema keywords that `llamadart`'s GBNF converter rejects
+  /// (`pattern`, `minimum`, `maximum`, `format`, `oneOf`, `allOf`, `$ref`)
+  /// and clamps length/item repetition bounds to llama.cpp's 2000 limit.
+  @visibleForTesting
+  static Map<String, dynamic> sanitizeJsonSchemaForLlama(
+    Map<String, dynamic> schema,
+  ) {
+    const unsupported = {
+      'pattern',
+      'minimum',
+      'maximum',
+      'exclusiveMinimum',
+      'exclusiveMaximum',
+      'multipleOf',
+      'format',
+      'oneOf',
+      'allOf',
+      r'$ref',
+      r'$defs',
+      'definitions',
+    };
+    const repetitionKeys = {'minLength', 'maxLength', 'minItems', 'maxItems'};
+
+    final out = <String, dynamic>{};
+    for (final entry in schema.entries) {
+      final key = entry.key;
+      final value = entry.value;
+      if (unsupported.contains(key)) continue;
+      if (repetitionKeys.contains(key) && value is int) {
+        out[key] = value.clamp(0, 2000);
+        continue;
+      }
+      if (key == 'properties' && value is Map) {
+        out['properties'] = {
+          for (final prop in value.entries)
+            if (prop.key is String && prop.value is Map)
+              prop.key as String: sanitizeJsonSchemaForLlama(
+                Map<String, dynamic>.from(prop.value as Map),
+              ),
+        };
+        continue;
+      }
+      if (key == 'items' && value is Map) {
+        out['items'] = sanitizeJsonSchemaForLlama(
+          Map<String, dynamic>.from(value),
+        );
+        continue;
+      }
+      if (key == 'additionalProperties' && value is Map) {
+        out['additionalProperties'] = sanitizeJsonSchemaForLlama(
+          Map<String, dynamic>.from(value),
+        );
+        continue;
+      }
+      if (key == 'anyOf' && value is List) {
+        out['anyOf'] = [
+          for (final item in value)
+            if (item is Map)
+              sanitizeJsonSchemaForLlama(Map<String, dynamic>.from(item)),
+        ];
+        continue;
+      }
+      out[key] = value;
+    }
+    if (schema['type'] == 'object' && !out.containsKey('properties')) {
+      out['properties'] = <String, dynamic>{};
+    }
+    return out;
+  }
+
+  static String _compactPromptToolsFallback(List<ToolSchema> tools) {
+    final buf = StringBuffer('### TOOLS\n');
+    buf.writeln(
+      'To call a tool, output ONLY JSON: {"tool":"NAME","arguments":{...}}',
+    );
+    for (final tool in tools) {
+      final props = tool.parameters['properties'] as Map?;
+      final required = (tool.parameters['required'] as List? ?? const [])
+          .whereType<String>()
+          .toSet();
+      final paramList = props == null || props.isEmpty
+          ? ''
+          : props.keys
+              .whereType<String>()
+              .map((k) => required.contains(k) ? '$k*' : k)
+              .join(', ');
+      buf.writeln('- ${tool.name}($paramList): ${tool.description}');
+    }
+    buf.write('### END TOOLS');
+    return buf.toString();
+  }
+
   @override
   Stream<ChatToken> chatStream(ChatRequest request) async* {
     if (_isGenerating) {
@@ -324,13 +509,34 @@ class LlamaCppInferenceService implements InferenceService {
     }
     _isGenerating = true;
     try {
-      // Leave room for the reply and the chat template's own tokens, then
-      // drop the oldest turns that do not fit.
+      final llamaTools = request.tools.isEmpty
+          ? null
+          : [for (final tool in request.tools) toLlamaToolDefinition(tool)];
+
+      // Leave room for the reply, structured tool schemas, and the chat
+      // template's own tokens, then drop the oldest turns that do not fit.
       final systemCost = estimateTokens(request.systemPrompt ?? '');
-      final budget = contextSize - request.maxTokens - systemCost - 64;
+      final toolsCost = llamaTools == null
+          ? 0
+          : estimateTokens(
+                jsonEncode([for (final t in llamaTools) t.toJson()]),
+              ) +
+              64;
+      final newestCost = request.messages.isEmpty
+          ? 0
+          : estimateTokens(request.messages.last.content) +
+              (request.messages.last.images?.length ?? 0) * 600;
+
+      final availableWithoutReply = contextSize - systemCost - toolsCost - 64;
+      var effectiveMaxTokens = request.maxTokens;
+      if (availableWithoutReply - effectiveMaxTokens < newestCost + 32) {
+        effectiveMaxTokens = (availableWithoutReply - newestCost - 32)
+            .clamp(128, request.maxTokens);
+      }
+      final rawBudget = availableWithoutReply - effectiveMaxTokens;
       final fitted = fitToContext(
         request.messages,
-        budget: budget < 256 ? 256 : budget,
+        budget: rawBudget < 256 ? 256 : rawBudget,
         cost: (m) => estimateTokens(m.content) + (m.images?.length ?? 0) * 600,
       );
       _lastDroppedTurns = fitted.droppedCount;
@@ -340,48 +546,85 @@ class LlamaCppInferenceService implements InferenceService {
         for (final message in fitted.kept) _toLlamaMessage(message),
       ];
       LlamaGenerationUsage? usage;
-      final stream = engine.create(
-        messages,
-        params: GenerationParams(
-          maxTokens: request.maxTokens,
-          temp: request.temperature,
-          topK: request.topK,
-          topP: request.topP,
-        ),
-        // Structured tool definitions let llama.cpp constrain the model's
-        // output to a valid call, which small models need to call tools
-        // reliably.
-        tools: request.tools.isEmpty
-            ? null
-            : [
-                for (final tool in request.tools)
-                  ToolDefinition.fromJsonSchema(
-                    name: tool.name,
-                    description: tool.description,
-                    schema: tool.parameters,
-                  ),
-              ],
-      );
-      final thinkWrapper = ThinkTagWrapper();
-      await for (final chunk in stream) {
-        for (final choice in chunk.choices) {
-          final calls = choice.delta.toolCalls;
-          if (calls != null) {
-            for (final call in calls) {
-              final name = call.function?.name;
-              if (name == null || name.isEmpty) continue;
-              yield ChatToken(
-                text: toolCallToText(name, call.function?.arguments),
-              );
-            }
-          }
-          final text = thinkWrapper.feed(
-            thinking: choice.delta.thinking,
-            content: choice.delta.content,
+
+      Stream<LlamaCompletionChunk> openStream(
+        List<LlamaChatMessage> msgs,
+        List<ToolDefinition>? tools,
+      ) =>
+          engine.create(
+            msgs,
+            params: GenerationParams(
+              maxTokens: effectiveMaxTokens,
+              temp: request.temperature,
+              topK: request.topK,
+              topP: request.topP,
+            ),
+            // Structured tool definitions let llama.cpp constrain the model's
+            // output to a valid call, which small models need to call tools
+            // reliably.
+            tools: tools,
           );
-          if (text.isNotEmpty) yield ChatToken(text: text);
+
+      final thinkWrapper = ThinkTagWrapper();
+      var emittedAny = false;
+      var usedTools = llamaTools;
+      while (true) {
+        try {
+          await for (final chunk in openStream(messages, usedTools)) {
+            for (final choice in chunk.choices) {
+              final calls = choice.delta.toolCalls;
+              if (calls != null) {
+                for (final call in calls) {
+                  final name = call.function?.name;
+                  if (name == null || name.isEmpty) continue;
+                  emittedAny = true;
+                  yield ChatToken(
+                    text: toolCallToText(name, call.function?.arguments),
+                  );
+                }
+              }
+              final text = thinkWrapper.feed(
+                thinking: choice.delta.thinking,
+                content: choice.delta.content,
+              );
+              if (text.isNotEmpty) {
+                emittedAny = true;
+                yield ChatToken(text: text);
+              }
+            }
+            if (chunk.usage != null) usage = chunk.usage;
+          }
+          break;
+        } on LlamaUnsupportedException catch (error, stackTrace) {
+          if (usedTools != null && !emittedAny) {
+            await _log(
+              error,
+              stackTrace,
+              'GGUF template rejected structured tools; falling back to prompt tools',
+            );
+            usedTools = null;
+            final sys = request.systemPrompt ?? '';
+            if (!sys.contains('### TOOLS') && request.tools.isNotEmpty) {
+              final fallbackTools = _compactPromptToolsFallback(request.tools);
+              final mergedSys =
+                  sys.isEmpty ? fallbackTools : '$sys\n\n$fallbackTools';
+              if (messages.isNotEmpty &&
+                  messages.first.role == LlamaChatRole.system) {
+                messages[0] = LlamaChatMessage(
+                  role: 'system',
+                  content: mergedSys,
+                );
+              } else {
+                messages.insert(
+                  0,
+                  LlamaChatMessage(role: 'system', content: mergedSys),
+                );
+              }
+            }
+            continue;
+          }
+          rethrow;
         }
-        if (chunk.usage != null) usage = chunk.usage;
       }
       final tail = thinkWrapper.finish();
       if (tail.isNotEmpty) yield ChatToken(text: tail);

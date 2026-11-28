@@ -12,6 +12,16 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.51]
+
+### Fixed
+
+- **On-device chat `ContextWindowError` (e.g. `Qwen3-1.7B-Q4_K_M`):** Resolved the mismatch where `GenerationOptions.contextLength` defaulted to `2048` instead of matching `LlamaCppInferenceService` (`4096`), eliminating immediate context-window failures on the first turn when tools, personas, or `[RUNTIME_CONTEXT]` were active.
+- **`llamadart` tool schema compatibility (`LlamaUnsupportedException`):** Added safe `ToolParam` mapping (`toLlamaToolDefinition`) and schema keyword sanitization (`pattern`, `minimum`, `maximum`, `format`, repetition bounds) for GGUF tool calls so all local and connector tools load cleanly on Qwen3 and other templates, with strict validation preserved before execution.
+- **Tool prompt bloat & double injection:** Avoided duplicating tool schemas in `systemPrompt` when llama.cpp injects structured `tools` natively, compacted fallback tool instructions to concise 1-line specs (~3x smaller), budgeted `runtimeContext` and structured tool tokens up front, and adaptively scaled `maxTokens` / shed optional RAG or memory context before failing tight windows.
+- **Multi-round tool streaming & thinking parser:** Streamed `<think>` and confirmed prose tokens live during tool-enabled turns, ignored JSON fragments inside thinking blocks during tool parsing, and extracted all `<think>...</think>` blocks across multi-round tool turns in `parseThinking`.
+- **Friendly context limit message:** Mapped `ContextWindowError` to clear, actionable guidance in `friendlyInferenceError`.
+
 ## [1.0.50]
 
 ### Added

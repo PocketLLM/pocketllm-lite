@@ -40,38 +40,55 @@ class ThinkingParseResult {
 }
 
 ThinkingParseResult parseThinking(String rawText) {
-  final List<MapEntry<String, String>> tags = [
-    const MapEntry('<think>', '</think>'),
-    const MapEntry('<thought>', '</thought>'),
-    const MapEntry('<thinking>', '</thinking>'),
-    const MapEntry('[thought]', '[/thought]'),
-    const MapEntry('[thinking]', '[/thinking]'),
+  const tagPairs = [
+    MapEntry('<think>', '</think>'),
+    MapEntry('<thought>', '</thought>'),
+    MapEntry('<thinking>', '</thinking>'),
+    MapEntry('[thought]', '[/thought]'),
+    MapEntry('[thinking]', '[/thinking]'),
   ];
 
-  for (final tag in tags) {
-    if (rawText.contains(tag.key)) {
-      final startIdx = rawText.indexOf(tag.key);
-      final startLen = tag.key.length;
-      if (rawText.contains(tag.value)) {
-        final endIdx = rawText.indexOf(tag.value);
-        final endLen = tag.value.length;
-        final thinking = rawText.substring(startIdx + startLen, endIdx).trim();
-        final mainContent = (rawText.substring(0, startIdx) +
-                rawText.substring(endIdx + endLen))
-            .trim();
-        return ThinkingParseResult(
-          thinking: thinking,
-          mainContent: mainContent,
-        );
-      } else {
-        final thinking = rawText.substring(startIdx + startLen).trim();
-        final mainContent = rawText.substring(0, startIdx).trim();
-        return ThinkingParseResult(
-          thinking: thinking,
-          mainContent: mainContent,
-        );
+  final thinkingBlocks = <String>[];
+  final mainBuffer = StringBuffer();
+  var cursor = 0;
+  var foundTag = false;
+
+  while (cursor < rawText.length) {
+    var bestStart = -1;
+    MapEntry<String, String>? bestTag;
+    for (final tag in tagPairs) {
+      final idx = rawText.indexOf(tag.key, cursor);
+      if (idx >= 0 && (bestStart < 0 || idx < bestStart)) {
+        bestStart = idx;
+        bestTag = tag;
       }
     }
+
+    if (bestStart < 0 || bestTag == null) {
+      mainBuffer.write(rawText.substring(cursor));
+      break;
+    }
+
+    foundTag = true;
+    mainBuffer.write(rawText.substring(cursor, bestStart));
+    final contentStart = bestStart + bestTag.key.length;
+    final closeIdx = rawText.indexOf(bestTag.value, contentStart);
+    if (closeIdx >= 0) {
+      final block = rawText.substring(contentStart, closeIdx).trim();
+      if (block.isNotEmpty) thinkingBlocks.add(block);
+      cursor = closeIdx + bestTag.value.length;
+    } else {
+      final block = rawText.substring(contentStart).trim();
+      if (block.isNotEmpty) thinkingBlocks.add(block);
+      break;
+    }
+  }
+
+  if (foundTag) {
+    return ThinkingParseResult(
+      thinking: thinkingBlocks.join('\n\n'),
+      mainContent: mainBuffer.toString().trim(),
+    );
   }
 
   final List<String> prefixes = ['thinking process:', 'thought:', 'thinking:'];
@@ -479,6 +496,7 @@ class ChatNotifier extends Notifier<ChatState> {
       isModelLoading: isLocalModel,
       streamingContent: '',
       streamingThinkingContent: '',
+      activeToolCalls: const [],
       lastTps: 0.0,
       lastTtftMs: 0,
     );

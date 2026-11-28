@@ -1,8 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketllm_lite/services/context_budget_manager.dart';
 import 'package:pocketllm_lite/services/generation_pipeline.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
+import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
+import 'package:pocketllm_lite/services/local_inference_service.dart';
+import 'package:pocketllm_lite/services/local_runtime_router.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart';
+import 'package:pocketllm_lite/services/tool_permission_store.dart';
 import 'package:pocketllm_lite/services/local_memory_service.dart';
 
 class _FakeInference implements InferenceService {
@@ -83,6 +90,27 @@ class _ToolLoopInference extends _FakeInference {
           ? '{"tool":"calculator","arguments":{"expression":42}}'
           : '{"tool":"calculator","arguments":{"expression":"6 * 7"}}',
     );
+  }
+}
+
+class _ChunkedToolAndProseInference extends _FakeInference {
+  int round = 0;
+
+  @override
+  Stream<ChatToken> chatStream(ChatRequest request) async* {
+    round++;
+    if (round == 1) {
+      yield const ChatToken(text: '<thi');
+      yield const ChatToken(text: 'nk>Let me compute this.');
+      yield const ChatToken(text: '</think>\n');
+      yield const ChatToken(text: '{"tool":"calculator",');
+      yield const ChatToken(text: '"arguments":{"expression":"3*4"}}');
+      return;
+    }
+    yield const ChatToken(text: '<think>Got ');
+    yield const ChatToken(text: '12.</think>');
+    yield const ChatToken(text: 'The answer ');
+    yield const ChatToken(text: 'is 12.');
   }
 }
 
@@ -223,5 +251,143 @@ void main() {
       startsWith(
           '[RUNTIME_CONTEXT]\ndate: 2026-11-28 (Saturday)\n[/RUNTIME_CONTEXT]\n\nWhat day is it?'),
     );
+  });
+
+  test(
+      'Qwen3-1.7B with local llama.cpp 4096 ctx, maxTokens 1536, all default tools, and runtimeContext succeeds without ContextWindowError',
+      () async {
+    final tempDir = await Directory.systemTemp.createTemp('pipeline_qwen3_');
+    addTearDown(() async {
+      if (await tempDir.exists()) await tempDir.delete(recursive: true);
+    });
+    File('${tempDir.path}/Qwen3-1.7B-Q4_K_M/model.gguf')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([...'GGUF'.codeUnits, 1, 2, 3, 4]);
+
+    final router = LocalRuntimeRouter(
+      llama: LlamaCppInferenceService(modelsDirectory: () async => tempDir),
+      cactus: LocalInferenceService(),
+    );
+    final storage = _Storage();
+    final allowed = ToolPermissionStore(storage).allowedToolsForTurn(
+      personaId: 'general_assistant',
+      toolsEnabled: true,
+      webSearchEnabled: true,
+      strictOffline: false,
+    );
+
+    final pipeline = GenerationPipeline(
+      resolveInference: (_) async => router,
+      toolService: ToolCallingService(),
+    );
+
+    final prepared = await pipeline.prepare(
+      const ChatRequest(
+        modelId: 'Qwen3-1.7B-Q4_K_M',
+        systemPrompt:
+            'You are a helpful, respectful, and honest local AI assistant. Always assist the user as best as you can.',
+        maxTokens: 1536,
+        messages: [
+          ChatRequestMessage(
+            role: 'user',
+            content: 'Draft an email for the team sync tomorrow',
+          ),
+        ],
+      ),
+      options: GenerationOptions(
+        enableTools: true,
+        allowedTools: allowed,
+        runtimeContext:
+            '[RUNTIME_CONTEXT]\ndate: 2026-11-28 (Saturday)\ntime: 03:36 CET (UTC+01:00)\n[/RUNTIME_CONTEXT]',
+      ),
+    );
+
+    expect(prepared.request.tools, isNotEmpty);
+    expect(prepared.request.systemPrompt, isNot(contains('### TOOLS')));
+    expect(prepared.request.maxTokens, lessThanOrEqualTo(1536));
+    expect(prepared.request.maxTokens, greaterThanOrEqualTo(512));
+  });
+
+  test(
+      'tight 2048 context adapts maxTokens instead of throwing ContextWindowError',
+      () async {
+    final storage = _Storage();
+    final allowed = ToolPermissionStore(storage).allowedToolsForTurn(
+      personaId: 'general_assistant',
+      toolsEnabled: true,
+      webSearchEnabled: false,
+      strictOffline: true,
+    );
+    final pipeline = GenerationPipeline(
+      resolveInference: (_) async => _FakeInference(),
+      toolService: ToolCallingService(),
+    );
+
+    final prepared = await pipeline.prepare(
+      ChatRequest(
+        modelId: 'Qwen3-1.7B',
+        systemPrompt: 'Helpful assistant. ' * 25,
+        maxTokens: 1536,
+        messages: const [
+          ChatRequestMessage(role: 'user', content: 'Draft an email for work'),
+        ],
+      ),
+      options: GenerationOptions(
+        contextLength: 2048,
+        enableTools: true,
+        allowedTools: allowed,
+        runtimeContext:
+            '[RUNTIME_CONTEXT]\ndate: 2026-11-28 (Saturday)\n[/RUNTIME_CONTEXT]',
+      ),
+    );
+
+    expect(prepared.request.maxTokens, lessThan(1536));
+    expect(prepared.request.maxTokens, greaterThanOrEqualTo(128));
+    expect(
+      ContextBudgetManager().estimateTokens(
+        prepared.request.systemPrompt ?? '',
+        modelId: 'Qwen3-1.7B',
+      ),
+      lessThan(2048),
+    );
+  });
+
+  test(
+      'stream yields thinking and prose tokens incrementally with tools enabled',
+      () async {
+    final backend = _ChunkedToolAndProseInference();
+    final events = <GenerationToolEvent>[];
+    final pipeline = GenerationPipeline(
+      resolveInference: (_) async => backend,
+      toolService: ToolCallingService(),
+    );
+
+    final chunks = await pipeline
+        .stream(
+          const ChatRequest(
+            modelId: 'verified-model',
+            messages: [
+              ChatRequestMessage(role: 'user', content: 'What is 3*4?'),
+            ],
+          ),
+          options: GenerationOptions(
+            enableTools: true,
+            allowedTools: {'calculator'},
+            onToolEvent: (event) async => events.add(event),
+          ),
+        )
+        .map((t) => t.text)
+        .toList();
+
+    final joined = chunks.join();
+    expect(chunks.length, greaterThan(2));
+    expect(joined, contains('<think>Let me compute this.</think>'));
+    expect(joined, contains('<think>Got 12.</think>'));
+    expect(joined, endsWith('The answer is 12.'));
+    expect(joined, isNot(contains('"tool":"calculator"')));
+    expect(events.map((e) => e.type), [
+      GenerationToolEventType.call,
+      GenerationToolEventType.result,
+    ]);
   });
 }

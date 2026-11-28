@@ -1,3 +1,13 @@
+# PocketLLM Lite v1.0.51 — Reliable On-Device Chat & Tool Calling Fix
+
+## Highlights
+
+- **Fixes first-turn context overflow on local GGUF models (`Qwen3-1.7B-Q4_K_M`, etc.):** Aligns pipeline context budgeting with llama.cpp (`4096` tokens), accounts for ephemeral `[RUNTIME_CONTEXT]` and structured tool schemas cleanly, eliminates duplicate tool prompt dumps, and adapts reply headroom smoothly on tighter contexts.
+- **Fixes `llamadart` GGUF tool-schema errors:** Safely maps tool schemas (Calendar, SMS, Clock, Contacts, Search, Math, Telemetry) so `pattern`, `minimum`, and `maximum` constraints no longer trip `llamadart`'s grammar converter while preserving strict validation before any tool executes.
+- **Live streaming & multi-round `<think>` support with tools:** Reasoning and prose now stream live during tool-enabled turns, and multi-round `<think>` blocks stay cleanly folded in the Thinking UI.
+
+---
+
 # PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline
 
 ## Highlights

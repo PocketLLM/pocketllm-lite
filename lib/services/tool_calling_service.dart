@@ -863,6 +863,18 @@ class ToolCallingService {
     return validateAgainstSchema(args, schema);
   }
 
+  String _compactDescription(String raw) {
+    var text = raw.replaceFirst(
+      RegExp(r'\s*Input(?:\s+format)?:\s*.*$', caseSensitive: false),
+      '',
+    );
+    text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (text.length > 80) {
+      text = '${text.substring(0, 77)}...';
+    }
+    return text;
+  }
+
   /// The allowed tools as plain schemas, for runtimes that take structured
   /// tool definitions (llama.cpp grammar-constrained tool calling).
   List<ToolSchema> toolSchemas({Set<String>? allowedTools}) => [
@@ -870,7 +882,7 @@ class ToolCallingService {
           if (allowedTools == null || allowedTools.contains(tool.name))
             ToolSchema(
               name: tool.name,
-              description: tool.description,
+              description: _compactDescription(tool.description),
               parameters: tool.parameters,
             ),
       ];
@@ -879,35 +891,40 @@ class ToolCallingService {
     return SafeMathExpression().evaluate(expression);
   }
 
-  /// System instruction block to give models capability to call registered tools
+  /// System instruction block to give models capability to call registered tools.
   String getToolSystemInstructions({Set<String>? allowedTools}) {
+    final exposed = _tools.values
+        .where(
+            (tool) => allowedTools == null || allowedTools.contains(tool.name))
+        .toList(growable: false);
     final buffer = StringBuffer();
-    buffer.writeln('\n### AVAILABLE TOOLS');
+    buffer.writeln('### TOOLS');
     buffer.writeln(
-      'You have access to native tools. To call one, return exactly one JSON object:',
+      'To call a tool, output ONLY JSON: {"tool":"NAME","arguments":{...}}',
     );
-    buffer.writeln(
-      '{"tool":"TOOL_NAME","arguments":{"PARAM_NAME":"VALUE"}}',
-    );
-    buffer.writeln(
-      'Do NOT write anything else when calling a tool. The tool result will be returned to you in the next turn.',
-    );
-    buffer.writeln('\nList of tools:');
-
-    final exposed = _tools.values.where(
-      (tool) => allowedTools == null || allowedTools.contains(tool.name),
-    );
+    var includesWebSearch = false;
     for (final tool in exposed) {
-      buffer.writeln('- Name: ${tool.name}');
-      buffer.writeln('  Description: ${tool.description}');
-      buffer.writeln('  Parameters: ${jsonEncode(tool.parameters)}');
-      buffer.writeln('  Risk: ${tool.riskLevel.name}');
-      buffer.writeln('  Confirmation required: ${tool.requiresConfirmation}');
+      if (tool.name == 'web_search') includesWebSearch = true;
+      final props = tool.parameters['properties'] as Map?;
+      final required = (tool.parameters['required'] as List? ?? const [])
+          .whereType<String>()
+          .toSet();
+      final paramList = props == null || props.isEmpty
+          ? ''
+          : props.keys
+              .whereType<String>()
+              .map((k) => required.contains(k) ? '$k*' : k)
+              .join(', ');
+      buffer.writeln(
+        '- ${tool.name}($paramList): ${_compactDescription(tool.description)}',
+      );
     }
-    buffer.writeln(
-      'IMPORTANT CITATION RULE: When calling the "web_search" tool, you MUST cite the source URLs in your final response using clickable markdown links, e.g. [Source Name](URL) or [1](URL), so that the user can verify the information.',
-    );
-    buffer.writeln('### END OF TOOLS');
+    if (includesWebSearch) {
+      buffer.writeln(
+        'Citation rule: When using web_search, cite sources as markdown links [Name](URL).',
+      );
+    }
+    buffer.writeln('### END TOOLS');
     return buffer.toString();
   }
 
@@ -920,34 +937,63 @@ class ToolCallingService {
     };
   }
 
+  String _stripThinkingBlocks(String text) {
+    return text.replaceAll(
+      RegExp(
+        r'<(think|thought|thinking)>[\s\S]*?</\1>',
+        caseSensitive: false,
+      ),
+      ' ',
+    );
+  }
+
+  bool _isInsideToolCallTag(String text, int index) {
+    final open = text.lastIndexOf('<tool_call>', index);
+    if (open < 0) return false;
+    final close = text.lastIndexOf('</tool_call>', index);
+    return close < open;
+  }
+
   List<ParsedToolCall> parseToolCalls(String text) {
+    final cleaned = _stripThinkingBlocks(text);
     final calls = <ParsedToolCall>[];
-    var start = text.indexOf('{');
+    var start = cleaned.indexOf('{');
     while (start >= 0) {
-      final end = _findJsonObjectEnd(text, start);
+      final end = _findJsonObjectEnd(cleaned, start);
       if (end < 0) break;
       try {
-        final decoded = jsonDecode(text.substring(start, end + 1));
-        if (decoded is Map<String, dynamic> &&
-            decoded['tool'] is String &&
-            decoded['arguments'] is Map) {
-          final rawId = decoded['id'];
-          calls.add(
-            ParsedToolCall(
-              id: rawId is String && rawId.isNotEmpty
-                  ? rawId
-                  : 'call_${DateTime.now().microsecondsSinceEpoch}_${calls.length}',
-              name: decoded['tool'] as String,
-              arguments: Map<String, dynamic>.from(
-                decoded['arguments'] as Map,
+        final decoded = jsonDecode(cleaned.substring(start, end + 1));
+        if (decoded is Map<String, dynamic> && decoded['arguments'] is Map) {
+          final canonicalName = decoded['tool'];
+          final hermesName = decoded['name'];
+          String? matchedName;
+          if (canonicalName is String && canonicalName.isNotEmpty) {
+            matchedName = canonicalName;
+          } else if (hermesName is String &&
+              hermesName.isNotEmpty &&
+              (_tools.containsKey(hermesName) ||
+                  _isInsideToolCallTag(cleaned, start))) {
+            matchedName = hermesName;
+          }
+          if (matchedName != null) {
+            final rawId = decoded['id'];
+            calls.add(
+              ParsedToolCall(
+                id: rawId is String && rawId.isNotEmpty
+                    ? rawId
+                    : 'call_${DateTime.now().microsecondsSinceEpoch}_${calls.length}',
+                name: matchedName,
+                arguments: Map<String, dynamic>.from(
+                  decoded['arguments'] as Map,
+                ),
               ),
-            ),
-          );
+            );
+          }
         }
       } on FormatException {
         // Non-tool JSON fragments are ignored.
       }
-      start = text.indexOf('{', end + 1);
+      start = cleaned.indexOf('{', end + 1);
     }
     if (calls.isNotEmpty) return calls;
 
@@ -956,7 +1002,7 @@ class ToolCallingService {
     final legacy = RegExp(
       r'''<tool_call\s+name="([^"]+)"\s+args=\s*(?:'([^']*)'|"([^"]*)")\s*/>''',
     );
-    for (final match in legacy.allMatches(text)) {
+    for (final match in legacy.allMatches(cleaned)) {
       try {
         final rawArguments = match.group(2) ?? match.group(3) ?? '';
         final arguments = jsonDecode(_decodeHtmlEntities(rawArguments));
