@@ -12,6 +12,7 @@ import '../../../core/providers.dart';
 import '../../../design_system/design_system.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/model_manager_provider.dart';
+import '../../../services/storage_service.dart';
 import '../../media/presentation/screens/media_gallery_screen.dart';
 import '../../splash/widgets/botanical_matrix_splash.dart';
 import 'dialogs/chat_settings_dialog.dart';
@@ -73,6 +74,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
+  /// The title shown in the top bar: the saved chat's title (it follows
+  /// renames), else the first line of the first message, else "New chat".
+  static String _resolveTitle(
+    StorageService storage,
+    String? sessionId,
+    String? firstUserLine,
+  ) {
+    if (sessionId != null) {
+      final title = storage.getChatSession(sessionId)?.title.trim();
+      if (title != null && title.isNotEmpty) return title;
+    }
+    return firstUserLine ?? 'New chat';
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedModel = ref.watch(
@@ -88,6 +103,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
+    final sessionId = ref.watch(chatProvider.select((s) => s.currentSessionId));
+    final firstUserLine = ref.watch(
+      chatProvider.select((s) {
+        for (final m in s.messages) {
+          if (m.role == 'user' && m.content.trim().isNotEmpty) {
+            return m.content.trim().split('\n').first;
+          }
+        }
+        return null;
+      }),
+    );
+    final storage = ref.watch(storageServiceProvider);
 
     void haptic() {
       if (ref.read(storageServiceProvider).getSetting(
@@ -156,7 +183,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       const ActivePersonaOrb(size: 30),
                       const SizedBox(width: 4),
                       Expanded(
-                        child: Center(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
                           child: modelsAsync.when(
                             data: (models) {
                               if (models.isNotEmpty &&
@@ -168,27 +196,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                       .setModel(fallback),
                                 );
                               }
-                              return ModelPickerChip(
-                                models: models,
-                                selectedId: selectedModel,
-                                activeLoadedId: activeLoadedId,
-                                onGetModels: () =>
-                                    context.push('/settings/model-catalog'),
-                                onSelected: (newModel) {
-                                  if (newModel == selectedModel) return;
-                                  ref
-                                      .read(chatProvider.notifier)
-                                      .setModel(newModel);
-                                  final activeId = ref
-                                      .read(modelManagerProvider)
-                                      .activeLoadedId;
-                                  if (activeId != null &&
-                                      activeId != newModel) {
+                              return ValueListenableBuilder(
+                                valueListenable: storage.chatBoxListenable,
+                                builder: (context, _, __) => ModelPickerChip(
+                                  title: _resolveTitle(
+                                    storage,
+                                    sessionId,
+                                    firstUserLine,
+                                  ),
+                                  models: models,
+                                  selectedId: selectedModel,
+                                  activeLoadedId: activeLoadedId,
+                                  onGetModels: () =>
+                                      context.push('/settings/model-catalog'),
+                                  onSelected: (newModel) {
+                                    if (newModel == selectedModel) return;
                                     ref
-                                        .read(modelManagerProvider.notifier)
-                                        .unloadActiveModel();
-                                  }
-                                },
+                                        .read(chatProvider.notifier)
+                                        .setModel(newModel);
+                                    final activeId = ref
+                                        .read(modelManagerProvider)
+                                        .activeLoadedId;
+                                    if (activeId != null &&
+                                        activeId != newModel) {
+                                      ref
+                                          .read(modelManagerProvider.notifier)
+                                          .unloadActiveModel();
+                                    }
+                                  },
+                                ),
                               );
                             },
                             loading: () => const SizedBox(

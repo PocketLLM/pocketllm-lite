@@ -25,6 +25,7 @@ Future<void> _pumpBar(
   ValueChanged<String>? onSelected,
   VoidCallback? onGetModels,
   ValueChanged<ChatMenuAction>? onMenu,
+  String? title,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -40,6 +41,7 @@ Future<void> _pumpBar(
             title: '',
             automaticallyImplyLeading: false,
             titleWidget: ModelPickerChip(
+              title: title,
               models: models,
               selectedId: selected,
               activeLoadedId: loaded,
@@ -154,5 +156,58 @@ void main() {
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     expect(find.text('Unload model from memory'), findsOneWidget);
+  });
+
+  testWidgets('with a chat title: title on top, model below, no chip fill',
+      (tester) async {
+    const longTitle =
+        'Draft an email for the team about the quarterly planning offsite';
+    await _pumpBar(
+      tester,
+      models: [_model('a', longName)],
+      title: longTitle,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text(longTitle), findsOneWidget);
+    expect(find.textContaining('Qwen3 4B'), findsOneWidget);
+    expect(find.byIcon(Icons.smartphone_rounded), findsNothing);
+    final titleBox = tester.getRect(find.text(longTitle));
+    final modelBox = tester.getRect(find.textContaining('Qwen3 4B'));
+    expect(modelBox.top, greaterThan(titleBox.top));
+    expect(
+      tester.getSize(find.byType(ModelPickerChip)).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
+  testWidgets('tapping the title opens the model sheet', (tester) async {
+    String? picked;
+    await _pumpBar(
+      tester,
+      models: [
+        _model('a', 'Local small'),
+        _model('b', 'Remote big', local: false)
+      ],
+      title: 'My chat',
+      onSelected: (id) => picked = id,
+    );
+    await tester.tap(find.text('My chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Models'), findsOneWidget);
+    await tester.tap(find.text('Remote big'));
+    await tester.pumpAndSettle();
+    expect(picked, 'b');
+  });
+
+  testWidgets('the titled bar survives large text', (tester) async {
+    for (final scale in [1.3, 2.0]) {
+      await _pumpBar(
+        tester,
+        models: [_model('a', longName)],
+        title: 'A fairly long chat title that will not fit',
+        textScale: scale,
+      );
+      expect(tester.takeException(), isNull, reason: 'scale $scale');
+    }
   });
 }

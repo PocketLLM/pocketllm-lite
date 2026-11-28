@@ -20,6 +20,10 @@ class ModelPickerChip extends StatelessWidget {
   /// footer action in the sheet.
   final VoidCallback onGetModels;
 
+  /// When set, the control shows this chat title with the model name in a
+  /// smaller line beneath it, on no background, instead of a filled chip.
+  final String? title;
+
   const ModelPickerChip({
     super.key,
     required this.models,
@@ -27,6 +31,7 @@ class ModelPickerChip extends StatelessWidget {
     required this.activeLoadedId,
     required this.onSelected,
     required this.onGetModels,
+    this.title,
   });
 
   UnifiedModel? get _selected {
@@ -55,6 +60,10 @@ class ModelPickerChip extends StatelessWidget {
     }
 
     final loaded = selected.id == activeLoadedId;
+    final chatTitle = title;
+    if (chatTitle != null) {
+      return _titled(context, chatTitle, selected, loaded);
+    }
     return Align(
       alignment: Alignment.centerLeft,
       child: Semantics(
@@ -110,6 +119,80 @@ class ModelPickerChip extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Chat title on top, model name and a chevron below, both cut with "…".
+  Widget _titled(
+    BuildContext context,
+    String chatTitle,
+    UnifiedModel selected,
+    bool loaded,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Semantics(
+      button: true,
+      label: '$chatTitle. Model: ${selected.name}. Double tap to change model.',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          _openSheet(context);
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  chatTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        selected.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (loaded) ...[
+                      const SizedBox(width: 3),
+                      AppIcon(
+                        AppIcons.boltRounded,
+                        size: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ],
+                    AppIcon(
+                      AppIcons.expandMoreRounded,
+                      size: 16,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
