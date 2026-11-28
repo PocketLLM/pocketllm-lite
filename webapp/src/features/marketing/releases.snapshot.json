@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T11:40:13.209Z",
+  "fetchedAt": "2026-11-28T12:36:47.643Z",
   "releases": [
+    {
+      "tag_name": "v1.0.56",
+      "name": "PocketLLM Lite v1.0.56",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T12:36:37Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.56",
+      "body": "﻿## Highlights\n\n- **Tools Ready Out of the Box:** Native on-device tools (Calculator, Calendar, Contacts, Notes, Reminders, Device Telemetry, Local RAG, SMS & Email drafts) are now enabled automatically on startup and in every new chat while keeping Web Search opt-in and honoring all Strict Offline & confirmation rules.\n- **Smoother Local Model Tool Calling & Argument Normalization:**\n  - Extended `ToolCallingService.parseToolCalls` to support Llama 3.2 `parameters`, OpenAI `function` wrappers, JSON-stringified `arguments`, and zero-argument tool calls with omitted `arguments`.\n  - Added safe pre-validation argument normalization (numeric string/whole-double integer coercion, `minutes` -> `seconds` on timers, `start_iso`/`date` -> `start` on calendar events) and aligned `PocketCalendarPickerCard` to write `start`.\n  - Added a concise tool-use instruction for native-schema `llama.cpp` models so local GGUF models actively invoke available tools instead of claiming they lack device access.\n- **Unique Per-Version `\"What's New\"` Tours:** Every release version now has its own distinct spotlight tour (with an automated test guaranteeing future updates never repeat the previous release's tour).\n\n## Downloads\nChoose the APK matching your device architecture (most modern Android phones use `arm64-v8a`). Checksums are provided in `SHA256SUMS.txt`.\r\n",
+      "assets": [
+        {
+          "name": "app-arm64-v8a-release.apk",
+          "size": 160390548,
+          "digest": "sha256:f0519ddbe0bf3003f4150759d40b653cb997574ae7e279f93c884a2c2b341f59",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/app-arm64-v8a-release.apk"
+        },
+        {
+          "name": "app-armeabi-v7a-release.apk",
+          "size": 54035648,
+          "digest": "sha256:b074109ff3626916a340e07375eca85e223dabda803f581035497feecf49c3b1",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/app-armeabi-v7a-release.apk"
+        },
+        {
+          "name": "app-x86_64-release.apk",
+          "size": 151893029,
+          "digest": "sha256:d011097b10bf574bd6380d975c66ff68e464cc3b4e30fcf9bf03dba76ad08d34",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/app-x86_64-release.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 276,
+          "digest": "sha256:40f08de70e63357dc4f7da11a427ab2c0f46e82c970b62690436525e7e7f9f50",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.55",
       "name": "PocketLLM Lite v1.0.55",
