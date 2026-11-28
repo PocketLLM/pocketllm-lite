@@ -10,6 +10,7 @@ import {
   DocsPage,
   FeaturesPage,
   HomePage,
+  apkLabel,
   LegalPage,
   ReleasesPage,
   getReleases,
@@ -113,13 +114,15 @@ export function Site() {
     return () => observer.disconnect();
   }, [page, latest]);
 
-  const apkUrl = latest ? universalAPK(latest)?.browser_download_url : undefined;
+  const apk = latest ? universalAPK(latest) : null;
+  const apkUrl = apk?.browser_download_url;
+  const apkNote = apk ? apkLabel(apk) : undefined;
   const version = latest?.tag_name;
 
   const content = (() => {
     switch (page) {
       case 'features':
-        return <FeaturesPage apkUrl={apkUrl} />;
+        return <FeaturesPage apkUrl={apkUrl} apkNote={apkNote} version={version} />;
       case 'docs':
         return <DocsPage />;
       case 'releases':
@@ -133,7 +136,7 @@ export function Site() {
       case 'web-app':
         return <ComingSoonPage apkUrl={apkUrl} />;
       default:
-        return <HomePage apkUrl={apkUrl} version={version} />;
+        return <HomePage apkUrl={apkUrl} apkNote={apkNote} version={version} />;
     }
   })();
 

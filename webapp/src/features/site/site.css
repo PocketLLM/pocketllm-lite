@@ -178,12 +178,15 @@ html { scroll-behavior: smooth; }
   margin: auto 0; transform: translateY(-58px); pointer-events: none;
 }
 .site .hero-copy .hero-title { font-size: clamp(34px, 4.1vw, 56px); white-space: nowrap; }
-.site .hero-copy .hero-actions, .site .hero-copy .hero-actions a, .site .hero-copy .hero-version { pointer-events: auto; }
+.site .hero-copy .hero-actions, .site .hero-copy .hero-actions a, .site .hero-copy .download-note { pointer-events: auto; }
 .site .hero-lede { color: var(--ink-2); font-size: 14px; max-width: 400px; margin: 16px auto 0; line-height: 1.55; }
 .site .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
 .site .center-row { justify-content: center; }
-.site .hero-version { margin-top: 16px; font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
-.site .hero-version .dot { width: 6px; height: 6px; border-radius: 50%; background: #3ccf7a; box-shadow: 0 0 0 4px rgba(60,207,122,.15); }
+.site .download-note { margin-top: 16px; font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 6px; }
+.site .download-note .dot { width: 6px; height: 6px; border-radius: 50%; background: #3ccf7a; box-shadow: 0 0 0 4px rgba(60,207,122,.15); margin-right: 4px; }
+.site .download-note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.site .download-note a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.site .cta-band .download-note { margin-top: 18px; }
 .site .logo-marquee {
   position: relative; z-index: 12; width: calc(100% + 32px); margin: 0 -16px;
   border-top: 1px solid var(--line); background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
@@ -465,3 +468,6 @@ html { scroll-behavior: smooth; }
 .site .release-notes code { overflow-wrap: anywhere; }
 .site .release-notes pre { max-width: 100%; overflow-x: auto; background: #f1f1f4; padding: 12px 14px; border-radius: 12px; }
 .site .release-notes pre code { background: none; padding: 0; overflow-wrap: normal; }
+
+/* The hero note sits over the animated hands: give it a soft backing so it stays readable. */
+.site .hero-copy .download-note { background: rgba(255,255,255,.82); padding: 6px 14px; border-radius: 16px; backdrop-filter: blur(4px); }

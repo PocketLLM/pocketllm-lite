@@ -31,3 +31,14 @@ test('releases list downloads from the build-time snapshot', async ({ page }) =>
   await page.getByLabel('Search releases').fill('zzzz-no-such-version');
   await expect(page.getByText(/No releases match/)).toBeVisible();
 });
+
+test('the download button gives the latest APK and offers other builds', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('link', { name: /download for android/i }).first();
+  await expect(button).toHaveAttribute('href', /\/releases\/download\/v[\d.]+\/.+\.apk$/);
+
+  const note = page.locator('.hero-copy .download-note');
+  await expect(note).toContainText(/v\d+\.\d+\.\d+/);
+  await expect(note).toContainText(/MB/);
+  await expect(note.getByRole('link', { name: /older phone/i })).toHaveAttribute('href', '#/releases');
+});

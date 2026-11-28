@@ -1,0 +1,79 @@
+name: Refresh website release data
+
+# The website shows the newest release (version, APK link, size) from a copy of
+# the GitHub release list saved in the repo, so visitors never call GitHub's
+# API. This workflow refreshes that copy whenever a release is published or
+# edited and commits it to main; Vercel then redeploys the site. It can also be
+# run by hand from the Actions tab.
+#
+# If main is protected against pushes from github-actions, allow the bot to push
+# to it (or change the last step to open a pull request).
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-releases
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'PocketLLM/pocketllm-lite'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Wait for the release's APK to finish uploading
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Assets can arrive after the release is published. A release with no
+          # APK (a web-only release) is fine: the site skips it for the button.
+          for i in $(seq 1 20); do
+            n=$(gh api "repos/$REPO/releases/tags/$TAG" \
+              --jq '[.assets[] | select(.name|endswith(".apk")) | select(.state=="uploaded")] | length')
+            if [ "${n:-0}" -ge 1 ]; then echo "APK ready after $i check(s)."; exit 0; fi
+            sleep 30
+          done
+          echo "::warning::No uploaded APK on $TAG after 10 minutes; refreshing anyway."
+
+      - name: Refresh the release snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          snapshot=webapp/src/features/marketing/releases.snapshot.json
+          cp "$snapshot" "$RUNNER_TEMP/before.json"
+          node webapp/scripts/fetch-releases.mjs
+          # fetchedAt changes on every run, so compare the releases themselves.
+          if node -e 'const [a,b]=process.argv.slice(1).map(f=>JSON.stringify(JSON.parse(require("fs").readFileSync(f,"utf8")).releases)); process.exit(a===b?0:1)' "$RUNNER_TEMP/before.json" "$snapshot"; then
+            echo "Release list unchanged; nothing to commit."
+            git checkout -- "$snapshot"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+        id: refresh
+
+      - name: Commit the refreshed snapshot to main
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add webapp/src/features/marketing/releases.snapshot.json
+          git commit -m "chore(web): refresh release snapshot"
+          git pull --rebase origin main
+          git push origin HEAD:main

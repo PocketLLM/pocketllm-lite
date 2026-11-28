@@ -127,6 +127,33 @@ function Phone({ src, alt, eager }: { src: string; alt: string; eager?: boolean 
   );
 }
 
+/** "arm64 build · 153 MB": which file the Download button gives, and how big it is. */
+export function apkLabel(asset: ReleaseAsset): string {
+  const abi = asset.name.toLowerCase().match(/arm64-v8a|armeabi-v7a|x86_64/)?.[0];
+  const kind = !abi ? 'universal build' : abi === 'arm64-v8a' ? 'arm64 build' : `${abi} build`;
+  return `${kind} · ${formatBytes(asset.size)}`;
+}
+
+/**
+ * Under every download button: what the button downloads, and a way out for
+ * phones it is not right for (older 32-bit phones need another build).
+ */
+function DownloadNote({ note, version }: { note?: string; version?: string }) {
+  return (
+    <p className="download-note">
+      {version ? (
+        <>
+          <span className="dot" aria-hidden="true" />
+          {version}
+          {note ? ` · ${note}` : ''}
+          <span aria-hidden="true"> · </span>
+        </>
+      ) : null}
+      <a href="#/releases">Older phone? See all downloads</a>
+    </p>
+  );
+}
+
 function DownloadButton({ href, label = 'Download for Android' }: { href?: string; label?: string }) {
   return (
     <a className="btn-glow" href={href ?? '#/releases'}>
@@ -139,7 +166,15 @@ function DownloadButton({ href, label = 'Download for Android' }: { href?: strin
 /* Home                                                                */
 /* ------------------------------------------------------------------ */
 
-export function HomePage({ apkUrl, version }: { apkUrl?: string; version?: string }) {
+export function HomePage({
+  apkUrl,
+  apkNote,
+  version,
+}: {
+  apkUrl?: string;
+  apkNote?: string;
+  version?: string;
+}) {
   return (
     <>
       <section className="hero hero-hands">
@@ -160,11 +195,7 @@ export function HomePage({ apkUrl, version }: { apkUrl?: string; version?: strin
               See what&apos;s inside
             </a>
           </div>
-          {version ? (
-            <p className="hero-version">
-              <span className="dot" aria-hidden="true" /> Latest release: {version}
-            </p>
-          ) : null}
+          <DownloadNote note={apkNote} version={version} />
         </div>
         <LogoMarquee />
       </section>
@@ -264,12 +295,20 @@ export function HomePage({ apkUrl, version }: { apkUrl?: string; version?: strin
         </div>
       </section>
 
-      <CtaBand apkUrl={apkUrl} />
+      <CtaBand apkUrl={apkUrl} apkNote={apkNote} version={version} />
     </>
   );
 }
 
-function CtaBand({ apkUrl }: { apkUrl?: string }) {
+function CtaBand({
+  apkUrl,
+  apkNote,
+  version,
+}: {
+  apkUrl?: string;
+  apkNote?: string;
+  version?: string;
+}) {
   return (
     <section className="section cta-band" aria-labelledby="cta-title">
       <div className="shell narrow center">
@@ -287,6 +326,7 @@ function CtaBand({ apkUrl }: { apkUrl?: string }) {
             Star on GitHub ↗
           </a>
         </div>
+        <DownloadNote note={apkNote} version={version} />
       </div>
     </section>
   );
@@ -296,7 +336,15 @@ function CtaBand({ apkUrl }: { apkUrl?: string }) {
 /* Features                                                            */
 /* ------------------------------------------------------------------ */
 
-export function FeaturesPage({ apkUrl }: { apkUrl?: string }) {
+export function FeaturesPage({
+  apkUrl,
+  apkNote,
+  version,
+}: {
+  apkUrl?: string;
+  apkNote?: string;
+  version?: string;
+}) {
   return (
     <>
       <PageHero
@@ -342,7 +390,7 @@ export function FeaturesPage({ apkUrl }: { apkUrl?: string }) {
           </div>
         </div>
       </section>
-      <CtaBand apkUrl={apkUrl} />
+      <CtaBand apkUrl={apkUrl} apkNote={apkNote} version={version} />
     </>
   );
 }
