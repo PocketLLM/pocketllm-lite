@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T03:03:14.440Z",
+  "fetchedAt": "2026-11-28T03:28:31.803Z",
   "releases": [
+    {
+      "tag_name": "v1.0.51",
+      "name": "PocketLLM Lite v1.0.51",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-28T03:28:23Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.51",
+      "body": "Fixes first-turn local GGUF context overflow (Qwen3-1.7B, etc.), llamadart tool-schema Unsupported errors, duplicate tool prompt injection, and enables live streaming during tool-enabled chats.",
+      "assets": [
+        {
+          "name": "pocketllm-lite-v1.0.51-arm64-v8a.apk",
+          "size": 160322756,
+          "digest": "sha256:3c3928523ba06e73dccccc4039147b76ea007e8f7670845599dd30b0329c9984",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/pocketllm-lite-v1.0.51-arm64-v8a.apk"
+        },
+        {
+          "name": "pocketllm-lite-v1.0.51-armeabi-v7a.apk",
+          "size": 53951472,
+          "digest": "sha256:2b832e5e96f1d65575fa8ff365b3ae8690c98d0dead00fa6313f7a587a9f473b",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/pocketllm-lite-v1.0.51-armeabi-v7a.apk"
+        },
+        {
+          "name": "pocketllm-lite-v1.0.51-x86_64.apk",
+          "size": 151825237,
+          "digest": "sha256:a928ed3ee2033112740dcdee5c53faf24cb773eff651356d4b9654ad1176816f",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/pocketllm-lite-v1.0.51-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 311,
+          "digest": "sha256:6d880ef5d011e500f07bf2de0afe2ec603517b1dbbad8d9b0e97646691a0cd2e",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.50",
       "name": "PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline",
