@@ -87,7 +87,6 @@ export const SCREENS: { src: string; title: string; body: string }[] = [
   { src: 'answer-after-thinking', title: 'Then the answer', body: 'Reasoning folds into “Show thinking” and the answer takes over.' },
   { src: 'steps-sheet', title: 'Every step, in order', body: 'Headlines written from the model’s own reasoning.' },
   { src: 'detailed-live', title: 'Detailed activity', body: 'Each thought and tool call on a rail, with live seconds.' },
-  { src: 'agent-orbs', title: 'Orbs that say what it’s doing', body: 'Waiting, reasoning, searching, working, loading.' },
   { src: 'plus-sheet-personas', title: 'Everything behind the plus', body: 'Photos, files, templates, web search and personas.' },
   { src: 'dictation-dune', title: 'Dictation you can see', body: 'Your voice raises a dune that carries each word into place.' },
   { src: 'model-sheet-glass', title: 'Liquid glass', body: 'Every sheet and menu shares one frosted material.' },
@@ -100,7 +99,6 @@ export const VIDEOS: { src: string; title: string }[] = [
   { src: 'live-thinking', title: 'Thinking, then answering' },
   { src: 'detailed-activity', title: 'Detailed activity view' },
   { src: 'dictation-dune', title: 'Dictation Dune' },
-  { src: 'agent-orbs', title: 'All 15 agent orbs' },
 ];
 
 export const FEATURE_GRID: { title: string; body: string }[] = [
@@ -143,16 +141,6 @@ export const FEATURE_SECTIONS: FeatureSection[] = [
     ],
     image: 'detailed-live',
     video: 'detailed-activity',
-  },
-  {
-    id: 'orbs',
-    kicker: 'Status',
-    title: 'Orbs that tell you what is happening.',
-    body: [
-      'Eight states and fifteen looks: a comet while waiting, a walking spark while reasoning, a lens while searching, a ring of light while a tool runs, a spiral while a model loads.',
-    ],
-    image: 'agent-orbs',
-    video: 'agent-orbs',
   },
   {
     id: 'composer',

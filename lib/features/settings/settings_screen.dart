@@ -19,6 +19,9 @@ import '../chat/presentation/widgets/trace_style_sheet.dart';
 import '../profile/presentation/providers/profile_provider.dart';
 import 'presentation/screens/settings_category_screens.dart';
 
+/// Shows the Design system page in Settings. Off for now.
+const bool _showDesignSystemPage = false;
+
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -279,11 +282,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: 'System, Benchmark & Updates',
                     onTap: () => _openScreen(const SystemToolsSettingsScreen()),
                   ),
-                  _SettingsArrowTile(
-                    icon: LucideIcons.component,
-                    title: 'Design system',
-                    onTap: () => _open('/settings/design-system'),
-                  ),
+                  // Hidden for now; the page and its route still exist.
+                  if (_showDesignSystemPage)
+                    _SettingsArrowTile(
+                      icon: LucideIcons.component,
+                      title: 'Design system',
+                      onTap: () => _open('/settings/design-system'),
+                    ),
                 ],
               ),
 

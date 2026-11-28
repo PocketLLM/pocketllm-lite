@@ -22,23 +22,24 @@ export function SiteFooter() {
               documents and models stay under your control.
             </p>
             <div className="footer-social">
-              <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" aria-label="PocketLLM Lite on GitHub">
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" aria-label="PocketLLM Lite on GitHub" title="GitHub">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                   <path
                     fill="currentColor"
                     d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"
                   />
                 </svg>
               </a>
-              <a href={`${GITHUB_REPO}/releases`} target="_blank" rel="noopener noreferrer" aria-label="Releases on GitHub">
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <a href="#/releases" aria-label="Download PocketLLM Lite" title="Downloads">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16" />
                 </svg>
               </a>
-              <a href={`${GITHUB_REPO}/issues`} target="_blank" rel="noopener noreferrer" aria-label="Report an issue on GitHub">
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 8v5m0 3h.01" />
+              <a href={`${GITHUB_REPO}/issues`} target="_blank" rel="noopener noreferrer" aria-label="Report a bug on GitHub" title="Report a bug">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 6.5a4 4 0 0 1 8 0" />
+                  <rect x="7" y="7" width="10" height="12" rx="5" />
+                  <path d="M12 11v8M3 13h4m10 0h4M4 7l3 2m13-2-3 2M4 19l3-2m13 2-3-2" />
                 </svg>
               </a>
             </div>

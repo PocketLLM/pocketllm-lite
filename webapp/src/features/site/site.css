@@ -192,10 +192,6 @@ html { scroll-behavior: smooth; }
   border-top: 1px solid var(--line); background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
   padding: 14px 0 16px; display: grid; gap: 10px;
 }
-.site .marquee-label {
-  text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--muted);
-}
 .site .marquee-viewport {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
@@ -266,11 +262,13 @@ html { scroll-behavior: smooth; }
   display: block; width: 100%; height: auto; aspect-ratio: 540 / 1142; object-fit: cover;
   border-radius: 24px; background: #f2f1f6;
 }
+/* Desktop: a centred grid, nothing to scroll. Phones: a swipeable row with
+   no visible scrollbar. */
 .site .screens-rail {
-  display: flex; gap: 22px; margin-top: 52px; overflow-x: auto; scroll-snap-type: x mandatory;
-  padding: 10px max(16px, calc(50vw - 580px)) 34px; scrollbar-width: thin;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 48px 28px;
+  max-width: 1080px; margin: 52px auto 0; padding: 10px 16px 34px;
 }
-.site .screen-card { flex: 0 0 232px; margin: 0; scroll-snap-align: center; }
+.site .screen-card { flex: 0 0 228px; margin: 0; scroll-snap-align: center; }
 .site .screen-card figcaption { margin-top: 16px; display: grid; gap: 4px; }
 .site .screen-card strong { font-size: 15px; font-weight: 600; }
 .site .screen-card span { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
@@ -445,7 +443,13 @@ html { scroll-behavior: smooth; }
   .site .hairline-cell { min-height: 0; }
   .site .hairline-cell h3 { margin-top: 22px; }
   .site .split-head { flex-direction: column; align-items: start; }
-  .site .screen-card { flex-basis: 70vw; }
+  .site .screens-rail {
+    flex-wrap: nowrap; justify-content: flex-start; gap: 18px; max-width: none;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 10px 16px 30px; scroll-padding-inline: 16px;
+  }
+  .site .screens-rail::-webkit-scrollbar { display: none; }
+  .site .screen-card { flex-basis: 70vw; scroll-snap-align: start; }
   .site .video-grid { gap: 14px; }
   .site .hero-actions { flex-direction: column; align-items: stretch; }
   .site .hero-actions > a { justify-content: center; }

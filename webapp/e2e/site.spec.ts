@@ -38,7 +38,18 @@ test('the download button gives the latest APK and offers other builds', async (
   await expect(button).toHaveAttribute('href', /\/releases\/download\/v[\d.]+\/.+\.apk$/);
 
   const note = page.locator('.hero-copy .download-note');
-  await expect(note).toContainText(/v\d+\.\d+\.\d+/);
-  await expect(note).toContainText(/MB/);
+  // Only the way out to other builds; no version or size text.
+  await expect(note).not.toContainText(/MB/);
   await expect(note.getByRole('link', { name: /older phone/i })).toHaveAttribute('href', '#/releases');
+});
+
+test('the screens gallery has no orbs card and no horizontal scroll on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const rail = page.locator('.screens-rail');
+  await expect(rail).toBeVisible();
+  await expect(rail.getByText(/orbs/i)).toHaveCount(0);
+  const overflow = await rail.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await expect(page.getByText('Run free, open-weight models from')).toHaveCount(0);
 });

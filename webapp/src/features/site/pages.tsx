@@ -127,28 +127,10 @@ function Phone({ src, alt, eager }: { src: string; alt: string; eager?: boolean 
   );
 }
 
-/** "arm64 build · 153 MB": which file the Download button gives, and how big it is. */
-export function apkLabel(asset: ReleaseAsset): string {
-  const abi = asset.name.toLowerCase().match(/arm64-v8a|armeabi-v7a|x86_64/)?.[0];
-  const kind = !abi ? 'universal build' : abi === 'arm64-v8a' ? 'arm64 build' : `${abi} build`;
-  return `${kind} · ${formatBytes(asset.size)}`;
-}
-
-/**
- * Under every download button: what the button downloads, and a way out for
- * phones it is not right for (older 32-bit phones need another build).
- */
-function DownloadNote({ note, version }: { note?: string; version?: string }) {
+/** Under every download button: a way out for phones the main build does not suit. */
+function DownloadNote() {
   return (
     <p className="download-note">
-      {version ? (
-        <>
-          <span className="dot" aria-hidden="true" />
-          {version}
-          {note ? ` · ${note}` : ''}
-          <span aria-hidden="true"> · </span>
-        </>
-      ) : null}
       <a href="#/releases">Older phone? See all downloads</a>
     </p>
   );
@@ -168,12 +150,8 @@ function DownloadButton({ href, label = 'Download for Android' }: { href?: strin
 
 export function HomePage({
   apkUrl,
-  apkNote,
-  version,
 }: {
   apkUrl?: string;
-  apkNote?: string;
-  version?: string;
 }) {
   return (
     <>
@@ -195,7 +173,7 @@ export function HomePage({
               See what&apos;s inside
             </a>
           </div>
-          <DownloadNote note={apkNote} version={version} />
+          <DownloadNote />
         </div>
         <LogoMarquee />
       </section>
@@ -295,19 +273,15 @@ export function HomePage({
         </div>
       </section>
 
-      <CtaBand apkUrl={apkUrl} apkNote={apkNote} version={version} />
+      <CtaBand apkUrl={apkUrl} />
     </>
   );
 }
 
 function CtaBand({
   apkUrl,
-  apkNote,
-  version,
 }: {
   apkUrl?: string;
-  apkNote?: string;
-  version?: string;
 }) {
   return (
     <section className="section cta-band" aria-labelledby="cta-title">
@@ -326,7 +300,7 @@ function CtaBand({
             Star on GitHub ↗
           </a>
         </div>
-        <DownloadNote note={apkNote} version={version} />
+        <DownloadNote />
       </div>
     </section>
   );
@@ -338,12 +312,8 @@ function CtaBand({
 
 export function FeaturesPage({
   apkUrl,
-  apkNote,
-  version,
 }: {
   apkUrl?: string;
-  apkNote?: string;
-  version?: string;
 }) {
   return (
     <>
@@ -390,7 +360,7 @@ export function FeaturesPage({
           </div>
         </div>
       </section>
-      <CtaBand apkUrl={apkUrl} apkNote={apkNote} version={version} />
+      <CtaBand apkUrl={apkUrl} />
     </>
   );
 }
