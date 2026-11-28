@@ -48,6 +48,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   final GlobalKey _enhanceBtnKey = GlobalKey(debugLabel: 'tour_enhance_btn');
   final GlobalKey _sidebarToolsKey =
       GlobalKey(debugLabel: 'tour_sidebar_tools');
+  final GlobalKey _modelPickerKey = GlobalKey(debugLabel: 'tour_model_picker');
 
   @override
   void initState() {
@@ -60,6 +61,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         enhanceButtonKey: _enhanceBtnKey,
         menuButtonKey: _menuBtnKey,
         sidebarToolsKey: _sidebarToolsKey,
+        modelPickerKey: _modelPickerKey,
         onOpenSidebar: _sidebarController.open,
         onCloseSidebar: _sidebarController.close,
       ),
@@ -92,7 +94,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   Future<void> _replayCurrentTour() async {
-    var version = '1.0.55';
+    var version = '1.0.56';
     try {
       final info = await PackageInfo.fromPlatform();
       version = info.version;
@@ -100,7 +102,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (!mounted) return;
     await _tourController.startTour(version, force: true);
     if (!_tourController.isVisible && mounted) {
-      await _tourController.startTour('1.0.55', force: true);
+      await _tourController.startTour('1.0.56', force: true);
     }
   }
 
@@ -269,6 +271,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             const ActivePersonaOrb(size: 30),
                             const SizedBox(width: 4),
                             Expanded(
+                              key: _modelPickerKey,
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: modelsAsync.when(

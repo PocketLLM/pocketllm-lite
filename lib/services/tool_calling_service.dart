@@ -954,6 +954,23 @@ class ToolCallingService {
     return close < open;
   }
 
+  Map<String, dynamic>? _extractArgumentsMap(dynamic raw) {
+    if (raw is Map) {
+      return Map<String, dynamic>.from(raw);
+    }
+    if (raw is String && raw.trim().isNotEmpty) {
+      try {
+        final parsed = jsonDecode(raw);
+        if (parsed is Map) {
+          return Map<String, dynamic>.from(parsed);
+        }
+      } on FormatException {
+        return null;
+      }
+    }
+    return null;
+  }
+
   List<ParsedToolCall> parseToolCalls(String text) {
     final cleaned = _stripThinkingBlocks(text);
     final calls = <ParsedToolCall>[];
@@ -963,9 +980,15 @@ class ToolCallingService {
       if (end < 0) break;
       try {
         final decoded = jsonDecode(cleaned.substring(start, end + 1));
-        if (decoded is Map<String, dynamic> && decoded['arguments'] is Map) {
-          final canonicalName = decoded['tool'];
-          final hermesName = decoded['name'];
+        if (decoded is Map<String, dynamic>) {
+          // Support OpenAI-style {"function": {"name": "...", "arguments": ...}}
+          final fnObj = decoded['function'] is Map
+              ? Map<String, dynamic>.from(decoded['function'] as Map)
+              : null;
+          final source = fnObj ?? decoded;
+
+          final canonicalName = source['tool'];
+          final hermesName = source['name'];
           String? matchedName;
           if (canonicalName is String && canonicalName.isNotEmpty) {
             matchedName = canonicalName;
@@ -975,19 +998,39 @@ class ToolCallingService {
                   _isInsideToolCallTag(cleaned, start))) {
             matchedName = hermesName;
           }
+
           if (matchedName != null) {
-            final rawId = decoded['id'];
-            calls.add(
-              ParsedToolCall(
-                id: rawId is String && rawId.isNotEmpty
-                    ? rawId
-                    : 'call_${DateTime.now().microsecondsSinceEpoch}_${calls.length}',
-                name: matchedName,
-                arguments: Map<String, dynamic>.from(
-                  decoded['arguments'] as Map,
+            final hasArgsKey = source.containsKey('arguments') ||
+                source.containsKey('parameters');
+            final rawArgs = source.containsKey('arguments')
+                ? source['arguments']
+                : source['parameters'];
+            var argsMap = _extractArgumentsMap(rawArgs);
+
+            // Allow zero-argument registered tools (e.g. device_telemetry,
+            // system_info, read_clipboard) when the model omits "arguments".
+            if (argsMap == null && !hasArgsKey) {
+              final toolDef = _tools[matchedName];
+              final req = (toolDef?.parameters['required'] as List? ?? const [])
+                  .whereType<String>()
+                  .toList();
+              if (toolDef != null && req.isEmpty) {
+                argsMap = const <String, dynamic>{};
+              }
+            }
+
+            if (argsMap != null) {
+              final rawId = decoded['id'];
+              calls.add(
+                ParsedToolCall(
+                  id: rawId is String && rawId.isNotEmpty
+                      ? rawId
+                      : 'call_${DateTime.now().microsecondsSinceEpoch}_${calls.length}',
+                  name: matchedName,
+                  arguments: argsMap,
                 ),
-              ),
-            );
+              );
+            }
           }
         }
       } on FormatException {
@@ -1022,6 +1065,80 @@ class ToolCallingService {
     return calls;
   }
 
+  /// Coerces common small-model formatting quirks (e.g. `"300"` or `300.0` for
+  /// integer fields, `minutes` alias on `set_timer`, `start_iso`/`date` alias
+  /// on `create_calendar_event`) without weakening security checks.
+  Map<String, dynamic> _normalizeArguments(
+    ToolDefinition tool,
+    Map<String, dynamic> rawArgs,
+  ) {
+    final normalized = Map<String, dynamic>.from(rawArgs);
+
+    // Tool-specific friendly parameter aliases.
+    if (tool.name == IntentToolCatalog.setTimer &&
+        !normalized.containsKey('seconds') &&
+        normalized.containsKey('minutes')) {
+      final rawMinutes = normalized.remove('minutes');
+      final mins = rawMinutes is num
+          ? rawMinutes.toDouble()
+          : double.tryParse(rawMinutes?.toString() ?? '');
+      if (mins != null) {
+        normalized['seconds'] = (mins * 60).round();
+      }
+    }
+    if (tool.name == 'create_calendar_event' &&
+        !normalized.containsKey('start')) {
+      if (normalized.containsKey('start_iso')) {
+        normalized['start'] = normalized.remove('start_iso');
+      } else if (normalized.containsKey('date')) {
+        normalized['start'] = normalized.remove('date');
+      }
+    }
+
+    final props = tool.parameters['properties'];
+    if (props is! Map) return normalized;
+
+    for (final entry in props.entries) {
+      final key = entry.key;
+      final prop = entry.value;
+      if (key is! String || prop is! Map || !normalized.containsKey(key)) {
+        continue;
+      }
+      final val = normalized[key];
+      final expectedType = prop['type'];
+      if (expectedType == 'integer') {
+        if (val is double && val.isFinite && val == val.roundToDouble()) {
+          normalized[key] = val.round();
+        } else if (val is String) {
+          final parsedInt = int.tryParse(val.trim());
+          if (parsedInt != null) {
+            normalized[key] = parsedInt;
+          } else {
+            final parsedDouble = double.tryParse(val.trim());
+            if (parsedDouble != null &&
+                parsedDouble.isFinite &&
+                parsedDouble == parsedDouble.roundToDouble()) {
+              normalized[key] = parsedDouble.round();
+            }
+          }
+        }
+      } else if (expectedType == 'number' && val is String) {
+        final parsed = double.tryParse(val.trim());
+        if (parsed != null && parsed.isFinite) {
+          normalized[key] = parsed;
+        }
+      } else if (expectedType == 'boolean' && val is String) {
+        final lower = val.trim().toLowerCase();
+        if (lower == 'true') {
+          normalized[key] = true;
+        } else if (lower == 'false') {
+          normalized[key] = false;
+        }
+      }
+    }
+    return normalized;
+  }
+
   Future<ToolExecutionResult> execute(
     ParsedToolCall call, {
     Set<String>? allowedTools,
@@ -1047,10 +1164,16 @@ class ToolCallingService {
         durationMs: stopwatch.elapsedMilliseconds,
       );
     }
-    final validation = validateArguments(tool, call.arguments);
+    final normalizedArgs = _normalizeArguments(tool, call.arguments);
+    final normalizedCall = ParsedToolCall(
+      id: call.id,
+      name: call.name,
+      arguments: normalizedArgs,
+    );
+    final validation = validateArguments(tool, normalizedCall.arguments);
     if (validation != null) {
       return ToolExecutionResult(
-        call: call,
+        call: normalizedCall,
         success: false,
         error: 'Tool validation failed: $validation',
         durationMs: stopwatch.elapsedMilliseconds,
@@ -1059,7 +1182,7 @@ class ToolCallingService {
     final effectivePolicy = policyResolver?.call(tool);
     if (effectivePolicy == ToolExecutionPolicy.disabled) {
       return ToolExecutionResult(
-        call: call,
+        call: normalizedCall,
         success: false,
         blockedByPolicy: true,
         error: 'Tool is disabled in Tools & Permissions: ${tool.name}',
@@ -1073,7 +1196,7 @@ class ToolCallingService {
           networkHost != null &&
           !_policy.isLoopback(Uri.parse('https://$networkHost'))) {
         return ToolExecutionResult(
-          call: call,
+          call: normalizedCall,
           success: false,
           blockedByPolicy: true,
           error: 'Blocked by Strict Offline Mode: ${tool.name} needs '
@@ -1083,7 +1206,7 @@ class ToolCallingService {
       }
       if (tool.requiresNetwork || tool.isExternalHandoff) {
         return ToolExecutionResult(
-          call: call,
+          call: normalizedCall,
           success: false,
           blockedByPolicy: true,
           error:
@@ -1098,10 +1221,10 @@ class ToolCallingService {
             tool.riskLevel == ToolRiskLevel.high)
         : tool.requiresConfirmation;
     if (needsConfirmation) {
-      final approved = confirm != null && await confirm(tool, call);
+      final approved = confirm != null && await confirm(tool, normalizedCall);
       if (!approved) {
         return ToolExecutionResult(
-          call: call,
+          call: normalizedCall,
           success: false,
           error: 'Tool execution was not confirmed by the user.',
           durationMs: stopwatch.elapsedMilliseconds,
@@ -1109,16 +1232,17 @@ class ToolCallingService {
       }
     }
     try {
-      final out = await tool.handler(call.arguments).timeout(tool.timeout);
+      final out =
+          await tool.handler(normalizedCall.arguments).timeout(tool.timeout);
       return ToolExecutionResult(
-        call: call,
+        call: normalizedCall,
         success: true,
         output: out,
         durationMs: stopwatch.elapsedMilliseconds,
       );
     } catch (error) {
       return ToolExecutionResult(
-        call: call,
+        call: normalizedCall,
         success: false,
         error: error.toString(),
         durationMs: stopwatch.elapsedMilliseconds,

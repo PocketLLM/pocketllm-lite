@@ -204,6 +204,51 @@ void main() {
     expect(calls.single.name, 'calculator');
     expect(calls.single.arguments, {'expression': '6 * 7'});
   });
+
+  test(
+      'parseToolCalls supports Llama parameters, JSON-string arguments, OpenAI function wrapper, and zero-arg tools',
+      () {
+    final llama = service.parseToolCalls(
+      '{"name":"calculator","parameters":{"expression":"10 + 5"}}',
+    );
+    expect(llama, hasLength(1));
+    expect(llama.single.arguments, {'expression': '10 + 5'});
+
+    final stringArgs = service.parseToolCalls(
+      r'{"name":"calculator","arguments":"{\"expression\":\"9 * 9\"}"}',
+    );
+    expect(stringArgs, hasLength(1));
+    expect(stringArgs.single.arguments, {'expression': '9 * 9'});
+
+    final openAiFn = service.parseToolCalls(
+      '{"function":{"name":"calculator","arguments":{"expression":"4 + 4"}}}',
+    );
+    expect(openAiFn, hasLength(1));
+    expect(openAiFn.single.arguments, {'expression': '4 + 4'});
+
+    final zeroArg = service.parseToolCalls('{"tool":"device_telemetry"}');
+    expect(zeroArg, hasLength(1));
+    expect(zeroArg.single.name, 'device_telemetry');
+    expect(zeroArg.single.arguments, isEmpty);
+  });
+
+  test(
+      'execute normalizes numeric string/double integers and timer minutes alias',
+      () async {
+    final calls = service.parseToolCalls(
+      '{"tool":"set_timer","arguments":{"minutes":"5","label":"Tea"}}',
+    );
+    expect(calls, hasLength(1));
+    var confirmedSeconds = -1;
+    await service.execute(
+      calls.single,
+      confirm: (tool, call) async {
+        confirmedSeconds = call.arguments['seconds'] as int;
+        return false; // Stop before platform intent in unit test
+      },
+    );
+    expect(confirmedSeconds, 300);
+  });
 }
 
 class _FakeSecureStorage extends FlutterSecureStorage {

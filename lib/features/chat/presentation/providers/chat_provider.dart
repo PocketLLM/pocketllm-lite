@@ -155,7 +155,7 @@ class ChatState {
     this.lastTps,
     this.lastTtftMs,
     this.activePersonaId = 'general_assistant',
-    this.useTools = false,
+    this.useTools = true,
     this.useWebSearch = false,
     this.isSearchingWeb = false,
     this.activeToolCalls = const [],
@@ -231,7 +231,7 @@ class ChatNotifier extends Notifier<ChatState> {
       streamingThinkingContent: '',
       useRag: false,
       activePersonaId: 'general_assistant',
-      useTools: false,
+      useTools: true,
       useWebSearch: false,
       isSearchingWeb: false,
     );
@@ -360,6 +360,7 @@ class ChatNotifier extends Notifier<ChatState> {
       streamingContent: '',
       streamingThinkingContent: '',
       useRag: false,
+      useTools: state.useTools,
       useWebSearch: false,
       isSearchingWeb: false,
     );

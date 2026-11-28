@@ -890,7 +890,8 @@ class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
     // Interactive Calendar picker card
     if (record.toolName == 'create_calendar_event') {
       final parsedStart = DateTime.tryParse(
-        record.arguments['start_iso']?.toString() ??
+        record.arguments['start']?.toString() ??
+            record.arguments['start_iso']?.toString() ??
             record.arguments['date']?.toString() ??
             '',
       );
@@ -922,7 +923,8 @@ class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
                   hour,
                   parsedStart?.minute ?? 0,
                 );
-                updated['start_iso'] = merged.toIso8601String();
+                updated['start'] = merged.toIso8601String();
+                updated.remove('start_iso');
               }
               widget.onConfirmStep(record.id, true, editedArgs: updated);
             },

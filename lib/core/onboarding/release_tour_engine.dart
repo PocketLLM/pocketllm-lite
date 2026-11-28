@@ -96,49 +96,46 @@ class ReleaseTourRegistry {
     required GlobalKey enhanceButtonKey,
     required GlobalKey menuButtonKey,
     required GlobalKey sidebarToolsKey,
+    GlobalKey? modelPickerKey,
     VoidCallback? onOpenSidebar,
     VoidCallback? onCloseSidebar,
   }) {
-    List<ReleaseTourStep> standardLiquidGlassSteps() => [
+    return {
+      '1.0.56': ReleaseTourDefinition(
+        version: '1.0.56',
+        badgeLabel: "What's New · v1.0.56",
+        steps: [
           ReleaseTourStep(
             targetKey: composerKey,
-            title: 'Liquid Glass Composer',
+            title: 'Tools Ready Out of the Box',
             description:
-                'Your message bar floats cleanly over a frosted translucent layer with zero idle rim haze as messages scroll beneath.',
+                'On-device tools (Calculator, Calendar, Contacts, Notes, Reminders, SMS & Email drafts) are now enabled automatically in every new chat.',
             tip:
-                'Tap any user message bubble to focus, star, copy, or edit inline.',
+                'Just ask naturally — e.g. "Calculate 18% of 2450" or "Create a calendar event tomorrow at 3 PM".',
             spotlightRadius: 26,
             onBeforeEnter: onCloseSidebar,
           ),
           ReleaseTourStep(
-            targetKey: enhanceButtonKey,
-            title: 'On-Device Prompt Enhancer',
-            description:
-                'Refine rough drafts 100% locally before sending, then keep the improved version or revert with one tap.',
-            tip: 'Tap Enhance -> review changes -> choose Accept or Reject.',
-            spotlightRadius: 22,
-            onBeforeEnter: onCloseSidebar,
-          ),
-          ReleaseTourStep(
-            targetKey: menuButtonKey,
-            title: 'Docked Glass Sidebar',
-            description:
-                'Swipe from the left edge or tap here to open chats, Personas, Model Store, Knowledge Base, and manual GitHub update checks.',
-            spotlightRadius: 14,
-            onBeforeEnter: onCloseSidebar,
-          ),
-          ReleaseTourStep(
             targetKey: sidebarToolsKey,
-            title: 'Tools & Permissions',
+            title: 'Smoother Multi-Format Tool Calling',
             description:
-                'Manage per-tool execution policies, real phone app connectors, and tactile Liquid Glass switches anytime.',
+                'Local GGUF models now parse Llama, Qwen, Hermes, and JSON-string tool calls with automatic argument normalization and interactive confirmation cards.',
+            tip:
+                'Customize per-tool Auto-run, Ask first, or App Permissions here anytime.',
             spotlightRadius: 20,
             onBeforeEnter: onOpenSidebar,
             settleDelay: const Duration(milliseconds: 360),
           ),
-        ];
-
-    return {
+          ReleaseTourStep(
+            targetKey: modelPickerKey ?? menuButtonKey,
+            title: 'Switch Any Installed GGUF Instantly',
+            description:
+                'All downloaded starter and Hugging Face GGUF models appear right in the top picker and work seamlessly with on-device tools.',
+            spotlightRadius: 18,
+            onBeforeEnter: onCloseSidebar,
+          ),
+        ],
+      ),
       '1.0.55': ReleaseTourDefinition(
         version: '1.0.55',
         badgeLabel: "What's New · v1.0.55",
@@ -147,7 +144,7 @@ class ReleaseTourRegistry {
             targetKey: composerKey,
             title: 'Cleaner Liquid Glass Composer',
             description:
-                'Prompt Improve now lives cleanly inside the + menu, keeping your message bar focused while preserving prism review animations.',
+                'Prompt Improve moved cleanly into the + menu, keeping your message bar uncluttered while preserving prism review animations.',
             tip: 'Tap + -> Improve to refine any draft locally before sending.',
             spotlightRadius: 26,
             onBeforeEnter: onCloseSidebar,
@@ -156,7 +153,7 @@ class ReleaseTourRegistry {
             targetKey: menuButtonKey,
             title: 'Upgraded Workspace Sidebar',
             description:
-                'Now branded with the PocketLLM logo, one-tap Check for Updates, tappable Recent Chats history, and a minimal profile footer.',
+                'Branded with the PocketLLM logo, one-tap Check for Updates, tappable Recent Chats history, and a minimal profile footer.',
             spotlightRadius: 14,
             onBeforeEnter: onCloseSidebar,
           ),
@@ -164,7 +161,7 @@ class ReleaseTourRegistry {
             targetKey: sidebarToolsKey,
             title: 'Pocket Design System & Tool Cards',
             description:
-                'Refreshed frosted pill switchers, precision sliders, and interactive color-jacketed tool cards across Settings and Chat.',
+                'Frosted pill switchers, precision sliders, and interactive color-jacketed tool cards across Settings and Chat.',
             spotlightRadius: 20,
             onBeforeEnter: onOpenSidebar,
             settleDelay: const Duration(milliseconds: 360),
@@ -174,17 +171,87 @@ class ReleaseTourRegistry {
       '1.0.54': ReleaseTourDefinition(
         version: '1.0.54',
         badgeLabel: "What's New · v1.0.54",
-        steps: standardLiquidGlassSteps(),
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Zero-Haze Liquid Glass Composer',
+            description:
+                'Translucent composer with a crisp 1px specular lip, gentle focus lift, and 3-layer prismatic optics during prompt refinement.',
+            spotlightRadius: 26,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: enhanceButtonKey,
+            title: 'Accept & Reject Prompt Review',
+            description:
+                'Compare local prompt refinements right inside the composer before sending.',
+            spotlightRadius: 22,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Docked Frosted Sidebar',
+            description:
+                'Swipe from the left edge for parallax frosted navigation, header search, and pinned chats.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Animated Spotlight Tour Engine',
+            description:
+                'Replay any release tour from the sidebar More menu whenever you want a quick refresher.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
       ),
       '1.0.53': ReleaseTourDefinition(
         version: '1.0.53',
         badgeLabel: "What's New · v1.0.53",
-        steps: standardLiquidGlassSteps(),
+        steps: [
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Native In-App APK Installer',
+            description:
+                'GitHub updates now verify SHA-256 checksums and launch Android Package Installer directly with automatic permission resume.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Cached Verified APK Retry',
+            description:
+                'If you grant install permissions or dismiss the installer, PocketLLM reuses the verified APK without re-downloading.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
       ),
       '1.0.52': ReleaseTourDefinition(
         version: '1.0.52',
         badgeLabel: "What's New · v1.0.52",
-        steps: standardLiquidGlassSteps(),
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Floating Glass Chat Experience',
+            description:
+                'Messages glide beneath a floating glass input bar with tap-to-focus bubble actions for quick Copy, Star, and Edit.',
+            spotlightRadius: 26,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Liquid Glass Physics Toggles',
+            description:
+                'Every switch across PocketLLM now uses a 4-oscillator Liquid Glass toggle engine with tactile drag and automatic rest sleep.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
       ),
     };
   }

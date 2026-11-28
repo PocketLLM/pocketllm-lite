@@ -99,7 +99,7 @@ We use a specific increment pattern for `pubspec.yaml`:
 - List the new media in `RELEASE_NOTES.md` under the release's highlights.
 
 ### 3.6 Versioned "What's New" Spotlight Tour (Mandatory on Every Release)
-- **Every new release** (`pubspec.yaml` version bump) MUST register an interactive spotlight tour entry in `ReleaseTourRegistry` (`lib/core/onboarding/release_tour_engine.dart`) highlighting the key new or updated features of that release.
+- **Every new release** (`pubspec.yaml` version bump) MUST register a **unique, release-specific** interactive spotlight tour entry in `ReleaseTourRegistry` (`lib/core/onboarding/release_tour_engine.dart`) highlighting the actual new or updated features of that release. Never copy or reuse the previous release's steps.
 - **Show Once Per Update**: First launch on a new app version triggers `ReleaseTourController.maybeStartForVersion(...)` after initial layout settles, persisting `lastSeenTourVersionKey` only when the user completes or skips it.
 - **Replay Access**: Users must remain able to replay the current release tour manually from the workspace sidebar menu (`What's New Tour`).
 

@@ -1,3 +1,13 @@
+# PocketLLM Lite v1.0.56 — Tools Ready Out of the Box, Multi-Format Tool Calling & Unique Release Tours
+
+## Highlights
+
+- **Tools Enabled by Default & Smoother Local Execution:** On-device tools (Calculator, Calendar, Contacts, Notes, Reminders, Device Telemetry, Local RAG, SMS & Email drafts) are now enabled automatically in every new chat while preserving Strict Offline and confirmation guardrails.
+- **Universal Local Model Tool Parsing & Argument Normalization:** Local GGUF models (Qwen, Llama 3.2, Gemma, Phi, Hermes) can now call tools using `arguments`, `parameters`, JSON-stringified arguments, OpenAI `function` wrappers, or zero-argument shorthand, with automatic integer/number coercion and friendly aliases (`minutes` on timers, `start` on calendar cards).
+- **Fresh Per-Release `"What's New"` Tours:** Every app version now ships its own unique spotlight walkthrough (with an automated test ensuring tours are never recycled across updates).
+
+---
+
 # PocketLLM Lite v1.0.55 — Reliable GGUF & Hugging Face Model Loading, Chat Polish & Unified Pocket Design System
 
 ## Highlights

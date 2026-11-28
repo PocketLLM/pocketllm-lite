@@ -12,6 +12,17 @@ We use a specific versioning pattern:
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
 
+## [1.0.56]
+
+### Fixed
+
+- **Unique Per-Version `"What's New"` Tour (`release_tour_engine.dart`, `chat_screen.dart`):** Replaced shared recycled tour steps with distinct, release-specific walkthroughs for every version (`v1.0.52`–`v1.0.56`), wired the top model picker as a tour spotlight target, and added an automated test guaranteeing future releases never repeat the previous release's tour.
+- **Smooth Tool Calling & Local Model Tool Execution (`chat_provider.dart`, `tool_calling_service.dart`, `generation_pipeline.dart`, `tool_calls_timeline.dart`):**
+  - Enabled native on-device tools (`useTools: true`) by default on app startup and new chats while keeping Web Search opt-in and honoring all `Tools & Permissions` policies.
+  - Extended `ToolCallingService.parseToolCalls` to handle Llama 3.2 `parameters`, OpenAI `function` wrappers, JSON-stringified `arguments`, and zero-argument tool calls with omitted `arguments`.
+  - Added safe pre-validation argument normalization (coercing numeric strings/whole doubles for integer/number fields, `minutes` -> `seconds` on `set_timer`, and `start_iso`/`date` -> `start` on `create_calendar_event`) and aligned `PocketCalendarPickerCard` to write `start`.
+  - Added a concise on-device tool instruction for native-schema `llama.cpp` models so local GGUF models actively invoke available tools instead of claiming they lack device access.
+
 ## [1.0.55]
 
 ### Fixed

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/onboarding/release_tour_engine.dart';
@@ -97,18 +99,39 @@ void main() {
     expect(storage.storedVersion, '1.0.54');
   });
 
-  test('ReleaseTourRegistry provides v1.0.54 tour steps', () {
+  test(
+      'ReleaseTourRegistry provides unique per-release tour steps including current pubspec version',
+      () {
     final releases = ReleaseTourRegistry.buildReleases(
       composerKey: GlobalKey(),
       enhanceButtonKey: GlobalKey(),
       menuButtonKey: GlobalKey(),
       sidebarToolsKey: GlobalKey(),
+      modelPickerKey: GlobalKey(),
     );
 
-    expect(releases['1.0.54'], isNotNull);
-    expect(releases['1.0.54']!.steps.length, 4);
-    expect(releases['1.0.53'], isNotNull);
-    expect(releases['1.0.52'], isNotNull);
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final versionMatch =
+        RegExp(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)', multiLine: true)
+            .firstMatch(pubspec);
+    expect(versionMatch, isNotNull);
+    final currentVersion = versionMatch!.group(1)!;
+
+    expect(releases[currentVersion], isNotNull,
+        reason: 'Current pubspec version $currentVersion must have a tour');
+    expect(releases[currentVersion]!.steps, isNotEmpty);
+
+    // Every registered release must have distinct step titles so updates never
+    // show the exact same recycled "What's New" tour.
+    final seenSignatures = <String>{};
+    for (final entry in releases.entries) {
+      final signature = entry.value.steps.map((s) => s.title).join(' | ');
+      expect(
+        seenSignatures.add(signature),
+        isTrue,
+        reason: 'Release ${entry.key} reuses identical tour steps: $signature',
+      );
+    }
   });
 
   testWidgets('ReleaseTourOverlay renders spotlight steps, tip, and Got it',

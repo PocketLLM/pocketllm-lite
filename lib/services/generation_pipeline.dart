@@ -277,13 +277,16 @@ class GenerationPipeline {
     String? toolInstructions;
     if (options.enableTools && nativeToolSchemas.isNotEmpty) {
       if (runtimeInfo.usesNativeToolSchemas) {
-        // llama.cpp injects structured schemas via the chat template; avoid
-        // duplicating them in systemPrompt.
-        if (options.allowedTools == null ||
-            options.allowedTools!.contains('web_search')) {
-          toolInstructions =
-              'When using web_search, cite sources as markdown links [Title](URL).';
-        }
+        // llama.cpp injects structured schemas via the chat template; keep
+        // instructions brief so models actively invoke available tools without
+        // duplicating schemas.
+        final parts = <String>[
+          'You have real on-device tools available. Call the matching tool whenever the user asks for calculations, device info, notes, reminders, calendar, contacts, timers, alarms, SMS/email drafts, or searches instead of saying you lack access.',
+          if (options.allowedTools == null ||
+              options.allowedTools!.contains('web_search'))
+            'When using web_search, cite sources as markdown links [Title](URL).',
+        ];
+        toolInstructions = parts.join(' ');
       } else {
         toolInstructions = _toolService?.getToolSystemInstructions(
           allowedTools: options.allowedTools,
