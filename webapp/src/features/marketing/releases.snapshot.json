@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-28T13:16:58.544Z",
+  "fetchedAt": "2026-11-29T23:37:26.137Z",
   "releases": [
+    {
+      "tag_name": "v1.0.58",
+      "name": "PocketLLM Lite v1.0.58",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-29T23:37:05Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.58",
+      "body": "# PocketLLM Lite v1.0.58 - Cinematic 5-Act 3D Onboarding, Shark Dive & Interactive Chat Shark\n\nPocketLLM Lite v1.0.58 replaces the legacy onboarding flow with a 1,280-point 3D\nASCII & Bayer-halftone Bitmap morphing experience and brings an autonomous,\ntouch-reactive underwater ASCII shark and a 4-path Liquid Glass `\"Set up a model\"`\nsheet directly into Chat.\n\n## What changed\n\n- **Cinematic 5-Act 3D Morphing Onboarding:** Both existing users upgrading to\n  v1.0.58 and new installs experience the 5-act flow once (with completion saved\n  to local settings via `cinematic_onboarding_v1_completed`, and replayable any\n  time from Sidebar -> More -> `Replay Onboarding` or Settings):\n  1. *AI that lives on your phone.* — Rotating 3D Globe Core with pulsing silicon\n     nucleus and orbiting satellite.\n  2. *Private by architecture.* — Offline Padlock Vault with hollow keyhole and\n     rotating sealed scanner ring.\n  3. *Acts on your apps, with your say.* — Live-hand Alarm Clock, pulsing\n     Calendar sheet, and Checkmark ring linked by animated data bridges.\n  4. *Speak naturally. Shape personas.* — 19-column + 3-ribbon Voice Wave driven\n     by a 3D Perlin rainbow spectrum (tap silently shifts the spectrum).\n  5. *Your pocket engine is ready.* — Swimming ASCII Shark with inline\n     `Light | Dark` frosted glass theme toggle and progressive expanding pill CTA.\n- **Seamless Hydrodynamic 3D Shark Dive -> Interactive Chat Shark:** Tapping\n  `Get Started` or `Skip` plunges the 3D shark along an S-arc with wake droplets\n  and a 32-column pixel spread, handing off live swimming position, heading,\n  velocity, and tail phase directly into Chat with zero pause. Tap open water\n  for expanding ASCII ripples + shark attraction, or tap the shark directly for\n  a burst-dart and bubble spray. Smoothly dims to `13%` opacity once messages\n  start.\n- **4-Option Liquid Glass `\"Set up a model\"` Sheet & Live Download Strip:** Tap\n  the top-bar model pill for 1-tap verified `llama.cpp` starter GGUF downloads\n  (with a frosted live progress strip over the shark), Local Ollama endpoint\n  setup, OpenAI-Compatible `/v1` server linking, or local `.gguf` file import.\n- **Non-Blocking `\"What's New\"` Notification:** v1.0.58 announces release\n  highlights once via a sleek dismissible frosted notification banner beneath\n  the top bar instead of a full-screen blocking guided tour.\n- **Startup, Android Install & Localization Polish:** Fixed `+4000` Android\n  versionCode offset (`4058` for v1.0.58) to prevent downgrade install failures,\n  cached `AppTheme` and splash geometry for smoother startup, and completed\n  missing localization strings across Spanish, Hindi, Japanese, Korean, and\n  Chinese.\n\n## Verification\n\n- App version: `1.0.58+58` (Android `versionCode`: `4058`)\n- `flutter analyze`: passed with no issues\n- `flutter test`: passed across onboarding, chat, release tour, release truth,\n  and accessibility suites\n- Per-ABI Android release APKs: built (`arm64-v8a`, `armeabi-v7a`, `x86_64`)\n- SHA-256 checksums: included in `SHA256SUMS.txt`\n\n## Signing notice\n\nThese APKs are signed with the Android debug certificate, consistent with the\nv1.0.52 - v1.0.57 engineering builds, because no production signing key is\navailable in this checkout. They install as upgrades over those releases (same\ncertificate). They are not Play Store production artifacts.\n\nChoose the APK matching your device architecture - most modern Android phones\nuse `arm64-v8a`. Checksums are provided in `SHA256SUMS.txt`.\n\nSee `RELEASE_NOTES.md`, `CHANGELOG.md`, and `docs/RELEASE_SIGNING.md` for the\ncomplete record.\n",
+      "assets": [
+        {
+          "name": "app-arm64-v8a-release.apk",
+          "size": 160587216,
+          "digest": "sha256:3a8dad43201400eb2828163ebb5a011ed8412d62c7cdfbec5edde030e579fa70",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/app-arm64-v8a-release.apk"
+        },
+        {
+          "name": "app-armeabi-v7a-release.apk",
+          "size": 54248700,
+          "digest": "sha256:b9a93dc286d49389221916ee17c6aa0e0dcacf11f41757d325544b2b1e29c0cb",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/app-armeabi-v7a-release.apk"
+        },
+        {
+          "name": "app-x86_64-release.apk",
+          "size": 152089697,
+          "digest": "sha256:3a8d5256d26f293374cf431edd93187f05b315e6ca9b5fb90b1bf0bcd6f2a648",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/app-x86_64-release.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 275,
+          "digest": "sha256:c78251efcf3e1b0d51a8c84ce080612aceef0d3fc5d88144be985e1aeff269fb",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.57",
       "name": "PocketLLM Lite v1.0.57",
