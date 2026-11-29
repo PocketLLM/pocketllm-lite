@@ -54,20 +54,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chat => '对话';
 
   @override
-  String get language => 'Language';
+  String get language => '语言';
 
   @override
-  String get languageSystemDefault => 'Device language';
+  String get languageSystemDefault => '设备语言';
 
   @override
-  String get languageUnreviewed => 'Translation not yet reviewed';
+  String get languageUnreviewed => '翻译尚未审核';
 
   @override
-  String get languageCoverageNote =>
-      'Only part of the app is translated so far. Anything without a translation is shown in English.';
+  String get languageCoverageNote => '目前只有部分界面已完成翻译，未翻译的内容会以英文显示。';
 
   @override
-  String get modelSetupTitle => 'Get your first model';
+  String get modelSetupTitle => '获取你的第一个模型';
 
   @override
   String get chatInputAttachImageTitle => '附加图片';

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
@@ -224,6 +225,38 @@ class _SparkleSpec {
   final bool isCross;
 }
 
+/// One lit cell of the 100x176 flower matrix with its static animation phases.
+class _MatrixDot {
+  const _MatrixDot({
+    required this.baseXNorm,
+    required this.branchPhase,
+    required this.blossomPhase,
+    required this.shimmerPhase,
+    required this.baseIntensity,
+  });
+
+  final double baseXNorm;
+  final double branchPhase;
+  final double blossomPhase;
+  final double shimmerPhase;
+  final double baseIntensity;
+}
+
+/// A non-empty matrix row with the per-row sway values precomputed.
+class _MatrixRow {
+  const _MatrixRow({
+    required this.heightFrac,
+    required this.swayEnvelope,
+    required this.baseYNorm,
+    required this.dots,
+  });
+
+  final double heightFrac;
+  final double swayEnvelope;
+  final double baseYNorm;
+  final List<_MatrixDot> dots;
+}
+
 /// CustomPainter for [BotanicalMatrixSplash], exposed for unit testing.
 class BotanicalMatrixPainter extends CustomPainter {
   BotanicalMatrixPainter({
@@ -234,7 +267,10 @@ class BotanicalMatrixPainter extends CustomPainter {
     this.subtleAmbient = false,
     this.transparentBackground = false,
     this.frozen = false,
-  }) : super(repaint: seconds);
+  })  : _grainScratch = [
+          for (final points in _grainBucketPoints) Float32List(points.length),
+        ],
+        super(repaint: seconds);
 
   final ValueListenable<double> seconds;
   final double bloomSeconds;
@@ -243,6 +279,8 @@ class BotanicalMatrixPainter extends CustomPainter {
   final bool subtleAmbient;
   final bool transparentBackground;
   final bool frozen;
+  final List<Float32List> _grainScratch;
+  final Map<String, Path> _glyphCache = <String, Path>{};
 
   static const double _refW = 576.0;
   static const double _refH = 1024.0;
@@ -258,8 +296,23 @@ class BotanicalMatrixPainter extends CustomPainter {
   /// Pre-decoded 100x176 luminance matrix (0..15) extracted from the reference.
   static final Uint8List _grid = _decodeRle(_flowerRle, _rows * _cols);
 
+  /// Static per-row/per-cell geometry, built once. The bloom only needs to
+  /// move these points; recomputing distance and phase for every dot on every
+  /// frame was the splash's other large per-frame cost.
+  static final List<_MatrixRow> _matrixRows = _buildMatrixRows();
+
+  /// Quantized `pow(x, 0.72)` used to size the filled dots.
+  static final Float32List _sizeLut = _buildSizeLut();
+
   /// Deterministic background grain offsets (normalized 0..1).
   static final Float32List _grainCoords = _buildGrain(1200);
+
+  static const int _grainBuckets = 16;
+  static const double _grainMaxAlpha = 0.145;
+
+  /// Grain coordinates grouped by alpha bucket, built once. Drawing ~1,200
+  /// individual rects every frame was the splash's biggest per-frame cost.
+  static final List<Float32List> _grainBucketPoints = _buildGrainBuckets();
 
   /// Floating pixel sparkles and mini-stars around the botanical cluster.
   static const List<_SparkleSpec> _sparkles = <_SparkleSpec>[
@@ -331,6 +384,80 @@ class BotanicalMatrixPainter extends CustomPainter {
       out[i * 3 + 2] = 0.035 + 0.11 * (seed / 0x7FFFFFFF);
     }
     return out;
+  }
+
+  static List<Float32List> _buildGrainBuckets() {
+    final buckets = List<List<double>>.generate(_grainBuckets, (_) => []);
+    for (var i = 0; i < _grainCoords.length; i += 3) {
+      final nx = _grainCoords[i];
+      final ny = _grainCoords[i + 1];
+      final cornerWeight = _beamBrightnessEstimate(nx, ny);
+      if (cornerWeight < 0.12) continue;
+      final intensity =
+          (_grainCoords[i + 2] * cornerWeight / _grainMaxAlpha).clamp(0.0, 1.0);
+      final bucket =
+          (intensity * _grainBuckets).floor().clamp(0, _grainBuckets - 1);
+      buckets[bucket]
+        ..add(nx)
+        ..add(ny);
+    }
+    return [for (final bucket in buckets) Float32List.fromList(bucket)];
+  }
+
+  static Float32List _buildSizeLut() {
+    final out = Float32List(256);
+    for (var i = 0; i < out.length; i++) {
+      out[i] = math.pow(i / 255.0, 0.72).toDouble();
+    }
+    return out;
+  }
+
+  static List<_MatrixRow> _buildMatrixRows() {
+    final rows = <_MatrixRow>[];
+    for (var r = 0; r < _rows; r++) {
+      final heightFrac = (_rows - 1 - r) / (_rows - 1);
+      final swayEnvelope = math.pow(heightFrac, 1.38).toDouble();
+      final baseYNorm = _y0Norm + r * _dyNorm;
+      final dots = <_MatrixDot>[];
+
+      for (var c = 0; c < _cols; c++) {
+        final raw = _grid[r * _cols + c];
+        if (raw == 0) continue;
+
+        final colFrac = c / (_cols - 1);
+        final baseXNorm = _x0Norm + c * _dxNorm;
+
+        var minDist = 1.0;
+        for (final center in _blossomCenters) {
+          final ddx = baseXNorm - center.dx;
+          final ddy = (baseYNorm - center.dy) * 1.55;
+          final d = math.sqrt(ddx * ddx + ddy * ddy);
+          if (d < minDist) minDist = d;
+        }
+
+        dots.add(
+          _MatrixDot(
+            baseXNorm: baseXNorm,
+            branchPhase: -heightFrac * 3.6 + colFrac * 3.1,
+            blossomPhase: -minDist * 13.5,
+            shimmerPhase: r * 0.39 + c * 0.53,
+            baseIntensity: raw / 15.0,
+          ),
+        );
+      }
+
+      if (dots.isNotEmpty) {
+        rows.add(
+          _MatrixRow(
+            heightFrac: heightFrac,
+            swayEnvelope: swayEnvelope,
+            baseYNorm: baseYNorm,
+            dots: dots,
+          ),
+        );
+      }
+    }
+    return rows;
   }
 
   @override
@@ -485,24 +612,37 @@ class BotanicalMatrixPainter extends CustomPainter {
       alpha: 0.55,
     );
 
-    // Subtle film / paper stipple grain across the corner washes.
-    final grainPaint = Paint()..style = PaintingStyle.fill;
+    // Subtle film / paper stipple grain across the corner washes. The
+    // positions never move, so draw them as a handful of batched point
+    // clouds instead of ~1,200 rects on every frame.
+    _paintGrain(canvas, size, palette);
+  }
+
+  void _paintGrain(
+    Canvas canvas,
+    Size size,
+    _SplashThemePalette palette,
+  ) {
     final grainFactor = palette.isDark ? 1.0 : 0.45;
-    for (var i = 0; i < _grainCoords.length; i += 3) {
-      final nx = _grainCoords[i];
-      final ny = _grainCoords[i + 1];
-      final cornerWeight = _beamBrightnessEstimate(nx, ny);
-      if (cornerWeight < 0.12) continue;
-      final ga = _grainCoords[i + 2] * cornerWeight * grainFactor;
-      grainPaint.color = palette.grainColor.withValues(alpha: ga);
-      canvas.drawRect(
-        Rect.fromLTWH(nx * size.width, ny * size.height, 1.3, 1.3),
-        grainPaint,
-      );
+    final paint = Paint()
+      ..style = PaintingStyle.fill
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.square;
+    for (var b = 0; b < _grainBuckets; b++) {
+      final points = _grainBucketPoints[b];
+      if (points.isEmpty) continue;
+      final scratch = _grainScratch[b];
+      for (var i = 0; i < points.length; i += 2) {
+        scratch[i] = points[i] * size.width;
+        scratch[i + 1] = points[i + 1] * size.height;
+      }
+      final alpha = ((b + 0.5) / _grainBuckets) * _grainMaxAlpha * grainFactor;
+      paint.color = palette.grainColor.withValues(alpha: alpha);
+      canvas.drawRawPoints(PointMode.points, scratch, paint);
     }
   }
 
-  double _beamBrightnessEstimate(double nx, double ny) {
+  static double _beamBrightnessEstimate(double nx, double ny) {
     final tl = math.max(0.0, 1.0 - (nx * 1.4 + ny * 1.6));
     final br = math.max(0.0, (nx - 0.55) * 1.3 + (ny - 0.55) * 1.1);
     final bl = math.max(0.0, (0.45 - nx) * 1.4 + (ny - 0.68) * 1.5);
@@ -551,7 +691,6 @@ class BotanicalMatrixPainter extends CustomPainter {
   ) {
     final dx = _dxNorm * artW;
     final dy = _dyNorm * artH;
-    final x0 = _x0Norm * artW;
     final y0 = _y0Norm * artH;
     final cellSpan = math.min(dx, dy);
 
@@ -559,58 +698,38 @@ class BotanicalMatrixPainter extends CustomPainter {
     final hollowBasePath = Path();
     final hollowShimmerPath = Path();
 
-    for (var r = 0; r < _rows; r++) {
-      // Normalized height from stem base (0 at bottom, 1 at top blossom).
-      final heightFrac = (_rows - 1 - r) / (_rows - 1);
+    for (final row in _matrixRows) {
+      final heightFrac = row.heightFrac;
+      final swayEnvelope = row.swayEnvelope;
 
       // Unhurried, clearly visible botanical wind sway anchored at the base.
-      final swayEnvelope = math.pow(heightFrac, 1.38).toDouble();
       final primarySwayX =
           math.sin(t * 0.92 - heightFrac * 2.3) * (dx * 1.35) * swayEnvelope;
       final rowSwayY =
           math.cos(t * 0.74 - heightFrac * 1.8) * (dy * 0.35) * heightFrac;
+      final baseCy = y0 + row.baseYNorm * artH + rowSwayY;
 
-      final baseCy = y0 + r * dy + rowSwayY;
-      final rowOffset = r * _cols;
-
-      for (var c = 0; c < _cols; c++) {
-        final raw = _grid[rowOffset + c];
-        if (raw == 0) continue;
-
-        final colFrac = c / (_cols - 1);
+      for (final dot in row.dots) {
         // Subtle secondary branch wave so left & right stems move organically.
-        final branchWaveX = math.sin(
-              t * 1.32 - heightFrac * 3.6 + colFrac * 3.1,
-            ) *
-            (dx * 0.42) *
-            swayEnvelope;
-
-        final baseCx = x0 + c * dx + primarySwayX + branchWaveX;
+        final branchWaveX =
+            math.sin(t * 1.32 + dot.branchPhase) * (dx * 0.42) * swayEnvelope;
+        final baseCx = dot.baseXNorm * artW + primarySwayX + branchWaveX;
         final nx = baseCx / artW;
-        final ny = baseCy / artH;
 
         // Deliberate, clearly visible stem-to-petal bloom progression.
         final delay = heightFrac * 0.62 + (nx - 0.50).abs() * 0.22;
         final cellOpen = ((bloom - delay) / 0.32).clamp(0.0, 1.0);
         if (cellOpen <= 0.01) continue;
 
-        // Radial breathing & shimmer wave rippling across blossoms (Video 2).
-        var minDist = 1.0;
-        for (final center in _blossomCenters) {
-          final ddx = nx - center.dx;
-          final ddy = (ny - center.dy) * 1.55;
-          final d = math.sqrt(ddx * ddx + ddy * ddy);
-          if (d < minDist) minDist = d;
-        }
-        final blossomWave = 0.85 + 0.15 * math.sin(t * 1.55 - minDist * 13.5);
+        // Radial breathing & shimmer wave rippling across blossoms.
+        final blossomWave = 0.85 + 0.15 * math.sin(t * 1.55 + dot.blossomPhase);
 
         // Per-cell ASCII halftone twinkle.
-        final cellShimmer =
-            0.92 + 0.08 * math.sin(t * 2.1 + r * 0.39 + c * 0.53);
+        final cellShimmer = 0.92 + 0.08 * math.sin(t * 2.1 + dot.shimmerPhase);
 
-        final baseIntensity = raw / 15.0;
-        final intensity = (baseIntensity * cellOpen * blossomWave * cellShimmer)
-            .clamp(0.0, 1.0);
+        final intensity =
+            (dot.baseIntensity * cellOpen * blossomWave * cellShimmer)
+                .clamp(0.0, 1.0);
 
         if (intensity < 0.06) continue;
 
@@ -632,7 +751,7 @@ class BotanicalMatrixPainter extends CustomPainter {
           continue;
         }
 
-        final sizeT = math.pow(intensity, 0.72).toDouble();
+        final sizeT = _sizeLut[(intensity * 255).round()];
         final half = cellSpan * (0.16 + 0.24 * sizeT);
         final bucket = ((intensity - 0.22) / 0.78 * 7.99).floor().clamp(0, 7);
         fillPaths[bucket].addRect(
@@ -752,7 +871,11 @@ class BotanicalMatrixPainter extends CustomPainter {
       if (reveal > 0) {
         final slideY = (1.0 - reveal) * 14.0 * scale;
         final glyphTop = baseTopY + slideY;
-        final path = _buildGlyphPath(ch, cursorX, glyphTop, gw, capH, stem);
+        // Glyph outlines never change shape while the splash is on screen, so
+        // build each one once (Path.combine is expensive) and slide it into
+        // place instead of rebuilding it on every frame.
+        final path =
+            _glyphAtOrigin(ch, gw, capH, stem).shift(Offset(cursorX, glyphTop));
         final bounds = Rect.fromLTWH(cursorX, glyphTop, gw, capH);
 
         // Soft ambient glow behind the bold letterform.
@@ -781,6 +904,15 @@ class BotanicalMatrixPainter extends CustomPainter {
 
       cursorX += gw + tracking;
     }
+  }
+
+  Path _glyphAtOrigin(String ch, double w, double h, double st) {
+    final key = '$ch|${w.toStringAsFixed(2)}|${h.toStringAsFixed(2)}'
+        '|${st.toStringAsFixed(2)}';
+    return _glyphCache.putIfAbsent(
+      key,
+      () => _buildGlyphPath(ch, 0, 0, w, h, st),
+    );
   }
 
   Path _buildGlyphPath(

@@ -54,20 +54,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chat => 'チャット';
 
   @override
-  String get language => 'Language';
+  String get language => '言語';
 
   @override
-  String get languageSystemDefault => 'Device language';
+  String get languageSystemDefault => 'デバイスの言語';
 
   @override
-  String get languageUnreviewed => 'Translation not yet reviewed';
+  String get languageUnreviewed => '翻訳はまだ確認されていません';
 
   @override
-  String get languageCoverageNote =>
-      'Only part of the app is translated so far. Anything without a translation is shown in English.';
+  String get languageCoverageNote => '現在、アプリの一部のみが翻訳されています。翻訳がない箇所は英語で表示されます。';
 
   @override
-  String get modelSetupTitle => 'Get your first model';
+  String get modelSetupTitle => '最初のモデルを入手';
 
   @override
   String get chatInputAttachImageTitle => '画像を添付';

@@ -54,20 +54,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chat => '채팅';
 
   @override
-  String get language => 'Language';
+  String get language => '언어';
 
   @override
-  String get languageSystemDefault => 'Device language';
+  String get languageSystemDefault => '기기 언어';
 
   @override
-  String get languageUnreviewed => 'Translation not yet reviewed';
+  String get languageUnreviewed => '아직 검토되지 않은 번역';
 
   @override
   String get languageCoverageNote =>
-      'Only part of the app is translated so far. Anything without a translation is shown in English.';
+      '현재 앱의 일부만 번역되어 있습니다. 번역이 없는 부분은 영어로 표시됩니다.';
 
   @override
-  String get modelSetupTitle => 'Get your first model';
+  String get modelSetupTitle => '첫 모델 받기';
 
   @override
   String get chatInputAttachImageTitle => '이미지 첨부';

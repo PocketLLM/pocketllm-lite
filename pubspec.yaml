@@ -2,7 +2,7 @@ name: pocketllm_lite
 description: "A local-first AI chat application with explicit network controls"
 publish_to: "none"
 
-version: 1.0.57+57
+version: 1.0.58+58
 
 environment:
   sdk: ^3.6.0

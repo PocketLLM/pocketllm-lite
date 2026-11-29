@@ -11,6 +11,32 @@ We use a specific versioning pattern:
 - The 3rd number goes up to 100 (e.g., 1.0.99 -> 1.0.100).
 - Once the 3rd number reaches 100, the next version resets it to 0 and increments the 2nd number (minor). For example: 1.0.100 becomes 1.1.0.
 - Similarly, 1.1.100 becomes 1.2.0.
+- The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
+
+## [1.0.58]
+
+### Added
+
+- **1,280-Point 3D ASCII/Bitmap Sculpture & Shark Engine (`lib/core/widgets/ascii_art_engine/`):**
+  - Built a zero-allocation `Canvas.drawRawAtlas` sprite-batched `8.2px` ASCII & 4x4 Bayer-halftone Bitmap renderer supporting both **Bitmap Light** (ordered-dithered ink blocks + monospace ASCII edge glyphs) and **Ocean Dark** (4-tier luminous phosphor ASCII + soft additive bloom).
+  - Implemented five spatially sorted 1,280-point 3D sculptures: **Rotating 3D Globe Core** (5 parallels, 12 meridians, 6 continents, pulsing silicon nucleus, tilted satellite orbit + beacon), **Offline Padlock Vault** (hollow keyhole void + rotating 16-dash scanner ring), **Connected Apps Trio** (live-hand Alarm Clock, pulsing-date Calendar, Checkmark ring, and 3 animated data bridges), **Colorful Pixel Voice Wave** (19 equalizer columns + 3 braided harmonic sine ribbons + Mulberry32/3D Perlin rainbow voice spectrum with silent tap-to-reroll surge), and **Articulated Top-Down Swimming Shark** (SDF snout-to-caudal body + pectoral, pelvic, and crescent tail fins).
+- **Interactive Autonomous & Touch-Reactive Underwater Shark (`InteractiveSharkCanvas`):**
+  - Full-bleed underwater ASCII/Bitmap shark in `ChatScreen` that swims autonomously with sinusoidal spine undulation and quadratic turn banking, darts with a bubble spray when tapped directly, and banks toward expanding ASCII water ripples when open water is tapped.
+  - Smoothly dims to `0.13` opacity and ignores pointer hits during active conversations, and automatically sleeps its ticker when off-route, backgrounded, or under reduced motion.
+- **De-Boxed Liquid Glass 4-Option `"Set up a model"` Bottom Sheet (`ModelSetupSheet` + `QuickModelDownloadNotifier`):**
+  - Accessible directly from the top-bar model pill (`Set up a model` / `Get more models`), offering 1-tap verified `llama.cpp` starter downloads (with a frosted live progress strip right over the swimming shark), inline Local Ollama endpoint setup, inline OpenAI-compatible server linking, and `.gguf` storage import.
+- **Replay Onboarding & Non-Blocking What's New Notification (`pocket_glass_sidebar.dart`, `settings_screen.dart`, `release_tour_engine.dart`):** Added one-tap `Replay Onboarding` in Sidebar -> More and Settings, tracked once-per-user completion for both existing upgraders and new installs (`cinematic_onboarding_v1_completed`), and switched v1.0.58's `"What's New"` announcement to a sleek, non-blocking frosted notification banner instead of a forced multi-step guided tour.
+
+### Changed
+
+- **Cinematic 5-Act Morphing Onboarding & Continuous 3D Shark Dive (`OnboardingScreen`, `SplashScreen`, `router.dart`):** Replaced the legacy 4-page onboarding with the 5-act 3D morphing experience (`AI that lives on your phone.`, `Private by architecture.`, `Acts on your apps, with your say.`, `Speak naturally. Shape personas.`, `Your pocket engine is ready.`), featuring coupled spring drag-scrubbing, 3D touch/hover tilt, tap ripples, inline Slide 5 `Light | Dark` frosted theme toggle, collapsing circular Back button, progressive expanding CTA pill (`38%` `Next ›››` -> `100%` `Get Started`), and a continuous hydrodynamic 3D shark dive + 32-column pixel spread that hands off live swimming position, heading, velocity, and tail phase directly into `/chat` without pausing.
+- **Quiet Editorial Chat Empty Stage & Status-Dot Model Pill (`ChatScreen`, `ChatBody`, `ModelPickerChip`):** Updated disconnected and empty chat states to a clean bottom-left editorial layout (`No model loaded.` / `Ready to chat.`) that lets open-water taps reach the underwater shark, paired with disciplined amber/emerald signal dots in the top-bar model pill.
+
+### Fixed
+
+- **Localization Completeness (`lib/l10n/app_*.arb`):** Added the five missing `language`, `languageSystemDefault`, `languageUnreviewed`, `languageCoverageNote`, and `modelSetupTitle` strings to Spanish, Hindi, Japanese, Korean, and Chinese, so `flutter run` no longer reports untranslated messages for any supported locale.
+- **Android Install Over Stray Builds (`android/app/build.gradle.kts`):** Android version codes now carry a fixed `4000` offset (`versionCode = flutter.versionCode + 4000`, so v1.0.58 builds as `4058`). An existing `versionCode 4058` APK no longer makes Android reject this build with `INSTALL_FAILED_VERSION_DOWNGRADE` and uninstall the app (which erased local chats, settings, and models), and every later patch keeps a higher code than the one before.
+- **Startup & Splash Frame Work (`AppTheme`, `main.dart`, `BotanicalMatrixPainter`, `TtsNotifier`):** The light and dark `ThemeData` are now built once instead of regenerating both seed-based color schemes on every `MaterialApp` rebuild; the native splash is held until Flutter has painted its first frame instead of being removed before `runApp`; the splash grain is drawn as 16 batched point clouds instead of ~1,200 rects per frame; the flower matrix geometry and phase offsets are precomputed once instead of recalculating distances for every cell on every frame; the wordmark glyph outlines are built once; and text-to-speech is configured on the first utterance instead of during the first chat frame.
 
 ## [1.0.57]
 

@@ -51,13 +51,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
     final storage = ref.read(storageServiceProvider);
     final isFirstLaunch = storage.getSetting(
-      AppConstants.isFirstLaunchKey,
-      defaultValue: true,
-    );
+          AppConstants.isFirstLaunchKey,
+          defaultValue: true,
+        ) ==
+        true;
+    final hasCompletedCinematicOnboarding = storage.getSetting(
+          AppConstants.cinematicOnboardingCompletedKey,
+          defaultValue: false,
+        ) ==
+        true;
+    final needsOnboarding = isFirstLaunch || !hasCompletedCinematicOnboarding;
     // A launcher shortcut or Quick Settings tile that started the app.
     final launchAction =
         await ref.read(launcherActionServiceProvider).takeInitialAction();
-    if (launchAction != null && isFirstLaunch != true && mounted) {
+    if (launchAction != null && !needsOnboarding && mounted) {
       applyLauncherAction(
         launchAction,
         router: GoRouter.of(context),
@@ -67,7 +74,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
 
     if (mounted) {
-      if (isFirstLaunch) {
+      if (needsOnboarding) {
         context.go('/onboarding');
       } else {
         context.go('/chat');

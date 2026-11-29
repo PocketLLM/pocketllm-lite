@@ -313,6 +313,18 @@ class PocketGlassSidebarBody extends ConsumerWidget {
                     ),
                     ListTile(
                       leading: Icon(
+                        LucideIcons.play,
+                        color: colors.primary,
+                      ),
+                      title: const Text('Replay Onboarding'),
+                      onTap: () {
+                        Navigator.pop(sheetCtx);
+                        controller.close();
+                        context.go('/onboarding');
+                      },
+                    ),
+                    ListTile(
+                      leading: Icon(
                         LucideIcons.refreshCw,
                         color: colors.primary,
                       ),

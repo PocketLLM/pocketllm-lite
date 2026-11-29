@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../model_browser/presentation/widgets/company_logo_badge.dart';
 import '../providers/models_provider.dart';
@@ -50,11 +51,53 @@ class ModelPickerChip extends StatelessWidget {
     if (selected == null) {
       return Align(
         alignment: Alignment.centerLeft,
-        child: ActionChip(
-          avatar: AppIcon(AppIcons.addRounded, size: 18, color: colors.primary),
-          label: const Text('Set up a model'),
-          tooltip: 'Download a model or connect a server',
-          onPressed: onGetModels,
+        child: Semantics(
+          button: true,
+          label: 'Set up a model. Download a model or connect a server.',
+          excludeSemantics: true,
+          child: Material(
+            color: colors.surfaceContainerLow,
+            shape: StadiumBorder(
+              side: BorderSide(color: colors.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onGetModels();
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const _ModelBarStatusDot(ready: false),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Set up a model',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      AppIcon(
+                        AppIcons.expandMoreRounded,
+                        size: 18,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       );
     }
@@ -71,8 +114,10 @@ class ModelPickerChip extends StatelessWidget {
         label: 'Model: ${selected.name}. Double tap to change model.',
         excludeSemantics: true,
         child: Material(
-          color: colors.secondaryContainer,
-          shape: const StadiumBorder(),
+          color: colors.surfaceContainerLow,
+          shape: StadiumBorder(
+            side: BorderSide(color: colors.outlineVariant),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
@@ -82,17 +127,11 @@ class ModelPickerChip extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.only(left: 14, right: 8),
+                padding: const EdgeInsets.only(left: 12, right: 8),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      selected.isLocal
-                          ? Icons.smartphone_rounded
-                          : Icons.cloud_outlined,
-                      size: 18,
-                      color: colors.onSecondaryContainer,
-                    ),
+                    const _ModelBarStatusDot(ready: true),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -100,7 +139,8 @@ class ModelPickerChip extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
-                          color: colors.onSecondaryContainer,
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -109,12 +149,12 @@ class ModelPickerChip extends StatelessWidget {
                       AppIcon(
                         AppIcons.boltRounded,
                         size: 16,
-                        color: colors.onSecondaryContainer,
+                        color: colors.onSurfaceVariant,
                       ),
                     ],
                     AppIcon(
                       AppIcons.expandMoreRounded,
-                      color: colors.onSecondaryContainer,
+                      color: colors.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -603,6 +643,36 @@ class _SectionLabel extends StatelessWidget {
           fontWeight: FontWeight.w600,
           letterSpacing: 0.2,
         ),
+      ),
+    );
+  }
+}
+
+/// Disciplined amber/emerald signal status dot inside the top-bar model pill.
+class _ModelBarStatusDot extends StatelessWidget {
+  const _ModelBarStatusDot({required this.ready});
+
+  final bool ready;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = PocketDesignTokens.of(context);
+    final coreColor = ready ? tokens.success : tokens.warning;
+    final haloColor = coreColor.withValues(alpha: 0.16);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      width: 7,
+      height: 7,
+      decoration: BoxDecoration(
+        color: coreColor,
+        shape: BoxShape.circle,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: haloColor,
+            spreadRadius: 3,
+          ),
+        ],
       ),
     );
   }

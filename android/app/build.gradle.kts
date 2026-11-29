@@ -62,7 +62,12 @@ android {
         applicationId = "com.pocketllm.pocketllm_lite"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
+        // Keep versionCode above the 4xxx builds some local APKs were made
+        // with (v1.0.58 -> 4058). A plain patch number (58) is treated as a
+        // downgrade by Android and makes `flutter run` uninstall the app,
+        // deleting local chats and models. The offset grows with the patch,
+        // so versionCode stays monotonic for every future release.
+        versionCode = flutter.versionCode + 4000
         versionName = flutter.versionName
     }
 

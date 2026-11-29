@@ -74,8 +74,6 @@ void main() async {
   await errorLogService.init();
   _installErrorLogging(errorLogService);
 
-  FlutterNativeSplash.remove();
-
   runApp(
     ProviderScope(
       overrides: [
@@ -86,6 +84,13 @@ void main() async {
       child: const PocketLLMApp(),
     ),
   );
+
+  // Keep the native splash up until Flutter has actually painted its first
+  // frame. Removing it before runApp leaves a blank frame while the router and
+  // theme are built.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    FlutterNativeSplash.remove();
+  });
 
   // Check for updates only if explicitly allowed and not in Strict Offline Mode.
   if (BuildConfig.updaterAvailable &&

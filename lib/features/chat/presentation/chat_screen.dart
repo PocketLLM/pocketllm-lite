@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,13 +10,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/onboarding/release_tour_engine.dart';
 import '../../../core/providers.dart';
+import '../../../core/widgets/ascii_art_engine/ascii_art_engine.dart';
 import '../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
 import '../../../design_system/design_system.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/model_manager_provider.dart';
 import '../../../services/storage_service.dart';
 import '../../media/presentation/screens/media_gallery_screen.dart';
-import '../../splash/widgets/botanical_matrix_splash.dart';
 import 'dialogs/chat_settings_dialog.dart';
 import 'providers/chat_provider.dart';
 import 'providers/models_provider.dart';
@@ -26,10 +25,19 @@ import 'widgets/chat_body.dart';
 import 'widgets/chat_input.dart';
 import 'widgets/chat_overflow_menu.dart';
 import 'widgets/model_picker_chip.dart';
+import 'widgets/model_setup_sheet.dart';
 import 'widgets/pocket_glass_sidebar.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({
+    super.key,
+    this.animateChromeEntrance = false,
+  });
+
+  /// When `true` (arriving straight from the onboarding shark dive), the
+  /// foreground chrome gently fades in while the shark continues swimming
+  /// seamlessly underneath without a route cross-fade freeze.
+  final bool animateChromeEntrance;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -85,6 +93,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   Future<void> _maybeStartReleaseTour() async {
     try {
+      if (widget.animateChromeEntrance) {
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+        if (!mounted) return;
+      }
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
       await _tourController.maybeStartForVersion(info.version);
@@ -94,7 +106,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   Future<void> _replayCurrentTour() async {
-    var version = '1.0.57';
+    var version = '1.0.58';
     try {
       final info = await PackageInfo.fromPlatform();
       version = info.version;
@@ -102,7 +114,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (!mounted) return;
     await _tourController.startTour(version, force: true);
     if (!_tourController.isVisible && mounted) {
-      await _tourController.startTour('1.0.57', force: true);
+      await _tourController.startTour('1.0.58', force: true);
     }
   }
 
@@ -190,9 +202,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       animation: _tourController,
       builder: (context, child) {
         return PopScope(
-          canPop: !_tourController.isVisible,
+          canPop: !_tourController.isBlockingOverlay,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && _tourController.isVisible) {
+            if (!didPop && _tourController.isBlockingOverlay) {
               unawaited(_tourController.skip());
             }
           },
@@ -217,212 +229,222 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             controller: _sidebarController,
           ),
           body: Scaffold(
-            backgroundColor: colorScheme.surface,
+            backgroundColor: isDark
+                ? AsciiEnginePalette.dark.frameBg
+                : AsciiEnginePalette.light.frameBg,
             body: Stack(
               fit: StackFit.expand,
               children: [
-                // Subtle blurred botanical splash artwork ambient backdrop. The
-                // empty state paints its own, sharper bloom instead.
-                if (hasConversation) ...[
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: RepaintBoundary(
-                        child: ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                          child: const BotanicalMatrixSplash(
-                            showWordmark: false,
-                            subtleAmbient: true,
-                          ),
-                        ),
-                      ),
-                    ),
+                // Full-bleed autonomous + touch-reactive ASCII & Halftone Bitmap Shark.
+                // Crisp & interactive in the empty stage; smoothly dims to 0.13
+                // opacity and ignores pointer hits during active conversations.
+                Positioned.fill(
+                  child: InteractiveSharkCanvas(
+                    dimmedForActiveChat: hasConversation,
+                    interactive: !hasConversation,
                   ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ColoredBox(
-                        color: colorScheme.surface.withValues(
-                          alpha: isDark ? 0.80 : 0.86,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
 
-                // Foreground Chat UI
-                SafeArea(
-                  bottom: false,
-                  child: Column(
-                    children: [
-                      // Minimal sleek top bar (matching AI Chatbot reference)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
-                        child: Row(
-                          children: [
-                            _TopBarSquareButton(
-                              key: _menuBtnKey,
-                              icon: LucideIcons.alignLeft,
-                              tooltip: AppLocalizations.of(context).history,
-                              onTap: () {
-                                haptic();
-                                _sidebarController.toggle();
-                              },
-                            ),
-                            const SizedBox(width: 8),
-                            const ActivePersonaOrb(size: 30),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              key: _modelPickerKey,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: modelsAsync.when(
-                                  data: (models) {
-                                    if (models.isNotEmpty &&
-                                        !models.any(
-                                            (m) => m.id == selectedModel)) {
-                                      final fallback = models.first.id;
-                                      Future.microtask(
-                                        () => ref
-                                            .read(chatProvider.notifier)
-                                            .setModel(fallback),
-                                      );
-                                    }
-                                    return ValueListenableBuilder(
-                                      valueListenable:
-                                          storage.chatBoxListenable,
-                                      builder: (context, _, __) =>
-                                          ModelPickerChip(
-                                        title: _resolveTitle(
-                                          storage,
-                                          sessionId,
-                                          firstUserLine,
-                                        ),
-                                        models: models,
-                                        selectedId: selectedModel,
-                                        activeLoadedId: activeLoadedId,
-                                        onGetModels: () => context
-                                            .push('/settings/model-catalog'),
-                                        onSelected: (newModel) {
-                                          if (newModel == selectedModel) {
-                                            return;
-                                          }
-                                          ref
+                // Foreground Chat UI (fades smoothly over the live swimming
+                // shark when arriving directly from the onboarding dive).
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: widget.animateChromeEntrance ? 0.0 : 1.0,
+                    end: 1.0,
+                  ),
+                  duration: widget.animateChromeEntrance
+                      ? const Duration(milliseconds: 360)
+                      : Duration.zero,
+                  curve: Curves.easeOutCubic,
+                  builder: (context, t, child) {
+                    if (t >= 0.999) return child!;
+                    return Opacity(
+                      opacity: t.clamp(0.0, 1.0),
+                      child: Transform.translate(
+                        offset: Offset(0, (1.0 - t) * 14.0),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        // Minimal sleek top bar
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
+                          child: Row(
+                            children: [
+                              _TopBarSquareButton(
+                                key: _menuBtnKey,
+                                icon: LucideIcons.alignLeft,
+                                tooltip: AppLocalizations.of(context).history,
+                                onTap: () {
+                                  haptic();
+                                  _sidebarController.toggle();
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              const ActivePersonaOrb(size: 32),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                key: _modelPickerKey,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: modelsAsync.when(
+                                    data: (models) {
+                                      if (models.isNotEmpty &&
+                                          !models.any(
+                                              (m) => m.id == selectedModel)) {
+                                        final fallback = models.first.id;
+                                        Future.microtask(
+                                          () => ref
                                               .read(chatProvider.notifier)
-                                              .setModel(newModel);
-                                          final activeId = ref
-                                              .read(modelManagerProvider)
-                                              .activeLoadedId;
-                                          if (activeId != null &&
-                                              activeId != newModel) {
+                                              .setModel(fallback),
+                                        );
+                                      }
+                                      return ValueListenableBuilder(
+                                        valueListenable:
+                                            storage.chatBoxListenable,
+                                        builder: (context, _, __) =>
+                                            ModelPickerChip(
+                                          title: hasConversation
+                                              ? _resolveTitle(
+                                                  storage,
+                                                  sessionId,
+                                                  firstUserLine,
+                                                )
+                                              : null,
+                                          models: models,
+                                          selectedId: selectedModel,
+                                          activeLoadedId: activeLoadedId,
+                                          onGetModels: () =>
+                                              showModelSetupSheet(context),
+                                          onSelected: (newModel) {
+                                            if (newModel == selectedModel) {
+                                              return;
+                                            }
                                             ref
-                                                .read(modelManagerProvider
-                                                    .notifier)
-                                                .unloadActiveModel();
-                                          }
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  loading: () => const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  ),
-                                  error: (e, s) => ActionChip(
-                                    avatar: AppIcon(
-                                      AppIcons.errorOutlineRounded,
-                                      color: colorScheme.error,
+                                                .read(chatProvider.notifier)
+                                                .setModel(newModel);
+                                            final activeId = ref
+                                                .read(modelManagerProvider)
+                                                .activeLoadedId;
+                                            if (activeId != null &&
+                                                activeId != newModel) {
+                                              ref
+                                                  .read(modelManagerProvider
+                                                      .notifier)
+                                                  .unloadActiveModel();
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    },
+                                    loading: () => const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2),
                                     ),
-                                    label: const Text('Models unavailable'),
-                                    onPressed: () =>
-                                        context.push('/settings/model-catalog'),
+                                    error: (e, s) => ActionChip(
+                                      avatar: AppIcon(
+                                        AppIcons.errorOutlineRounded,
+                                        color: colorScheme.error,
+                                      ),
+                                      label: const Text('Models unavailable'),
+                                      onPressed: () =>
+                                          showModelSetupSheet(context),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            _TopBarSquareButton(
-                              icon: LucideIcons.squarePen,
-                              tooltip: 'New chat',
-                              onTap: () {
-                                haptic();
-                                ref.read(chatProvider.notifier).newChat();
-                              },
-                            ),
-                            ChatOverflowMenu(
-                              modelLoaded: activeLoadedId != null,
-                              onSelected: (action) {
-                                haptic();
-                                switch (action) {
-                                  case ChatMenuAction.chatSettings:
-                                    showDialog<void>(
-                                      context: context,
-                                      builder: (context) =>
-                                          const ChatSettingsDialog(),
-                                    );
-                                  case ChatMenuAction.mediaGallery:
-                                    final sessionId =
-                                        ref.read(chatProvider).currentSessionId;
-                                    if (sessionId == null) {
+                              const SizedBox(width: 4),
+                              _TopBarSquareButton(
+                                icon: LucideIcons.squarePen,
+                                tooltip: 'New chat',
+                                onTap: () {
+                                  haptic();
+                                  ref.read(chatProvider.notifier).newChat();
+                                },
+                              ),
+                              ChatOverflowMenu(
+                                modelLoaded: activeLoadedId != null,
+                                onSelected: (action) {
+                                  haptic();
+                                  switch (action) {
+                                    case ChatMenuAction.chatSettings:
+                                      showDialog<void>(
+                                        context: context,
+                                        builder: (context) =>
+                                            const ChatSettingsDialog(),
+                                      );
+                                    case ChatMenuAction.mediaGallery:
+                                      final sessionId = ref
+                                          .read(chatProvider)
+                                          .currentSessionId;
+                                      if (sessionId == null) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                'No media yet for this chat.'),
+                                            behavior: SnackBarBehavior.floating,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      final session = ref
+                                          .read(storageServiceProvider)
+                                          .getChatSession(sessionId);
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              MediaGalleryScreen(
+                                            chatId: sessionId,
+                                            chatTitle: session?.title ?? 'Chat',
+                                          ),
+                                        ),
+                                      );
+                                    case ChatMenuAction.appSettings:
+                                      context.push('/settings');
+                                    case ChatMenuAction.unloadModel:
+                                      ref
+                                          .read(modelManagerProvider.notifier)
+                                          .unloadActiveModel();
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         const SnackBar(
                                           content: Text(
-                                              'No media yet for this chat.'),
+                                            'Local model unloaded from memory.',
+                                          ),
                                           behavior: SnackBarBehavior.floating,
                                         ),
                                       );
-                                      return;
-                                    }
-                                    final session = ref
-                                        .read(storageServiceProvider)
-                                        .getChatSession(sessionId);
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            MediaGalleryScreen(
-                                          chatId: sessionId,
-                                          chatTitle: session?.title ?? 'Chat',
-                                        ),
-                                      ),
-                                    );
-                                  case ChatMenuAction.appSettings:
-                                    context.push('/settings');
-                                  case ChatMenuAction.unloadModel:
-                                    ref
-                                        .read(modelManagerProvider.notifier)
-                                        .unloadActiveModel();
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Local model unloaded from memory.',
-                                        ),
-                                        behavior: SnackBarBehavior.floating,
-                                      ),
-                                    );
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Stack(
-                          children: [
-                            const Positioned.fill(child: ChatBody()),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              child: ChatInput(
-                                composerKey: _composerKey,
-                                enhanceButtonKey: _enhanceBtnKey,
+                                  }
+                                },
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: Stack(
+                            children: [
+                              const Positioned.fill(child: ChatBody()),
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                child: ChatInput(
+                                  composerKey: _composerKey,
+                                  enhanceButtonKey: _enhanceBtnKey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

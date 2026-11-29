@@ -192,4 +192,62 @@ void main() {
     expect(storage.storedVersion, '1.0.54');
     expect(completedCallbackCount, 1);
   });
+
+  testWidgets(
+      'ReleaseTourOverlay renders non-blocking What\'s New notification banner and persists on dismiss',
+      (tester) async {
+    final storage = _InMemoryTourStorage();
+    var underlyingTapCount = 0;
+
+    final controller = ReleaseTourController(
+      storage: storage,
+      releases: ReleaseTourRegistry.buildReleases(
+        composerKey: GlobalKey(),
+        enhanceButtonKey: GlobalKey(),
+        menuButtonKey: GlobalKey(),
+        sidebarToolsKey: GlobalKey(),
+        modelPickerKey: GlobalKey(),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReleaseTourOverlay(
+          controller: controller,
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 40),
+                child: ElevatedButton(
+                  onPressed: () => underlyingTapCount++,
+                  child: const Text('Tap Ocean'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await controller.maybeStartForVersion('1.0.58+58');
+    await tester.pumpAndSettle();
+
+    expect(controller.isVisible, isTrue);
+    expect(controller.isBlockingOverlay, isFalse);
+    expect(find.text("What's New · v1.0.58"), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
+    expect(find.text('Next'), findsNothing);
+
+    // Underlying UI stays 100% interactive while notification is visible.
+    await tester.tap(find.text('Tap Ocean'));
+    await tester.pump();
+    expect(underlyingTapCount, 1);
+
+    // Dismissing marks v1.0.58 as seen so it only appears once.
+    await tester.tap(find.byTooltip('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(controller.isVisible, isFalse);
+    expect(storage.storedVersion, '1.0.58');
+  });
 }

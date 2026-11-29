@@ -116,7 +116,13 @@ class AppTheme {
   // ════════════════════════════════════════════════════════════════
   //  LIGHT THEME
   // ════════════════════════════════════════════════════════════════
-  static ThemeData get lightTheme {
+
+  /// Built once. [MaterialApp] reads this on every rebuild, and generating a
+  /// seed-based [ColorScheme] plus the full component theme is expensive, so
+  /// caching it keeps startup and theme switches from doing that work again.
+  static final ThemeData lightTheme = _buildLightTheme();
+
+  static ThemeData _buildLightTheme() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.light,
@@ -484,7 +490,11 @@ class AppTheme {
   // ════════════════════════════════════════════════════════════════
   //  DARK THEME
   // ════════════════════════════════════════════════════════════════
-  static ThemeData get darkTheme {
+
+  /// Built once. See [lightTheme].
+  static final ThemeData darkTheme = _buildDarkTheme();
+
+  static ThemeData _buildDarkTheme() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.dark,

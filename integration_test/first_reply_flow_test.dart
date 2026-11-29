@@ -47,38 +47,40 @@ void main() {
   testWidgets('fresh install to a real on-device answer', (tester) async {
     app.main();
 
-    await _pumpUntil(tester, find.text('Welcome to PocketLLM'));
+    await _pumpUntil(tester, find.textContaining('AI that lives'));
     await _checkpoint(tester, '01-welcome');
-    await tester.tap(find.text('Next'));
-    await _pumpUntil(tester, find.text('Setup & Chat'));
-    await tester.tap(find.text('Next'));
-    await _pumpUntil(tester, find.text('Privacy & Connection Controls'));
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Skip'));
 
-    await _pumpUntil(tester, find.text('Get your first model'));
-    await _checkpoint(tester, '02-first-model');
-    await tester.ensureVisible(find.text('Find models'));
-    await tester.tap(find.text('Find models'));
-    await _pumpUntil(tester, find.byTooltip('Download Qwen3 0.6B'));
+    await _pumpUntil(
+      tester,
+      find.text('Set up a model'),
+      timeout: const Duration(seconds: 45),
+      reason: 'the chat setup pill after shark dive',
+    );
+    final skipTour = find.text('Skip');
+    if (skipTour.evaluate().isNotEmpty) {
+      await tester.tap(skipTour.first);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    await tester.tap(find.text('Set up a model'));
+    await _pumpUntil(tester, find.text('Download On-Device Model'));
+    await _checkpoint(tester, '02-setup-sheet');
+    await tester.tap(find.text('Download On-Device Model'));
+    await _pumpUntil(tester, find.text('Qwen3 0.6B'));
     await _checkpoint(tester, '03-starter-models');
 
-    await tester.ensureVisible(find.byTooltip('Download Qwen3 0.6B'));
-    await tester.tap(find.byTooltip('Download Qwen3 0.6B'));
-    await _pumpUntil(tester, find.text('Download Qwen3 0.6B?'));
-    await tester.tap(find.text('Download'));
-    await _pumpUntil(tester, find.text('Downloading Qwen3 0.6B'));
+    await tester.tap(find.text('Qwen3 0.6B'));
+    await _pumpUntil(tester, find.textContaining('Downloading Qwen3 0.6B'));
     await _checkpoint(tester, '04-downloading');
 
     await _pumpUntil(
       tester,
-      find.text('Qwen3 0.6B is ready'),
+      find.textContaining('is active'),
       timeout: const Duration(minutes: 8),
       reason: 'the verified download to finish',
     );
     await _checkpoint(tester, '05-model-ready');
-
-    await tester.ensureVisible(find.text('Get Started'));
-    await tester.tap(find.text('Get Started'));
     await _pumpUntil(
       tester,
       find.byType(TextField),

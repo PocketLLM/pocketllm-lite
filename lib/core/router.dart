@@ -4,6 +4,7 @@ import '../features/voice/voice_mode_screen.dart';
 import '../features/voice/voice_recordings_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
 import '../features/sharing/presentation/share_receiver_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/splash/splash_screen.dart';
@@ -50,9 +51,46 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: const OnboardingScreen(),
+          transitionDuration: const Duration(milliseconds: 360),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              ),
+              child: child,
+            );
+          },
+        ),
       ),
-      GoRoute(path: '/chat', builder: (context, state) => const ChatScreen()),
+      GoRoute(
+        path: '/chat',
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          final fromDive = extra is Map && extra['fromDive'] == true;
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            child: ChatScreen(animateChromeEntrance: fromDive),
+            transitionDuration:
+                fromDive ? Duration.zero : const Duration(milliseconds: 280),
+            reverseTransitionDuration: Duration.zero,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              if (fromDive) return child;
+              return FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                ),
+                child: child,
+              );
+            },
+          );
+        },
+      ),
       GoRoute(
         path: '/voice',
         builder: (context, state) => const VoiceModeScreen(),

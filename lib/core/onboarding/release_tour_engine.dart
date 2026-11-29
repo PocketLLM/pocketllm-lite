@@ -67,18 +67,33 @@ class ReleaseTourStep {
   final Duration settleDelay;
 }
 
+/// Controls how a release's "What's New" announcement is presented.
+///
+/// - [notification]: A lightweight, non-blocking floating Liquid Glass banner
+///   that informs the user what changed without dimming the screen or forcing
+///   a multi-step guided walkthrough.
+/// - [spotlightTour]: Multi-step spotlight cutout walkthrough for major UI
+///   reorganizations where step-by-step callouts are explicitly needed.
+enum ReleasePresentationMode { notification, spotlightTour }
+
 /// Release-scoped collection of tour steps keyed by app semantic version.
 class ReleaseTourDefinition {
   const ReleaseTourDefinition({
     required this.version,
     required this.badgeLabel,
     required this.steps,
+    this.presentationMode = ReleasePresentationMode.spotlightTour,
+    this.notificationTitle,
+    this.notificationSummary,
   });
 
-  /// Semantic version key (e.g. `'1.0.54'`). Bumping this triggers a fresh once-only tour.
+  /// Semantic version key (e.g. `'1.0.54'`). Bumping this triggers a fresh once-only announcement.
   final String version;
   final String badgeLabel;
   final List<ReleaseTourStep> steps;
+  final ReleasePresentationMode presentationMode;
+  final String? notificationTitle;
+  final String? notificationSummary;
 }
 
 /// Central registry mapping release versions (`MAJOR.MINOR.PATCH`) to interactive
@@ -101,6 +116,36 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.58': ReleaseTourDefinition(
+        version: '1.0.58',
+        badgeLabel: "What's New · v1.0.58",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'Cinematic Onboarding, Live Shark & 4-Path Setup',
+        notificationSummary:
+            'Tap Set up a model above for 1-tap GGUF weights, Ollama, or OpenAI servers — and tap open water to play with the ASCII shark.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: modelPickerKey ?? menuButtonKey,
+            title: '4-Path Liquid Glass Model Setup & Live Shark',
+            description:
+                'Tap the top model pill to download verified llama.cpp starter models inline, connect Local Ollama, link an OpenAI-compatible server, or import a .gguf file — while an interactive ASCII shark swims beneath empty chats.',
+            tip:
+                'Tap open water to attract the shark, or tap the shark directly for a burst-dart and bubble spray.',
+            spotlightRadius: 20,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: '5-Act 3D Morphing Onboarding & Shark Dive',
+            description:
+                'First launch now plays a 1,280-point 3D ASCII/Bitmap morphing story (Globe Core, Offline Vault, Connected Apps, Rainbow Voice Wave, and Shark Dive) across Bitmap Light and Ocean Dark themes.',
+            tip:
+                'Open Sidebar -> More -> Replay Onboarding anytime to revisit the 5-act experience.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+        ],
+      ),
       '1.0.57': ReleaseTourDefinition(
         version: '1.0.57',
         badgeLabel: "What's New · v1.0.57",
@@ -302,6 +347,9 @@ class ReleaseTourController extends ChangeNotifier {
   Rect? _currentTargetRect;
 
   bool get isVisible => _isVisible && _activeRelease != null;
+  bool get isBlockingOverlay =>
+      isVisible &&
+      _activeRelease!.presentationMode == ReleasePresentationMode.spotlightTour;
   ReleaseTourDefinition? get activeRelease => _activeRelease;
   int get stepIndex => _stepIndex;
   int get totalSteps => _activeRelease?.steps.length ?? 0;
@@ -339,6 +387,9 @@ class ReleaseTourController extends ChangeNotifier {
     _stepIndex = 0;
     _isVisible = true;
     notifyListeners();
+    if (def.presentationMode == ReleasePresentationMode.notification) {
+      return;
+    }
     await _prepareAndMeasureCurrentStep();
   }
 
@@ -479,6 +530,17 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
             final ctrl = widget.controller;
             if (!ctrl.isVisible || ctrl.currentStep == null) {
               return const SizedBox.shrink();
+            }
+
+            if (ctrl.activeRelease!.presentationMode ==
+                ReleasePresentationMode.notification) {
+              return _ReleaseNotificationBanner(
+                release: ctrl.activeRelease!,
+                onDismiss: () {
+                  HapticFeedback.selectionClick();
+                  unawaited(ctrl.finish());
+                },
+              );
             }
 
             final step = ctrl.currentStep!;
@@ -824,4 +886,163 @@ class _SpotlightMaskPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SpotlightMaskPainter old) =>
       old.cutoutRect != cutoutRect || old.radius != radius;
+}
+
+/// Non-blocking floating Liquid Glass "What's New" notification banner.
+///
+/// Slides in cleanly beneath the top bar without dimming the screen or
+/// interrupting the live shark canvas or chat interactions.
+class _ReleaseNotificationBanner extends StatelessWidget {
+  const _ReleaseNotificationBanner({
+    required this.release,
+    required this.onDismiss,
+  });
+
+  final ReleaseTourDefinition release;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final title = release.notificationTitle ??
+        (release.steps.isNotEmpty
+            ? release.steps.first.title
+            : release.badgeLabel);
+    final summary = release.notificationSummary ??
+        (release.steps.isNotEmpty ? release.steps.first.description : '');
+
+    return Positioned(
+      top: mq.padding.top + 64,
+      left: 16,
+      right: 16,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            builder: (context, t, child) {
+              return Opacity(
+                opacity: t.clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(0, (1.0 - t) * -14.0),
+                  child: child,
+                ),
+              );
+            },
+            child: Dismissible(
+              key: ValueKey<String>('release_notif_${release.version}'),
+              direction: DismissDirection.up,
+              onDismissed: (_) => onDismiss(),
+              child: Material(
+                type: MaterialType.transparency,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(15, 12, 10, 13),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHigh
+                            .withValues(alpha: isDark ? 0.88 : 0.94),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant
+                              .withValues(alpha: isDark ? 0.45 : 0.65),
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: colorScheme.shadow
+                                .withValues(alpha: isDark ? 0.42 : 0.14),
+                            blurRadius: 28,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primaryContainer
+                                        .withValues(
+                                            alpha: isDark ? 0.72 : 0.85),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    release.badgeLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.6,
+                                      fontWeight: FontWeight.w600,
+                                      color: colorScheme.onPrimaryContainer,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  title,
+                                  style: TextStyle(
+                                    fontSize: 13.8,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.2,
+                                    color: colorScheme.onSurface,
+                                  ),
+                                ),
+                                if (summary.isNotEmpty) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    summary,
+                                    style: TextStyle(
+                                      fontSize: 12.2,
+                                      height: 1.38,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          IconButton(
+                            onPressed: onDismiss,
+                            tooltip: 'Dismiss',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

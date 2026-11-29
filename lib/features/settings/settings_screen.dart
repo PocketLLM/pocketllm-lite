@@ -303,6 +303,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _open('/settings/docs'),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.play,
+                    title: 'Replay Onboarding',
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      context.go('/onboarding');
+                    },
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.fileCheck,
                     title: 'Privacy Policy',
                     onTap: () => _showMarkdownDialog(

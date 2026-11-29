@@ -21,6 +21,8 @@ class AppConstants {
 
   // Keys
   static const String isFirstLaunchKey = 'is_first_launch';
+  static const String cinematicOnboardingCompletedKey =
+      'cinematic_onboarding_v1_completed';
   static const String ollamaBaseUrlKey = 'ollama_base_url';
   static const String themeModeKey = 'theme_mode';
   static const String autoSaveChatsKey = 'auto_save_chats';

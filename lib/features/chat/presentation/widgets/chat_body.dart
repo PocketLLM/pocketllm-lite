@@ -3,21 +3,22 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pocketllm_lite/features/profile/presentation/providers/profile_provider.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../models/local_model.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../services/remote_provider_registry.dart';
-import '../../../splash/widgets/botanical_matrix_splash.dart';
 import '../../domain/models/chat_message.dart';
 import '../providers/chat_provider.dart';
 import '../providers/connection_status_provider.dart';
 import '../providers/draft_message_provider.dart';
+import '../providers/models_provider.dart';
+import '../providers/quick_model_download_provider.dart';
 import '../providers/trace_style_provider.dart';
 import 'activity_trace.dart';
 import 'chat_bubble.dart';
@@ -247,70 +248,175 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
   }
 }
 
-class _DisconnectedState extends StatelessWidget {
+/// Quiet bottom-left editorial stage rendered over the live interactive
+/// underwater ASCII shark when no local or remote model is active yet.
+///
+/// Uses [IgnorePointer] on the editorial copy so taps anywhere in open water
+/// pass straight through to the swimming shark!
+class _DisconnectedState extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = PocketDesignTokens.of(context);
+    final dlState = ref.watch(quickModelDownloadProvider);
 
-    return Center(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(32.0),
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(26, 16, 26, 186 + bottomSafe),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IgnorePointer(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 296),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'No model\nloaded.',
+                        style: TextStyle(
+                          fontSize: 32.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.06,
+                          letterSpacing: -1.15,
+                          color: tokens.textStrong,
+                          shadows: <Shadow>[
+                            Shadow(
+                              color: tokens.canvasBg.withValues(
+                                alpha: tokens.isDark ? 0.74 : 0.92,
+                              ),
+                              blurRadius: 20,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Tap Set up a model above to load local weights or link a server.',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1.44,
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (dlState.isDownloading) ...[
+              const SizedBox(height: 12),
+              _CanvasDownloadStrip(state: dlState),
+            ] else if (dlState.error != null) ...[
+              const SizedBox(height: 12),
+              _CanvasDownloadErrorStrip(error: dlState.error!),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CanvasDownloadStrip extends ConsumerWidget {
+  const _CanvasDownloadStrip({required this.state});
+
+  final QuickModelDownloadState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = PocketDesignTokens.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final pct = (state.progress * 100).clamp(0, 100).toStringAsFixed(0);
+    final cyan = colorScheme.primary;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 11, 10, 11),
+          decoration: BoxDecoration(
+            color:
+                tokens.surface1.withValues(alpha: tokens.isDark ? 0.72 : 0.86),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: tokens.hairlineStrong),
+          ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHigh.withValues(
-                    alpha: 0.75,
-                  ),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  LucideIcons.sparkles,
-                  size: 32,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                AppLocalizations.of(context).chatBodyNoModelReady,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context).chatBodyDisconnectedBody,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 28),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
+              Row(
                 children: [
-                  FilledButton.icon(
-                    onPressed: () => context.push('/settings/model-catalog'),
-                    icon: const Icon(LucideIcons.download, size: 18),
-                    label: Text(AppLocalizations.of(context).chatBodyGetModel),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: () => context.push('/settings/privacy-network'),
-                    icon: const Icon(LucideIcons.server, size: 18),
-                    label: Text(
-                      AppLocalizations.of(context).chatBodyConnectServer,
+                  Expanded(
+                    child: Text(
+                      'Downloading ${state.modelName ?? 'model'}...',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.2,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.textStrong,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '$pct%',
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.w700,
+                      color: cyan,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Cancel download',
+                    icon: Icon(
+                      LucideIcons.x,
+                      size: 15,
+                      color: tokens.textSecondary,
+                    ),
+                    onPressed: () =>
+                        ref.read(quickModelDownloadProvider.notifier).cancel(),
+                  ),
                 ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: SizedBox(
+                  height: 4.5,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(color: tokens.hairline),
+                      FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: state.progress.clamp(0.02, 1.0),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: <Color>[
+                                colorScheme.primary,
+                                tokens.accent,
+                                tokens.success,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -320,148 +426,181 @@ class _DisconnectedState extends StatelessWidget {
   }
 }
 
-/// Clean empty-chat state matching the reference: centered editorial greeting
-/// over the blurred floral backdrop + sleek suggestion pills (no BloomBurst,
-/// no redundant model/device chips).
+class _CanvasDownloadErrorStrip extends ConsumerWidget {
+  const _CanvasDownloadErrorStrip({required this.error});
+
+  final String error;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = PocketDesignTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: tokens.surface1.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tokens.danger.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        children: [
+          Icon(LucideIcons.circleAlert, size: 15, color: tokens.danger),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              error,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.8, color: tokens.textPrimary),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: Icon(LucideIcons.x, size: 15, color: tokens.textSecondary),
+            onPressed: () =>
+                ref.read(quickModelDownloadProvider.notifier).clearError(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Quiet editorial ready-state over the swimming interactive ASCII shark when
+/// a model is ready and the chat session has no messages yet.
 class _EmptyState extends ConsumerWidget {
   const _EmptyState();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = PocketDesignTokens.of(context);
     final profile = ref.watch(profileProvider);
     final displayName = profile.name.trim();
+    final selectedId = ref.watch(chatProvider.select((s) => s.selectedModel));
+    final models = ref.watch(unifiedModelsProvider).asData?.value ?? const [];
 
-    final greeting = displayName.isNotEmpty
+    String activeLabel = selectedId.split('/').last;
+    for (final m in models) {
+      if (m.id == selectedId) {
+        activeLabel = m.name;
+        break;
+      }
+    }
+    if (activeLabel.trim().isEmpty) {
+      activeLabel = 'Local model';
+    }
+
+    final title = displayName.isNotEmpty
         ? AppLocalizations.of(context).chatBodyGreetingNamed(displayName)
-        : AppLocalizations.of(context).chatBodyGreeting;
+        : 'Ready to\nchat.';
 
-    const suggestions = [
-      'Explain how binary search works, step by step',
-      'Draft a polite email asking to reschedule a meeting',
-      'Summarize the Pomodoro technique in five bullets',
+    const suggestions = <String>[
+      'Explain binary search step by step',
+      'Set an 8:00 AM alarm for tomorrow',
+      'Summarize the Pomodoro technique',
     ];
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // A quiet botanical bloom behind the greeting: the same dot-matrix
-        // artwork as the splash, masked so it melts into the page.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: Center(
-              child: SizedBox(
-                width: 440,
-                height: 580,
-                child: ShaderMask(
-                  shaderCallback: (rect) => RadialGradient(
-                    center: const Alignment(0, -0.05),
-                    radius: 0.72,
-                    colors: [
-                      Colors.white.withValues(alpha: isDark ? 0.62 : 0.74),
-                      Colors.white.withValues(alpha: isDark ? 0.24 : 0.34),
-                      Colors.white.withValues(alpha: 0),
-                    ],
-                    stops: const [0.0, 0.56, 1.0],
-                  ).createShader(rect),
-                  blendMode: BlendMode.dstIn,
-                  // Blurred so the dot matrix melts into a soft bloom glow
-                  // instead of competing with the greeting text.
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 2.6, sigmaY: 2.6),
-                    child: const BotanicalMatrixSplash(
-                      showWordmark: false,
-                      transparentBackground: true,
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24, 16, 20, 182 + bottomSafe),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IgnorePointer(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 304),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 32.0,
+                          fontWeight: FontWeight.w700,
+                          height: 1.06,
+                          letterSpacing: -1.1,
+                          color: tokens.textStrong,
+                          shadows: <Shadow>[
+                            Shadow(
+                              color: tokens.canvasBg.withValues(
+                                alpha: tokens.isDark ? 0.74 : 0.92,
+                              ),
+                              blurRadius: 20,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '$activeLabel is active. Tap open water to play with the shark.',
+                      style: TextStyle(
+                        fontSize: 13.4,
+                        height: 1.44,
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ),
-        Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    greeting,
-                    style: AppTypography.greeting(theme).copyWith(
-                      color: colorScheme.onSurface,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w500,
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: suggestions.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  final prompt = suggestions[i];
+                  return Material(
+                    color: tokens.surface1.withValues(
+                      alpha: tokens.isDark ? 0.68 : 0.84,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                ...suggestions.asMap().entries.map((entry) {
-                  final suggestion = entry.value;
-                  return AppEntrance(
-                    index: entry.key + 1,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Material(
-                        color: colorScheme.surfaceContainerLowest.withValues(
-                          alpha:
-                              theme.brightness == Brightness.dark ? 0.58 : 0.78,
-                        ),
-                        borderRadius: BorderRadius.circular(18),
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            ref.read(draftMessageProvider.notifier).state =
-                                suggestion;
-                          },
-                          borderRadius: BorderRadius.circular(18),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 14,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: colorScheme.outlineVariant.withValues(
-                                  alpha: 0.35,
-                                ),
+                    shape: StadiumBorder(
+                      side: BorderSide(color: tokens.hairline),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        ref.read(draftMessageProvider.notifier).state = prompt;
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              prompt,
+                              style: TextStyle(
+                                fontSize: 12.2,
+                                fontWeight: FontWeight.w500,
+                                color: tokens.textPrimary,
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    suggestion,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: colorScheme.onSurface,
-                                      height: 1.38,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Icon(
-                                  LucideIcons.arrowUpRight,
-                                  size: 17,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ],
+                            const SizedBox(width: 6),
+                            Icon(
+                              LucideIcons.arrowUpRight,
+                              size: 14,
+                              color: tokens.textSecondary,
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
                   );
-                }),
-              ],
+                },
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

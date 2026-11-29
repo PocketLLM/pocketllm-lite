@@ -7,15 +7,21 @@ import 'package:waveform_flutter/waveform_flutter.dart';
 
 class TtsNotifier extends Notifier<String?> {
   final FlutterTts _flutterTts = FlutterTts();
+  Future<void>? _initFuture;
 
   @override
   String? build() {
-    _initTts();
+    // TTS is configured on the first utterance instead of when the chat
+    // screen builds. The four setup calls below each cross the platform
+    // channel, and running them while the first chat frame paints caused
+    // visible skipped frames at startup.
     ref.onDispose(() {
       _flutterTts.stop();
     });
     return null;
   }
+
+  Future<void> _ensureInitialized() => _initFuture ??= _initTts();
 
   Future<void> _initTts() async {
     try {
@@ -48,6 +54,7 @@ class TtsNotifier extends Notifier<String?> {
 
     await stop();
     state = messageId;
+    await _ensureInitialized();
     // Strip markdown formatting if any to read it cleanly
     final cleanText = text.replaceAll(RegExp(r'[\*\#\`\-\_\>\+]'), '');
     await _flutterTts.speak(cleanText);

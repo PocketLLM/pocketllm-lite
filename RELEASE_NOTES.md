@@ -1,3 +1,20 @@
+# PocketLLM Lite v1.0.58 — Cinematic 5-Act 3D Morphing Onboarding, Shark Dive & Interactive Chat Shark
+
+## Highlights
+
+- **Cinematic 5-Act 3D ASCII/Bitmap Onboarding:** Both existing users upgrading to v1.0.58 and new installs experience this flow once (and can revisit anytime via `Replay Onboarding` from Sidebar -> More or Settings) across **Bitmap Light** (4x4 Bayer ordered-dithered ink + ASCII edges) and **Ocean Dark** (4-tier phosphor ASCII + additive bloom):
+  1. *AI that lives on your phone.* — Rotating 3D Globe Core with pulsing silicon nucleus and orbiting satellite.
+  2. *Private by architecture.* — Offline Padlock Vault with hollow keyhole and rotating sealed scanner ring.
+  3. *Acts on your apps, with your say.* — Live-hand Alarm Clock, pulsing Calendar sheet, and Checkmark ring linked by animated data bridges.
+  4. *Speak naturally. Shape personas.* — 19-column + 3-ribbon Voice Wave driven by a 3D Perlin rainbow spectrum (tap silently shifts the spectrum).
+  5. *Your pocket engine is ready.* — Swimming ASCII Shark with inline `Light | Dark` frosted glass theme toggle and progressive expanding pill CTA.
+- **Seamless Hydrodynamic 3D Shark Dive -> Live Interactive Chat Shark:** Tapping `Get Started` or `Skip` plunges the 3D shark along an S-arc with trailing wake droplets and a 32-column pixel spread while handing live swimming momentum directly into Chat with zero pause, where the autonomous underwater shark responds to open-water taps (ASCII ripples + attraction) and direct taps (burst-dart + bubble spray), dimming cleanly to `13%` once messages begin.
+- **4-Option Liquid Glass `"Set up a model"` Sheet & Non-Blocking What's New Notification:** Tapping `Set up a model` opens a frosted 4-path setup sheet (1-tap On-Device `llama.cpp` starter weights with a live progress strip over the shark, Local Ollama endpoint setup, OpenAI-Compatible `/v1` server linking, and `.gguf` file import), while `"What's New · v1.0.58"` appears once as a sleek non-blocking notification banner rather than a full-screen guided tour.
+- **Cleaner Startup, Installs & Translations:** Android version codes now carry a fixed `4000` offset so v1.0.58 (`4058`) and every later build install over older `4xxx` APKs instead of failing with a downgrade error and wiping local data; the Material theme is now built once instead of on every rebuild; the splash grain and flower matrix are precomputed instead of recalculated every frame; the native splash stays up until Flutter's first frame; text-to-speech only starts when first used; and the five missing language-picker strings are translated in Spanish, Hindi, Japanese, Korean, and Chinese.
+- **Media (emulator, v1.0.58 build):** `docs/screenshots/android/v1-0-58-onboarding-globe-light.png`, `docs/screenshots/android/v1-0-58-onboarding-voice-dark.png`, `docs/screenshots/android/v1-0-58-onboarding-shark-ready.png`, `docs/screenshots/android/v1-0-58-chat-shark-empty.png`, `docs/screenshots/android/v1-0-58-model-setup-sheet.png`, `docs/videos/v1-0-58-onboarding-shark-dive.mp4`.
+
+---
+
 # PocketLLM Lite v1.0.57 — Rock-Solid Sidebar Rendering
 
 ## Highlights
