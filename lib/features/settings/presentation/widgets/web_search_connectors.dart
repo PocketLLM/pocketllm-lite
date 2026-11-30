@@ -1782,7 +1782,6 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
       header: const _SheetHeader(
         title: 'Web search',
         subtitle: 'Choose the search the model uses in this chat.',
-        leading: LiquidGlassIconBadge(icon: LucideIcons.globe, size: 44),
       ),
       children: [
         if (view == null)
