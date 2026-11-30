@@ -1,10 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../../../../core/design_system/pocket_design_system.dart';
+import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/services.dart';
-import '../../../../core/providers.dart';
 import '../providers/chat_provider.dart';
 
 class ChatSettingsDialog extends ConsumerStatefulWidget {
@@ -110,21 +112,41 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  Text(
-                    'SYSTEM PROMPT',
-                    style: TextStyle(
-                      fontSize: 11.2,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: tokens.textMuted,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'SYSTEM PROMPT',
+                        style: TextStyle(
+                          fontSize: 11.2,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                          color: tokens.textMuted,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (_selectedSystemPromptId != null)
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedSystemPromptId = null);
+                          },
+                          child: Text(
+                            'Reset',
+                            style: TextStyle(
+                              fontSize: 12.0,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   ValueListenableBuilder(
                     valueListenable: storage.promptBoxListenable,
                     builder: (context, box, _) {
                       final prompts = box.values.toList();
-                      var selectedTitle = 'None (Default)';
+                      var selectedTitle = 'Persona default';
                       if (_selectedSystemPromptId != null) {
                         for (final p in prompts) {
                           if (p.id == _selectedSystemPromptId) {
@@ -143,28 +165,21 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                               await PocketGlassPickerSheet.show<String>(
                             context: context,
                             title: 'System Prompt',
-                            selectedValue:
-                                _selectedSystemPromptId ?? '__none__',
+                            selectedValue: _selectedSystemPromptId,
+                            emptyMessage: 'No saved system prompts yet.',
                             items: [
-                              const PocketPickerItem<String>(
-                                value: '__none__',
-                                title: 'None (Default)',
-                                subtitle: 'Use the active persona prompt',
-                              ),
-                              ...prompts.map(
-                                (p) => PocketPickerItem<String>(
+                              for (final p in prompts)
+                                PocketPickerItem<String>(
                                   value: p.id,
                                   title: p.title,
-                                  subtitle: p.content,
+                                  icon: LucideIcons.sparkles,
                                 ),
-                              ),
                             ],
                           );
                           if (picked != null && mounted) {
                             HapticFeedback.selectionClick();
                             setState(() {
-                              _selectedSystemPromptId =
-                                  picked == '__none__' ? null : picked;
+                              _selectedSystemPromptId = picked;
                             });
                           }
                         },

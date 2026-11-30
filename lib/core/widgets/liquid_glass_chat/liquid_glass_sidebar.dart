@@ -315,6 +315,7 @@ class LiquidGlassSidebarTile extends StatelessWidget {
     this.trailing,
     this.isActive = false,
     this.onTap,
+    this.onLongPress,
   });
 
   final String title;
@@ -322,6 +323,7 @@ class LiquidGlassSidebarTile extends StatelessWidget {
   final Widget? trailing;
   final bool isActive;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -335,15 +337,16 @@ class LiquidGlassSidebarTile extends StatelessWidget {
         isDark ? const Color(0x1FFFFFFF) : const Color(0x1411101A);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1.5),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(999),
           child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: isActive ? activeBg : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
@@ -357,7 +360,7 @@ class LiquidGlassSidebarTile extends StatelessWidget {
                 if (leading != null) ...[
                   IconTheme(
                     data: IconThemeData(
-                      size: 18,
+                      size: 19,
                       color: isActive
                           ? fg
                           : (isDark
@@ -374,7 +377,7 @@ class LiquidGlassSidebarTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.8,
+                      fontSize: 15.0,
                       fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                       color: fg,
                     ),

@@ -721,9 +721,6 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
     final norm = ((widget.value - widget.min) /
             math.max(0.0001, widget.max - widget.min))
         .clamp(0.0, 1.0);
-    final numericPillBg = tokens.isDark
-        ? colorScheme.onSurface.withValues(alpha: 0.08)
-        : colorScheme.surfaceBright.withValues(alpha: 0.72);
     final transparentFill = colorScheme.surface.withValues(alpha: 0);
 
     return Column(
@@ -746,16 +743,12 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
               ),
             ),
             const SizedBox(width: 10),
-            // Recessed neutral glass numeric pill (no inner Material fill)
-            Container(
+            // Overlaid Liquid Glass numeric pill (layered on top of sheet glass)
+            _OverlaidGlassSurface(
               width: 82,
               height: 36,
+              radius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: numericPillBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: tokens.hairlineStrong),
-              ),
               child: Row(
                 children: [
                   Expanded(
@@ -766,6 +759,7 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
                           ? TextAlign.center
                           : TextAlign.start,
                       textAlignVertical: TextAlignVertical.center,
+                      cursorColor: colorScheme.onSurface,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       onSubmitted: _commitTypedValue,
@@ -784,6 +778,8 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
                       decoration: InputDecoration(
                         filled: false,
                         fillColor: transparentFill,
+                        hoverColor: transparentFill,
+                        focusColor: transparentFill,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -1361,6 +1357,101 @@ class _PocketMinimalFieldState extends State<PocketMinimalField> {
   }
 }
 
+/// Frosted overlaid liquid-glass capsule designed to sit cleanly on top of
+/// an outer [GlassPanel] without any Material tonal tint leak.
+class _OverlaidGlassSurface extends StatelessWidget {
+  const _OverlaidGlassSurface({
+    this.width,
+    this.height,
+    required this.radius,
+    this.padding,
+    required this.child,
+  });
+
+  final double? width;
+  final double? height;
+  final double radius;
+  final EdgeInsetsGeometry? padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final borderRadius = BorderRadius.circular(radius);
+
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? [
+                  colors.onSurface.withValues(alpha: 0.14),
+                  colors.onSurface.withValues(alpha: 0.06),
+                ]
+              : [
+                  colors.surfaceContainerLowest.withValues(alpha: 0.90),
+                  colors.surfaceContainerLowest.withValues(alpha: 0.56),
+                ],
+        ),
+        border: Border.all(
+          color: isDark
+              ? colors.onSurface.withValues(alpha: 0.22)
+              : colors.outlineVariant.withValues(alpha: 0.34),
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: isDark ? 0.28 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: (height ?? 44) * 0.46,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        (isDark
+                                ? colors.onSurface
+                                : colors.surfaceContainerLowest)
+                            .withValues(alpha: isDark ? 0.12 : 0.65),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (padding != null)
+              Padding(padding: padding!, child: child)
+            else
+              child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Clean trigger row replacing native Android dropdowns (pairs with `PocketGlassPickerSheet`).
 class PocketGlassSelectRow extends StatelessWidget {
   const PocketGlassSelectRow({
@@ -1379,63 +1470,59 @@ class PocketGlassSelectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = PocketDesignTokens.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final rowBg = tokens.isDark
-        ? colorScheme.onSurface.withValues(alpha: 0.07)
-        : colorScheme.surfaceBright.withValues(alpha: 0.65);
-    return Material(
-      color: rowBg,
-      shape: RoundedRectangleBorder(
+    return _OverlaidGlassSurface(
+      radius: 14,
+      child: Material(
+        type: MaterialType.transparency,
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: tokens.hairline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              if (statusDotColor != null) ...[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: statusDotColor,
-                    shape: BoxShape.circle,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                if (statusDotColor != null) ...[
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: statusDotColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.textStrong,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                if (metaBadge != null) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    metaBadge!,
+                    style: TextStyle(
+                      fontSize: 11.2,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 6),
+                Icon(Icons.keyboard_arrow_down_rounded,
+                    size: 18, color: tokens.textMuted),
               ],
-              Expanded(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.textStrong,
-                  ),
-                ),
-              ),
-              if (metaBadge != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  metaBadge!,
-                  style: TextStyle(
-                    fontSize: 11.2,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.textMuted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-              const SizedBox(width: 6),
-              Icon(Icons.keyboard_arrow_down_rounded,
-                  size: 18, color: tokens.textMuted),
-            ],
+            ),
           ),
         ),
       ),

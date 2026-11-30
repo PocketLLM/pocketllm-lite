@@ -784,7 +784,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
             const SizedBox(height: 8),
             ListTile(
               leading: Icon(
-                isPinned ? Icons.push_pin_outlined : Icons.push_pin,
+                isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
               ),
               title: Text(
                 isPinned

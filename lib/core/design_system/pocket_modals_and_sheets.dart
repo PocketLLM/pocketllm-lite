@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../design_system/components/glass.dart';
 import 'pocket_controls.dart';
 import 'pocket_design_tokens.dart';
 
@@ -598,12 +600,16 @@ class PocketPickerItem<T> {
     required this.title,
     this.subtitle,
     this.trailingMeta,
+    this.icon,
+    this.iconTone,
   });
 
   final T value;
   final String title;
   final String? subtitle;
   final String? trailingMeta;
+  final IconData? icon;
+  final GlassIconTone? iconTone;
 }
 
 class PocketGlassPickerSheet {
@@ -614,138 +620,47 @@ class PocketGlassPickerSheet {
     required String title,
     required List<PocketPickerItem<T>> items,
     T? selectedValue,
+    String? subtitle,
+    String emptyMessage = 'No options available.',
   }) {
-    return showModalBottomSheet<T>(
+    return showLiquidGlassSheet<T>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) {
-        final tokens = PocketDesignTokens.of(ctx);
-        final mq = MediaQuery.of(ctx);
-
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: Container(
-              constraints: BoxConstraints(maxHeight: mq.size.height * 0.72),
-              padding: EdgeInsets.fromLTRB(
-                20,
-                12,
-                20,
-                math.max(20.0, mq.padding.bottom + 12),
-              ),
-              decoration: BoxDecoration(
-                color: tokens.modalBg.withValues(alpha: 0.94),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: tokens.modalBorder)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 38,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: tokens.hairlineStrong,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.textStrong,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        icon: Icon(Icons.close_rounded,
-                            size: 20, color: tokens.textSecondary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Flexible(
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 4),
-                      itemBuilder: (context, i) {
-                        final item = items[i];
-                        final isSel = item.value == selectedValue;
-                        return Material(
-                          color: isSel
-                              ? tokens.accent.withValues(alpha: 0.14)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                          child: InkWell(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              Navigator.of(ctx).pop(item.value);
-                            },
-                            borderRadius: BorderRadius.circular(14),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.title,
-                                          style: TextStyle(
-                                            fontSize: 14.2,
-                                            fontWeight: FontWeight.w600,
-                                            color: tokens.textStrong,
-                                          ),
-                                        ),
-                                        if (item.subtitle != null) ...[
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            item.subtitle!,
-                                            style: TextStyle(
-                                              fontSize: 12.2,
-                                              color: tokens.textSecondary,
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                  if (item.trailingMeta != null)
-                                    Text(
-                                      item.trailingMeta!,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: tokens.textMuted,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+      title: title,
+      subtitle: subtitle,
+      builder: (sheetCtx) {
+        if (items.isEmpty) {
+          final theme = Theme.of(sheetCtx);
+          return [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+              child: Text(
+                emptyMessage,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-        );
+          ];
+        }
+        return [
+          for (final item in items)
+            Builder(
+              builder: (ctx) {
+                final isSel = item.value == selectedValue;
+                return LiquidGlassSheetTile(
+                  icon: item.icon ?? LucideIcons.sparkles,
+                  iconTone: item.iconTone ??
+                      (isSel ? GlassIconTone.primary : GlassIconTone.neutral),
+                  title: item.title,
+                  subtitle: item.subtitle,
+                  badge: item.trailingMeta,
+                  selected: isSel,
+                  onTap: () => Navigator.of(sheetCtx).pop(item.value),
+                );
+              },
+            ),
+        ];
       },
     );
   }

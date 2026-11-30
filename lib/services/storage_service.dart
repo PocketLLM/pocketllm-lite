@@ -483,13 +483,13 @@ class StorageService {
 
     if (isPinned) {
       pinned.remove(chatId);
+      await _settingsBox.put(AppConstants.pinnedChatsKey, pinned);
       await logActivity('Chat Unpinned', 'Unpinned chat with ID $chatId');
     } else {
       pinned.add(chatId);
+      await _settingsBox.put(AppConstants.pinnedChatsKey, pinned);
       await logActivity('Chat Pinned', 'Pinned chat with ID $chatId');
     }
-
-    await _settingsBox.put(AppConstants.pinnedChatsKey, pinned);
   }
 
   // Archived Chats

@@ -105,19 +105,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
-  Future<void> _replayCurrentTour() async {
-    var version = '1.0.58';
-    try {
-      final info = await PackageInfo.fromPlatform();
-      version = info.version;
-    } catch (_) {}
-    if (!mounted) return;
-    await _tourController.startTour(version, force: true);
-    if (!_tourController.isVisible && mounted) {
-      await _tourController.startTour('1.0.58', force: true);
-    }
-  }
-
   @override
   void didHaveMemoryPressure() {
     super.didHaveMemoryPressure();
@@ -223,10 +210,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             controller: _sidebarController,
             filterController: _sidebarFilterController,
             toolsTileKey: _sidebarToolsKey,
-            onReplayTour: _replayCurrentTour,
-          ),
-          sidebarFooter: PocketGlassSidebarFooter(
-            controller: _sidebarController,
           ),
           body: Scaffold(
             backgroundColor: isDark

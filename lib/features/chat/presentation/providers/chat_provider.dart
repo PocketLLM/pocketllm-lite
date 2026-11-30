@@ -962,21 +962,147 @@ class ChatNotifier extends Notifier<ChatState> {
     _activeCancellation?.cancel();
   }
 
+  Future<void> renameSession(ChatSession session, String newTitle) async {
+    final trimmed = newTitle.trim();
+    if (trimmed.isEmpty) return;
+    final storage = ref.read(storageServiceProvider);
+    await storage.saveChatSession(session.copyWith(title: trimmed));
+  }
+
+  Future<void> deleteSessionById(String sessionId) async {
+    final storage = ref.read(storageServiceProvider);
+    await storage.deleteChatSession(sessionId);
+    if (state.currentSessionId == sessionId) {
+      newChat();
+    }
+  }
+
+  /// Generates a concise 2–5 word title for [session] using the active
+  /// on-device or connected model, falling back to a clean local summary.
+  Future<String> generateChatTitle(ChatSession session) async {
+    final transcript = session.messages
+        .where((m) => m.content.trim().isNotEmpty)
+        .take(4)
+        .map((m) {
+      final cleaned = m.content.replaceAll(RegExp(r'\s+'), ' ').trim();
+      final clipped =
+          cleaned.length > 220 ? '${cleaned.substring(0, 220)}...' : cleaned;
+      return '${m.role}: $clipped';
+    }).join('\n');
+
+    if (transcript.isEmpty) {
+      return _fallbackTitleFromSession(session);
+    }
+
+    final localState = ref.read(modelManagerProvider);
+    final isStrictOffline = NetworkPolicyService().isStrictOfflineMode;
+    bool isDownloadedLocal(String? id) {
+      if (id == null || id.isEmpty) return false;
+      return localState.models[id]?.status == DownloadStatus.downloaded;
+    }
+
+    String? modelId =
+        session.model.trim().isNotEmpty ? session.model : state.selectedModel;
+    if (isStrictOffline && !isDownloadedLocal(modelId)) {
+      modelId = isDownloadedLocal(localState.activeLoadedId)
+          ? localState.activeLoadedId
+          : localState.models.values
+              .where((m) => m.status == DownloadStatus.downloaded)
+              .map((m) => m.id)
+              .firstOrNull;
+    }
+
+    if (modelId == null || modelId.isEmpty) {
+      return _fallbackTitleFromSession(session);
+    }
+
+    try {
+      final result = await ref.read(generationPipelineProvider).complete(
+            ChatRequest(
+              modelId: modelId,
+              messages: [
+                ChatRequestMessage(
+                  role: 'user',
+                  content: 'Conversation:\n$transcript',
+                ),
+              ],
+              systemPrompt:
+                  'Write a short, descriptive 2 to 5 word title for this chat. Output only the title without quotes, prefixes, or trailing punctuation.',
+              temperature: 0.3,
+              topP: 0.85,
+              maxTokens: 28,
+            ),
+            options: const GenerationOptions(
+              enableMemory: false,
+              enableTools: false,
+            ),
+          );
+      final parsed = parseThinking(result.text).mainContent;
+      final firstLine = parsed
+          .split('\n')
+          .map((l) => l.trim())
+          .firstWhere((l) => l.isNotEmpty, orElse: () => '');
+      final cleaned = firstLine
+          .replaceAll(RegExp(r'^["\x27`*#\-\s]+|["\x27`.,:;!?\-\s]+$'), '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (cleaned.isNotEmpty) {
+        return cleaned.length > 42 ? cleaned.substring(0, 42).trim() : cleaned;
+      }
+    } catch (_) {
+      // Fall back cleanly if no model is loaded/reachable right now.
+    }
+
+    return _fallbackTitleFromSession(session);
+  }
+
+  String _fallbackTitleFromSession(ChatSession session) {
+    final userMsg = session.messages.firstWhere(
+      (m) => m.role == 'user' && m.content.trim().isNotEmpty,
+      orElse: () => session.messages.firstWhere(
+        (m) => m.content.trim().isNotEmpty,
+        orElse: () => ChatMessage(
+          role: 'user',
+          content: '',
+          timestamp: DateTime.now(),
+        ),
+      ),
+    );
+    final raw = userMsg.content.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (raw.isEmpty) return 'New Conversation';
+    final words = raw.split(' ').where((w) => w.isNotEmpty).take(5).join(' ');
+    final trimmed = words.replaceAll(RegExp(r'[.,:;!?]+$'), '').trim();
+    if (trimmed.isEmpty) return 'New Conversation';
+    return trimmed[0].toUpperCase() + trimmed.substring(1);
+  }
+
   Future<void> _saveSession() async {
     if (state.messages.isEmpty) return;
 
     final storage = ref.read(storageServiceProvider);
     final id = state.currentSessionId ?? const Uuid().v4();
 
-    String title = 'Chat ${state.selectedModel}';
-    final userMsg = state.messages.firstWhere(
-      (m) => m.role == 'user',
-      orElse: () =>
-          ChatMessage(role: 'user', content: '', timestamp: DateTime.now()),
-    );
-    if (userMsg.content.isNotEmpty) {
-      title = userMsg.content.split('\n').first;
-      if (title.length > 30) title = '${title.substring(0, 30)}...';
+    String? existingTitle;
+    if (state.currentSessionId != null) {
+      for (final s in storage.getChatSessions()) {
+        if (s.id == id && s.title.trim().isNotEmpty) {
+          existingTitle = s.title.trim();
+          break;
+        }
+      }
+    }
+
+    String title = existingTitle ?? 'Chat ${state.selectedModel}';
+    if (existingTitle == null) {
+      final userMsg = state.messages.firstWhere(
+        (m) => m.role == 'user',
+        orElse: () =>
+            ChatMessage(role: 'user', content: '', timestamp: DateTime.now()),
+      );
+      if (userMsg.content.isNotEmpty) {
+        title = userMsg.content.split('\n').first;
+        if (title.length > 30) title = '${title.substring(0, 30)}...';
+      }
     }
 
     final session = ChatSession(

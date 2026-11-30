@@ -9,6 +9,7 @@ import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/core/widgets/m3_app_bar.dart';
 import 'package:pocketllm_lite/design_system/components/glass.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
+import 'package:pocketllm_lite/features/chat/domain/models/system_prompt.dart';
 import 'package:pocketllm_lite/features/chat/presentation/dialogs/chat_settings_dialog.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/tool_permissions_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
@@ -79,7 +80,16 @@ void main() {
       (tester) async {
     final tempDir = Directory.systemTemp.createTempSync('chat_settings_test_');
     final storage = StorageService();
-    await tester.runAsync(() => storage.init(testPath: tempDir.path));
+    await tester.runAsync(() async {
+      await storage.init(testPath: tempDir.path);
+      await storage.saveSystemPrompt(
+        SystemPrompt(
+          id: 'custom_coder',
+          title: 'Concise Coder',
+          content: 'Always write clean modular Dart code with full tests.',
+        ),
+      );
+    });
     addTearDown(() async {
       await tester.runAsync(() async {
         await Hive.close();
@@ -139,5 +149,29 @@ void main() {
     for (final tf in fields) {
       expect(tf.decoration?.filled, isFalse);
     }
+
+    // System Prompt picker uses Liquid Glass sheet, titles only, no None (Default).
+    expect(find.text('None (Default)'), findsNothing);
+    expect(find.text('Persona default'), findsOneWidget);
+
+    await tester.tap(find.text('Persona default'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LiquidGlassSheetBody), findsOneWidget);
+    expect(find.text('None (Default)'), findsNothing);
+    expect(find.text('Concise Coder'), findsOneWidget);
+    expect(
+      find.text('Always write clean modular Dart code with full tests.'),
+      findsNothing,
+    );
+
+    final targetItem = find.text('Concise Coder');
+    await tester.ensureVisible(targetItem);
+    await tester.pumpAndSettle();
+    await tester.tap(targetItem);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Concise Coder'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
   });
 }
