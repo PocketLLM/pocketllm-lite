@@ -1,8 +1,16 @@
 # Release signing, key hygiene and the upgrade transition
 
-Status as of 2026-10-15 (pass 2). **No production signing key exists in this
-repository or was created in this pass.** Everything below is preparation; the
-maintainer must supply credentials and decisions.
+**Update 2026-11-30 (v1.0.60):** a production keystore now exists (alias
+`pocketllm-lite`, RSA 4096, SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`).
+It lives outside the repository on the maintainer's machine with a git-ignored
+`android/key.properties`; it was never committed. A v3 rotation lineage from the
+debug certificate below to this key was created with `apksigner rotate` (Option B
+in section 4) and is applied to every release APK, so Android 9+ installs v1.0.60
+over debug-signed builds. The upload to GitHub environment secrets (section 3,
+step 3) has **not** been done; release builds are made locally.
+
+Status as of 2026-10-15 (pass 2), kept for history: no production signing key
+existed then; the rest of this document was preparation.
 
 ## 1. What is wrong today
 

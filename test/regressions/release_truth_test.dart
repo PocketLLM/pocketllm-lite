@@ -75,7 +75,11 @@ void main() {
     final surfaces = <File>[
       File('webapp/src/features/marketing/legal-content.ts'),
       File('webapp/src/features/site/data.ts'),
-      File('webapp/src/features/site/pages.tsx'),
+      // The rebuilt site keeps its page copy in views/ (one file per area).
+      ...Directory('webapp/src/features/site/views')
+          .listSync()
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.tsx')),
       File('webapp/src/features/site/site-footer.tsx'),
       File('webapp/src/features/marketing/releases-data.ts'),
       File('README.md'),

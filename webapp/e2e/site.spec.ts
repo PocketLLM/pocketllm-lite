@@ -1,55 +1,161 @@
 import { expect, test } from '@playwright/test';
 
-test('every page has its own title and heading', async ({ page }) => {
-  const pages: [string, RegExp][] = [
-    ['/', /Private AI that lives in your pocket/],
-    ['/#/features', /^Features/],
-    ['/#/docs', /^Docs/],
-    ['/#/releases', /^Downloads/],
-    ['/#/changelog', /^Changelog/],
-    ['/#/privacy', /^Privacy Policy/],
-    ['/#/terms', /^Terms of Service/],
-  ];
-  for (const [path, title] of pages) {
-    await page.goto(path);
-    await expect(page).toHaveTitle(title);
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+const CORE_ROUTES: [string, RegExp][] = [
+  ['/', /PocketLLM Lite — Offline AI Chat for Android/],
+  ['/features', /^Features/],
+  ['/docs', /^Documentation/],
+  ['/docs/quickstart', /^Quickstart/],
+  ['/download', /^Download for Android/],
+  ['/changelog', /^Changelog/],
+  ['/benchmarks', /^Benchmarks/],
+  ['/faq', /^Frequently asked questions/],
+  ['/security', /^Security and privacy model/],
+  ['/compare', /^Compare local AI apps/],
+  ['/compare/pocketllm-vs-pocketpal-ai', /^PocketLLM Lite vs PocketPal AI/],
+  [
+    '/compare/best-offline-ai-apps-android-2026',
+    /^Best offline AI apps for Android in 2026/,
+  ],
+  ['/use-cases', /^Use cases/],
+  ['/use-cases/ollama-android-client', /^Ollama on Android/],
+  ['/blog', /^Engineering notes on local-first AI/],
+  ['/blog/ollama-on-android-termux', /^How to run Ollama on Android/],
+  ['/blog/local-openai-api-android', /^Local OpenAI API on your phone/],
+  ['/blog/building-flutter-on-device-llm-app', /^Building a Flutter app that runs LLMs/],
+  ['/blog/how-we-benchmark-on-real-phones', /^How we benchmark local LLMs/],
+  ['/blog/audit-network-traffic-netguard', /^How to audit PocketLLM Lite/],
+  ['/privacy', /^Privacy policy/],
+  ['/terms', /^Terms of service/],
+];
+
+test('every core route renders with unique title, single H1, and canonical URL', async ({
+  page,
+}) => {
+  for (const [path, titlePattern] of CORE_ROUTES) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await expect(page).toHaveTitle(titlePattern);
+
+    const title = await page.title();
+    const brandMatches = title.match(/PocketLLM Lite/g) ?? [];
+    expect(brandMatches.length, `Duplicate brand in title: ${title}`).toBeLessThanOrEqual(1);
+
+    await expect(page.locator('h1:visible'), path).toHaveCount(1);
+
+    const canonical = await page
+      .locator('link[rel="canonical"]')
+      .getAttribute('href');
+    expect(canonical, path).toMatch(
+      /^https:\/\/pocketllm-lite\.vercel\.app(\/.*)?$/
+    );
   }
 });
 
-test('the web app is marked coming soon', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByText('Soon')).toBeVisible();
-  await page.goto('/#/app');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('coming soon');
-  await expect(page).toHaveTitle(/coming soon/);
+test('no literal HTML apostrophe entities appear in rendered copy', async ({
+  page,
+}) => {
+  for (const path of ['/faq', '/security', '/compare']) {
+    await page.goto(path);
+    const bodyText = await page.locator('main').innerText();
+    expect(bodyText, path).not.toContain('&apos;');
+  }
 });
 
-test('releases list downloads from the build-time snapshot', async ({ page }) => {
-  await page.goto('/#/releases');
+test('faq includes GGUF vs Cactus and supported languages answers', async ({
+  page,
+}) => {
+  await page.goto('/faq');
+  await expect(
+    page.getByText('What is the difference between GGUF models and Cactus bundles?')
+  ).toBeVisible();
+  await expect(
+    page.getByText('What languages does PocketLLM Lite support?')
+  ).toBeVisible();
+});
+
+test('structured data JSON-LD is emitted on key pages', async ({ page }) => {
+  for (const path of [
+    '/',
+    '/faq',
+    '/blog/ollama-on-android-termux',
+    '/compare/pocketllm-vs-pocketpal-ai',
+    '/privacy',
+    '/terms',
+  ]) {
+    await page.goto(path);
+    const count = await page
+      .locator('script[type="application/ld+json"]')
+      .count();
+    expect(count, path).toBeGreaterThanOrEqual(1);
+  }
+});
+
+test('discovery endpoints and OG image route respond with 200', async ({
+  request,
+}) => {
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  const sitemapText = await sitemap.text();
+  expect(sitemapText).toContain('https://pocketllm-lite.vercel.app/privacy');
+  expect(sitemapText).toContain(
+    'https://pocketllm-lite.vercel.app/blog/ollama-on-android-termux'
+  );
+  expect(sitemapText).toContain('https://pocketllm-lite.vercel.app/use-cases');
+
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain(
+    'Sitemap: https://pocketllm-lite.vercel.app/sitemap.xml'
+  );
+
+  const llms = await request.get('/llms.txt');
+  expect(llms.status()).toBe(200);
+  expect(await llms.text()).toContain('# PocketLLM Lite');
+
+  const og = await request.get('/og?title=Test&kicker=Test');
+  expect(og.status()).toBe(200);
+  expect(og.headers()['content-type']).toContain('image/png');
+});
+
+test('permanent redirects resolve cleanly to canonical slugs', async ({
+  request,
+}) => {
+  const redirects: [string, string][] = [
+    ['/releases', '/download'],
+    [
+      '/compare/pocketllm-lite-vs-pocketpal-ai',
+      '/compare/pocketllm-vs-pocketpal-ai',
+    ],
+    ['/privacy-policy', '/privacy'],
+    ['/terms-of-service', '/terms'],
+  ];
+
+  for (const [source, destination] of redirects) {
+    const res = await request.get(source, { maxRedirects: 0 });
+    expect(res.status(), source).toBe(308);
+    expect(res.headers()['location'], source).toBe(destination);
+  }
+});
+
+test('download page renders release cards from snapshot and filters search', async ({
+  page,
+}) => {
+  await page.goto('/download');
   await expect(page.locator('.release-card').first()).toBeVisible();
   await page.getByLabel('Search releases').fill('zzzz-no-such-version');
   await expect(page.getByText(/No releases match/)).toBeVisible();
 });
 
-test('the download button gives the latest APK and offers other builds', async ({ page }) => {
-  await page.goto('/');
-  const button = page.getByRole('link', { name: /download for android/i }).first();
-  await expect(button).toHaveAttribute('href', /\/releases\/download\/v[\d.]+\/.+\.apk$/);
-
-  const note = page.locator('.hero-copy .download-note');
-  // Only the way out to other builds; no version or size text.
-  await expect(note).not.toContainText(/MB/);
-  await expect(note.getByRole('link', { name: /older phone/i })).toHaveAttribute('href', '#/releases');
-});
-
-test('the screens gallery has no orbs card and no horizontal scroll on desktop', async ({ page }) => {
+test('the screens gallery has no orbs card and no horizontal scroll on desktop', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const rail = page.locator('.screens-rail');
   await expect(rail).toBeVisible();
   await expect(rail.getByText(/orbs/i)).toHaveCount(0);
-  const overflow = await rail.evaluate((el) => el.scrollWidth - el.clientWidth);
+  const overflow = await rail.evaluate(
+    (el) => el.scrollWidth - el.clientWidth
+  );
   expect(overflow).toBeLessThanOrEqual(1);
-  await expect(page.getByText('Run free, open-weight models from')).toHaveCount(0);
 });

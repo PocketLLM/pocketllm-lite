@@ -116,6 +116,26 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.60': ReleaseTourDefinition(
+        version: '1.0.60',
+        badgeLabel: "What's New · v1.0.60",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'Terms of Service & a Full Website',
+        notificationSummary:
+            'Settings now has the Terms of Service, and the privacy policy lists every web search provider. Docs, FAQ and comparisons live at pocketllm-lite.vercel.app.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Terms of Service in Settings',
+            description:
+                'Settings › Terms of Service explains in plain words that PocketLLM Lite is free, open source and provided as is, and who is responsible for models, providers and AI output. The privacy policy now names every web search provider.',
+            tip:
+                'The full privacy policy, terms, FAQ, docs and comparison guides are on pocketllm-lite.vercel.app.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+        ],
+      ),
       '1.0.59': ReleaseTourDefinition(
         version: '1.0.59',
         badgeLabel: "What's New · v1.0.59",

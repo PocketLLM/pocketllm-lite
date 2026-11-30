@@ -3,7 +3,7 @@
   "short_name": "PocketLLM",
   "description": "Local-first AI workspace. Chats, memory, documents and models stay on your device.",
   "id": "/",
-  "start_url": "/#/app",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fffef5",

@@ -7,14 +7,16 @@
 **A local-first AI chat workspace for Android. Your models, your documents, your apps, your device.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-1.0.59-6750A4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.60-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
 [Download APK (v1.0.58)](https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.58) ·
 [Website](https://pocketllm-lite.vercel.app/) ·
 [Quick start](#try-it-in-five-minutes) ·
-[Device speeds](docs/DEVICE_COMPATIBILITY.md) ·
+[Benchmarks](https://pocketllm-lite.vercel.app/benchmarks) ·
+[Privacy Policy](https://pocketllm-lite.vercel.app/privacy) ·
 [Known limitations](docs/KNOWN_LIMITATIONS.md) ·
+[Authors](AUTHORS.md) ·
 [Contribute](CONTRIBUTING.md)
 
 </div>
@@ -219,6 +221,11 @@ items. Report security issues privately via [`SECURITY.md`](SECURITY.md).
 
 ## Further reading
 
+[Website](https://pocketllm-lite.vercel.app/) ·
+[Privacy Policy](https://pocketllm-lite.vercel.app/privacy) ·
+[Terms of Service](https://pocketllm-lite.vercel.app/terms) ·
+[Obtainium config](obtainium.json) ·
+[Authors](AUTHORS.md) ·
 [Changelog](CHANGELOG.md) ·
 [Release notes](RELEASE_NOTES.md) ·
 [Device compatibility](docs/DEVICE_COMPATIBILITY.md) ·

@@ -1,3 +1,23 @@
+# PocketLLM Lite v1.0.60 — Terms of Service & a Full Website
+
+## Highlights
+
+- **Terms of Service in the app:** Settings › Terms of Service now explains that PocketLLM Lite is free, open source and provided as is, and that you are responsible for the models, providers and keys you use and for checking AI output.
+- **Up-to-date privacy policy:** the in-app and website privacy policies list every web search provider and page reader added in v1.0.59.
+- **A real website:** pocketllm-lite.vercel.app now has download, features, privacy, terms, security, FAQ, docs, benchmarks, changelog, 12 articles and honest comparison pages, with search-engine and AI-search metadata.
+- **Media:** none new for this version; the in-app change is a text screen in Settings. Website pages were checked with the site's Playwright suite, not on a phone.
+
+### Please read
+
+**v1.0.60 is the first release signed with the PocketLLM Lite production key** (certificate SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`). Earlier releases used a debug certificate.
+
+- **Android 9 or newer:** install v1.0.60 over your current version as usual. The APK carries a signing-key rotation proof from the old certificate, so Android accepts it as an update and keeps your data.
+- **Android 7 or 8:** these versions cannot read the rotation proof. Before updating, create a backup in **Settings › Chats & Local Data**, copy it off the app, uninstall, install v1.0.60, then restore the backup. Models must be downloaded again.
+
+Verify the download with `SHA256SUMS.txt` and `apksigner verify --print-certs`. Beyond signing, this release adds the Terms of Service screen and updated privacy text; Google Play publishing is not set up yet.
+
+---
+
 # PocketLLM Lite v1.0.59 — Web Search Without Keys, Bring Your Own Providers & Connectors
 
 ## Highlights

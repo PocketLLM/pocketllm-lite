@@ -3,62 +3,7 @@
  * the shipped app; nothing is a placeholder or an invented metric.
  */
 
-export const GITHUB_REPO = 'https://github.com/PocketLLM/pocketllm-lite';
-
-export type SitePage =
-  | 'home'
-  | 'features'
-  | 'docs'
-  | 'releases'
-  | 'changelog'
-  | 'privacy'
-  | 'terms'
-  | 'web-app';
-
-export const PAGE_TITLES: Record<SitePage, string> = {
-  home: 'PocketLLM Lite — Private AI that lives in your pocket',
-  features: 'Features — PocketLLM Lite',
-  docs: 'Docs — PocketLLM Lite',
-  releases: 'Downloads — PocketLLM Lite',
-  changelog: 'Changelog — PocketLLM Lite',
-  privacy: 'Privacy Policy — PocketLLM Lite',
-  terms: 'Terms of Service — PocketLLM Lite',
-  'web-app': 'Web app (coming soon) — PocketLLM Lite',
-};
-
-/** Maps a location hash to a page. In-page anchors (#screens) mean home. */
-export function hashToPage(hash: string): SitePage {
-  const path = hash.replace(/^#/, '');
-  if (!path.startsWith('/')) return 'home';
-  const first = path.slice(1).split(/[/?]/)[0];
-  switch (first) {
-    case 'features':
-      return 'features';
-    case 'docs':
-      return 'docs';
-    case 'releases':
-    case 'downloads':
-      return 'releases';
-    case 'changelog':
-      return 'changelog';
-    case 'privacy':
-      return 'privacy';
-    case 'terms':
-      return 'terms';
-    case 'app':
-      return 'web-app';
-    default:
-      return 'home';
-  }
-}
-
-export const NAV_LINKS: { label: string; href: string; soon?: boolean }[] = [
-  { label: 'Features', href: '#/features' },
-  { label: 'Docs', href: '#/docs' },
-  { label: 'Downloads', href: '#/releases' },
-  { label: 'Changelog', href: '#/changelog' },
-  { label: 'Web app', href: '#/app', soon: true },
-];
+export { GITHUB_REPO } from './config';
 
 export type FluidTone = 'blue' | 'pink' | 'green';
 
@@ -70,7 +15,7 @@ export const STATS: { value: string; unit?: string; body: string; tone: FluidTon
     tone: 'blue',
   },
   {
-    value: '9',
+    value: '10',
     body: 'hand-checked starter models, each with its size, SHA-256 and licence pinned. A download that differs is rejected.',
     tone: 'pink',
   },
@@ -82,16 +27,17 @@ export const STATS: { value: string; unit?: string; body: string; tone: FluidTon
 ];
 
 export const SCREENS: { src: string; title: string; body: string }[] = [
-  { src: 'new-chat-bloom', title: 'A calm new chat', body: 'A serif greeting, three starters and a soft botanical bloom.' },
+  { src: 'onboarding-globe-light', title: '3D Bayer-dithered onboarding', body: 'Five-act 3D ASCII and halftone morphing overview in Bitmap Light mode.' },
+  { src: 'onboarding-shark-ready', title: 'Ocean Dark theme toggle', body: 'Final onboarding act with the phosphor shark and Light or Dark theme switcher.' },
+  { src: 'chat-shark-empty', title: 'Calm underwater chat', body: 'Empty chat with the active PixelOrb persona, setup pill, and Liquid Glass composer.' },
+  { src: 'model-setup-sheet', title: 'Four-path model setup', body: 'Pick on-device llama.cpp models, local Ollama, an OpenAI endpoint, or import a .gguf file.' },
+  { src: 'sidebar-glass', title: 'Docked frosted sidebar', body: 'Searchable chat history, All and Pinned filters, and workspace shortcuts in one sheet.' },
+  { src: 'tools-permissions', title: 'Tools & app permissions', body: 'Per-tool Auto-run, Ask first, and Disabled policies with Android app connectors.' },
   { src: 'live-thinking', title: 'Watch it think', body: 'A headline for each reasoning step, with the newest thoughts streaming beside a rail.' },
   { src: 'answer-after-thinking', title: 'Then the answer', body: 'Reasoning folds into “Show thinking” and the answer takes over.' },
-  { src: 'steps-sheet', title: 'Every step, in order', body: 'Headlines written from the model’s own reasoning.' },
   { src: 'detailed-live', title: 'Detailed activity', body: 'Each thought and tool call on a rail, with live seconds.' },
-  { src: 'plus-sheet-personas', title: 'Everything behind the plus', body: 'Photos, files, templates, web search and personas.' },
   { src: 'dictation-dune', title: 'Dictation you can see', body: 'Your voice raises a dune that carries each word into place.' },
-  { src: 'model-sheet-glass', title: 'Liquid glass', body: 'Every sheet and menu shares one frosted material.' },
-  { src: 'model-store', title: 'Model Store', body: 'Verified and Hugging Face models with official logos.' },
-  { src: 'customize-profile', title: 'Your avatar', body: 'An illustrated avatar, or a photo. It never leaves the phone.' },
+  { src: 'model-store', title: 'Model Store', body: 'Verified starter models and Hugging Face GGUF weights with official logos.' },
   { src: 'voice-conversation', title: 'Voice conversation', body: 'A hands-free listen, think, speak loop.' },
 ];
 
@@ -144,13 +90,23 @@ export const FEATURE_SECTIONS: FeatureSection[] = [
   },
   {
     id: 'composer',
-    kicker: 'Composer',
-    title: 'Everything you need, behind the plus.',
+    kicker: 'Setup & Composer',
+    title: 'Four model paths and one quiet composer.',
     body: [
-      'Photos, files, templates, prompt improvement, web search and personas live in one sheet, so the composer stays quiet.',
-      'Each persona shows its avatar and temperature, and the active one is outlined.',
+      'The Set up a model sheet puts on-device llama.cpp starter weights, local Ollama, OpenAI-compatible servers, and local .gguf imports in one place.',
+      'Behind the composer plus sit photos, files, templates, local prompt improvement, web search, and personas with live temperature tags.',
     ],
-    image: 'plus-sheet-personas',
+    image: 'model-setup-sheet',
+  },
+  {
+    id: 'tools',
+    kicker: 'Tools & Connectors',
+    title: 'Every local tool is under your policy.',
+    body: [
+      'Calculator, notes, reminders, clipboard, document search, and Android app connectors can each be set to Auto-run, Ask first, or Disabled globally or per persona.',
+      'Confirmation cards preview drafts and actions before handing anything off to another app.',
+    ],
+    image: 'tools-permissions',
   },
   {
     id: 'dictation',
@@ -176,11 +132,11 @@ export const FEATURE_SECTIONS: FeatureSection[] = [
   {
     id: 'glass',
     kicker: 'Design',
-    title: 'One calm material.',
+    title: 'Liquid Glass across Bitmap Light and Ocean Dark.',
     body: [
-      'Every sheet and menu shares the same frosted glass, so the app reads as one piece. The new chat greets you over a soft botanical bloom.',
+      'The 5-act 3D onboarding hands off through a shark dive into an interactive underwater chat canvas, pairing high-contrast Bitmap Light and Ocean Dark palettes with one frosted sheet material.',
     ],
-    image: 'model-sheet-glass',
+    image: 'sidebar-glass',
   },
 ];
 

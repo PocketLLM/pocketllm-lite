@@ -1,6 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/#/features', '/#/docs', '/#/releases', '/#/changelog', '/#/privacy', '/#/terms', '/#/app'];
+const PAGES = [
+  '/',
+  '/features',
+  '/docs',
+  '/download',
+  '/compare',
+  '/use-cases',
+  '/blog',
+  '/privacy',
+  '/terms',
+  '/security',
+];
 
 /**
  * A privacy-first product cannot phone home from its own website: no
@@ -10,7 +21,9 @@ test('no page makes a third-party request', async ({ page, baseURL }) => {
   const origins = new Set<string>();
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.protocol === 'http:' || url.protocol === 'https:') origins.add(url.origin);
+    if (url.protocol === 'http:' || url.protocol === 'https:') {
+      origins.add(url.origin);
+    }
   });
 
   for (const path of PAGES) {

@@ -11,6 +11,11 @@ import {
 } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/toaster";
+import { SiteHeader } from "@/features/site/chrome";
+import { SiteFooter } from "@/features/site/site-footer";
+import { SiteEffects } from "@/features/site/site-effects";
+import { JsonLd, siteGraph } from "@/features/site/structured-data";
+import { SITE_NAME, SITE_URL, SITE_TAGLINE } from "@/features/site/config";
 
 /**
  * Fonts are downloaded at build time and served from this origin, so visitors
@@ -61,21 +66,23 @@ const fontVariables = [
   .join(" ");
 
 /**
- * Root layout for PocketLLM Lite Web.
+ * Root layout for PocketLLM Lite.
  *
- * - Self-hosts the app type stack (Inter/Outfit/JetBrains Mono) and the
- *   marketing stack (Caveat, Instrument Serif, Manrope) via next/font.
- * - Wraps the app in `next-themes` for light/dark/system support.
- * - Renders the shadcn Toaster for global notifications.
+ * The marketing site is server rendered: every page has its own route,
+ * metadata and canonical URL, and the interactive pieces (the header menu,
+ * hero canvas, release search, docs scroll spy) are small client islands.
+ *
+ * `JsonLd` in the body describes the app, the project and the website once.
+ * Pages add their own breadcrumb, FAQ or article nodes.
  */
-const SITE_URL = "https://pocketllm-lite.vercel.app";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: "/" },
-  title: "PocketLLM Lite — Private AI that lives in your pocket",
+  title: {
+    default: `${SITE_NAME} — Private AI that lives in your pocket`,
+    template: `%s · ${SITE_NAME}`,
+  },
   description:
-    "PocketLLM Lite is a local-first, open-source AI workspace for Android with local models, Ollama, private memory, document RAG, tools, and explicit network controls.",
+    "PocketLLM Lite is a local-first, open-source AI chat app for Android. Run GGUF models on-device through llama.cpp, connect Ollama or any OpenAI-compatible server, and keep chats, documents and memories on your phone.",
   keywords: [
     "PocketLLM",
     "local LLM",
@@ -83,30 +90,42 @@ export const metadata: Metadata = {
     "Android AI",
     "Ollama",
     "GGUF",
-    "RAG",
+    "llama.cpp",
     "private AI",
+    "on-device AI",
+    "RAG",
   ],
-  authors: [{ name: "PocketLLM" }],
+  authors: [{ name: "PocketLLM Lite contributors" }],
+  creator: "PocketLLM Lite contributors",
   manifest: "/manifest.json",
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
   },
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    title: "PocketLLM Lite — Your AI, on your terms",
-    description:
-      "Local-first AI with visible boundaries. Run compatible models on-device or connect an endpoint you control.",
+    title: `${SITE_NAME} — Private AI that lives in your pocket`,
+    description: SITE_TAGLINE,
     type: "website",
     url: SITE_URL,
-    siteName: "PocketLLM Lite",
-    images: ["/pocketllm-website/assets/hero-local-ai.webp"],
+    siteName: SITE_NAME,
+    locale: "en_US",
+    images: [
+      {
+        url: "/og?title=Private%20AI%20that%20lives%20in%20your%20pocket&kicker=PocketLLM%20Lite",
+        width: 1200,
+        height: 630,
+        alt: "PocketLLM Lite — offline AI chat for Android",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PocketLLM Lite — Your AI, on your terms",
-    description:
-      "Local-first AI with visible boundaries. Run compatible models on-device or connect an endpoint you control.",
-    images: ["/pocketllm-website/assets/hero-local-ai.webp"],
+    title: `${SITE_NAME} — Private AI that lives in your pocket`,
+    description: SITE_TAGLINE,
+    images: [
+      "/og?title=Private%20AI%20that%20lives%20in%20your%20pocket&kicker=PocketLLM%20Lite",
+    ],
   },
 };
 
@@ -133,9 +152,20 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <div className="site">
+            <a className="skip-link" href="#main">
+              Skip to content
+            </a>
+            <SiteHeader />
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
+          <SiteEffects />
           <Toaster />
         </ThemeProvider>
+        <JsonLd data={siteGraph()} />
       </body>
     </html>
   );

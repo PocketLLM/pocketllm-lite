@@ -50,6 +50,55 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      {
+        source: "/releases",
+        destination: "/download",
+        permanent: true,
+      },
+      {
+        source: "/downloads",
+        destination: "/download",
+        permanent: true,
+      },
+      {
+        source: "/compare/pocketllm-lite-vs-pocketpal-ai",
+        destination: "/compare/pocketllm-vs-pocketpal-ai",
+        permanent: true,
+      },
+      {
+        source: "/compare/pocketllm-lite-vs-mlc-chat",
+        destination: "/compare/pocketllm-vs-mlc-llm",
+        permanent: true,
+      },
+      {
+        source: "/compare/pocketllm-lite-vs-ollama-termux",
+        destination: "/compare/pocketllm-vs-ollama",
+        permanent: true,
+      },
+      {
+        source: "/compare/pocketllm-lite-vs-pocket-llm",
+        destination: "/compare/pocketllm-vs-pocket-llm",
+        permanent: true,
+      },
+      {
+        source: "/privacy-policy",
+        destination: "/privacy",
+        permanent: true,
+      },
+      {
+        source: "/terms-of-service",
+        destination: "/terms",
+        permanent: true,
+      },
+      {
+        source: "/tos",
+        destination: "/terms",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

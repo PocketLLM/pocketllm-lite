@@ -13,6 +13,28 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.60]
+
+### Added
+
+- **Terms of Service in Settings (`LegalConstants.termsOfService`, `settings_screen.dart`):** A plain-language summary of the MIT "as is" terms, user responsibility for models, providers and keys, AI-output and third-party disclaimers, and limitation of liability, linking to the full terms on the website.
+- **Website rebuild (`webapp/`):** 40 server-rendered routes on `pocketllm-lite.vercel.app`: `/download` (APK matrix with checksums), `/features`, `/privacy`, `/terms`, `/security`, `/changelog`, `/faq` (20 questions), `/docs`, `/benchmarks` (measured Pixel 10 only), 12 blog articles, 5 comparison pages, 3 use-case pages, `sitemap.xml`, `robots.txt`, `llms.txt`, Open Graph images and `SoftwareApplication` / `FAQPage` / `BlogPosting` JSON-LD.
+- **Distribution kit (`docs/marketing/`, `docs/pr_submissions/`, `obtainium.json`, `AUTHORS.md`):** free-listing plan, Play listing copy and graphics, community and pitch kit, and awesome-list PR drafts.
+
+### Changed
+
+- **In-app privacy policy:** new effective date, a link to the full policy, and the web search and page-reader hosts added to the destination list. About no longer shows a stale version number.
+- **Website copy:** privacy policy, FAQ, features, use cases and blog now describe the multi-provider web search from v1.0.59 instead of Tavily only.
+
+### Security
+
+- **Production release signing:** v1.0.60 is the first release signed with the PocketLLM Lite production key (RSA 4096, SHA-256 `C8:E8:E1:21:…:8F:80:64`, published in `SECURITY.md`). An APK Signature Scheme v3 rotation lineage from the former debug certificate lets Android 9+ upgrade in place; Android 7–8 need backup, reinstall and restore. The keystore is kept outside the repository.
+
+### Fixed
+
+- **`release_truth_test`:** checks the rebuilt site's page views instead of the removed `pages.tsx`.
+- **`localization_test`:** no longer expects Spanish and Japanese to lack strings that v1.0.58 translated.
+
 ## [1.0.59]
 
 ### Added

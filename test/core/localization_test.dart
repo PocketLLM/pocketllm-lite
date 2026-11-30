@@ -79,13 +79,13 @@ void main() {
       expect(find.text('settings=Ajustes'), findsOneWidget);
     });
 
-    testWidgets('a key without a translation falls back to English',
+    testWidgets('the language label is translated, not left in English',
         (tester) async {
       await tester.pumpWidget(
         _app(locale: const Locale('es'), child: const _Probe()),
       );
-      // `language` has no Spanish entry yet: it must show the English text.
-      expect(find.text('language=Language'), findsOneWidget);
+      // v1.0.58 translated `language`; it must no longer fall back.
+      expect(find.text('language=Idioma'), findsOneWidget);
     });
 
     testWidgets('an unsupported device locale resolves to English',
@@ -151,7 +151,8 @@ void main() {
 
       await tester.tap(find.byType(LanguageSettingsTile));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Device language').last);
+      // The UI is in Japanese here, so the option uses its translation.
+      await tester.tap(find.text('デバイスの言語').last);
       await tester.pumpAndSettle();
 
       expect(container.read(appLocaleProvider), isNull);

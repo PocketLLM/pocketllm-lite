@@ -286,6 +286,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.scrollText,
+                    title: 'Terms of Service',
+                    onTap: () => _showMarkdownDialog(
+                      context,
+                      'Terms of Service',
+                      LegalConstants.termsOfService,
+                    ),
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.info,
                     title: 'About PocketLLM Lite',
                     onTap: () => _showMarkdownDialog(

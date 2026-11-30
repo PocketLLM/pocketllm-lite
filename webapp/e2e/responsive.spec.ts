@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/#/features', '/#/docs', '/#/releases', '/#/changelog', '/#/privacy', '/#/terms', '/#/app'];
+const PAGES = [
+  '/',
+  '/features',
+  '/docs',
+  '/download',
+  '/changelog',
+  '/compare',
+  '/use-cases',
+  '/blog',
+  '/privacy',
+  '/terms',
+  '/faq',
+];
 
 test('no page scrolls sideways', async ({ page }) => {
   for (const path of PAGES) {
@@ -10,12 +22,19 @@ test('no page scrolls sideways', async ({ page }) => {
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     }));
-    expect(overflow.scrollWidth, path).toBeLessThanOrEqual(overflow.clientWidth + 1);
+    expect(overflow.scrollWidth, path).toBeLessThanOrEqual(
+      overflow.clientWidth + 1
+    );
   }
 });
 
-test('the primary download button is a comfortable touch target', async ({ page }) => {
+test('the primary download button is a comfortable touch target', async ({
+  page,
+}) => {
   await page.goto('/');
-  const box = await page.getByRole('link', { name: /download for android/i }).first().boundingBox();
+  const box = await page
+    .getByRole('link', { name: /download for android/i })
+    .first()
+    .boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 });

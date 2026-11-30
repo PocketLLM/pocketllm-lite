@@ -7,7 +7,7 @@
     "predev": "node scripts/copy-ort.mjs && node scripts/fetch-releases.mjs",
     "dev": "next dev -p 3000",
     "prebuild": "node scripts/copy-ort.mjs && node scripts/fetch-releases.mjs",
-    "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
+    "build": "next build && node scripts/copy-standalone.mjs",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
     "test": "vitest run",
