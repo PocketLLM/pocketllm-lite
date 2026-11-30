@@ -316,6 +316,18 @@ abstract class AppLocalizations {
   /// **'Web Search requires a Tavily API Key. Please go to Settings to configure it.'**
   String get chatInputTavilyKeyBody;
 
+  /// No description provided for @chatInputWebSearchUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No web search available'**
+  String get chatInputWebSearchUnavailableTitle;
+
+  /// No description provided for @chatInputWebSearchUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every web search provider is switched off. Open Settings › Connectors to turn on a free provider or add a key.'**
+  String get chatInputWebSearchUnavailableBody;
+
   /// No description provided for @chatInputAddImage.
   ///
   /// In en, this message translates to:

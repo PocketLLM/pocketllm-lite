@@ -262,13 +262,45 @@ class ToolCatalog {
     ),
     ToolCatalogEntry(
       id: 'web_search',
-      title: 'Web Search (Tavily)',
-      description:
-          'Search the live internet using your configured Tavily API key.',
+      title: 'Web Search',
+      description: 'Search the live internet. Works with no key (DuckDuckGo, '
+          'Wikipedia) and uses your own keys or server when you add them in '
+          'Settings › Connectors.',
       category: ToolCategory.externalAndLan,
       networkBadge: ToolNetworkBadge.internet,
       defaultPolicy: ToolExecutionPolicy.askBeforeRunning,
       defaultEnabled: true,
+      requiresInternet: true,
+    ),
+    ToolCatalogEntry(
+      id: 'fetch_url',
+      title: 'Read Web Page',
+      description: 'Read a web page as clean text through your page reader '
+          '(Crawl4AI, Jina Reader, TinyFish or Browserbase).',
+      category: ToolCategory.externalAndLan,
+      networkBadge: ToolNetworkBadge.internet,
+      defaultPolicy: ToolExecutionPolicy.askBeforeRunning,
+      defaultEnabled: true,
+      requiresInternet: true,
+    ),
+    ToolCatalogEntry(
+      id: 'wikipedia_search',
+      title: 'Wikipedia Search',
+      description: 'Look up Wikipedia articles for factual background.',
+      category: ToolCategory.externalAndLan,
+      networkBadge: ToolNetworkBadge.internet,
+      defaultPolicy: ToolExecutionPolicy.askBeforeRunning,
+      defaultEnabled: false,
+      requiresInternet: true,
+    ),
+    ToolCatalogEntry(
+      id: 'arxiv_search',
+      title: 'arXiv Paper Search',
+      description: 'Find research papers and their abstracts on arXiv.',
+      category: ToolCategory.externalAndLan,
+      networkBadge: ToolNetworkBadge.internet,
+      defaultPolicy: ToolExecutionPolicy.askBeforeRunning,
+      defaultEnabled: false,
       requiresInternet: true,
     ),
   ];
@@ -489,6 +521,9 @@ class ToolPermissionStore {
     }
   }
 
+  /// Tools switched on by the composer's web search toggle.
+  static const Set<String> webSearchToolIds = {'web_search', 'fetch_url'};
+
   /// Resolves the exact set of tool IDs exposed to the model for this turn:
   /// enabled in Settings AND allowed for the active persona AND permitted
   /// under Strict Offline Mode.
@@ -499,17 +534,20 @@ class ToolPermissionStore {
     required bool strictOffline,
   }) {
     final allowed = <String>{};
-    if (webSearchEnabled &&
-        !strictOffline &&
-        isToolEnabled('web_search') &&
-        policyFor('web_search') != ToolExecutionPolicy.disabled &&
-        isPersonaAllowed('web_search', personaId)) {
-      allowed.add('web_search');
+    if (webSearchEnabled && !strictOffline) {
+      // The web toggle brings search and the page reader that goes with it.
+      for (final id in webSearchToolIds) {
+        if (isToolEnabled(id) &&
+            policyFor(id) != ToolExecutionPolicy.disabled &&
+            isPersonaAllowed(id, personaId)) {
+          allowed.add(id);
+        }
+      }
     }
     if (!toolsEnabled) return allowed;
 
     for (final entry in ToolCatalog.entries) {
-      if (entry.id == 'web_search') continue;
+      if (webSearchToolIds.contains(entry.id)) continue;
       if (!isToolEnabled(entry.id)) continue;
       if (policyFor(entry.id) == ToolExecutionPolicy.disabled) continue;
       if (!isPersonaAllowed(entry.id, personaId)) continue;

@@ -124,6 +124,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'La búsqueda web requiere una clave API de Tavily. Ve a Ajustes para configurarla.';
 
   @override
+  String get chatInputWebSearchUnavailableTitle => 'Búsqueda web no disponible';
+
+  @override
+  String get chatInputWebSearchUnavailableBody =>
+      'Todos los proveedores de búsqueda web están desactivados. Abre Ajustes › Búsqueda web para activar uno gratuito o añadir una clave.';
+
+  @override
   String get chatInputAddImage => 'Añadir imagen';
 
   @override

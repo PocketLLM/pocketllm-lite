@@ -5,6 +5,7 @@ import 'storage_service.dart';
 
 class AppSecretService {
   static const String _tavilyKey = 'tavily_api_key_v1';
+  static const String _searchPrefix = 'search_secret_v1_';
   final FlutterSecureStorage _storage;
 
   const AppSecretService({FlutterSecureStorage? storage})
@@ -18,6 +19,26 @@ class AppSecretService {
       await _storage.delete(key: _tavilyKey);
     } else {
       await _storage.write(key: _tavilyKey, value: normalized);
+    }
+  }
+
+  /// Secure-storage slot for a web-search secret named after its environment
+  /// variable (`BRAVE_SEARCH_API_KEY`). The Tavily key keeps its original
+  /// slot so keys saved by earlier versions keep working.
+  String _searchSlot(String envVar) =>
+      envVar == 'TAVILY_API_KEY' ? _tavilyKey : '$_searchPrefix$envVar';
+
+  Future<String?> readSearchSecret(String envVar) =>
+      _storage.read(key: _searchSlot(envVar));
+
+  /// Saves [value], or deletes the secret when it is blank.
+  Future<void> writeSearchSecret(String envVar, String value) async {
+    final normalized = value.trim();
+    final slot = _searchSlot(envVar);
+    if (normalized.isEmpty) {
+      await _storage.delete(key: slot);
+    } else {
+      await _storage.write(key: slot, value: normalized);
     }
   }
 

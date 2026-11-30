@@ -35,6 +35,8 @@
   "chatInputEnhancementFailed": "सुधार विफल रहा—चुना गया मॉडल और रनटाइम जाँचें।",
   "chatInputTavilyKeyTitle": "Tavily API कुंजी आवश्यक है",
   "chatInputTavilyKeyBody": "वेब खोज के लिए Tavily API कुंजी आवश्यक है। इसे कॉन्फ़िगर करने के लिए सेटिंग्स पर जाएँ।",
+  "chatInputWebSearchUnavailableTitle": "वेब खोज उपलब्ध नहीं है",
+  "chatInputWebSearchUnavailableBody": "सभी वेब खोज प्रदाता बंद हैं। मुफ़्त प्रदाता चालू करने या कुंजी जोड़ने के लिए सेटिंग्स › वेब खोज खोलें।",
   "chatInputAddImage": "चित्र जोड़ें",
   "chatInputChooseImageSource": "कैमरा या गैलरी से चित्र चुनें",
   "chatInputNoVisionSupport": "उपलब्ध नहीं: चुने गए मॉडल में दृष्टि समर्थन की पुष्टि नहीं हुई है",

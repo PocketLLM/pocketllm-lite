@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/remote_provider_registry.dart';
+import '../../../../services/search/search_module.dart'
+    show contentExtractorIds, searchProviderCatalog;
 import '../../domain/models/chat_message.dart';
 import '../../domain/models/chat_session.dart';
 import '../../domain/models/text_file_attachment.dart';
@@ -567,6 +570,28 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
+      // Native grounding: with web search on, a remote model on its own
+      // vendor API may search by itself when the person allowed it and has
+      // no dedicated search key (Settings › Connectors).
+      var webGrounding = false;
+      String? groundingRegion;
+      if (state.useWebSearch &&
+          RemoteProviderConfig.decodeSelection(state.selectedModel) != null) {
+        try {
+          final runtime = await ref.read(searchConfigSourceProvider).load();
+          final hasSearchKey = searchProviderCatalog.any(
+            (info) =>
+                info.keyRequired &&
+                !contentExtractorIds.contains(info.id) &&
+                runtime.credential(info.keyEnvVar) != null,
+          );
+          webGrounding = runtime.settings.nativeGrounding && !hasSearchKey;
+          groundingRegion = runtime.settings.defaultRegion;
+        } catch (_) {
+          // Settings unreadable: answer without native grounding.
+        }
+      }
+
       final request = ChatRequest(
         modelId: state.selectedModel,
         messages: messages,
@@ -577,6 +602,8 @@ class ChatNotifier extends Notifier<ChatState> {
         // Reasoning models often spend several hundred tokens thinking before
         // they answer; the 512 default ended many replies mid-thought.
         maxTokens: chatReplyMaxTokens,
+        webGrounding: webGrounding,
+        groundingRegion: groundingRegion,
       );
 
       final toolsEnabled = state.useTools || state.useWebSearch;

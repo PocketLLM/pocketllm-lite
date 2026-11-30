@@ -13,6 +13,7 @@ import '../../../../services/network_policy_service.dart';
 import '../../../../services/tool_permission_store.dart';
 import '../widgets/app_connector_sheet.dart';
 import '../widgets/tool_detail_sheet.dart';
+import '../widgets/web_search_connectors.dart';
 
 class ToolPermissionsScreen extends ConsumerStatefulWidget {
   const ToolPermissionsScreen({super.key});
@@ -75,164 +76,72 @@ class _ToolPermissionsScreenState extends ConsumerState<ToolPermissionsScreen>
   Widget build(BuildContext context) {
     final connectors = ref.watch(localAppConnectorServiceProvider);
     final strictOffline = NetworkPolicyService().isStrictOfflineMode;
-    final activeTools = _store.activeToolCount(strictOffline: strictOffline);
-    final grantedApps = connectors.grantedAppCount;
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
-    return AppPage(
-      title: 'Tools & Permissions',
-      subtitle: 'Local tools, telemetry, and device app connectors',
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-            child: Column(
-              children: [
-                _GlobalStatusBar(
-                  activeTools: activeTools,
-                  grantedApps: grantedApps,
-                  strictOffline: strictOffline,
-                  onTapOffline: () => context.push('/settings/privacy-network'),
-                ),
-                const SizedBox(height: 12),
-                PocketGlassSegmentedControl<int>(
-                  selected: _tabController.index,
-                  height: 46,
-                  options: const [
-                    PocketSegmentOption(
-                      value: 0,
-                      label: 'Tools',
-                      icon: LucideIcons.wrench,
-                    ),
-                    PocketSegmentOption(
-                      value: 1,
-                      label: 'App Permissions',
-                      icon: LucideIcons.shieldCheck,
-                    ),
-                  ],
-                  onChanged: (idx) {
-                    HapticFeedback.selectionClick();
-                    _tabController.animateTo(idx);
-                  },
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _ToolsTab(
-                  store: _store,
-                  telemetrySnapshot: _telemetrySnapshot,
-                  strictOffline: strictOffline,
-                  connectors: connectors,
-                  onChanged: () => setState(() {}),
-                ),
-                _AppPermissionsTab(
-                  connectors: connectors,
-                  store: _store,
-                  loading: _loadingApps,
-                  onChanged: () => setState(() {}),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GlobalStatusBar extends StatelessWidget {
-  const _GlobalStatusBar({
-    required this.activeTools,
-    required this.grantedApps,
-    required this.strictOffline,
-    required this.onTapOffline,
-  });
-
-  final int activeTools;
-  final int grantedApps;
-  final bool strictOffline;
-  final VoidCallback onTapOffline;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.4),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                Text(
-                  '$activeTools active tools',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurface,
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: const LiquidGlassDetachedAppBar(title: 'Connectors'),
+      body: Padding(
+        padding: EdgeInsets.only(top: topInset),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+              child: PocketGlassSegmentedControl<int>(
+                selected: _tabController.index,
+                height: 46,
+                options: const [
+                  PocketSegmentOption(
+                    value: 0,
+                    label: 'Tools',
+                    icon: LucideIcons.wrench,
                   ),
-                ),
-                Text(
-                  '$grantedApps apps ready',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
+                  PocketSegmentOption(
+                    value: 1,
+                    label: 'App permissions',
+                    icon: LucideIcons.shieldCheck,
                   ),
-                ),
-              ],
-            ),
-          ),
-          InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: onTapOffline,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: strictOffline
-                    ? colors.primaryContainer
-                    : colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(999),
+                ],
+                onChanged: (idx) {
+                  HapticFeedback.selectionClick();
+                  _tabController.animateTo(idx);
+                },
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
                 children: [
-                  Icon(
-                    strictOffline ? LucideIcons.shieldCheck : LucideIcons.wifi,
-                    size: 13,
-                    color: strictOffline
-                        ? colors.onPrimaryContainer
-                        : colors.onSurfaceVariant,
+                  _ToolsTab(
+                    store: _store,
+                    telemetrySnapshot: _telemetrySnapshot,
+                    strictOffline: strictOffline,
+                    connectors: connectors,
+                    onChanged: () => setState(() {}),
                   ),
-                  const SizedBox(width: 5),
-                  Text(
-                    strictOffline ? 'Strict Offline' : 'Network Allowed',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: strictOffline
-                          ? colors.onPrimaryContainer
-                          : colors.onSurfaceVariant,
-                    ),
+                  _AppPermissionsTab(
+                    connectors: connectors,
+                    store: _store,
+                    loading: _loadingApps,
+                    onChanged: () => setState(() {}),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
+
+/// Tools shown in the Web Search section instead of their catalog category.
+const List<String> _webToolIds = [
+  'web_search',
+  'fetch_url',
+  'wikipedia_search',
+  'arxiv_search',
+];
 
 class _ToolsTab extends ConsumerWidget {
   const _ToolsTab({
@@ -257,12 +166,39 @@ class _ToolsTab extends ConsumerWidget {
     final personas = storage.getPersonas();
 
     List<ToolCatalogEntry> byCategory(ToolCategory cat) => ToolCatalog.entries
-        .where((e) => e.category == cat)
+        .where((e) => e.category == cat && !_webToolIds.contains(e.id))
         .toList(growable: false);
 
+    Widget entryTile(ToolCatalogEntry entry) => _ToolEntryTile(
+          entry: entry,
+          store: store,
+          strictOffline: strictOffline,
+          connectors: connectors,
+          onTap: () => showToolDetailSheet(
+            context,
+            entry: entry,
+            store: store,
+            personas: personas,
+            connectors: connectors,
+            onChanged: onChanged,
+          ),
+          onToggle: (val) async {
+            HapticFeedback.selectionClick();
+            await store.setToolEnabled(entry.id, val);
+            onChanged();
+          },
+        );
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, 40),
       children: [
+        WebSearchConnectorsSection(
+          toolRows: [
+            for (final id in _webToolIds)
+              if (ToolCatalog.byId[id] != null)
+                entryTile(ToolCatalog.byId[id]!),
+          ],
+        ),
         const M3SectionHeader(
           title: 'Context & Device',
           icon: LucideIcons.cpu,
@@ -368,8 +304,8 @@ class _ToolsTab extends ConsumerWidget {
           ],
         ),
         const M3SectionHeader(
-          title: 'External & LAN',
-          icon: LucideIcons.globe,
+          title: 'Links & Local Network',
+          icon: LucideIcons.link,
         ),
         AppGroup(
           children: [
@@ -607,6 +543,14 @@ class _ToolEntryTile extends StatelessWidget {
         return LucideIcons.mapPin;
       case 'dial_number':
         return LucideIcons.phone;
+      case 'web_search':
+        return LucideIcons.search;
+      case 'fetch_url':
+        return LucideIcons.fileText;
+      case 'wikipedia_search':
+        return LucideIcons.bookOpenText;
+      case 'arxiv_search':
+        return LucideIcons.graduationCap;
       default:
         return LucideIcons.globe;
     }

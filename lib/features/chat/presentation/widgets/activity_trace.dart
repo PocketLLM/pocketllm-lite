@@ -104,6 +104,27 @@ List<ToolActivity> parseToolActivities(Iterable<ChatMessage> messages) {
         detail: pick(['query', 'q']),
         mono: false,
       );
+    case 'wikipedia_search':
+      return (
+        label: 'Wikipedia',
+        icon: LucideIcons.bookOpen,
+        detail: pick(['query']),
+        mono: false,
+      );
+    case 'arxiv_search':
+      return (
+        label: 'arXiv',
+        icon: LucideIcons.graduationCap,
+        detail: pick(['query']),
+        mono: false,
+      );
+    case 'fetch_url':
+      return (
+        label: 'Read',
+        icon: LucideIcons.fileText,
+        detail: pick(['url']),
+        mono: true,
+      );
     case 'open_url':
       final url = pick(['url']);
       return (
@@ -178,8 +199,11 @@ String toolGroupSummary(List<ToolActivity> tools) {
     if (tool.failed) failed++;
     switch (tool.name) {
       case 'web_search':
+      case 'wikipedia_search':
+      case 'arxiv_search':
         searches++;
       case 'open_url':
+      case 'fetch_url':
         opens++;
       case 'calculator':
         calcs++;
@@ -673,7 +697,11 @@ class _ToolRowState extends State<_ToolRow> {
     final chip = toolChipContent(tool);
     final failed = tool.failed;
     final sources =
-        tool.name == 'web_search' ? sourcesIn(tool.result) : const <Uri>[];
+        const {'web_search', 'wikipedia_search', 'arxiv_search'}.contains(
+      tool.name,
+    )
+            ? sourcesIn(tool.result)
+            : const <Uri>[];
 
     final icon = widget.active
         ? AgentOrb(

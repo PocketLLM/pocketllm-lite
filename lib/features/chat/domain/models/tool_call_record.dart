@@ -186,6 +186,12 @@ class ToolCallRecord {
         return 'Phone';
       case 'web_search':
         return 'Web Search';
+      case 'fetch_url':
+        return 'Web Page';
+      case 'wikipedia_search':
+        return 'Wikipedia';
+      case 'arxiv_search':
+        return 'arXiv';
       case 'open_url':
         return 'Browser';
       default:
@@ -321,6 +327,24 @@ class ToolCallRecord {
         if (waiting) return 'Search the web for "$q"?';
         if (failed) return 'Web search failed';
         return 'Searched the web for "$q"';
+      case 'wikipedia_search':
+        final q = str('query') ?? 'query';
+        if (running) return 'Searching Wikipedia for "$q"...';
+        if (waiting) return 'Search Wikipedia for "$q"?';
+        if (failed) return 'Wikipedia search failed';
+        return 'Searched Wikipedia for "$q"';
+      case 'arxiv_search':
+        final q = str('query') ?? 'query';
+        if (running) return 'Searching arXiv for "$q"...';
+        if (waiting) return 'Search arXiv for "$q"?';
+        if (failed) return 'arXiv search failed';
+        return 'Searched arXiv for "$q"';
+      case 'fetch_url':
+        final url = str('url') ?? 'page';
+        if (running) return 'Reading $url...';
+        if (waiting) return 'Read $url?';
+        if (failed) return 'Could not read the page';
+        return 'Read $url';
       case 'open_url':
         final url = str('url') ?? 'link';
         if (running) return 'Opening $url...';

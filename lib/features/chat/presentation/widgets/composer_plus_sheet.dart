@@ -29,6 +29,7 @@ enum PlusAction {
   template,
   enhance,
   webSearch,
+  chooseWebSearch,
   tools,
   managePersonas
 }
@@ -43,6 +44,7 @@ Future<PlusSheetResult?> showComposerPlusSheet({
   required bool isEnhancing,
   required bool useWebSearch,
   bool useTools = false,
+  String? webSearchProvider,
   required List<ChatPersona> personas,
   required String? activePersonaId,
 }) {
@@ -56,6 +58,7 @@ Future<PlusSheetResult?> showComposerPlusSheet({
       isEnhancing: isEnhancing,
       useWebSearch: useWebSearch,
       useTools: useTools,
+      webSearchProvider: webSearchProvider,
       personas: personas,
       activePersonaId: activePersonaId,
     ),
@@ -72,6 +75,7 @@ class _PlusSheet extends StatelessWidget {
     required this.useTools,
     required this.personas,
     required this.activePersonaId,
+    this.webSearchProvider,
   });
 
   final bool supportsImageInput;
@@ -80,6 +84,9 @@ class _PlusSheet extends StatelessWidget {
   final bool isEnhancing;
   final bool useWebSearch;
   final bool useTools;
+
+  /// Name of the active search provider, shown on the web search row.
+  final String? webSearchProvider;
   final List<ChatPersona> personas;
   final String? activePersonaId;
 
@@ -154,7 +161,9 @@ class _PlusSheet extends StatelessWidget {
             title: 'Web search',
             enabled: !isGenerating,
             on: useWebSearch,
+            detail: webSearchProvider,
             onTap: () => _pick(context, PlusAction.webSearch),
+            onChange: () => _pick(context, PlusAction.chooseWebSearch),
           ),
           const SizedBox(height: 8),
           _WebSearchRow(
@@ -279,6 +288,8 @@ class _WebSearchRow extends StatelessWidget {
     required this.enabled,
     required this.on,
     required this.onTap,
+    this.detail,
+    this.onChange,
   });
 
   final AppIconSpec icon;
@@ -286,6 +297,12 @@ class _WebSearchRow extends StatelessWidget {
   final bool enabled;
   final bool on;
   final VoidCallback onTap;
+
+  /// Extra status text ("Tavily") shown after "On".
+  final String? detail;
+
+  /// Opens a chooser (the search provider picker) from a small pill.
+  final VoidCallback? onChange;
 
   @override
   Widget build(BuildContext context) {
@@ -319,7 +336,13 @@ class _WebSearchRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      on ? 'On for this chat' : 'Off',
+                      on
+                          ? (detail == null
+                              ? 'On for this chat'
+                              : 'On · $detail')
+                          : (detail == null ? 'Off' : 'Off · $detail'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -327,6 +350,33 @@ class _WebSearchRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onChange != null && enabled) ...[
+                Semantics(
+                  button: true,
+                  label: 'Choose search provider',
+                  child: Material(
+                    color: colors.onSurface.withValues(alpha: 0.08),
+                    shape: const StadiumBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onChange,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          'Choose',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               IgnorePointer(
                 child: LiquidGlassToggle(
                   value: on,

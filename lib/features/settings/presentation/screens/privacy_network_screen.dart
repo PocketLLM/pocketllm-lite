@@ -789,9 +789,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                 const Divider(),
                 LiquidGlassToggleListTile(
                   secondary: const AppIcon(AppIcons.searchRounded),
-                  title: const Text('Tavily Web Search'),
+                  title: const Text('Web Search'),
                   subtitle: const Text(
-                      'Sends user search queries to api.tavily.com when web search is enabled.'),
+                      'Sends approved search queries and page addresses to the providers set up in Settings › Connectors.'),
                   value: tavilyEnabled,
                   onChanged: strictOffline
                       ? null

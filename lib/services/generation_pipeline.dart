@@ -284,7 +284,8 @@ class GenerationPipeline {
           'You have real on-device tools available. Call the matching tool whenever the user asks for calculations, device info, notes, reminders, calendar, contacts, timers, alarms, SMS/email drafts, or searches instead of saying you lack access.',
           if (options.allowedTools == null ||
               options.allowedTools!.contains('web_search'))
-            'When using web_search, cite sources as markdown links [Title](URL).',
+            'When using web_search, cite sources as markdown links [Title](URL). '
+                'Use fetch_url to read a promising result in full.',
         ];
         toolInstructions = parts.join(' ');
       } else {
@@ -454,6 +455,8 @@ class GenerationPipeline {
         topK: request.topK,
         maxTokens: effectiveMaxTokens,
         tools: nativeToolSchemas,
+        webGrounding: request.webGrounding,
+        groundingRegion: request.groundingRegion,
       ),
       memories,
       rollingSummary: fitted.rollingSummary,
@@ -528,6 +531,8 @@ class GenerationPipeline {
           topK: initialRequest.topK,
           maxTokens: initialRequest.maxTokens,
           tools: initialRequest.tools,
+          webGrounding: initialRequest.webGrounding,
+          groundingRegion: initialRequest.groundingRegion,
         ),
       )) {
         options.cancellationToken?.throwIfCancelled();
@@ -681,6 +686,8 @@ class GenerationPipeline {
             topK: initialRequest.topK,
             maxTokens: initialRequest.maxTokens,
             tools: initialRequest.tools,
+            webGrounding: initialRequest.webGrounding,
+            groundingRegion: initialRequest.groundingRegion,
           ),
         ),
         options,

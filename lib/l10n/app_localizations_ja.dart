@@ -118,6 +118,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'ウェブ検索には Tavily API キーが必要です。設定で登録してください。';
 
   @override
+  String get chatInputWebSearchUnavailableTitle => 'ウェブ検索を利用できません';
+
+  @override
+  String get chatInputWebSearchUnavailableBody =>
+      'すべてのウェブ検索プロバイダーがオフになっています。設定 › ウェブ検索 で無料のプロバイダーをオンにするか、キーを追加してください。';
+
+  @override
   String get chatInputAddImage => '画像を追加';
 
   @override

@@ -35,6 +35,8 @@
   "chatInputEnhancementFailed": "Error al mejorar: revisa el modelo seleccionado y el entorno de ejecución",
   "chatInputTavilyKeyTitle": "Se requiere la clave API de Tavily",
   "chatInputTavilyKeyBody": "La búsqueda web requiere una clave API de Tavily. Ve a Ajustes para configurarla.",
+  "chatInputWebSearchUnavailableTitle": "Búsqueda web no disponible",
+  "chatInputWebSearchUnavailableBody": "Todos los proveedores de búsqueda web están desactivados. Abre Ajustes › Búsqueda web para activar uno gratuito o añadir una clave.",
   "chatInputAddImage": "Añadir imagen",
   "chatInputChooseImageSource": "Elige una imagen de la cámara o la galería",
   "chatInputNoVisionSupport": "No disponible: el modelo seleccionado no admite visión de forma verificada",

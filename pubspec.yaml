@@ -2,7 +2,7 @@ name: pocketllm_lite
 description: "A local-first AI chat application with explicit network controls"
 publish_to: "none"
 
-version: 1.0.58+58
+version: 1.0.59+59
 
 environment:
   sdk: ^3.6.0
@@ -99,4 +99,5 @@ flutter:
   generate: true
   assets:
     - assets/
+    - assets/search_logos/
     - third_party/pulsoicon/LICENSE

@@ -116,6 +116,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatInputTavilyKeyBody => '网页搜索需要 Tavily API 密钥，请前往设置进行配置。';
 
   @override
+  String get chatInputWebSearchUnavailableTitle => '网页搜索不可用';
+
+  @override
+  String get chatInputWebSearchUnavailableBody =>
+      '所有网页搜索服务都已关闭。请前往 设置 › 网页搜索 开启免费服务或添加密钥。';
+
+  @override
   String get chatInputAddImage => '添加图片';
 
   @override

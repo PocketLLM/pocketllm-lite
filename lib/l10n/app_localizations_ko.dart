@@ -119,6 +119,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '웹 검색에는 Tavily API 키가 필요합니다. 설정에서 키를 등록해 주세요.';
 
   @override
+  String get chatInputWebSearchUnavailableTitle => '웹 검색을 사용할 수 없음';
+
+  @override
+  String get chatInputWebSearchUnavailableBody =>
+      '모든 웹 검색 제공자가 꺼져 있습니다. 설정 › 웹 검색에서 무료 제공자를 켜거나 키를 추가하세요.';
+
+  @override
   String get chatInputAddImage => '이미지 추가';
 
   @override

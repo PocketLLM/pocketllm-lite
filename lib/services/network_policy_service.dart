@@ -230,7 +230,7 @@ class NetworkPolicyService {
 
       case ConnectionPurpose.webSearch:
         if (!isTavilySearchEnabled) {
-          const reason = 'Tavily web search disabled';
+          const reason = 'Web search disabled';
           _logAudit(
             domain: domain,
             purpose: purpose.name,

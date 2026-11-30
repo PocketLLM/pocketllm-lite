@@ -60,3 +60,8 @@ key.properties*
 *.p12
 *.pfx
 *.bak
+
+# Local secrets (see .env.example)
+.env
+.env.*
+!.env.example

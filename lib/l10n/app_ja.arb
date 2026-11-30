@@ -35,6 +35,8 @@
   "chatInputEnhancementFailed": "改善に失敗しました。選択中のモデルと実行環境を確認してください。",
   "chatInputTavilyKeyTitle": "Tavily API キーが必要です",
   "chatInputTavilyKeyBody": "ウェブ検索には Tavily API キーが必要です。設定で登録してください。",
+  "chatInputWebSearchUnavailableTitle": "ウェブ検索を利用できません",
+  "chatInputWebSearchUnavailableBody": "すべてのウェブ検索プロバイダーがオフになっています。設定 › ウェブ検索 で無料のプロバイダーをオンにするか、キーを追加してください。",
   "chatInputAddImage": "画像を追加",
   "chatInputChooseImageSource": "カメラまたはギャラリーから画像を選択",
   "chatInputNoVisionSupport": "利用できません: 選択中のモデルは画像認識に対応していません",

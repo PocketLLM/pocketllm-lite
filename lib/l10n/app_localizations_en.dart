@@ -123,6 +123,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Web Search requires a Tavily API Key. Please go to Settings to configure it.';
 
   @override
+  String get chatInputWebSearchUnavailableTitle => 'No web search available';
+
+  @override
+  String get chatInputWebSearchUnavailableBody =>
+      'Every web search provider is switched off. Open Settings › Connectors to turn on a free provider or add a key.';
+
+  @override
   String get chatInputAddImage => 'Add image';
 
   @override

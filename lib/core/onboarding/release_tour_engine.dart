@@ -116,6 +116,33 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.59': ReleaseTourDefinition(
+        version: '1.0.59',
+        badgeLabel: "What's New · v1.0.59",
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Web Search That Works Without a Key',
+            description:
+                'Turn on web search from the + button and pick the search the model uses. DuckDuckGo and Wikipedia work right away; add Tavily, Brave, Exa, TinyFish or your own SearXNG server for better results.',
+            tip:
+                'If one search fails or hits its limit, PocketLLM moves to the next one automatically.',
+            spotlightRadius: 24,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Tools & Permissions Is Now Connectors',
+            description:
+                'Connectors keeps your tools and app permissions in two tabs, and lists every search provider with its logo, key, test button and MCP servers.',
+            tip:
+                'Open Connectors › Tools › Search behaviour to run a test search and see which provider answered.',
+            spotlightRadius: 20,
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 360),
+          ),
+        ],
+      ),
       '1.0.58': ReleaseTourDefinition(
         version: '1.0.58',
         badgeLabel: "What's New · v1.0.58",

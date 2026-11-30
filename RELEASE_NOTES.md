@@ -1,3 +1,19 @@
+# PocketLLM Lite v1.0.59 — Web Search Without Keys, Bring Your Own Providers & Connectors
+
+## Highlights
+
+- **Web search works out of the box:** Turn on web search from the + button and choose the search the model uses. DuckDuckGo, Wikipedia and arXiv need no key; Jina Reader reads pages without one.
+- **Bring your own keys or servers:** Tavily, Brave Search, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, Browserbase, your own SearXNG or Crawl4AI server, and MCP search servers. Keys stay in the phone's secure storage.
+- **Automatic fallback:** If a provider rejects the key, hits its limit or is down, the next one answers; the chat shows where the results came from.
+- **Connectors:** Tools & Permissions is renamed Connectors, with a detached Liquid Glass top bar, Tools and App permissions tabs, provider logos, a Test button for every provider, and a test search that shows each fallback step.
+- **Media (emulator, v1.0.59 profile build):** `docs/screenshots/android/v1-0-59-web-search-picker.png`, `docs/screenshots/android/v1-0-59-plus-sheet-web-search.png`, `docs/screenshots/android/v1-0-59-connectors-tools.png`, `docs/screenshots/android/v1-0-59-search-behaviour-test.png`. Not yet captured on a real phone (the Pixel was not connected); no demo video yet.
+
+### Please read
+
+Every adapter was written from the provider's documentation and tested with mocked HTTP responses (27 tests). On the emulator, a live keyless search through the router returned 3 DuckDuckGo results, and an unreachable SearXNG reported "Connection refused" and was skipped on the next search. The keyed providers (Tavily, Brave, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, Browserbase), Crawl4AI and MCP servers were not tried against the live services, and nothing was tested on a real phone.
+
+---
+
 # PocketLLM Lite v1.0.58 — Cinematic 5-Act 3D Morphing Onboarding, Shark Dive & Interactive Chat Shark
 
 ## Highlights

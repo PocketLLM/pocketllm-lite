@@ -13,6 +13,28 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.59]
+
+### Added
+
+- **Multi-provider web search with automatic fallback (`lib/services/search/`):** A unified `WebSearchProvider` interface (`SearchRequest` / `SearchResponse` / `SearchResult` / `ProviderConfig`) with timeouts, one retry with backoff for server errors, and typed errors (`AuthError`, `RateLimitError`, `ProviderUnavailableError`). `SearchRouter` discovers keys from secure storage and environment variables, orders providers (active search → Tier 2 keys → Tier 3/4 keys → self-hosted → keyless), fails over on 401/403/429/402/5xx/timeouts and DuckDuckGo's 202 block, and remembers failing providers for a while instead of retrying them every time.
+- **Adapters in four tiers:** SearXNG, DuckDuckGo (HTML + Instant Answer), Wikipedia, arXiv, Crawl4AI (Tier 1); Tavily, Brave (web + LLM Context), Exa, Firecrawl v2, Jina (search + Reader), TinyFish (search + fetch) (Tier 2); Serper, SerpApi, Perplexity Search, You.com, Parallel, and OpenAI native grounding via `web_search_options` for search models (Tier 3); Bright Data SERP and Browserbase Fetch (Tier 4).
+- **MCP passthrough:** Streamable HTTP MCP servers (Tavily, Brave, Exa, Firecrawl, Bright Data, SearXNG presets or custom) join the same fallback chain.
+- **New agent tools:** `fetch_url` (read a page as Markdown through Crawl4AI, Jina Reader, TinyFish or Browserbase), `wikipedia_search`, and `arxiv_search`. `web_search` gained `max_results`, `search_depth`, `include_content`, `region`, `time_range`, `domains_allow` and `domains_block`.
+- **Provider logos** bundled offline in `assets/search_logos/`.
+- **`.env.example`** documenting every variable by tier, and `docs/WEB_SEARCH.md`.
+
+### Changed
+
+- **Tools & Permissions is now Connectors:** Detached Liquid Glass top bar, `Tools` / `App permissions` tabs, no subtitle or status counters. The Tools tab has a Web Search & Research section with the active search, search behaviour (routing mode, page reading, free fallbacks, native grounding, region, test search), every provider with its logo and a glass sheet for keys, server addresses, Test, Docs and "Use as active search", plus MCP servers.
+- **Chat web search toggle:** Turning on web search no longer asks for a Tavily key. When no active search is chosen, a Liquid Glass sheet lists the ready providers (free ones work immediately) and lets you set up others; the plus sheet shows the active provider with a `Choose` pill.
+- **Confirmation dialog** names the first host a search contacts and its fallbacks.
+- Privacy & Network's web search switch and the privacy policy now describe all providers, not only Tavily.
+
+### Fixed
+
+- The legacy alert popup when enabling web search without a Tavily key is gone.
+
 ## [1.0.58]
 
 ### Added

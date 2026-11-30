@@ -35,6 +35,8 @@
   "chatInputEnhancementFailed": "优化失败，请检查所选模型和运行环境。",
   "chatInputTavilyKeyTitle": "需要 Tavily API 密钥",
   "chatInputTavilyKeyBody": "网页搜索需要 Tavily API 密钥，请前往设置进行配置。",
+  "chatInputWebSearchUnavailableTitle": "网页搜索不可用",
+  "chatInputWebSearchUnavailableBody": "所有网页搜索服务都已关闭。请前往 设置 › 网页搜索 开启免费服务或添加密钥。",
   "chatInputAddImage": "添加图片",
   "chatInputChooseImageSource": "选择相机或相册中的图片",
   "chatInputNoVisionSupport": "不可用：所选模型没有已验证的视觉支持",

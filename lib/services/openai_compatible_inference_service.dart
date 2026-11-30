@@ -6,6 +6,7 @@ import 'inference_service.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'remote_provider_registry.dart';
+import 'search/providers/tier3_serp_grounding/native_grounding.dart';
 
 class RemoteProviderError extends InferenceException {
   const RemoteProviderError(super.message, [super.cause]);
@@ -127,7 +128,7 @@ class OpenAiCompatibleInferenceService implements InferenceService {
     var promptTokens = 0;
     var completionTokens = 0;
     var completionCharacters = 0;
-    final body = {
+    final body = <String, dynamic>{
       'model': _modelFromSelection(request.modelId),
       'messages': [
         if (request.systemPrompt?.isNotEmpty ?? false)
@@ -140,6 +141,14 @@ class OpenAiCompatibleInferenceService implements InferenceService {
       'stream': config.streaming,
       if (config.streaming) 'stream_options': {'include_usage': true},
     };
+    if (request.webGrounding) {
+      final plan = const NativeGroundingPlanner().planForChatCompletions(
+        baseUrl: config.baseUrl,
+        modelId: body['model'] as String,
+        region: request.groundingRegion,
+      );
+      if (plan.supported) body.addAll(plan.bodyPatch);
+    }
     if (!config.streaming) {
       final response = await _network
           .post(

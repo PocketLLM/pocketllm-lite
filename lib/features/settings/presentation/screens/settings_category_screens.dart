@@ -554,36 +554,6 @@ class KnowledgeSearchSettingsScreen extends ConsumerStatefulWidget {
 
 class _KnowledgeSearchSettingsScreenState
     extends ConsumerState<KnowledgeSearchSettingsScreen> {
-  late TextEditingController _tavilyKeyController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tavilyKeyController = TextEditingController();
-    _loadTavilyKey();
-  }
-
-  Future<void> _loadTavilyKey() async {
-    final key = await ref.read(appSecretServiceProvider).getTavilyApiKey();
-    if (mounted) _tavilyKeyController.text = key ?? '';
-  }
-
-  Future<void> _saveTavilyKey() async {
-    await ref
-        .read(appSecretServiceProvider)
-        .setTavilyApiKey(_tavilyKeyController.text);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tavily API key saved securely.')),
-    );
-  }
-
-  @override
-  void dispose() {
-    _tavilyKeyController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -591,7 +561,7 @@ class _KnowledgeSearchSettingsScreenState
     return Scaffold(
       appBar: M3AppBar(
         title: 'Knowledge & Search',
-        subtitle: 'Configure offline RAG documents and search APIs',
+        subtitle: 'Offline documents and web search',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -610,39 +580,19 @@ class _KnowledgeSearchSettingsScreenState
             },
           ),
           const Divider(height: 32),
-          Text(
-            'Web Search API Integration',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
+          ListTile(
+            title: const Text('Web search providers'),
+            subtitle: const Text(
+              'Free search works with no key. Add Tavily, Brave, Exa and '
+              'more, or your own SearXNG server, in Connectors.',
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'A Tavily API key enables real-time search capabilities for local AI models. Get a free key at tavily.com.',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _tavilyKeyController,
-            obscureText: true,
-            decoration: InputDecoration(
-              hintText: 'Enter your Tavily API Key (tvly-...)',
-              labelText: 'Tavily API Key',
-              prefixIcon: const AppIcon(AppIcons.vpnKeyOutlined),
-              suffixIcon: IconButton(
-                tooltip: 'Save API key',
-                onPressed: _saveTavilyKey,
-                icon: const AppIcon(AppIcons.saveOutlined),
-              ),
-              border:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              filled: true,
-              fillColor: theme.colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.15),
-            ),
-            onSubmitted: (_) => _saveTavilyKey(),
+            leading: AppIcon(AppIcons.searchRounded,
+                color: theme.colorScheme.primary),
+            trailing: const AppIcon(AppIcons.chevronRight),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              context.push('/settings/tool-permissions');
+            },
           ),
         ],
       ),

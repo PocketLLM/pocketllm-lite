@@ -40,6 +40,8 @@
   "chatInputEnhancementFailed": "Enhancement failed—check the selected model and runtime.",
   "chatInputTavilyKeyTitle": "Tavily API Key Required",
   "chatInputTavilyKeyBody": "Web Search requires a Tavily API Key. Please go to Settings to configure it.",
+  "chatInputWebSearchUnavailableTitle": "No web search available",
+  "chatInputWebSearchUnavailableBody": "Every web search provider is switched off. Open Settings › Connectors to turn on a free provider or add a key.",
   "chatInputAddImage": "Add image",
   "chatInputChooseImageSource": "Choose a camera or gallery image",
   "chatInputNoVisionSupport": "Unavailable: selected model has no verified vision support",

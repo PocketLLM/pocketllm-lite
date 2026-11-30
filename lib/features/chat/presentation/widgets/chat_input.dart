@@ -28,6 +28,8 @@ import '../providers/audio_provider.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../../../services/remote_provider_registry.dart';
+import '../../../settings/presentation/widgets/web_search_connectors.dart'
+    show providerDisplayName, showWebSearchPickerSheet, webSearchViewProvider;
 
 class ChatInput extends ConsumerStatefulWidget {
   const ChatInput({
@@ -556,41 +558,40 @@ class _ChatInputState extends ConsumerState<ChatInput> {
   }
 
   Future<void> _toggleWebSearch() async {
-    final apiKey =
-        await ref.read(appSecretServiceProvider).getTavilyApiKey() ?? '';
-    if (!mounted) return;
-    final useWebSearch = ref.read(chatProvider).useWebSearch;
-
-    if (apiKey.isEmpty && !useWebSearch) {
-      showDialog(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          icon: AppIcon(
-            AppIcons.languageRounded,
-            color: Theme.of(dialogContext).colorScheme.primary,
-          ),
-          title: Text(AppLocalizations.of(context).chatInputTavilyKeyTitle),
-          content: Text(
-            AppLocalizations.of(context).chatInputTavilyKeyBody,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(AppLocalizations.of(context).cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                context.push('/settings');
-              },
-              child: Text(AppLocalizations.of(context).settings),
-            ),
-          ],
-        ),
-      );
+    final notifier = ref.read(chatProvider.notifier);
+    if (ref.read(chatProvider).useWebSearch) {
+      notifier.toggleWebSearch();
       return;
     }
-    ref.read(chatProvider.notifier).toggleWebSearch();
+    // Turn on straight away when an active search is chosen and usable;
+    // otherwise show the glass picker so the person can choose or set one up.
+    var ready = false;
+    try {
+      final view = await ref.read(webSearchViewProvider.future);
+      ready = view.plan.blockedReason == null && view.activeId != null;
+    } catch (_) {
+      ready = false;
+    }
+    if (!mounted) return;
+    if (!ready) {
+      final confirmed = await showWebSearchPickerSheet(context);
+      if (!mounted || !confirmed) return;
+    }
+    if (!ref.read(chatProvider).useWebSearch) notifier.toggleWebSearch();
+  }
+
+  String? _activeSearchName() {
+    final view = ref.read(webSearchViewProvider).asData?.value;
+    final id = view?.activeId;
+    return id == null ? null : providerDisplayName(id, view);
+  }
+
+  Future<void> _chooseWebSearch() async {
+    final confirmed = await showWebSearchPickerSheet(context);
+    if (!mounted || !confirmed) return;
+    if (!ref.read(chatProvider).useWebSearch) {
+      ref.read(chatProvider.notifier).toggleWebSearch();
+    }
   }
 
   Future<void> _showPlusSheet({
@@ -607,6 +608,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       isEnhancing: _isEnhancing,
       useWebSearch: chat.useWebSearch,
       useTools: chat.useTools,
+      webSearchProvider: _activeSearchName(),
       personas: ref.read(storageServiceProvider).getPersonas(),
       activePersonaId: chat.activePersonaId,
     );
@@ -626,6 +628,8 @@ class _ChatInputState extends ConsumerState<ChatInput> {
             await _enhancePrompt();
           case PlusAction.webSearch:
             await _toggleWebSearch();
+          case PlusAction.chooseWebSearch:
+            await _chooseWebSearch();
           case PlusAction.tools:
             ref.read(chatProvider.notifier).toggleTools();
           case PlusAction.managePersonas:
@@ -636,6 +640,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the web search state loaded so the plus sheet can name the
+    // active search provider without waiting.
+    ref.listen(webSearchViewProvider, (_, __) {});
     // Listen for draft messages (e.g. from suggestion chips)
     ref.listen<String?>(draftMessageProvider, (previous, next) {
       if (next != null && next.isNotEmpty) {

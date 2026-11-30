@@ -123,6 +123,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'वेब खोज के लिए Tavily API कुंजी आवश्यक है। इसे कॉन्फ़िगर करने के लिए सेटिंग्स पर जाएँ।';
 
   @override
+  String get chatInputWebSearchUnavailableTitle => 'वेब खोज उपलब्ध नहीं है';
+
+  @override
+  String get chatInputWebSearchUnavailableBody =>
+      'सभी वेब खोज प्रदाता बंद हैं। मुफ़्त प्रदाता चालू करने या कुंजी जोड़ने के लिए सेटिंग्स › वेब खोज खोलें।';
+
+  @override
   String get chatInputAddImage => 'चित्र जोड़ें';
 
   @override

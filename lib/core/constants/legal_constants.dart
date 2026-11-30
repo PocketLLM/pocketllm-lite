@@ -14,7 +14,7 @@ PocketLLM Lite performs AI inference locally by default and does not include beh
 The application includes optional network capabilities, which are disabled or subject to explicit consent:
 - **Automatic Update Checks:** Optional check via `api.github.com` for new APK releases. Disabled by default.
 - **Hugging Face Model Discovery:** Model browsing and GGUF file downloads via `huggingface.co`. Triggered only when searching or downloading models.
-- **Tavily Web Search:** Real-time search query execution via `api.tavily.com`. Sends the search query and user API key only when web search is enabled.
+- **Web Search:** When you turn on web search and approve a search, the query is sent to the search provider shown in the confirmation (DuckDuckGo, Wikipedia or arXiv with no key; or Tavily, Brave, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, your own SearXNG server or an MCP server you add). Your API key for that provider is sent with it. Reading a page sends its address to your page reader (Crawl4AI, Jina Reader, TinyFish or Browserbase).
 - **GitHub Skill Installation:** Downloading skill Markdown manifests from `raw.githubusercontent.com` upon user request.
 - **Remote Ollama Endpoints:** Connecting to external or LAN-hosted Ollama servers. A prominent warning dialog requires explicit user confirmation before connecting to remote hosts.
 - **OpenAI-Compatible Providers:** Sends model identifiers, prompts, relevant history, and requested attachments or embedding text to endpoints you explicitly configure.

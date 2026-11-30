@@ -12,6 +12,7 @@ import 'device_telemetry_service.dart';
 import 'app_secret_service.dart';
 import 'device_tool_action_service.dart';
 import 'tool_permission_store.dart';
+import 'search/search_module.dart';
 
 enum ToolRiskLevel { low, medium, high }
 
@@ -26,13 +27,27 @@ class ToolDefinition {
   final ToolRiskLevel riskLevel;
   final String networkScope;
 
-  /// Fixed external host this tool contacts, when it is known up front. Used
-  /// to refuse the call under Strict Offline *before* asking the user, and to
-  /// show the destination in the confirmation dialog.
-  final String? networkHost;
+  final String? _networkHost;
+  final String? _dataSent;
+
+  /// Computes [networkHost] at call time, for tools whose destination
+  /// depends on settings (web search goes to whichever provider is first).
+  final String? Function()? networkHostResolver;
+
+  /// Computes [dataSent] at call time.
+  final String? Function()? dataSentResolver;
+
+  /// Runs before the Strict Offline check and the confirmation dialog, so
+  /// resolvers can refresh what they show.
+  final Future<void> Function()? prepare;
+
+  /// External host this tool contacts, when it is known. Used to refuse the
+  /// call under Strict Offline *before* asking the user, and to show the
+  /// destination in the confirmation dialog.
+  String? get networkHost => networkHostResolver?.call() ?? _networkHost;
 
   /// Plain-language description of what leaves the device when it runs.
-  final String? dataSent;
+  String? get dataSent => dataSentResolver?.call() ?? _dataSent;
   final String filesystemScope;
   final String deviceScope;
   final Duration timeout;
@@ -47,12 +62,16 @@ class ToolDefinition {
     this.isExternalHandoff = false,
     this.riskLevel = ToolRiskLevel.low,
     this.networkScope = 'none',
-    this.networkHost,
-    this.dataSent,
+    String? networkHost,
+    String? dataSent,
+    this.networkHostResolver,
+    this.dataSentResolver,
+    this.prepare,
     this.filesystemScope = 'none',
     this.deviceScope = 'none',
     this.timeout = const Duration(seconds: 15),
-  });
+  })  : _networkHost = networkHost,
+        _dataSent = dataSent;
 }
 
 class ParsedToolCall {
@@ -105,6 +124,10 @@ class ToolCallingService {
   final Future<String> Function(String query)? _ragSearchHandler;
   final Future<String> Function(String personaId, String task)? _handoffHandler;
 
+  /// Routes `web_search`, `fetch_url`, `wikipedia_search` and
+  /// `arxiv_search` across the configured providers with fallback.
+  late final SearchRouter searchRouter;
+
   ToolCallingService({
     NetworkGateway? network,
     DeviceSpecService? deviceSpecs,
@@ -116,6 +139,7 @@ class ToolCallingService {
     NetworkPolicyService? networkPolicy,
     Future<String> Function(String query)? ragSearchHandler,
     Future<String> Function(String personaId, String task)? handoffHandler,
+    SearchRouter? searchRouter,
   })  : _intents = intents ?? PlatformIntentActionService(),
         _network = network ?? NetworkGateway(),
         _policy = networkPolicy ?? NetworkPolicyService(),
@@ -126,7 +150,16 @@ class ToolCallingService {
         _deviceActions = deviceActions ?? PlatformDeviceToolActionService(),
         _ragSearchHandler = ragSearchHandler,
         _handoffHandler = handoffHandler {
+    this.searchRouter = searchRouter ??
+        buildSearchRouter(
+          gateway: _network,
+          configSource: AppSearchConfigSource(
+            secrets: _secrets,
+            webSearchAllowed: () => _policy.isTavilySearchEnabled,
+          ),
+        );
     _registerDefaultTools();
+    _registerSearchTools();
     _registerIntentTools();
     _registerConnectorTools();
   }
@@ -479,14 +512,70 @@ class ToolCallingService {
         },
       ),
     );
+  }
 
-    // Knowledge search is intentionally not registered until a real local corpus
-    // is selected. Web search remains an explicit, policy-gated online tool.
+  // ---------------------------------------------------------------------------
+  // Web search and page reading (see lib/services/search/)
+  // ---------------------------------------------------------------------------
+
+  String _searchDisclosure() {
+    final plan = searchRouter.lastPlan;
+    if (plan.blockedReason != null) return plan.blockedReason!;
+    final first = plan.first;
+    if (first == null) {
+      return 'The search query below is sent to your web search provider. '
+          'It leaves this device.';
+    }
+    final hosts = first.provider.hostsFor(first.config);
+    final host = hosts.isEmpty ? first.name : hosts.first;
+    final rest = plan.providers.skip(1).map((p) => p.name).take(3).toList();
+    final fallback =
+        rest.isEmpty ? '' : ' If that fails it tries ${rest.join(', ')}.';
+    return 'The search query below is sent to $host (${first.name}). It '
+        'leaves this device.$fallback';
+  }
+
+  String? _searchHost() {
+    final first = searchRouter.lastPlan.first;
+    if (first == null) return null;
+    final hosts = first.provider.hostsFor(first.config);
+    return hosts.isEmpty ? null : hosts.first;
+  }
+
+  Future<String> _runSearch(
+    Map<String, dynamic> args, {
+    String? onlyProvider,
+  }) async {
+    final runtime = await searchRouter.configSource.load();
+    final request = SearchRequest.fromToolArgs(
+      args,
+      defaultRegion: runtime.settings.defaultRegion,
+      defaultIncludeContent: runtime.settings.fetchContentByDefault,
+    );
+    if (request.query.isEmpty) return 'Please specify a search query.';
+    try {
+      final response =
+          await searchRouter.search(request, onlyProvider: onlyProvider);
+      return SearchRouter.formatForModel(response, request.query);
+    } on SearchUnavailableError catch (error) {
+      throw StateError('Web search failed: $error');
+    }
+  }
+
+  static const Map<String, dynamic> _domainListSchema = {
+    'type': 'array',
+    'maxItems': 10,
+    'items': {'type': 'string', 'maxLength': 100},
+  };
+
+  void _registerSearchTools() {
+    // The query text leaves the device and may be steered by untrusted
+    // document content, so every call is shown to the user first.
     registerTool(
       ToolDefinition(
         name: 'web_search',
         description:
-            'Search the live internet for recent facts, news, and real-time information. Input format: {"query": "search query string, e.g. OpenAI GPT-4o release date"}',
+            'Search the live web for recent facts and news. Input format: {"query": "search query string, e.g. OpenAI GPT-4o release date"}',
         parameters: {
           'type': 'object',
           'properties': {
@@ -495,81 +584,144 @@ class ToolCallingService {
               'description': 'The search query to look up on the internet',
               'maxLength': 400,
             },
+            'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 10},
+            'search_depth': {
+              'type': 'string',
+              'enum': ['basic', 'deep'],
+            },
+            'include_content': {'type': 'boolean'},
+            'region': {'type': 'string', 'pattern': r'^[A-Za-z]{2}$'},
+            'time_range': {
+              'type': 'string',
+              'enum': ['day', 'week', 'month', 'year'],
+            },
+            'domains_allow': _domainListSchema,
+            'domains_block': _domainListSchema,
           },
           'required': ['query'],
         },
-        // The query text leaves the device and may be steered by untrusted
-        // document content, so every call is shown to the user first.
         requiresNetwork: true,
         requiresConfirmation: true,
         riskLevel: ToolRiskLevel.medium,
-        networkScope: 'tavily-search-query-text',
-        networkHost: 'api.tavily.com',
-        dataSent: 'The search query below is sent to api.tavily.com. It '
-            'leaves this device.',
+        networkScope: 'web-search-query-text',
+        networkHostResolver: _searchHost,
+        dataSentResolver: _searchDisclosure,
+        prepare: () async {
+          await searchRouter.refreshPlan();
+        },
+        timeout: const Duration(seconds: 90),
+        handler: (args) => _runSearch(args),
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'fetch_url',
+        description:
+            'Read a web page as Markdown. Input: {"url": "https://example.com/a"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'url': {'type': 'string', 'minLength': 8, 'maxLength': 2000},
+          },
+          'required': ['url'],
+        },
+        requiresNetwork: true,
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        networkScope: 'page-reader-url',
+        networkHostResolver: _readerHost,
+        prepare: () async {
+          await searchRouter.refreshPlan();
+        },
+        dataSentResolver: () {
+          final host = _readerHost();
+          return host == null
+              ? 'The page address below is read through your page reader.'
+              : 'The page address below is sent to $host, which reads the '
+                  'page and returns its text.';
+        },
+        timeout: const Duration(seconds: 60),
         handler: (args) async {
-          final query = args['query'] as String? ?? '';
-          if (query.trim().isEmpty) return 'Please specify a search query.';
-
-          final apiKey = await _secrets.getTavilyApiKey() ?? '';
-          if (apiKey.isEmpty) {
-            throw StateError(
-              'Tavily API Key is not configured in settings.',
-            );
+          final uri = Uri.tryParse((args['url'] as String).trim());
+          if (uri == null ||
+              !(uri.scheme == 'https' || uri.scheme == 'http') ||
+              uri.host.isEmpty) {
+            throw const FormatException('Only http(s) web addresses work.');
           }
-
           try {
-            final url = Uri.parse('https://api.tavily.com/search');
-            final response = await _network.post(
-              url,
-              purpose: ConnectionPurpose.webSearch,
-              trigger: 'tool_web_search',
-              infoSent: 'Search query text',
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({
-                'api_key': apiKey,
-                'query': query,
-                'search_depth': 'basic',
-                'max_results': 5,
-                'include_answer': true,
-              }),
-            );
-
-            if (response.statusCode == 200) {
-              final data = jsonDecode(response.body);
-              final resultsList = data['results'] as List? ?? [];
-              final answer = data['answer'] as String? ?? '';
-
-              if (resultsList.isEmpty) {
-                return 'No results found for "$query".';
-              }
-
-              final buffer = StringBuffer();
-              if (answer.isNotEmpty) {
-                buffer.writeln('Summary Answer: $answer\n');
-              }
-              buffer.writeln('Search Results for "$query":');
-              for (int i = 0; i < resultsList.length; i++) {
-                final res = resultsList[i];
-                final title = res['title'] ?? 'No Title';
-                final link = res['url'] ?? '';
-                final snippet = res['content'] ?? '';
-                buffer.writeln('[Source ${i + 1}] Title: $title');
-                buffer.writeln('URL: $link');
-                buffer.writeln('Snippet: $snippet\n');
-              }
-              return buffer.toString();
-            } else {
-              throw StateError(
-                'Tavily Search API returned HTTP ${response.statusCode}.',
-              );
-            }
-          } catch (e) {
-            throw StateError('Web search failed: $e');
+            final page = await searchRouter.fetchPage(uri);
+            return 'Page: $uri\nRead with: ${page.extractorId}\n\n'
+                '${page.markdown}';
+          } on SearchUnavailableError catch (error) {
+            throw StateError('Could not read the page: $error');
           }
         },
       ),
     );
+
+    registerTool(
+      ToolDefinition(
+        name: 'wikipedia_search',
+        description:
+            'Search Wikipedia articles for factual background. Input: {"query": "Marie Curie", "include_content": true}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'minLength': 1, 'maxLength': 300},
+            'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 10},
+            'include_content': {'type': 'boolean'},
+            'region': {'type': 'string', 'pattern': r'^[A-Za-z]{2}$'},
+          },
+          'required': ['query'],
+        },
+        requiresNetwork: true,
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        networkScope: 'wikipedia-query-text',
+        networkHost: 'wikipedia.org',
+        dataSent: 'The search text below is sent to wikipedia.org.',
+        timeout: const Duration(seconds: 45),
+        handler: (args) => _runSearch(args, onlyProvider: 'wikipedia'),
+      ),
+    );
+
+    registerTool(
+      ToolDefinition(
+        name: 'arxiv_search',
+        description:
+            'Search arXiv for research papers and their abstracts. Input: {"query": "retrieval augmented generation", "time_range": "year"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'minLength': 1, 'maxLength': 300},
+            'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 10},
+            'time_range': {
+              'type': 'string',
+              'enum': ['day', 'week', 'month', 'year'],
+            },
+          },
+          'required': ['query'],
+        },
+        requiresNetwork: true,
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        networkScope: 'arxiv-query-text',
+        networkHost: 'export.arxiv.org',
+        dataSent: 'The search text below is sent to export.arxiv.org.',
+        timeout: const Duration(seconds: 45),
+        handler: (args) => _runSearch(
+          {...args, 'include_content': true},
+          onlyProvider: 'arxiv',
+        ),
+      ),
+    );
+  }
+
+  /// Host of the first page reader that will be tried.
+  String? _readerHost() {
+    final chain = searchRouter.lastReaderHosts;
+    return chain.isEmpty ? null : chain.first;
   }
 
   void _registerConnectorTools() {
@@ -904,17 +1056,22 @@ class ToolCallingService {
     );
     var includesWebSearch = false;
     for (final tool in exposed) {
-      if (tool.name == 'web_search') includesWebSearch = true;
+      if (tool.name == 'web_search' || tool.name == 'fetch_url') {
+        includesWebSearch = true;
+      }
       final props = tool.parameters['properties'] as Map?;
       final required = (tool.parameters['required'] as List? ?? const [])
           .whereType<String>()
           .toSet();
-      final paramList = props == null || props.isEmpty
-          ? ''
-          : props.keys
-              .whereType<String>()
-              .map((k) => required.contains(k) ? '$k*' : k)
-              .join(', ');
+      // Required parameters plus the first few optional ones keep the
+      // prompt small for on-device models; structured runtimes still get
+      // the full schema from toolSchemas().
+      final keys = props?.keys.whereType<String>().toList() ?? const <String>[];
+      final optional = keys.where((k) => !required.contains(k)).take(2);
+      final paramList = [
+        for (final k in keys)
+          if (required.contains(k)) '$k*' else if (optional.contains(k)) k,
+      ].join(', ');
       buffer.writeln(
         '- ${tool.name}($paramList): ${_compactDescription(tool.description)}',
       );
@@ -1185,11 +1342,18 @@ class ToolCallingService {
         call: normalizedCall,
         success: false,
         blockedByPolicy: true,
-        error: 'Tool is disabled in Tools & Permissions: ${tool.name}',
+        error: 'Tool is disabled in Connectors: ${tool.name}',
         durationMs: stopwatch.elapsedMilliseconds,
       );
     }
 
+    if (tool.prepare != null && !_policy.isStrictOfflineMode) {
+      try {
+        await tool.prepare!();
+      } catch (_) {
+        // Disclosure text falls back to its generic wording.
+      }
+    }
     final networkHost = tool.networkHost;
     if (_policy.isStrictOfflineMode) {
       if (tool.requiresNetwork &&

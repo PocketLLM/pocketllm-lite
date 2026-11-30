@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/tool_permissions_screen.dart';
+import 'package:pocketllm_lite/services/app_secret_service.dart';
 import 'package:pocketllm_lite/services/device_telemetry_service.dart';
+import 'package:pocketllm_lite/services/search/search_settings.dart';
 import 'package:pocketllm_lite/services/local_app_connector_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 
@@ -30,9 +33,24 @@ class _MemStorage extends StorageService {
       ];
 }
 
+class _MemSecureStorage extends FlutterSecureStorage {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async =>
+      values[key];
+}
+
 void main() {
-  testWidgets(
-      'Tools & Permissions supports segmented tap/swipe and restricted guide',
+  testWidgets('Connectors supports segmented tap/swipe and restricted guide',
       (tester) async {
     final storage = _MemStorage();
     final connectors = LocalAppConnectorService(
@@ -79,6 +97,13 @@ void main() {
           storageServiceProvider.overrideWithValue(storage),
           localAppConnectorServiceProvider.overrideWithValue(connectors),
           deviceTelemetryServiceProvider.overrideWithValue(telemetry),
+          searchConfigSourceProvider.overrideWithValue(
+            AppSearchConfigSource(
+              storage: storage,
+              secrets: AppSecretService(storage: _MemSecureStorage()),
+              environment: () => const {},
+            ),
+          ),
         ],
         child: MaterialApp(
           theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4)),
@@ -88,13 +113,39 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Tools & Permissions'), findsOneWidget);
-    expect(find.text('Always-On Date, Time & Telemetry'), findsOneWidget);
+    expect(find.text('Connectors'), findsOneWidget);
     expect(find.text('Tools'), findsOneWidget);
-    expect(find.text('App Permissions'), findsOneWidget);
+    expect(find.text('App permissions'), findsOneWidget);
+    // The old subtitle and status counters are gone.
+    expect(find.textContaining('active tools'), findsNothing);
+    expect(find.textContaining('Local tools, telemetry'), findsNothing);
 
-    // Switch to App Permissions tab
-    await tester.tap(find.text('App Permissions'));
+    // Web search providers are configured here, with their logos.
+    expect(find.text('Web Search & Research'), findsOneWidget);
+    expect(find.text('Active search'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Tavily'),
+      300,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+    expect(find.text('Tavily'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Always-On Date, Time & Telemetry'),
+      400,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+    expect(find.text('Always-On Date, Time & Telemetry'), findsOneWidget);
+
+    // Switch to App permissions tab
+    await tester.tap(find.text('App permissions'));
     await tester.pumpAndSettle();
 
     expect(find.text('Google Calendar'), findsOneWidget);

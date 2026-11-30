@@ -462,7 +462,8 @@ class _TimelineStepRow extends StatelessWidget {
       primary = ShimmerText(child: primary);
     }
 
-    final sources = record.toolName == 'web_search'
+    final sources = const {'web_search', 'wikipedia_search', 'arxiv_search'}
+            .contains(record.toolName)
         ? sourcesIn(record.rawOutput)
         : const <Uri>[];
 
@@ -793,6 +794,9 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
           colors.primaryContainer.withValues(alpha: 0.45),
         );
       case 'web_search':
+      case 'wikipedia_search':
+      case 'arxiv_search':
+      case 'fetch_url':
       case 'open_url':
         return (
           LucideIcons.globe,

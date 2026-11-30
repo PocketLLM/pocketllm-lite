@@ -327,11 +327,14 @@ void _webSearchSecurityTests() {
         );
 
     test('is classified as a medium-risk network tool needing confirmation',
-        () {
-      final tool = build(strict: false).getTool('web_search')!;
+        () async {
+      final tools = build(strict: false);
+      await tools.searchRouter.refreshPlan();
+      final tool = tools.getTool('web_search')!;
       expect(tool.requiresNetwork, isTrue);
       expect(tool.requiresConfirmation, isTrue);
       expect(tool.riskLevel, ToolRiskLevel.medium);
+      // With a Tavily key saved, Tavily is the first provider tried.
       expect(tool.networkHost, 'api.tavily.com');
       expect(tool.dataSent, contains('api.tavily.com'));
     });
@@ -401,7 +404,9 @@ void _webSearchSecurityTests() {
       expect(sent.single.url.host, 'api.tavily.com');
       final body = jsonDecode(sent.single.body) as Map<String, dynamic>;
       expect(body['query'], 'flutter release notes');
-      expect(body.keys, containsAll(['api_key', 'query']));
+      // The key travels in the Authorization header, never in the body.
+      expect(body.keys, isNot(contains('api_key')));
+      expect(sent.single.headers['Authorization'], 'Bearer test-key');
     });
   });
 }

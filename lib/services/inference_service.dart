@@ -82,6 +82,13 @@ class ChatRequest {
   final int topK;
   final int maxTokens;
 
+  /// Ask the model provider to search the web itself (native grounding),
+  /// when the remote runtime supports it. Ignored by local runtimes.
+  final bool webGrounding;
+
+  /// Two-letter country hint for [webGrounding].
+  final String? groundingRegion;
+
   const ChatRequest({
     required this.modelId,
     required this.messages,
@@ -91,6 +98,8 @@ class ChatRequest {
     this.topK = 40,
     this.maxTokens = 512,
     this.tools = const [],
+    this.webGrounding = false,
+    this.groundingRegion,
   });
 }
 

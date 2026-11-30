@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
-import 'package:pocketllm_lite/core/widgets/m3_app_bar.dart';
 import 'package:pocketllm_lite/design_system/components/glass.dart';
+import 'package:pocketllm_lite/design_system/components/glass_app_bar.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/system_prompt.dart';
 import 'package:pocketllm_lite/features/chat/presentation/dialogs/chat_settings_dialog.dart';
@@ -42,7 +42,7 @@ class _StubStorage extends StorageService {
 
 void main() {
   testWidgets(
-      'ToolPermissionsScreen and M3AppBar always expose a consistent Back button',
+      'Connectors screen and M3AppBar always expose a consistent Back button',
       (tester) async {
     final storage = _StubStorage();
     final connectors = LocalAppConnectorService(
@@ -71,7 +71,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(M3AppBar), findsOneWidget);
+    // Connectors uses the detached Liquid Glass bar with the glass back circle.
+    expect(find.byType(LiquidGlassDetachedAppBar), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
   });
 

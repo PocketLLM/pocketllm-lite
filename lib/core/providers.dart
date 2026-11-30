@@ -25,6 +25,9 @@ import '../services/audio_recording_service.dart';
 import '../services/audio_transcription_service.dart';
 import '../services/model_download_service.dart';
 import '../services/model_store_service.dart';
+import '../services/network_gateway.dart';
+import '../services/network_policy_service.dart';
+import '../services/search/search_module.dart';
 import 'constants/app_constants.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
@@ -63,6 +66,25 @@ final modelStoreServiceProvider = Provider<ModelStoreService>((ref) {
 
 final appSecretServiceProvider = Provider<AppSecretService>((ref) {
   return const AppSecretService();
+});
+
+/// Web search settings, keys and MCP servers (see lib/services/search/).
+final searchConfigSourceProvider = Provider<AppSearchConfigSource>((ref) {
+  return AppSearchConfigSource(
+    storage: ref.watch(storageServiceProvider),
+    secrets: ref.watch(appSecretServiceProvider),
+    webSearchAllowed: () => NetworkPolicyService().isTavilySearchEnabled,
+  );
+});
+
+/// The multi-provider search router shared by tools and Settings.
+final searchRouterProvider = Provider<SearchRouter>((ref) {
+  final router = buildSearchRouter(
+    gateway: NetworkGateway(),
+    configSource: ref.watch(searchConfigSourceProvider),
+  );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 final externalNavigationServiceProvider = Provider<ExternalNavigationService>((
@@ -135,6 +157,7 @@ final toolCallingServiceProvider = Provider<ToolCallingService>((ref) {
   final rag = ref.watch(ragServiceProvider);
   return ToolCallingService(
     secrets: ref.watch(appSecretServiceProvider),
+    searchRouter: ref.watch(searchRouterProvider),
     telemetry: ref.watch(deviceTelemetryServiceProvider),
     connectors: ref.watch(localAppConnectorServiceProvider),
     deviceActions: PlatformDeviceToolActionService(
