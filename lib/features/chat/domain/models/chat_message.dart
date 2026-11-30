@@ -53,6 +53,14 @@ class ChatMessage {
   @HiveField(10)
   final double? tokensPerSecond;
 
+  /// Retrieved snippets shown as numbered source previews for this reply.
+  @HiveField(11)
+  final List<Map<String, dynamic>>? ragCitations;
+
+  /// Whether retrieval ran and returned at least one source for this reply.
+  @HiveField(12)
+  final bool? hasRetrievedSources;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -70,7 +78,16 @@ class ChatMessage {
     List<String>? toolCalls,
     this.isEdited,
     this.tokensPerSecond,
-  })  : images = images != null ? List.unmodifiable(images) : null,
+    List<Map<String, dynamic>>? ragCitations,
+    this.hasRetrievedSources,
+  })  : ragCitations = ragCitations == null
+            ? null
+            : List.unmodifiable(
+                ragCitations.map(
+                  (citation) => Map<String, dynamic>.unmodifiable(citation),
+                ),
+              ),
+        images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
         citations = citations != null ? List.unmodifiable(citations) : null,
@@ -88,6 +105,8 @@ class ChatMessage {
     List<String>? toolCalls,
     bool? isEdited,
     double? tokensPerSecond,
+    List<Map<String, dynamic>>? ragCitations,
+    bool? hasRetrievedSources,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -101,6 +120,8 @@ class ChatMessage {
       toolCalls: toolCalls ?? this.toolCalls,
       isEdited: isEdited ?? this.isEdited,
       tokensPerSecond: tokensPerSecond ?? this.tokensPerSecond,
+      ragCitations: ragCitations ?? this.ragCitations,
+      hasRetrievedSources: hasRetrievedSources ?? this.hasRetrievedSources,
     );
   }
 
@@ -119,7 +140,22 @@ class ChatMessage {
         other.avatarSeed == avatarSeed &&
         other.thinkingContent == thinkingContent &&
         other.isEdited == isEdited &&
-        other.tokensPerSecond == tokensPerSecond;
+        other.tokensPerSecond == tokensPerSecond &&
+        _sameRagCitations(other.ragCitations) &&
+        other.hasRetrievedSources == hasRetrievedSources;
+  }
+
+  bool _sameRagCitations(List<Map<String, dynamic>>? other) {
+    if (identical(ragCitations, other)) return true;
+    if (ragCitations == null ||
+        other == null ||
+        ragCitations!.length != other.length) {
+      return false;
+    }
+    for (var index = 0; index < ragCitations!.length; index++) {
+      if (!mapEquals(ragCitations![index], other[index])) return false;
+    }
+    return true;
   }
 
   @override
@@ -137,6 +173,18 @@ class ChatMessage {
       avatarSeed,
       isEdited,
       tokensPerSecond,
+      ragCitations == null
+          ? null
+          : Object.hashAll(
+              ragCitations!.map((item) {
+                final entries = item.entries.toList()
+                  ..sort((left, right) => left.key.compareTo(right.key));
+                return Object.hashAll(
+                  entries.map((entry) => Object.hash(entry.key, entry.value)),
+                );
+              }),
+            ),
+      hasRetrievedSources,
     );
     return _cachedHashCode!;
   }

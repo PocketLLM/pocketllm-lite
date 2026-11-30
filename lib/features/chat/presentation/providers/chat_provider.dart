@@ -552,6 +552,8 @@ class ChatNotifier extends Notifier<ChatState> {
 
       String? documentContext;
       var replyCitations = const <MessageCitation>[];
+      List<Map<String, dynamic>>? ragCitations;
+      bool? hasRetrievedSources;
       if (state.useRag) {
         final userMessages = baseMessages
             .where((message) => message.role == 'user')
@@ -564,6 +566,30 @@ class ChatNotifier extends Notifier<ChatState> {
               .retrieveContext(query, topK: 4);
           documentContext = retrieved.promptContext;
           replyCitations = retrieved.citations;
+          hasRetrievedSources = !retrieved.isEmpty;
+          ragCitations = retrieved.results.asMap().entries.map((entry) {
+            final index = entry.key;
+            final chunk = entry.value.chunk;
+            final filename =
+                chunk.metadata['filename'] as String? ?? 'document';
+            final page = chunk.metadata['page'] as int?;
+            final section = chunk.metadata['section'] as int?;
+            final label = page != null
+                ? '[$filename, page $page]'
+                : section != null
+                    ? '[$filename, section $section]'
+                    : '[$filename]';
+            return <String, dynamic>{
+              'chunkId': chunk.id,
+              'documentId': chunk.documentId,
+              'label': '[Source ${index + 1}]',
+              'sourceLabel': label,
+              'filename': filename,
+              'page': page,
+              'section': section,
+              'snippet': chunk.content,
+            };
+          }).toList(growable: false);
         }
       }
 
@@ -852,6 +878,8 @@ class ChatNotifier extends Notifier<ChatState> {
         citations: replyCitations.isEmpty
             ? null
             : [for (final c in replyCitations) c.encode()],
+        ragCitations: ragCitations,
+        hasRetrievedSources: hasRetrievedSources,
         avatarSeed: activeAvatarSeed,
         toolCalls: state.activeToolCalls.isEmpty
             ? null

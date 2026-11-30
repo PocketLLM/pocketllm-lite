@@ -28,13 +28,17 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       toolCalls: (fields[8] as List?)?.cast<String>(),
       isEdited: fields[9] as bool?,
       tokensPerSecond: (fields[10] as num?)?.toDouble(),
+      ragCitations: (fields[11] as List?)
+          ?.map((item) => Map<String, dynamic>.from(item as Map))
+          .toList(),
+      hasRetrievedSources: fields[12] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatMessage obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.role)
       ..writeByte(1)
@@ -56,7 +60,11 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       ..writeByte(9)
       ..write(obj.isEdited)
       ..writeByte(10)
-      ..write(obj.tokensPerSecond);
+      ..write(obj.tokensPerSecond)
+      ..writeByte(11)
+      ..write(obj.ragCitations)
+      ..writeByte(12)
+      ..write(obj.hasRetrievedSources);
   }
 
   @override

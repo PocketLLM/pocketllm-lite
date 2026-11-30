@@ -2,6 +2,7 @@ import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/widgets/liquid_glass_chat/user_message_focus_overlay.dart';
 import 'citation_chips.dart';
+import 'rag_citation_evidence.dart';
 import '../../../../design_system/design_system.dart';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
@@ -159,6 +160,22 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     for (final id in sortedIds) {
       final pattern = RegExp(r'\/' + RegExp.escape(id) + r'\b');
       result = result.replaceAll(pattern, '[/$id](skill://$id)');
+    }
+    return result;
+  }
+
+  String _preprocessCitationContent(
+    String content,
+    List<Map<String, dynamic>> citations,
+  ) {
+    var result = content;
+    for (var index = 0; index < citations.length; index++) {
+      final label = citations[index]['label'] as String?;
+      if (label == null || label.isEmpty) continue;
+      result = result.replaceAll(
+        label,
+        '[Source ${index + 1}](citation://$index)',
+      );
     }
     return result;
   }
@@ -698,50 +715,88 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                         builder: (context) {
                           final skillIds =
                               storage.getSkills().map((s) => s.id).toList();
-                          final processed =
-                              _preprocessContent(rawBody, skillIds);
-                          return MarkdownBody(
-                            data: processed,
-                            // ignore: deprecated_member_use
-                            imageBuilder: MarkdownHandlers.imageBuilder,
-                            onTapLink: (text, href, title) async {
-                              if (href != null) {
-                                if (href.startsWith('skill://')) {
-                                  final skillId =
-                                      href.replaceFirst('skill://', '');
-                                  context.push(
-                                    '/settings/skills/details/$skillId',
-                                  );
-                                  return;
-                                }
-                                final uri = Uri.tryParse(href);
-                                if (uri != null &&
-                                    UrlValidator.isSecureUrl(uri)) {
-                                  try {
-                                    await ref
-                                        .read(externalNavigationServiceProvider)
-                                        .openHttpUrl(
-                                          uri,
-                                          trigger: 'chat_message_link',
+                          final ragCitations =
+                              message.ragCitations ?? const [];
+                          final processed = _preprocessCitationContent(
+                            _preprocessContent(rawBody, skillIds),
+                            ragCitations,
+                          );
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              MarkdownBody(
+                                data: processed,
+                                // ignore: deprecated_member_use
+                                imageBuilder: MarkdownHandlers.imageBuilder,
+                                onTapLink: (text, href, title) async {
+                                  if (href != null) {
+                                    if (href.startsWith('citation://')) {
+                                      final index = int.tryParse(
+                                        href.replaceFirst('citation://', ''),
+                                      );
+                                      if (index != null &&
+                                          index >= 0 &&
+                                          index < ragCitations.length) {
+                                        RagCitationPreview.show(
+                                          context,
+                                          ragCitations[index],
                                         );
-                                  } catch (error) {
-                                    if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(error.toString())),
-                                    );
+                                      }
+                                      return;
+                                    }
+                                    if (href.startsWith('skill://')) {
+                                      final skillId = href.replaceFirst(
+                                        'skill://',
+                                        '',
+                                      );
+                                      context.push(
+                                        '/settings/skills/details/$skillId',
+                                      );
+                                      return;
+                                    }
+                                    final uri = Uri.tryParse(href);
+                                    if (uri != null &&
+                                        UrlValidator.isSecureUrl(uri)) {
+                                      try {
+                                        await ref
+                                            .read(
+                                              externalNavigationServiceProvider,
+                                            )
+                                            .openHttpUrl(
+                                              uri,
+                                              trigger: 'chat_message_link',
+                                            );
+                                      } catch (error) {
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(error.toString()),
+                                          ),
+                                        );
+                                      }
+                                    }
                                   }
-                                }
-                              }
-                            },
-                            styleSheet: _getStyleSheet(
-                              theme,
-                              fontSize,
-                              textColor,
-                            ),
+                                },
+                                styleSheet: _getStyleSheet(
+                                  theme,
+                                  fontSize,
+                                  textColor,
+                                ),
+                              ),
+                              RagCitationEvidence(
+                                citations: ragCitations,
+                                hasRetrievedSources:
+                                    message.hasRetrievedSources,
+                              ),
+                            ],
                           );
                         },
                       ),
-                    if (citations.isNotEmpty)
+                    if (citations.isNotEmpty &&
+                        message.hasRetrievedSources == null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: CitationChips(
