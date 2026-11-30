@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-30T20:07:08.065Z",
+  "fetchedAt": "2026-11-30T20:10:42.678Z",
   "releases": [
+    {
+      "tag_name": "v1.0.60",
+      "name": "PocketLLM Lite v1.0.60 — production signing, web search without keys, Connectors",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-30T20:10:32Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.60",
+      "body": "## Please read: new signing key\n\n**v1.0.60 is the first release signed with the PocketLLM Lite production key.** Earlier releases used a debug certificate.\n\n- **Android 9 or newer:** install over your current version as usual. The APK carries a signed key-rotation proof from the old certificate, so Android treats it as an update and keeps your data.\n- **Android 7 or 8:** these versions still verify the old certificate, so the update also installs in place.\n\nProduction certificate SHA-256 (also in [SECURITY.md](https://github.com/PocketLLM/pocketllm-lite/blob/main/SECURITY.md)):\n`C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`\n\nCheck your download against `SHA256SUMS.txt` below and with `apksigner verify --print-certs`.\n\n## What's new since v1.0.58\n\n### Web search that works without a key (from v1.0.59)\n- Turn on web search from the **+** button and choose the search the model uses. DuckDuckGo, Wikipedia and arXiv need no key; Jina Reader reads pages without one.\n- Bring your own: Tavily, Brave Search, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, Browserbase, your own SearXNG or Crawl4AI server, or an MCP search server.\n- If a provider rejects the key, hits its limit or is down, the next one answers automatically.\n- New tools: read a web page, Wikipedia search and arXiv search.\n\n### Connectors\n- **Tools & Permissions is now Connectors**, with Tools and App permissions tabs, provider logos, a Test button for each provider and a test search that shows every fallback step.\n\n### Terms of Service & privacy\n- **Settings › Terms of Service** explains that the app is free, open source and provided as is, and who is responsible for models, providers and AI output.\n- The privacy policy (in the app and on the website) lists every web search provider and page reader.\n\n### Website\n- [pocketllm-lite.vercel.app](https://pocketllm-lite.vercel.app) now has download, features, privacy, terms, security, FAQ, docs, benchmarks, changelog, articles and comparison pages.\n\n## What was and was not verified\n\n- **Verified:** upgrading the published v1.0.58 APK to this v1.0.60 x86_64 APK on an Android 14 emulator installs as an update and keeps app data. Live keyless web search (DuckDuckGo) worked on an emulator. 600+ Flutter tests and the website's unit and Playwright tests pass.\n- **Not verified:** these APKs were not installed on a physical phone; the Android 7/8 upgrade path was not run; providers that need a key (Tavily, Brave, Exa and the rest), Crawl4AI and MCP servers were only tested with simulated responses.\n- There is still no Google Play listing.\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.60-arm64-v8a.apk",
+          "size": 161048996,
+          "digest": "sha256:f0ecbf3f6530aae317a2936c6a65fcc7404a5b4fe5c5ff3887b7f212bde1545e",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.60-armeabi-v7a.apk",
+          "size": 54793116,
+          "digest": "sha256:8266abac395d69d553b8e2ac783bf2abab85010bb9b69d4f68081dc3ae7d83d1",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.60-x86_64.apk",
+          "size": 152553125,
+          "digest": "sha256:e2c1ee1eeac9210dc0efd95589fea42bafc8dcff3bcbdb427fcf234e0e161719",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 308,
+          "digest": "sha256:5ae2bae5a13cd97a55d3baf23eb3ca85a6710100192ba8f1eaa335a7ccdc285b",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.58",
       "name": "PocketLLM Lite v1.0.58",
