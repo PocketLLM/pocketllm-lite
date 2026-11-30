@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/features/splash/widgets/botanical_matrix_splash.dart';
@@ -27,8 +29,11 @@ Future<void> _render(WidgetTester tester, int millis, String golden) async {
   );
 }
 
+/// Frame-capture tool, not a regression test: it has no committed goldens.
+/// Run with `CAPTURE_BLOOM=1 flutter test --update-goldens test/tmp_bloom_capture_test.dart`.
 void main() {
-  testWidgets('capture bloom frames', (tester) async {
+  testWidgets('capture bloom frames',
+      skip: Platform.environment['CAPTURE_BLOOM'] != '1', (tester) async {
     tester.view.physicalSize = const Size(576, 1024);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

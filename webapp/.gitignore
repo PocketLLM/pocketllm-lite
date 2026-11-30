@@ -41,7 +41,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-local-*
+# Local scratch files/folders at the webapp root only (not routes such as
+# src/app/blog/local-rag-pdf-android).
+/local-*
 .claude
 /public/ort/
 *.log
