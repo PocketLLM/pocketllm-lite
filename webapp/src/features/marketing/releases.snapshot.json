@@ -1,6 +1,41 @@
 {
-  "fetchedAt": "2026-11-30T20:10:42.678Z",
+  "fetchedAt": "2026-11-30T23:57:24.305Z",
   "releases": [
+    {
+      "tag_name": "v1.0.61",
+      "name": "PocketLLM Lite v1.0.61 — faster, more focused replies",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-11-30T23:57:14Z",
+      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.61",
+      "body": "## Faster, more focused replies\n\n- **No more tools on \"hello\":** each message is checked first. Greetings and small talk get a direct answer with no tools, no document search, no memory lookup and no thinking. Other messages are offered only the tools they ask for.\n- **Right answers for sums, timers and alarms:** these requests always go through their tool instead of the model guessing.\n- **Thinking that ends:** reasoning models (like Qwen3) think only for harder questions, within a 512-token budget, and are made to answer if they run over. A reply can no longer end inside its thoughts.\n- **The chat follows the reply:** it auto-scrolls while you are near the bottom, stays put when you scroll up to read, and the down-arrow button is gone.\n- **Lighter on the CPU:** the background shark freezes during conversations, and streaming redraws about 15 times a second instead of 50, leaving more power for the model.\n\n## What was and was not verified\n\n- Verified on an Android emulator with Qwen3 0.6B: \"hello\" answers directly; \"explain step by step why 91 is not prime\" thinks and then answers; \"what is 1234 * 56\" calls the calculator and answers 69,104 (the same model guessed 67,080 before this release). 635 Flutter tests pass.\n- Not tested on a physical phone. Signed with the production key and the same rotation proof as v1.0.60, so it installs over v1.0.58–v1.0.60.\n\nProduction certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.\n",
+      "assets": [
+        {
+          "name": "PocketLLM-Lite-v1.0.61-arm64-v8a.apk",
+          "size": 161114532,
+          "digest": "sha256:4a3f3b3e48d9ae0c7918f259de53a24dc7892a9503099bacd65f87d840412343",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-arm64-v8a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.61-armeabi-v7a.apk",
+          "size": 54825884,
+          "digest": "sha256:886e4d87afcc9a6b55dd04fc4e7cb5ad87f851ccb18a2b1683b21dd55f368083",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-armeabi-v7a.apk"
+        },
+        {
+          "name": "PocketLLM-Lite-v1.0.61-x86_64.apk",
+          "size": 152618661,
+          "digest": "sha256:3dbd5b8cbe4cec637861964c6ee5bca7b076072a216b52165e601bc18bc963aa",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 308,
+          "digest": "sha256:ec079b8e6576227d909a20d43e0f04083bb7ff96d8301c617cb61d12cd573356",
+          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.60",
       "name": "PocketLLM Lite v1.0.60 — production signing, web search without keys, Connectors",
