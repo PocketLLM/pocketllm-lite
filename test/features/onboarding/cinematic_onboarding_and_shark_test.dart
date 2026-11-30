@@ -7,6 +7,7 @@ import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/core/theme/theme_provider.dart';
 import 'package:pocketllm_lite/core/widgets/ascii_art_engine/ascii_art_engine.dart';
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'package:pocketllm_lite/features/chat/presentation/widgets/model_setup_sheet.dart';
 import 'package:pocketllm_lite/features/onboarding/onboarding_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
@@ -302,11 +303,17 @@ void main() {
       expect(find.text('OpenAI-Compatible Server'), findsOneWidget);
       expect(find.text('Import Local .gguf File'), findsOneWidget);
 
+      expect(find.byType(GlassPanel), findsOneWidget);
+      expect(find.byType(GlassCloseCircleButton), findsOneWidget);
+      expect(find.byType(LiquidGlassIconBadge), findsNWidgets(4));
+      expect(find.byType(LiquidGlassSheetTile), findsNWidgets(4));
+
       // Drill into Starter Models and back
       await tester.tap(find.text('Download On-Device Model'));
       await tester.pumpAndSettle();
       expect(find.text('Qwen3 0.6B'), findsOneWidget);
       expect(find.text('Browse Full Model Store'), findsOneWidget);
+      expect(find.byType(LiquidGlassBackCircle), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();

@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// How much of the page shows through a glass surface.
 enum GlassDensity {
@@ -241,22 +242,27 @@ class GlassSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: GlassPanel(
-          density: density,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (showHandle) const GlassSheetHandle(),
-                Flexible(child: child),
-              ],
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: GlassPanel(
+            density: density,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (showHandle) const GlassSheetHandle(),
+                  Flexible(child: child),
+                ],
+              ),
             ),
           ),
         ),
@@ -606,4 +612,686 @@ class _GlassMenuLayout<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Semantic accent tone for [LiquidGlassIconBadge] and badges inside
+/// [LiquidGlassSheetTile], strictly mapped to Material 3 [ColorScheme] tokens.
+enum GlassIconTone {
+  primary,
+  secondary,
+  tertiary,
+  neutral,
+  destructive,
+}
+
+Color _resolveToneColor(ColorScheme colors, GlassIconTone tone) {
+  return switch (tone) {
+    GlassIconTone.primary => colors.primary,
+    GlassIconTone.secondary => colors.secondary,
+    GlassIconTone.tertiary => colors.tertiary,
+    GlassIconTone.neutral => colors.onSurface,
+    GlassIconTone.destructive => colors.error,
+  };
+}
+
+/// Dimensional frosted squircle icon container with subtle specular top sheen
+/// and theme-derived accent tint.
+class LiquidGlassIconBadge extends StatelessWidget {
+  const LiquidGlassIconBadge({
+    super.key,
+    required this.icon,
+    this.tone = GlassIconTone.primary,
+    this.size = 44,
+    this.iconSize,
+  });
+
+  final IconData icon;
+  final GlassIconTone tone;
+  final double size;
+  final double? iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = _resolveToneColor(colors, tone);
+    final fgColor = tone == GlassIconTone.neutral ? colors.onSurface : accent;
+    final radius = BorderRadius.circular(size * 0.34);
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: isDark ? 0.24 : 0.17),
+            accent.withValues(alpha: isDark ? 0.10 : 0.07),
+          ],
+        ),
+        border: Border.all(
+          color: accent.withValues(alpha: isDark ? 0.34 : 0.24),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: size * 0.48,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      (isDark ? colors.onSurface : colors.surfaceBright)
+                          .withValues(alpha: isDark ? 0.16 : 0.55),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Icon(
+              icon,
+              size: iconSize ?? size * 0.48,
+              color: fgColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Frosted circular back button matching [GlassCloseCircleButton] dimensions
+/// for multi-step liquid-glass sheets.
+class LiquidGlassBackCircle extends StatelessWidget {
+  const LiquidGlassBackCircle({
+    super.key,
+    required this.onTap,
+    this.tooltip = 'Back',
+    this.size = 38.0,
+  });
+
+  final VoidCallback onTap;
+  final String tooltip;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Tooltip(
+      message: tooltip,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isDark
+              ? colors.onSurface.withValues(alpha: 0.10)
+              : colors.surfaceBright.withValues(alpha: 0.78),
+          border: Border.all(
+            color:
+                colors.outlineVariant.withValues(alpha: isDark ? 0.30 : 0.36),
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(
+                LucideIcons.chevronLeft,
+                size: size * 0.5,
+                color: colors.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tactile frosted action row with an embedded [LiquidGlassIconBadge],
+/// optional monospace pill badge, and selection/chevron affordance.
+class LiquidGlassSheetTile extends StatefulWidget {
+  const LiquidGlassSheetTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.iconTone = GlassIconTone.primary,
+    this.leading,
+    this.badge,
+    this.badgeTone,
+    this.selected,
+    this.showChevron = true,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final GlassIconTone iconTone;
+  final Widget? leading;
+  final String? badge;
+  final GlassIconTone? badgeTone;
+  final bool? selected;
+  final bool showChevron;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  State<LiquidGlassSheetTile> createState() => _LiquidGlassSheetTileState();
+}
+
+class _LiquidGlassSheetTileState extends State<LiquidGlassSheetTile> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final isSelected = widget.selected ?? false;
+    final badgeAccent =
+        _resolveToneColor(colors, widget.badgeTone ?? widget.iconTone);
+
+    final leadingWidget = widget.leading ??
+        (widget.icon != null
+            ? LiquidGlassIconBadge(icon: widget.icon!, tone: widget.iconTone)
+            : null);
+
+    Widget? trailingWidget = widget.trailing;
+    if (trailingWidget == null) {
+      if (widget.selected != null) {
+        trailingWidget = _GlassSelectionIndicator(selected: isSelected);
+      } else if (widget.showChevron) {
+        trailingWidget = Icon(
+          LucideIcons.chevronRight,
+          size: 18,
+          color: colors.onSurfaceVariant,
+        );
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? 0.975 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOutCubic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTapDown: widget.onTap != null ? (_) => _setPressed(true) : null,
+          onTapUp: widget.onTap != null ? (_) => _setPressed(false) : null,
+          onTapCancel: widget.onTap != null ? () => _setPressed(false) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? (isDark
+                      ? colors.onSurface.withValues(alpha: 0.13)
+                      : colors.surfaceBright.withValues(alpha: 0.92))
+                  : (isDark
+                      ? colors.surfaceBright.withValues(alpha: 0.06)
+                      : colors.surfaceBright.withValues(alpha: 0.56)),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: isSelected
+                    ? colors.onSurface.withValues(alpha: isDark ? 0.30 : 0.16)
+                    : colors.outlineVariant.withValues(
+                        alpha: isDark ? 0.24 : 0.30,
+                      ),
+              ),
+              boxShadow: isSelected && !isDark
+                  ? [
+                      BoxShadow(
+                        color: colors.shadow.withValues(alpha: 0.06),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(22),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: widget.onTap == null
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        widget.onTap!();
+                      },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 62),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                    child: Row(
+                      children: [
+                        if (leadingWidget != null) ...[
+                          leadingWidget,
+                          const SizedBox(width: 12),
+                        ],
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      widget.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  if (widget.badge != null) ...[
+                                    const SizedBox(width: 7),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: badgeAccent.withValues(
+                                          alpha: isDark ? 0.18 : 0.12,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                        border: Border.all(
+                                          color: badgeAccent.withValues(
+                                            alpha: isDark ? 0.30 : 0.20,
+                                          ),
+                                          width: 0.8,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        widget.badge!,
+                                        style: TextStyle(
+                                          fontFamily: 'monospace',
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: badgeAccent,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (widget.subtitle != null &&
+                                  widget.subtitle!.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  widget.subtitle!,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    height: 1.32,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (trailingWidget != null) ...[
+                          const SizedBox(width: 10),
+                          trailingWidget,
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassSelectionIndicator extends StatelessWidget {
+  const _GlassSelectionIndicator({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: selected ? colors.onSurface : Colors.transparent,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected
+              ? colors.onSurface
+              : colors.outline.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
+      ),
+      child: AnimatedScale(
+        scale: selected ? 1 : 0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutBack,
+        child: Icon(Icons.check_rounded, size: 15, color: colors.surface),
+      ),
+    );
+  }
+}
+
+/// High-contrast stadium CTA pill for Liquid Glass bottom sheets.
+class LiquidGlassPrimaryButton extends StatelessWidget {
+  const LiquidGlassPrimaryButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.secondary = false,
+    this.height = 50,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool secondary;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final bgColor = secondary
+        ? (isDark
+            ? colors.onSurface.withValues(alpha: 0.10)
+            : colors.surfaceBright.withValues(alpha: 0.78))
+        : colors.onSurface;
+    final fgColor = secondary ? colors.onSurface : colors.surface;
+    final side = secondary
+        ? BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38))
+        : BorderSide.none;
+
+    final style = FilledButton.styleFrom(
+      backgroundColor: bgColor,
+      foregroundColor: fgColor,
+      disabledBackgroundColor: bgColor.withValues(alpha: 0.45),
+      disabledForegroundColor: fgColor.withValues(alpha: 0.55),
+      minimumSize: Size(0, height),
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      shape: StadiumBorder(side: side),
+      textStyle: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+    );
+
+    final handleTap = onPressed == null
+        ? null
+        : () {
+            HapticFeedback.selectionClick();
+            onPressed!();
+          };
+
+    return SizedBox(
+      width: double.infinity,
+      child: icon != null
+          ? FilledButton.icon(
+              onPressed: handleTap,
+              style: style,
+              icon: Icon(icon, size: 18),
+              label: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            )
+          : FilledButton(
+              onPressed: handleTap,
+              style: style,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+    );
+  }
+}
+
+/// Complete Liquid Glass sheet layout with header, staggered animated body,
+/// and optional pinned footer.
+class LiquidGlassSheetBody extends StatefulWidget {
+  const LiquidGlassSheetBody({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leadingAction,
+    this.onClose,
+    required this.children,
+    this.footer,
+    this.maxHeightFraction = 0.82,
+    this.animateItems = true,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leadingAction;
+  final VoidCallback? onClose;
+  final List<Widget> children;
+  final Widget? footer;
+  final double maxHeightFraction;
+  final bool animateItems;
+
+  @override
+  State<LiquidGlassSheetBody> createState() => _LiquidGlassSheetBodyState();
+}
+
+class _LiquidGlassSheetBodyState extends State<LiquidGlassSheetBody>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 460),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduce || !widget.animateItems) {
+      _intro.value = 1;
+    } else if (_intro.value == 0 && !_intro.isAnimating) {
+      _intro.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _intro.dispose();
+    super.dispose();
+  }
+
+  Widget _stagger(int index, Widget child) {
+    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduce || !widget.animateItems) return child;
+    final start = (0.05 + index * 0.06).clamp(0.0, 0.55);
+    final anim = CurvedAnimation(
+      parent: _intro,
+      curve: Interval(
+        start,
+        (start + 0.45).clamp(0.0, 1.0),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+    return FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.14),
+          end: Offset.zero,
+        ).animate(anim),
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * widget.maxHeightFraction,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 6, 14, 8),
+            child: Row(
+              children: [
+                if (widget.leadingAction != null) ...[
+                  widget.leadingAction!,
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          widget.title,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.35,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                      ),
+                      if (widget.subtitle != null &&
+                          widget.subtitle!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GlassCloseCircleButton(
+                  tooltip: 'Close',
+                  size: 38,
+                  onTap: widget.onClose ?? () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < widget.children.length; i++)
+                    _stagger(i, widget.children[i]),
+                ],
+              ),
+            ),
+          ),
+          if (widget.footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 14),
+              child: widget.footer!,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Opens a floating Liquid Glass bottom sheet structured with
+/// [LiquidGlassSheetBody].
+Future<T?> showLiquidGlassSheet<T>({
+  required BuildContext context,
+  required String title,
+  String? subtitle,
+  Widget? leadingAction,
+  required List<Widget> Function(BuildContext sheetContext) builder,
+  Widget Function(BuildContext sheetContext)? footerBuilder,
+  GlassDensity density = GlassDensity.regular,
+  bool showDragHandle = true,
+  double maxHeightFraction = 0.82,
+}) {
+  return showGlassSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: showDragHandle,
+    density: density,
+    builder: (sheetCtx) => LiquidGlassSheetBody(
+      title: title,
+      subtitle: subtitle,
+      leadingAction: leadingAction,
+      maxHeightFraction: maxHeightFraction,
+      footer: footerBuilder?.call(sheetCtx),
+      children: builder(sheetCtx),
+    ),
+  );
 }
