@@ -25,9 +25,9 @@ class ChatOverflowMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     return GlassMenuButton<ChatMenuAction>(
       tooltip: l10n.chatMenuMoreOptions,
-      icon: const AppIcon(AppIcons.moreVertRounded),
       onSelected: onSelected,
       itemBuilder: (context) => [
         GlassMenuItem(
@@ -55,6 +55,25 @@ class ChatOverflowMenu extends StatelessWidget {
           ),
         ],
       ],
+      child: Tooltip(
+        message: l10n.chatMenuMoreOptions,
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: GlassPanel(
+            radius: 14,
+            density: GlassDensity.thin,
+            shadow: true,
+            child: Center(
+              child: AppIcon(
+                AppIcons.moreVertRounded,
+                size: 19,
+                color: colors.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

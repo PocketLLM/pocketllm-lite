@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/widgets/m3_app_bar.dart';
 import '../providers/profile_provider.dart';
 
 /// Profile customization screen with `avatar_maker`, backdrop palette picker,
@@ -285,101 +286,70 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: colors.surface,
+      appBar: M3AppBar(
+        title: 'Customize Profile',
+        subtitle: canSave ? 'Unsaved changes' : 'Up to date',
+        onBack: () => Navigator.maybePop(context),
+        actions: [
+          _HeaderCircleButton(
+            icon: LucideIcons.shuffle,
+            tooltip: 'Randomize avatar',
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _avatarImageBase64 = null;
+                _avatarCustomized = true;
+              });
+              _avatarController.randomizedSelectedOptions();
+            },
+          ),
+          const SizedBox(width: 8),
+          _HeaderCircleButton(
+            icon: LucideIcons.camera,
+            tooltip: 'Upload photo',
+            onPressed: _pickImage,
+          ),
+          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color:
+                    canSave ? colors.onSurface : colors.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: canSave ? _saveProfile : null,
+                  child: Tooltip(
+                    message: canSave ? 'Save profile' : 'No changes to save',
+                    child: Icon(
+                      LucideIcons.check,
+                      size: 19,
+                      color: canSave
+                          ? colors.surface
+                          : colors.onSurfaceVariant.withValues(alpha: 0.35),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            // ── Top Bar ──
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-              child: Row(
-                children: [
-                  _HeaderCircleButton(
-                    icon: LucideIcons.arrowLeft,
-                    tooltip: 'Back',
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Customize Profile',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          canSave ? 'Unsaved changes' : 'Up to date',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: canSave
-                                ? colors.primary
-                                : colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _HeaderCircleButton(
-                    icon: LucideIcons.shuffle,
-                    tooltip: 'Randomize avatar',
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      setState(() {
-                        _avatarImageBase64 = null;
-                        _avatarCustomized = true;
-                      });
-                      _avatarController.randomizedSelectedOptions();
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  _HeaderCircleButton(
-                    icon: LucideIcons.camera,
-                    tooltip: 'Upload photo',
-                    onPressed: _pickImage,
-                  ),
-                  const SizedBox(width: 8),
-                  // Save button — strictly disabled unless profile has changes
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: canSave
-                          ? colors.onSurface
-                          : colors.surfaceContainerHighest,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: canSave ? _saveProfile : null,
-                        child: Tooltip(
-                          message:
-                              canSave ? 'Save profile' : 'No changes to save',
-                          child: Icon(
-                            LucideIcons.check,
-                            size: 19,
-                            color: canSave
-                                ? colors.surface
-                                : colors.onSurfaceVariant.withValues(
-                                    alpha: 0.35,
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
             // ── Scrollable Preview + Name/Bio + AvatarMakerCustomizer ──
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
                   Container(
                     height: 224,

@@ -55,44 +55,46 @@ class ModelPickerChip extends StatelessWidget {
           button: true,
           label: 'Set up a model. Download a model or connect a server.',
           excludeSemantics: true,
-          child: Material(
-            color: colors.surfaceContainerLow,
-            shape: StadiumBorder(
-              side: BorderSide(color: colors.outlineVariant),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onGetModels();
-              },
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const _ModelBarStatusDot(ready: false),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          'Set up a model',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w600,
+          child: GlassPanel(
+            radius: 999,
+            density: GlassDensity.thin,
+            shadow: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onGetModels();
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 14, right: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const _ModelBarStatusDot(ready: false),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Set up a model',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      AppIcon(
-                        AppIcons.expandMoreRounded,
-                        size: 18,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        AppIcon(
+                          AppIcons.expandMoreRounded,
+                          size: 18,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -113,50 +115,52 @@ class ModelPickerChip extends StatelessWidget {
         button: true,
         label: 'Model: ${selected.name}. Double tap to change model.',
         excludeSemantics: true,
-        child: Material(
-          color: colors.surfaceContainerLow,
-          shape: StadiumBorder(
-            side: BorderSide(color: colors.outlineVariant),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              _openSheet(context);
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12, right: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const _ModelBarStatusDot(ready: true),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        selected.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.w600,
+        child: GlassPanel(
+          radius: 999,
+          density: GlassDensity.thin,
+          shadow: true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _openSheet(context);
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 14, right: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const _ModelBarStatusDot(ready: true),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          selected.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                    if (loaded) ...[
-                      const SizedBox(width: 6),
+                      if (loaded) ...[
+                        const SizedBox(width: 6),
+                        AppIcon(
+                          AppIcons.boltRounded,
+                          size: 16,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ],
                       AppIcon(
-                        AppIcons.boltRounded,
-                        size: 16,
+                        AppIcons.expandMoreRounded,
                         color: colors.onSurfaceVariant,
                       ),
                     ],
-                    AppIcon(
-                      AppIcons.expandMoreRounded,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -379,9 +383,9 @@ class _ModelSheetState extends State<_ModelSheet>
                     ],
                   ),
                 ),
-                _InkCircleButton(
-                  icon: Icons.close_rounded,
+                GlassCloseCircleButton(
                   tooltip: 'Close',
+                  size: 40,
                   onTap: () => Navigator.pop(context),
                 ),
               ],
@@ -588,40 +592,6 @@ class _SelectionDot extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutBack,
         child: Icon(Icons.check_rounded, size: 15, color: colors.surface),
-      ),
-    );
-  }
-}
-
-/// A solid ink circle with a light glyph: the sheet's close control.
-class _InkCircleButton extends StatelessWidget {
-  const _InkCircleButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colors.onSurface,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(icon, size: 20, color: colors.surface),
-          ),
-        ),
       ),
     );
   }

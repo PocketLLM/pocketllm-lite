@@ -1,6 +1,7 @@
 import '../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 /// Reusable M3 Expressive AppBar for consistent navigation styling across
 /// all screens in the application.
@@ -84,20 +85,26 @@ class M3AppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: backgroundColor ?? colorScheme.surface,
       surfaceTintColor: colorScheme.surfaceTint,
       leading: leading ??
-          (automaticallyImplyLeading
+          ((automaticallyImplyLeading || onBack != null)
               ? IconButton(
+                  tooltip: 'Back',
                   icon: const AppIcon(AppIcons.arrowBackRounded),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     if (onBack != null) {
                       onBack!();
                     } else {
-                      Navigator.maybePop(context);
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null && router.canPop()) {
+                        router.pop();
+                      } else {
+                        Navigator.maybePop(context);
+                      }
                     }
                   },
                 )
               : null),
-      automaticallyImplyLeading: automaticallyImplyLeading,
+      automaticallyImplyLeading: automaticallyImplyLeading || onBack != null,
       actions: actions,
       bottom: bottom,
     );

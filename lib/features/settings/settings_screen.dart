@@ -14,6 +14,7 @@ import '../../core/constants/legal_constants.dart';
 import '../../core/localization/language_picker.dart';
 import '../../core/providers.dart';
 import '../../core/utils/url_validator.dart';
+import '../../core/widgets/m3_app_bar.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/presentation/widgets/trace_style_sheet.dart';
 import '../profile/presentation/providers/profile_provider.dart';
@@ -80,52 +81,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       onPopInvokedWithResult: (didPop, result) async => _goBack(),
       child: Scaffold(
         backgroundColor: colors.surface,
+        appBar: M3AppBar(
+          title: l10n.settings,
+          onBack: _goBack,
+        ),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.only(bottom: 48),
             children: [
-              // ── Clean Frameless Top Bar (Reference Image 2) ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Material(
-                        color: colors.surfaceContainerLow,
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: _goBack,
-                          child: Tooltip(
-                            message: 'Back',
-                            child: Icon(
-                              LucideIcons.arrowLeft,
-                              size: 18,
-                              color: colors.onSurface,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        l10n.settings,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 40),
-                  ],
-                ),
-              ),
-
               // ── Frameless Horizontal Profile Row (Avatar Left + Name/Version Right) ──
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
                   onTap: () => _open('/settings/profile'),

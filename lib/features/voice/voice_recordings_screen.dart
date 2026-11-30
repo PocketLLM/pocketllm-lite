@@ -87,6 +87,58 @@ class VoiceRecordingsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.surface,
+      extendBodyBehindAppBar: true,
+      appBar: M3AppBar(
+        title: 'All Recordings',
+        backgroundColor: colors.surface.withValues(alpha: 0),
+        titleWidget: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'All Recordings',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 9,
+                vertical: 3,
+              ),
+              decoration: BoxDecoration(
+                color: colors.secondaryContainer,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'Coming Soon',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        onBack: () {
+          final router = GoRouter.maybeOf(context);
+          if (router != null && router.canPop()) {
+            router.pop();
+          } else {
+            Navigator.of(context).maybePop();
+          }
+        },
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/settings'),
+            icon: Icon(
+              Icons.settings_rounded,
+              color: colors.onSurfaceVariant,
+            ),
+            tooltip: 'Settings',
+          ),
+        ],
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -110,63 +162,6 @@ class VoiceRecordingsScreen extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                // Top bar: Back (if possible), "All Recordings", Coming Soon pill, Settings gear.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: Row(
-                    children: [
-                      if (GoRouter.maybeOf(context)?.canPop() == true ||
-                          Navigator.of(context).canPop())
-                        IconButton(
-                          onPressed: () {
-                            final router = GoRouter.maybeOf(context);
-                            if (router != null && router.canPop()) {
-                              router.pop();
-                            } else {
-                              Navigator.of(context).maybePop();
-                            }
-                          },
-                          icon: const AppIcon(AppIcons.arrowBack),
-                          tooltip: 'Back',
-                        ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'All Recordings',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.secondaryContainer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          'Coming Soon',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.onSecondaryContainer,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () => context.push('/settings'),
-                        icon: Icon(
-                          Icons.settings_rounded,
-                          color: colors.onSurfaceVariant,
-                        ),
-                        tooltip: 'Settings',
-                      ),
-                    ],
-                  ),
-                ),
-
                 const Spacer(flex: 3),
 
                 // Editorial headline + hand-drawn loop arrow + pill CTA.

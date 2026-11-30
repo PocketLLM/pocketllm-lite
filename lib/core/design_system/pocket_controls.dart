@@ -717,9 +717,14 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
   @override
   Widget build(BuildContext context) {
     final tokens = PocketDesignTokens.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
     final norm = ((widget.value - widget.min) /
             math.max(0.0001, widget.max - widget.min))
         .clamp(0.0, 1.0);
+    final numericPillBg = tokens.isDark
+        ? colorScheme.onSurface.withValues(alpha: 0.08)
+        : colorScheme.surfaceBright.withValues(alpha: 0.72);
+    final transparentFill = colorScheme.surface.withValues(alpha: 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,15 +746,15 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
               ),
             ),
             const SizedBox(width: 10),
-            // Recessed tabular numeric pill
+            // Recessed neutral glass numeric pill (no inner Material fill)
             Container(
               width: 82,
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: tokens.surface2,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: tokens.hairline),
+                color: numericPillBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: tokens.hairlineStrong),
               ),
               child: Row(
                 children: [
@@ -757,6 +762,10 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
                     child: TextField(
                       controller: _numController,
                       focusNode: _focusNode,
+                      textAlign: widget.unit.isEmpty
+                          ? TextAlign.center
+                          : TextAlign.start,
+                      textAlignVertical: TextAlignVertical.center,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       onSubmitted: _commitTypedValue,
@@ -772,8 +781,13 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
                         color: tokens.textStrong,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
+                        filled: false,
+                        fillColor: transparentFill,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -1365,9 +1379,17 @@ class PocketGlassSelectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = PocketDesignTokens.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final rowBg = tokens.isDark
+        ? colorScheme.onSurface.withValues(alpha: 0.07)
+        : colorScheme.surfaceBright.withValues(alpha: 0.65);
     return Material(
-      color: tokens.fieldBg,
-      borderRadius: BorderRadius.circular(14),
+      color: rowBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: tokens.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),

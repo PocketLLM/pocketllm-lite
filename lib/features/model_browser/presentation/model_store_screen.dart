@@ -182,60 +182,44 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
 
     return Scaffold(
       backgroundColor: pageBg,
+      appBar: M3AppBar(
+        title: 'Model Store',
+        backgroundColor: pageBg,
+        onBack: () {
+          final r = GoRouter.maybeOf(context);
+          if (r != null && r.canPop()) {
+            r.pop();
+          } else {
+            Navigator.of(context).maybePop();
+          }
+        },
+        actions: [
+          IconButton(
+            onPressed: () {
+              setState(() {
+                _showSearch = !_showSearch;
+                if (!_showSearch && _search.text.isNotEmpty) {
+                  _search.clear();
+                  _onQueryChanged('');
+                }
+              });
+            },
+            icon: Icon(
+              _showSearch ? LucideIcons.x : LucideIcons.search,
+              size: 20,
+            ),
+            tooltip: 'Search all models',
+          ),
+          IconButton(
+            onPressed: _showSortAndSourceSheet,
+            icon: const Icon(LucideIcons.slidersHorizontal, size: 20),
+            tooltip: 'Sort & local import',
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            // ── Sleek Minimal Top Bar (Reference Image 3) ──
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      if (GoRouter.maybeOf(context)?.canPop() == true) {
-                        context.pop();
-                      } else {
-                        Navigator.of(context).maybePop();
-                      }
-                    },
-                    icon: const Icon(LucideIcons.chevronLeft, size: 22),
-                    tooltip: 'Back',
-                  ),
-                  const SizedBox(width: 2),
-                  Expanded(
-                    child: Text(
-                      'Model Store',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _showSearch = !_showSearch;
-                        if (!_showSearch && _search.text.isNotEmpty) {
-                          _search.clear();
-                          _onQueryChanged('');
-                        }
-                      });
-                    },
-                    icon: Icon(
-                      _showSearch ? LucideIcons.x : LucideIcons.search,
-                      size: 20,
-                    ),
-                    tooltip: 'Search all models',
-                  ),
-                  IconButton(
-                    onPressed: _showSortAndSourceSheet,
-                    icon: const Icon(LucideIcons.slidersHorizontal, size: 20),
-                    tooltip: 'Sort & local import',
-                  ),
-                ],
-              ),
-            ),
-
             // ── Unified Search Field (queries both Catalog & Hugging Face) ──
             if (_showSearch)
               Padding(

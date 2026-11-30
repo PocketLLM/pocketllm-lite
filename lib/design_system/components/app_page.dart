@@ -38,9 +38,16 @@ class AppPage extends StatelessWidget {
         actions: actions,
         onBack: showBack
             ? (onBack ??
-                () => context.canPop() ? context.pop() : context.go('/chat'))
+                () {
+                  final router = GoRouter.maybeOf(context);
+                  if (router != null && router.canPop()) {
+                    router.pop();
+                  } else {
+                    Navigator.maybePop(context);
+                  }
+                })
             : null,
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: showBack,
       ),
       floatingActionButton: floatingActionButton,
       body: SafeArea(child: body),

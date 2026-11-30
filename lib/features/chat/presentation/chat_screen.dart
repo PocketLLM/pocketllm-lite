@@ -368,6 +368,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   ref.read(chatProvider.notifier).newChat();
                                 },
                               ),
+                              const SizedBox(width: 6),
                               ChatOverflowMenu(
                                 modelLoaded: activeLoadedId != null,
                                 onSelected: (action) {
@@ -376,6 +377,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                     case ChatMenuAction.chatSettings:
                                       showDialog<void>(
                                         context: context,
+                                        barrierColor: colorScheme.scrim
+                                            .withValues(alpha: 0.26),
                                         builder: (context) =>
                                             const ChatSettingsDialog(),
                                       );
@@ -471,18 +474,24 @@ class _TopBarSquareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: 40,
-      height: 40,
-      child: Material(
-        color: colors.surfaceContainerHigh.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Tooltip(
-            message: tooltip,
-            child: Icon(icon, size: 19, color: colors.onSurface),
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: 42,
+        height: 42,
+        child: GlassPanel(
+          radius: 14,
+          density: GlassDensity.thin,
+          shadow: true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: Center(
+                child: Icon(icon, size: 19, color: colors.onSurface),
+              ),
+            ),
           ),
         ),
       ),

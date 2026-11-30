@@ -691,7 +691,6 @@ class BotanicalMatrixPainter extends CustomPainter {
   ) {
     final dx = _dxNorm * artW;
     final dy = _dyNorm * artH;
-    final y0 = _y0Norm * artH;
     final cellSpan = math.min(dx, dy);
 
     final fillPaths = List<Path>.generate(8, (_) => Path());
@@ -707,7 +706,7 @@ class BotanicalMatrixPainter extends CustomPainter {
           math.sin(t * 0.92 - heightFrac * 2.3) * (dx * 1.35) * swayEnvelope;
       final rowSwayY =
           math.cos(t * 0.74 - heightFrac * 1.8) * (dy * 0.35) * heightFrac;
-      final baseCy = y0 + row.baseYNorm * artH + rowSwayY;
+      final baseCy = row.baseYNorm * artH + rowSwayY;
 
       for (final dot in row.dots) {
         // Subtle secondary branch wave so left & right stems move organically.
@@ -854,7 +853,7 @@ class BotanicalMatrixPainter extends CustomPainter {
         tracking * (_wordmarkGlyphs.length - 1);
 
     var cursorX = (artW - totalW) * 0.5;
-    final baseTopY = artH * 0.868;
+    final baseTopY = artH * 0.876;
 
     for (var i = 0; i < _wordmarkGlyphs.length; i++) {
       final (ch, wf) = _wordmarkGlyphs[i];

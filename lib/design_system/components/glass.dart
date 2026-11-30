@@ -159,6 +159,49 @@ class _GlassRimPainter extends CustomPainter {
       oldDelegate.radius != radius;
 }
 
+/// Solid high-contrast circular close button matching the modal sheet header
+/// control (`onSurface` circle with crisp `surface` cross glyph).
+class GlassCloseCircleButton extends StatelessWidget {
+  const GlassCloseCircleButton({
+    super.key,
+    required this.onTap,
+    this.tooltip = 'Close',
+    this.size = 38.0,
+  });
+
+  final VoidCallback onTap;
+  final String tooltip;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: colors.onSurface,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(
+              Icons.close_rounded,
+              size: size * 0.5,
+              color: colors.surface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The one drag handle a glass sheet shows.
 class GlassSheetHandle extends StatelessWidget {
   const GlassSheetHandle({super.key});
