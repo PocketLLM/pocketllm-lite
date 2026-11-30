@@ -1,3 +1,22 @@
+# PocketLLM Lite v1.0.61 — Faster, More Focused Replies
+
+## Highlights
+
+- **No more tools on "hello":** each message is checked first. Small talk gets a direct answer; other messages are offered only the tools they ask for.
+- **Right answers for sums, timers and alarms:** these requests now always go through their tool instead of the model guessing.
+- **Thinking that ends:** reasoning models think only for harder questions, within a 512-token budget, and are made to answer if they run over.
+- **Quicker turns:** greetings skip document search, memory lookup and device telemetry.
+- **The chat follows the reply:** auto-scroll while you are near the bottom; the down-arrow button is gone.
+- **Lighter on the CPU:** the background shark freezes during conversations and streaming redraws less often.
+
+- **Media (emulator, Qwen3 0.6B):** `docs/screenshots/android/v1-0-61-hello-direct-reply.png`, `docs/screenshots/android/v1-0-61-thinking-then-answer.png`, `docs/screenshots/android/v1-0-61-calculator-forced-tool.png`.
+
+### Please read
+
+Verified on an Android emulator with Qwen3 0.6B: "hello" answers directly with no tool or thinking; "explain step by step why 91 is not prime" thinks and then answers; "what is 1234 * 56" calls the calculator and answers 69,104 (before this release the model guessed 67,080). 635 unit tests pass. Not tested on a physical phone, and the native thinking budget was not measured separately from the client-side guard.
+
+---
+
 # PocketLLM Lite v1.0.60 — Terms of Service & a Full Website
 
 ## Highlights

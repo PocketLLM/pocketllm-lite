@@ -13,6 +13,20 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.61]
+
+### Added
+
+- **Per-turn intent check (`lib/services/turn_intent.dart`):** before each reply the app decides what the message needs. Greetings and small talk get no tools, no document or memory lookup, no device telemetry and no thinking. Other messages are offered only the tools they point at (for example `set_timer` for "set a timer"), plus web search for factual or current questions when web search is on.
+- **Forced tools for unambiguous requests:** an arithmetic expression, "set a timer…" or "set an alarm…" offers only that tool and makes the first step call it (`ToolChoice.required` in llama.cpp), so a small model cannot guess a sum from memory. On the emulator, Qwen3 0.6B answered "1234 * 56" with 67,080 before this change.
+- **Thinking control for reasoning models:** thinking is switched off for simple turns (`enableThinking` in llama.cpp's chat template) and capped at 512 tokens with llama.cpp's native reasoning budget when it is on. If a model ignores the budget, the app stops the reasoning and asks for the answer, so a reply can no longer end inside its thoughts.
+
+### Changed
+
+- **Tool instructions:** the system prompt no longer tells the model to call a tool "whenever" a topic comes up; it says to use a tool only for an explicit action or live data and never for greetings, opinions, explanations, writing or code.
+- **Auto-scroll:** the chat follows a streaming reply while you are near the bottom, stops when you scroll up to read, and resumes when you come back or send a message. The down-arrow button is removed.
+- **Performance:** the chat shark freezes once a conversation starts and runs at 30 fps when visible; streaming replies re-render about 15 times a second instead of 50, leaving more CPU for the model.
+
 ## [1.0.60]
 
 ### Added

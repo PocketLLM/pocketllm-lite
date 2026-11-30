@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
 import '../../../../services/remote_provider_registry.dart';
+import '../../../../services/turn_intent.dart';
 import '../../../../services/search/search_module.dart'
     show contentExtractorIds, searchProviderCatalog;
 import '../../domain/models/chat_message.dart';
@@ -35,6 +36,11 @@ const Object _chatStateUnset = Object();
 
 /// Longest reply a chat turn may write, thinking included.
 const int chatReplyMaxTokens = 1536;
+
+/// Most tokens a reasoning model may spend thinking before it must answer.
+/// About 20-30 seconds on a mid-range phone; the rest of
+/// [chatReplyMaxTokens] stays free for the reply itself.
+const int chatThinkingBudgetTokens = 512;
 
 class ThinkingParseResult {
   final String thinking;
@@ -553,15 +559,25 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
+      // What this turn needs: small talk gets no tools, no lookups and no
+      // thinking; other turns only get the tools their message points at.
+      final userTurns = baseMessages
+          .where((message) => message.role == 'user')
+          .toList(growable: false);
+      final lastUserText =
+          userInput ?? (userTurns.isEmpty ? '' : userTurns.last.content);
+      final intent = const TurnIntentClassifier().classify(
+        lastUserText,
+        previousUserMessage: userTurns.length >= 2
+            ? userTurns[userTurns.length - 2].content
+            : null,
+      );
+
       String? documentContext;
       var replyCitations = const <MessageCitation>[];
-      if (state.useRag) {
-        final userMessages = baseMessages
-            .where((message) => message.role == 'user')
-            .toList(growable: false);
-        final query = userInput ??
-            (userMessages.isEmpty ? null : userMessages.last.content);
-        if (query != null && query.trim().isNotEmpty) {
+      if (state.useRag && intent.wantsDocuments) {
+        final query = lastUserText;
+        if (query.trim().isNotEmpty) {
           final retrieved = await ref
               .read(ragServiceProvider)
               .retrieveContext(query, topK: 4);
@@ -604,6 +620,10 @@ class ChatNotifier extends Notifier<ChatState> {
         maxTokens: chatReplyMaxTokens,
         webGrounding: webGrounding,
         groundingRegion: groundingRegion,
+        // Reasoning models think only when the request needs it, and within
+        // a budget, so they always get to the answer.
+        enableThinking: intent.needsReasoning,
+        thinkingBudgetTokens: chatThinkingBudgetTokens,
       );
 
       final toolsEnabled = state.useTools || state.useWebSearch;
@@ -616,7 +636,7 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       String? runtimeContext;
-      if (permissionStore.isRuntimeContextEnabled) {
+      if (permissionStore.isRuntimeContextEnabled && !intent.chitChat) {
         try {
           final snap = await ref.read(deviceTelemetryServiceProvider).collect();
           runtimeContext = snap.formatRuntimeContext(
@@ -627,19 +647,40 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
-      final allowedTools = permissionStore.allowedToolsForTurn(
+      final permittedTools = permissionStore.allowedToolsForTurn(
         personaId: state.activePersonaId,
         toolsEnabled: state.useTools,
         webSearchEnabled: state.useWebSearch,
         strictOffline: strictOffline,
       );
+      // Offer only what the message asks for. Web search, when the person
+      // switched it on, joins any factual or current question.
+      final allowedTools = <String>{
+        for (final id in permittedTools)
+          if (intent.tools.contains(id) ||
+              (state.useWebSearch &&
+                  intent.wantsWeb &&
+                  ToolPermissionStore.webSearchToolIds.contains(id)))
+            id,
+      };
+      // A request that clearly needs one tool (a sum, a timer) gets only that
+      // tool, and the first step must call it.
+      final forced = intent.forcedTool;
+      final forceTool = forced != null && allowedTools.contains(forced);
+      if (forceTool) {
+        allowedTools
+          ..clear()
+          ..add(forced);
+      }
+      final turnUsesTools = toolsEnabled && allowedTools.isNotEmpty;
 
       final Map<String, ParsedToolCall> activeParsedCalls = {};
 
       final stream = ref.read(generationPipelineProvider).stream(
-            request,
+            request.withToolRequirement(forceTool && turnUsesTools),
             options: GenerationOptions(
-              enableTools: toolsEnabled && allowedTools.isNotEmpty,
+              enableTools: turnUsesTools,
+              enableMemory: !intent.chitChat,
               enableMemoryExtraction: storage.getSetting(
                     AppConstants.autoMemoryExtractionKey,
                     defaultValue: false,
@@ -818,11 +859,12 @@ class ChatNotifier extends Notifier<ChatState> {
           sawMainContent = true;
         }
 
-        // Smooth ~50 FPS UI streaming updates, decoupled from disk persistence.
+        // ~15 UI updates a second: fluid to read, and it leaves the CPU to
+        // the model instead of re-rendering the Markdown 50 times a second.
         if (firstMainToken ||
             lastUiUpdateTime == null ||
             now.difference(lastUiUpdateTime) >=
-                const Duration(milliseconds: 20)) {
+                const Duration(milliseconds: 66)) {
           final elapsed = now.difference(startTime).inMilliseconds;
           final words = _wordRegExp.allMatches(mainContent).length;
           final tokens = (words * 1.3).ceil();

@@ -7,7 +7,7 @@
 **A local-first AI chat workspace for Android. Your models, your documents, your apps, your device.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-1.0.60-6750A4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.61-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
 [Download APK (v1.0.58)](https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.58) ·

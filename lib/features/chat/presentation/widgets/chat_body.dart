@@ -34,61 +34,58 @@ class ChatBody extends ConsumerStatefulWidget {
 
 class _ChatBodyState extends ConsumerState<ChatBody> {
   final ScrollController _scrollController = ScrollController();
-  bool _showScrollToBottom = false;
-  DateTime? _lastAutoScroll;
 
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
+  /// Follow the conversation while the reader is at (or near) the bottom.
+  /// Dragging up to read turns this off; coming back near the bottom, or
+  /// sending a message, turns it on again. No "jump to bottom" button.
+  bool _stickToBottom = true;
+  bool _followScheduled = false;
+
+  /// How close to the end counts as "at the bottom", in logical pixels.
+  static const double _stickThreshold = 140;
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final maxScroll = _scrollController.position.maxScrollExtent;
-    final currentScroll = _scrollController.offset;
-    final show = (maxScroll - currentScroll) > 300;
-
-    if (show != _showScrollToBottom) {
-      setState(() => _showScrollToBottom = show);
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (notification.depth != 0) return false;
+    final metrics = notification.metrics;
+    final distance = metrics.maxScrollExtent - metrics.pixels;
+    final userDriven = notification is ScrollUpdateNotification &&
+        notification.dragDetails != null;
+    if (userDriven || notification is ScrollEndNotification) {
+      _stickToBottom = distance <= _stickThreshold;
     }
+    return false;
   }
 
-  void _scrollToBottom({bool jump = false}) {
-    if (!_scrollController.hasClients) return;
-    final target = _scrollController.position.maxScrollExtent;
-    if (jump) {
-      _scrollController.jumpTo(target);
-    } else {
-      _scrollController.animateTo(
-        target,
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  void _throttledScrollToBottom() {
-    if (!_scrollController.hasClients) return;
-    final pos = _scrollController.position;
-    // Only auto-follow while user is near the bottom so manual reading works.
-    if ((pos.maxScrollExtent - pos.pixels) > 260) return;
-
-    final now = DateTime.now();
-    if (_lastAutoScroll == null ||
-        now.difference(_lastAutoScroll!) > const Duration(milliseconds: 60)) {
-      _lastAutoScroll = now;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _scrollToBottom();
-      });
-    }
+  /// Keeps the newest content in view, at most once per frame.
+  void _follow({bool force = false}) {
+    if (force) _stickToBottom = true;
+    if (!_stickToBottom || _followScheduled) return;
+    _followScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _followScheduled = false;
+      if (!mounted || !_scrollController.hasClients || !_stickToBottom) return;
+      final position = _scrollController.position;
+      final target = position.maxScrollExtent;
+      final distance = target - position.pixels;
+      if (distance <= 0.5) return;
+      if (force && distance > 24) {
+        _scrollController.animateTo(
+          target,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      } else {
+        // Streaming grows the list a little each frame; jumping keeps the
+        // text steady instead of stacking overlapping animations.
+        _scrollController.jumpTo(target);
+      }
+    });
   }
 
   @override
@@ -96,11 +93,13 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
     final connectionStatusAsync = ref.watch(autoConnectionStatusProvider);
     final messages = ref.watch(chatProvider.select((s) => s.messages));
     final isGenerating = ref.watch(chatProvider.select((s) => s.isGenerating));
-    final colorScheme = Theme.of(context).colorScheme;
 
     ref.listen(chatProvider.select((s) => s.messages.length), (prev, next) {
       if (next > (prev ?? 0)) {
-        Future.delayed(const Duration(milliseconds: 60), _scrollToBottom);
+        // A new message (usually the person's own) always brings the
+        // conversation back to the bottom.
+        final last = ref.read(chatProvider).messages.lastOrNull;
+        _follow(force: last?.role == 'user');
       }
     });
 
@@ -108,18 +107,20 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
       prev,
       next,
     ) {
-      if (next > (prev ?? 0)) {
-        _throttledScrollToBottom();
-      }
+      if (next != (prev ?? 0)) _follow();
     });
 
     ref.listen(chatProvider.select((s) => s.streamingThinkingContent.length), (
       prev,
       next,
     ) {
-      if (next > (prev ?? 0)) {
-        _throttledScrollToBottom();
-      }
+      if (next != (prev ?? 0)) _follow();
+    });
+
+    ref.listen(chatProvider.select((s) => s.isGenerating), (prev, next) {
+      // The finished reply can re-lay out (markdown, sources); keep it in
+      // view when the reader was following along.
+      if (prev == true && next == false) _follow();
     });
 
     final traceStyle = ref.watch(traceStyleProvider);
@@ -175,70 +176,43 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
 
         return Stack(
           children: [
-            ListView.builder(
-              controller: _scrollController,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.only(top: 12, bottom: 196),
-              itemCount: items.length + (isGenerating ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index < items.length) {
-                  final item = items[index];
-                  final tools = item.tools;
-                  if (tools != null) {
-                    return _ToolGroup(
-                      key: ValueKey('tools_${item.key}'),
-                      tools: tools,
-                      detailed: detailedFor(tools),
-                      live: isGenerating && index == items.length - 1,
+            NotificationListener<ScrollNotification>(
+              onNotification: _onScrollNotification,
+              child: ListView.builder(
+                controller: _scrollController,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.only(top: 12, bottom: 196),
+                itemCount: items.length + (isGenerating ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index < items.length) {
+                    final item = items[index];
+                    final tools = item.tools;
+                    if (tools != null) {
+                      return _ToolGroup(
+                        key: ValueKey('tools_${item.key}'),
+                        tools: tools,
+                        detailed: detailedFor(tools),
+                        live: isGenerating && index == items.length - 1,
+                      );
+                    }
+                    final previous = index > 0 ? items[index - 1].tools : null;
+                    return ChatBubble(
+                      key: ValueKey(item.message),
+                      message: item.message!,
+                      detailedTrace: detailedFor(previous ?? const []),
+                    );
+                  } else {
+                    final previous = items.isEmpty ? null : items.last.tools;
+                    return _StreamingChatBubble(
+                      key: const ValueKey('streaming_assistant_turn'),
+                      detailed: detailedFor(previous ?? const []),
                     );
                   }
-                  final previous = index > 0 ? items[index - 1].tools : null;
-                  return ChatBubble(
-                    key: ValueKey(item.message),
-                    message: item.message!,
-                    detailedTrace: detailedFor(previous ?? const []),
-                  );
-                } else {
-                  final previous = items.isEmpty ? null : items.last.tools;
-                  return _StreamingChatBubble(
-                    key: const ValueKey('streaming_assistant_turn'),
-                    detailed: detailedFor(previous ?? const []),
-                  );
-                }
-              },
-            ),
-            const Positioned(top: 0, left: 0, right: 0, child: ThermalBanner()),
-            Positioned(
-              right: 16,
-              bottom: 184,
-              child: AnimatedSwitcher(
-                duration: AppMotion.durationSM,
-                transitionBuilder: (child, animation) => ScaleTransition(
-                  scale: CurvedAnimation(
-                    parent: animation,
-                    curve: AppMotion.curveOvershoot,
-                  ),
-                  child: FadeTransition(opacity: animation, child: child),
-                ),
-                child: _showScrollToBottom
-                    ? Semantics(
-                        key: const ValueKey('scroll_fab'),
-                        label:
-                            AppLocalizations.of(context).chatBodyScrollToBottom,
-                        button: true,
-                        child: FloatingActionButton.small(
-                          onPressed: _scrollToBottom,
-                          tooltip: AppLocalizations.of(context)
-                              .chatBodyScrollToBottom,
-                          backgroundColor: colorScheme.surfaceContainerHighest,
-                          foregroundColor: colorScheme.onSurface,
-                          elevation: 2,
-                          child: const Icon(LucideIcons.arrowDown, size: 18),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+                },
               ),
             ),
+            const Positioned(top: 0, left: 0, right: 0, child: ThermalBanner()),
           ],
         );
       },

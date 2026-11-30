@@ -281,7 +281,10 @@ class GenerationPipeline {
         // instructions brief so models actively invoke available tools without
         // duplicating schemas.
         final parts = <String>[
-          'You have real on-device tools available. Call the matching tool whenever the user asks for calculations, device info, notes, reminders, calendar, contacts, timers, alarms, SMS/email drafts, or searches instead of saying you lack access.',
+          'Tools are available for this message. Call one only when the user is asking for that action or for live data it provides; '
+              'never call a tool for greetings, small talk, opinions, explanations, writing or code. '
+              'Call at most one tool at a time with exactly the arguments it needs, then answer from its result in plain language. '
+              'If no tool fits, just answer.',
           if (options.allowedTools == null ||
               options.allowedTools!.contains('web_search'))
             'When using web_search, cite sources as markdown links [Title](URL). '
@@ -457,6 +460,9 @@ class GenerationPipeline {
         tools: nativeToolSchemas,
         webGrounding: request.webGrounding,
         groundingRegion: request.groundingRegion,
+        enableThinking: request.enableThinking,
+        thinkingBudgetTokens: request.thinkingBudgetTokens,
+        requireToolCall: request.requireToolCall,
       ),
       memories,
       rollingSummary: fitted.rollingSummary,
@@ -533,6 +539,11 @@ class GenerationPipeline {
           tools: initialRequest.tools,
           webGrounding: initialRequest.webGrounding,
           groundingRegion: initialRequest.groundingRegion,
+          enableThinking: initialRequest.enableThinking,
+          thinkingBudgetTokens: initialRequest.thinkingBudgetTokens,
+          // Only the first step is forced; after the tool result the model
+          // writes its answer.
+          requireToolCall: initialRequest.requireToolCall && round == 0,
         ),
       )) {
         options.cancellationToken?.throwIfCancelled();
@@ -688,6 +699,11 @@ class GenerationPipeline {
             tools: initialRequest.tools,
             webGrounding: initialRequest.webGrounding,
             groundingRegion: initialRequest.groundingRegion,
+            enableThinking: initialRequest.enableThinking,
+            thinkingBudgetTokens: initialRequest.thinkingBudgetTokens,
+            // Only the first step is forced; after the tool result the model
+            // writes its answer.
+            requireToolCall: initialRequest.requireToolCall && round == 0,
           ),
         ),
         options,

@@ -89,6 +89,18 @@ class ChatRequest {
   /// Two-letter country hint for [webGrounding].
   final String? groundingRegion;
 
+  /// Whether a reasoning model may "think" before answering. Off for simple
+  /// turns so small models answer straight away.
+  final bool enableThinking;
+
+  /// Most tokens a reasoning block may use before the runtime closes it and
+  /// makes the model answer. Null means no cap beyond [maxTokens].
+  final int? thinkingBudgetTokens;
+
+  /// The model must call one of [tools] instead of answering in text. Used
+  /// for the first step of a request that clearly needs a tool.
+  final bool requireToolCall;
+
   const ChatRequest({
     required this.modelId,
     required this.messages,
@@ -100,7 +112,27 @@ class ChatRequest {
     this.tools = const [],
     this.webGrounding = false,
     this.groundingRegion,
+    this.enableThinking = true,
+    this.thinkingBudgetTokens,
+    this.requireToolCall = false,
   });
+
+  /// This request with [requireToolCall] set to [value].
+  ChatRequest withToolRequirement(bool value) => ChatRequest(
+        modelId: modelId,
+        messages: messages,
+        systemPrompt: systemPrompt,
+        temperature: temperature,
+        topP: topP,
+        topK: topK,
+        maxTokens: maxTokens,
+        tools: tools,
+        webGrounding: webGrounding,
+        groundingRegion: groundingRegion,
+        enableThinking: enableThinking,
+        thinkingBudgetTokens: thinkingBudgetTokens,
+        requireToolCall: value,
+      );
 }
 
 class ChatToken {

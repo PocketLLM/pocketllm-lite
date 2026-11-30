@@ -338,6 +338,11 @@ class _InteractiveSharkCanvasState extends State<InteractiveSharkCanvas>
   final AsciiFieldCompositor _compositor = AsciiFieldCompositor();
 
   Duration _lastElapsed = Duration.zero;
+  double _pendingDt = 0;
+
+  /// The ASCII field reads smoothly at 30 fps; drawing it at 60-120 fps
+  /// doubles the work for no visible gain.
+  static const double _frameInterval = 1 / 30;
   Size _lastSize = Size.zero;
   bool _appResumed = true;
   bool _reduceMotion = false;
@@ -375,9 +380,15 @@ class _InteractiveSharkCanvasState extends State<InteractiveSharkCanvas>
   }
 
   void _syncTicker() {
-    final shouldRun = _appResumed && !_reduceMotion && _routeActive;
+    // A dimmed shark behind a conversation stays still: animating it there
+    // only takes CPU from the model that is generating the reply.
+    final shouldRun = _appResumed &&
+        !_reduceMotion &&
+        _routeActive &&
+        !widget.dimmedForActiveChat;
     if (shouldRun && !_ticker.isActive) {
       _lastElapsed = Duration.zero;
+      _pendingDt = 0;
       _ticker.start();
     } else if (!shouldRun && _ticker.isActive) {
       _ticker.stop();
@@ -399,8 +410,12 @@ class _InteractiveSharkCanvasState extends State<InteractiveSharkCanvas>
         : ((elapsed - _lastElapsed).inMicroseconds / 1000000.0)
             .clamp(0.001, 0.04);
     _lastElapsed = elapsed;
+    _pendingDt += dt;
+    if (_pendingDt < _frameInterval) return;
+    final step = _pendingDt.clamp(0.001, 0.05);
+    _pendingDt = 0;
     if (!_lastSize.isEmpty) {
-      _ctrl.step(dt, _lastSize);
+      _ctrl.step(step, _lastSize);
     }
   }
 

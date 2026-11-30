@@ -504,7 +504,9 @@ class LlamaCppInferenceService implements InferenceService {
   static String _compactPromptToolsFallback(List<ToolSchema> tools) {
     final buf = StringBuffer('### TOOLS\n');
     buf.writeln(
-      'To call a tool, output ONLY JSON: {"tool":"NAME","arguments":{...}}',
+      'Use a tool only when the user asks for its action or live data; '
+      'otherwise answer normally. To call one, output ONLY JSON: '
+      '{"tool":"NAME","arguments":{...}}',
     );
     for (final tool in tools) {
       final props = tool.parameters['properties'] as Map?;
@@ -581,6 +583,16 @@ class LlamaCppInferenceService implements InferenceService {
       ];
       LlamaGenerationUsage? usage;
 
+      // Thinking control: the model may reason only when the turn needs it,
+      // and never for longer than its budget. The native budget closes the
+      // reasoning block inside llama.cpp; [thinkGuard] is the fallback for
+      // builds or templates that ignore it.
+      var thinkingOn = request.enableThinking;
+      final budget = request.thinkingBudgetTokens;
+      var useNativeBudget = thinkingOn && budget != null && !hasImages;
+      final thinkGuardTokens =
+          budget == null ? (effectiveMaxTokens * 0.75).round() : budget + 96;
+
       Stream<LlamaCompletionChunk> openStream(
         List<LlamaChatMessage> msgs,
         List<ToolDefinition>? tools,
@@ -592,20 +604,41 @@ class LlamaCppInferenceService implements InferenceService {
               temp: request.temperature,
               topK: request.topK,
               topP: request.topP,
+              thinkingBudget: useNativeBudget
+                  ? ThinkingBudget(
+                      maxTokens: budget!,
+                      forcedMessage: '\n\nI have enough to answer now.',
+                    )
+                  : null,
             ),
             // Structured tool definitions let llama.cpp constrain the model's
             // output to a valid call, which small models need to call tools
             // reliably.
             tools: tools,
+            toolChoice: tools != null && request.requireToolCall
+                ? ToolChoice.required
+                : null,
+            enableThinking: thinkingOn,
           );
 
       final thinkWrapper = ThinkTagWrapper();
       var emittedAny = false;
       var usedTools = llamaTools;
       while (true) {
+        var thinkingChars = 0;
+        var contentStarted = false;
+        var forceAnswer = false;
         try {
           await for (final chunk in openStream(messages, usedTools)) {
             for (final choice in chunk.choices) {
+              final thought = choice.delta.thinking;
+              if (thought != null && thought.isNotEmpty) {
+                thinkingChars += thought.length;
+              }
+              if ((choice.delta.content?.isNotEmpty ?? false) ||
+                  (choice.delta.toolCalls?.isNotEmpty ?? false)) {
+                contentStarted = true;
+              }
               final calls = choice.delta.toolCalls;
               if (calls != null) {
                 for (final call in calls) {
@@ -627,9 +660,31 @@ class LlamaCppInferenceService implements InferenceService {
               }
             }
             if (chunk.usage != null) usage = chunk.usage;
+            // About four characters per token. A model that is still
+            // thinking past its budget is stopped and asked to answer.
+            if (thinkingOn &&
+                !contentStarted &&
+                thinkingChars ~/ 4 > thinkGuardTokens) {
+              forceAnswer = true;
+              break;
+            }
+          }
+          if (forceAnswer) {
+            final tail = thinkWrapper.finish();
+            if (tail.isNotEmpty) yield ChatToken(text: tail);
+            thinkingOn = false;
+            useNativeBudget = false;
+            continue;
           }
           break;
         } on LlamaException catch (error, stackTrace) {
+          if (useNativeBudget && !emittedAny) {
+            // This build or template cannot apply the native budget; the
+            // client-side guard above still bounds the reasoning.
+            await _log(error, stackTrace, 'Thinking budget unsupported');
+            useNativeBudget = false;
+            continue;
+          }
           if (usedTools != null && !emittedAny) {
             await _log(
               error,

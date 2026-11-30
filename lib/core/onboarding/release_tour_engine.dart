@@ -116,6 +116,31 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.61': ReleaseTourDefinition(
+        version: '1.0.61',
+        badgeLabel: "What's New · v1.0.61",
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Faster, More Focused Replies',
+            description:
+                'Simple messages like "hello" now get an instant answer: no tools, no document search and no long thinking. Reasoning models think only for harder questions, and never so long that the answer is lost.',
+            tip:
+                'Tools are offered only when your message asks for them, such as a timer, a calculation or a web search.',
+            spotlightRadius: 24,
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'The Chat Follows Along',
+            description:
+                'While a reply streams in, the chat keeps it in view as long as you are near the bottom. Scroll up to read and it stays put; scroll back down and it follows again. The down-arrow button is gone.',
+            tip: 'Sending a message always brings you back to the latest reply.',
+            spotlightRadius: 24,
+            onBeforeEnter: onCloseSidebar,
+          ),
+        ],
+      ),
       '1.0.60': ReleaseTourDefinition(
         version: '1.0.60',
         badgeLabel: "What's New · v1.0.60",

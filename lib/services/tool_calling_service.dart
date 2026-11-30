@@ -1052,7 +1052,8 @@ class ToolCallingService {
     final buffer = StringBuffer();
     buffer.writeln('### TOOLS');
     buffer.writeln(
-      'To call a tool, output ONLY JSON: {"tool":"NAME","arguments":{...}}',
+      'Only for a requested action or live data, output ONLY JSON: '
+      '{"tool":"NAME","arguments":{...}}. Otherwise just answer.',
     );
     var includesWebSearch = false;
     for (final tool in exposed) {
@@ -1078,7 +1079,7 @@ class ToolCallingService {
     }
     if (includesWebSearch) {
       buffer.writeln(
-        'Citation rule: When using web_search, cite sources as markdown links [Name](URL).',
+        'Cite web_search sources as markdown links [Name](URL).',
       );
     }
     buffer.writeln('### END TOOLS');
