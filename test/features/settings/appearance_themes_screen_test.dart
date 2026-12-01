@@ -142,6 +142,17 @@ void main() {
     expect(find.text('Show Avatars'), findsOneWidget);
     expect(find.text('Animated icons'), findsOneWidget);
     expect(find.text('Chat Background'), findsNothing);
+
+    // Stepper value labels stay equal width regardless of 1-digit vs 2-digit values.
+    await tester.runAsync(
+      () => container.read(appearanceProvider.notifier).updateBubbleRadius(4),
+    );
+    await tester.pump();
+    expect(find.text('4 dp'), findsOneWidget);
+    expect(
+      tester.getSize(find.text('16 sp')).width,
+      equals(tester.getSize(find.text('4 dp')).width),
+    );
     expect(tester.takeException(), isNull);
   });
 

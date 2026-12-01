@@ -441,12 +441,15 @@ class _AppearanceThemesSettingsScreenState
                     onChanged(value - step);
                   },
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                SizedBox(
+                  width: 58,
                   child: Text(
                     '${value.toStringAsFixed(0)} $suffix',
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                       color: colors.onSurface,
                     ),
                   ),
