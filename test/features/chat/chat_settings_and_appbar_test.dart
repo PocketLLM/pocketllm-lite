@@ -263,6 +263,10 @@ void main() {
     expect(find.byTooltip('Upload photo'), findsOneWidget);
     expect(find.byTooltip('Change backdrop color'), findsOneWidget);
     expect(find.byTooltip('No changes to save'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Randomize avatar'));
+    await tester.pump();
+    expect(find.byTooltip('Save profile'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

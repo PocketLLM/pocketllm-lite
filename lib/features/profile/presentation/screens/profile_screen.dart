@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:pocketllm_lite/design_system/components/glass.dart';
 
 import 'package:avatar_maker/avatar_maker.dart' hide AppLocalizations;
@@ -241,6 +242,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  void _randomizeAvatar() {
+    HapticFeedback.selectionClick();
+    final rng = math.Random();
+    _avatarController.clearPreview();
+    for (final category in _avatarController.displayedPropertyCategories) {
+      final props = category.properties;
+      if (props == null || props.isEmpty) continue;
+      final item = props[rng.nextInt(props.length)];
+      if (item is CosmeticPropertyItem) {
+        _avatarController.selectCosmetic(item);
+      } else {
+        _avatarController.selectedOptions[category.id] = item;
+      }
+    }
+    _avatarController.updatePreview();
+    setState(() {
+      _avatarImageBase64 = null;
+      _avatarCustomized = true;
+    });
+  }
+
   Future<void> _saveProfile() async {
     if (!_hasChanges) return;
     await _avatarController.saveAvatarSVG();
@@ -348,14 +370,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               _PreviewCircleButton(
                                 icon: LucideIcons.shuffle,
                                 tooltip: 'Randomize avatar',
-                                onPressed: () {
-                                  HapticFeedback.selectionClick();
-                                  setState(() {
-                                    _avatarImageBase64 = null;
-                                    _avatarCustomized = true;
-                                  });
-                                  _avatarController.randomizedSelectedOptions();
-                                },
+                                onPressed: _randomizeAvatar,
                               ),
                               const SizedBox(width: 8),
                               _PreviewCircleButton(
