@@ -265,4 +265,95 @@ void main() {
     expect(find.byTooltip('No changes to save'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'LiquidGlassDetachedAppBar adapts multi-action groups, expandTitle, and custom leading on 360dp',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    // 4 actions auto-group into 1 shared glass capsule (3 GlassPanels total).
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          appBar: LiquidGlassDetachedAppBar(
+            title: 'History',
+            actions: [
+              IconButton(
+                tooltip: 'Search',
+                onPressed: () {},
+                icon: const Icon(Icons.search),
+              ),
+              IconButton(
+                tooltip: 'Filter',
+                onPressed: () {},
+                icon: const Icon(Icons.filter_list),
+              ),
+              IconButton(
+                tooltip: 'Archive',
+                onPressed: () {},
+                icon: const Icon(Icons.archive_outlined),
+              ),
+              IconButton(
+                tooltip: 'Manage',
+                onPressed: () {},
+                icon: const Icon(Icons.checklist),
+              ),
+            ],
+          ),
+          body: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlassPanel), findsNWidgets(3));
+    expect(find.text('History'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // expandTitle + custom leading + titleWidget TextField fits cleanly.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          appBar: LiquidGlassDetachedAppBar(
+            expandTitle: true,
+            leading: IconButton(
+              tooltip: 'Close search',
+              onPressed: () {},
+              icon: const Icon(Icons.arrow_back),
+            ),
+            titleWidget: const TextField(
+              decoration: InputDecoration(
+                hintText: 'Search chats...',
+                filled: false,
+                isDense: true,
+                border: InputBorder.none,
+              ),
+            ),
+            actions: [
+              IconButton(
+                tooltip: 'Clear',
+                onPressed: () {},
+                icon: const Icon(Icons.clear),
+              ),
+            ],
+          ),
+          body: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlassPanel), findsNWidgets(3));
+    expect(find.byTooltip('Close search'), findsOneWidget);
+    expect(find.text('Search chats...'), findsOneWidget);
+    expect(find.byTooltip('Clear'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

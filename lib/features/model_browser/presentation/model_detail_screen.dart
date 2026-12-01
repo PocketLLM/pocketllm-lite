@@ -22,15 +22,20 @@ class ModelDetailScreen extends ConsumerWidget {
     final detailsAsync = ref.watch(modelDetailsProvider(modelId));
     final filesAsync = ref.watch(modelFilesProvider(modelId));
     final theme = Theme.of(context);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
-      appBar: M3AppBar(title: 'Model Details', onBack: () => context.pop()),
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
+        title: 'Model Details',
+        onBack: () => context.pop(),
+      ),
       body: detailsAsync.when(
         data: (model) {
           return CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.all(16.0),
+                padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,8 +178,14 @@ class ModelDetailScreen extends ConsumerWidget {
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        loading: () => Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (e, _) => Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: Center(child: Text('Error: $e')),
+        ),
       ),
     );
   }

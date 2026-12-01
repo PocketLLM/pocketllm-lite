@@ -20,9 +20,11 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
   Widget build(BuildContext context) {
     final storage = ref.watch(storageServiceProvider);
     final theme = Theme.of(context);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Archived Chats',
         onBack: () => Navigator.pop(context),
       ),
@@ -34,32 +36,35 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
               sessions.where((s) => storage.isArchived(s.id)).toList();
 
           if (archivedSessions.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AppIcon(
-                    AppIcons.archiveOutlined,
-                    size: 64,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.5,
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AppIcon(
+                      AppIcons.archiveOutlined,
+                      size: 64,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No archived chats',
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: 16,
+                    const SizedBox(height: 16),
+                    Text(
+                      'No archived chats',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: EdgeInsets.fromLTRB(0, topInset + 8, 0, 16),
             itemCount: archivedSessions.length,
             itemBuilder: (context, index) {
               final session = archivedSessions[index];

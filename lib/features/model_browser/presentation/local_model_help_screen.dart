@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/widgets/m3_app_bar.dart';
+import '../../../design_system/components/glass_app_bar.dart';
 
 class LocalModelHelpScreen extends StatelessWidget {
   const LocalModelHelpScreen({super.key});
@@ -8,14 +8,16 @@ class LocalModelHelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'GGUF Local Model Help',
         onBack: () => context.pop(),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20.0),
+        padding: EdgeInsets.fromLTRB(20, topInset + 12, 20, 24),
         children: [
           // GGUF Overview Card
           _buildInfoCard(

@@ -179,12 +179,13 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     final taskService = ref.watch(backgroundTaskServiceProvider);
 
     final pageBg = isDark ? colors.surface : colors.surfaceContainerLow;
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
       backgroundColor: pageBg,
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Model Store',
-        backgroundColor: pageBg,
         onBack: () {
           final r = GoRouter.maybeOf(context);
           if (r != null && r.canPop()) {
@@ -206,147 +207,154 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             },
             icon: Icon(
               _showSearch ? LucideIcons.x : LucideIcons.search,
-              size: 20,
+              size: 19,
             ),
             tooltip: 'Search all models',
           ),
           IconButton(
             onPressed: _showSortAndSourceSheet,
-            icon: const Icon(LucideIcons.slidersHorizontal, size: 20),
+            icon: const Icon(LucideIcons.slidersHorizontal, size: 19),
             tooltip: 'Sort & local import',
           ),
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // ── Unified Search Field (queries both Catalog & Hugging Face) ──
-            if (_showSearch)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: TextField(
-                  controller: _search,
-                  autofocus: true,
-                  onChanged: _onQueryChanged,
-                  decoration: InputDecoration(
-                    hintText: 'Search Qwen, Llama, Gemma, DeepSeek, Mistral…',
-                    prefixIcon: const Icon(LucideIcons.search, size: 18),
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            onPressed: () {
-                              _search.clear();
-                              _onQueryChanged('');
-                            },
-                            icon: const Icon(LucideIcons.x, size: 16),
-                          ),
-                    filled: true,
-                    fillColor: isDark
-                        ? colors.surfaceContainerHigh
-                        : colors.surfaceContainerLowest,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide.none,
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: Column(
+            children: [
+              // ── Unified Search Field (queries both Catalog & Hugging Face) ──
+              if (_showSearch)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: TextField(
+                    controller: _search,
+                    autofocus: true,
+                    onChanged: _onQueryChanged,
+                    decoration: InputDecoration(
+                      hintText: 'Search Qwen, Llama, Gemma, DeepSeek, Mistral…',
+                      prefixIcon: const Icon(LucideIcons.search, size: 18),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              onPressed: () {
+                                _search.clear();
+                                _onQueryChanged('');
+                              },
+                              icon: const Icon(LucideIcons.x, size: 16),
+                            ),
+                      filled: true,
+                      fillColor: isDark
+                          ? colors.surfaceContainerHigh
+                          : colors.surfaceContainerLowest,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                   ),
                 ),
+
+              // ── In-Page Category Filter Pills (Never leaves the screen!) ──
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                child: Row(
+                  children: [
+                    _StoreFilterPill(
+                      label: 'All Models',
+                      selected: _category == _StoreCategory.all,
+                      onTap: () =>
+                          setState(() => _category = _StoreCategory.all),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Chat & Vision',
+                      selected: _category == _StoreCategory.chat,
+                      onTap: () =>
+                          setState(() => _category = _StoreCategory.chat),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Hugging Face Hub',
+                      selected: _category == _StoreCategory.huggingFace,
+                      onTap: () => setState(
+                          () => _category = _StoreCategory.huggingFace),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Embeddings',
+                      selected: _category == _StoreCategory.embeddings,
+                      onTap: () =>
+                          setState(() => _category = _StoreCategory.embeddings),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Speech',
+                      selected: _category == _StoreCategory.speech,
+                      onTap: () =>
+                          setState(() => _category = _StoreCategory.speech),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Installed (${installed.length})',
+                      selected: _category == _StoreCategory.installed,
+                      onTap: () =>
+                          setState(() => _category = _StoreCategory.installed),
+                    ),
+                  ],
+                ),
               ),
 
-            // ── In-Page Category Filter Pills (Never leaves the screen!) ──
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-              child: Row(
-                children: [
-                  _StoreFilterPill(
-                    label: 'All Models',
-                    selected: _category == _StoreCategory.all,
-                    onTap: () => setState(() => _category = _StoreCategory.all),
-                  ),
-                  const SizedBox(width: 8),
-                  _StoreFilterPill(
-                    label: 'Chat & Vision',
-                    selected: _category == _StoreCategory.chat,
-                    onTap: () =>
-                        setState(() => _category = _StoreCategory.chat),
-                  ),
-                  const SizedBox(width: 8),
-                  _StoreFilterPill(
-                    label: 'Hugging Face Hub',
-                    selected: _category == _StoreCategory.huggingFace,
-                    onTap: () =>
-                        setState(() => _category = _StoreCategory.huggingFace),
-                  ),
-                  const SizedBox(width: 8),
-                  _StoreFilterPill(
-                    label: 'Embeddings',
-                    selected: _category == _StoreCategory.embeddings,
-                    onTap: () =>
-                        setState(() => _category = _StoreCategory.embeddings),
-                  ),
-                  const SizedBox(width: 8),
-                  _StoreFilterPill(
-                    label: 'Speech',
-                    selected: _category == _StoreCategory.speech,
-                    onTap: () =>
-                        setState(() => _category = _StoreCategory.speech),
-                  ),
-                  const SizedBox(width: 8),
-                  _StoreFilterPill(
-                    label: 'Installed (${installed.length})',
-                    selected: _category == _StoreCategory.installed,
-                    onTap: () =>
-                        setState(() => _category = _StoreCategory.installed),
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Active Download Progress Strip ──
-            ValueListenableBuilder<List<BackgroundTask>>(
-              valueListenable: taskService.tasks,
-              builder: (context, tasks, _) {
-                final downloads = tasks
-                    .where(
-                      (t) =>
-                          t.type == BackgroundTaskType.modelDownload &&
-                          t.state == BackgroundTaskState.running,
-                    )
-                    .toList(growable: false);
-                if (downloads.isEmpty) return const SizedBox.shrink();
-                return Column(
-                  children:
-                      downloads.take(2).map(_ActiveDownloadBanner.new).toList(),
-                );
-              },
-            ),
-
-            // ── Unified Staggered 2-Column Marketplace Grid ──
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  ref.invalidate(modelStoreCatalogProvider);
-                  ref.invalidate(installedStoreModelIdsProvider);
-                  await Future.wait([
-                    ref.read(modelStoreCatalogProvider.future),
-                    ref
-                        .read(modelBrowserProvider.notifier)
-                        .searchModels(_search.text.trim()),
-                  ]);
+              // ── Active Download Progress Strip ──
+              ValueListenableBuilder<List<BackgroundTask>>(
+                valueListenable: taskService.tasks,
+                builder: (context, tasks, _) {
+                  final downloads = tasks
+                      .where(
+                        (t) =>
+                            t.type == BackgroundTaskType.modelDownload &&
+                            t.state == BackgroundTaskState.running,
+                      )
+                      .toList(growable: false);
+                  if (downloads.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    children: downloads
+                        .take(2)
+                        .map(_ActiveDownloadBanner.new)
+                        .toList(),
+                  );
                 },
-                child: _buildUnifiedCatalogBody(
-                  context: context,
-                  catalogAsync: catalogAsync,
-                  hfState: hfState,
-                  installed: installed,
+              ),
+
+              // ── Unified Staggered 2-Column Marketplace Grid ──
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    ref.invalidate(modelStoreCatalogProvider);
+                    ref.invalidate(installedStoreModelIdsProvider);
+                    await Future.wait([
+                      ref.read(modelStoreCatalogProvider.future),
+                      ref
+                          .read(modelBrowserProvider.notifier)
+                          .searchModels(_search.text.trim()),
+                    ]);
+                  },
+                  child: _buildUnifiedCatalogBody(
+                    context: context,
+                    catalogAsync: catalogAsync,
+                    hfState: hfState,
+                    installed: installed,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1011,48 +1019,23 @@ class _ModelProductDetailPageState
       entry.source,
     );
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
       backgroundColor: colors.surface,
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
+        title: company,
+        backTooltip: 'Back to store',
+        onBack: () => Navigator.of(context).pop(),
+      ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Top bar
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                    tooltip: 'Back to store',
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      company,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Expanded(
-              child: entry.catalog != null
-                  ? _buildCatalogDetailBody(entry.catalog!, isInstalled, theme)
-                  : _buildHfDetailBody(entry.hf!, theme),
-            ),
-          ],
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: entry.catalog != null
+              ? _buildCatalogDetailBody(entry.catalog!, isInstalled, theme)
+              : _buildHfDetailBody(entry.hf!, theme),
         ),
       ),
     );

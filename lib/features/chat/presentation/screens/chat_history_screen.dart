@@ -206,25 +206,35 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
   Widget build(BuildContext context) {
     final storage = ref.watch(storageServiceProvider);
     final theme = Theme.of(context);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: _isSearching
-          ? M3AppBar(
-              title: '',
+          ? LiquidGlassDetachedAppBar(
+              expandTitle: true,
               titleWidget: TextField(
                 controller: _searchController,
                 autofocus: true,
                 decoration: InputDecoration(
                   hintText: AppLocalizations.of(context).historySearchHint,
+                  filled: false,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
-                  hintStyle: TextStyle(
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintStyle: theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
-                style: TextStyle(color: theme.colorScheme.onSurface),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
               leading: IconButton(
                 icon: const AppIcon(AppIcons.arrowBack),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () {
                   setState(() {
                     _isSearching = false;
@@ -237,13 +247,14 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 if (_searchQuery.isNotEmpty)
                   IconButton(
                     icon: const AppIcon(AppIcons.clear),
+                    tooltip: 'Clear search',
                     onPressed: () {
                       _searchController.clear();
                     },
                   ),
               ],
             )
-          : M3AppBar(
+          : LiquidGlassDetachedAppBar(
               title: _isSelectionMode
                   ? AppLocalizations.of(context)
                       .historySelectedCount(_selectedIds.length)
@@ -262,7 +273,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                       },
                     )
                   : null,
-              automaticallyImplyLeading: !_isSelectionMode,
+              showBack: !_isSelectionMode,
               actions: [
                 if (_isSelectionMode) ...[
                   IconButton(
@@ -331,241 +342,249 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                 ],
               ],
             ),
-      body: Column(
-        children: [
-          if (_isSelectionMode)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: theme.colorScheme.surfaceContainer,
-              child: Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      final box = storage.chatBoxListenable.value;
-                      setState(() {
-                        if (_selectedIds.length == box.length) {
-                          _selectedIds.clear();
-                        } else {
-                          _selectedIds.addAll(box.keys.cast<String>());
-                        }
-                      });
-                    },
-                    icon: Icon(
-                      _selectedIds.isNotEmpty
-                          ? Icons.deselect
-                          : Icons.select_all,
-                    ),
-                    label: Text(
-                      _selectedIds.isNotEmpty
-                          ? AppLocalizations.of(context).historyDeselectAll
-                          : AppLocalizations.of(context).historySelectAll,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (_selectedModelFilter != null ||
-              _selectedDateFilter != null ||
-              _selectedTagFilter != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+      body: Padding(
+        padding: EdgeInsets.only(top: topInset),
+        child: Column(
+          children: [
+            if (_isSelectionMode)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: theme.colorScheme.surfaceContainer,
                 child: Row(
                   children: [
-                    if (_selectedModelFilter != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Chip(
-                          label: Text(
-                            AppLocalizations.of(context)
-                                .historyModelFilter(_selectedModelFilter!),
-                          ),
-                          onDeleted: () =>
-                              setState(() => _selectedModelFilter = null),
-                        ),
+                    TextButton.icon(
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        final box = storage.chatBoxListenable.value;
+                        setState(() {
+                          if (_selectedIds.length == box.length) {
+                            _selectedIds.clear();
+                          } else {
+                            _selectedIds.addAll(box.keys.cast<String>());
+                          }
+                        });
+                      },
+                      icon: Icon(
+                        _selectedIds.isNotEmpty
+                            ? Icons.deselect
+                            : Icons.select_all,
                       ),
-                    if (_selectedTagFilter != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Chip(
-                          label: Text(
-                            AppLocalizations.of(context)
-                                .historyTagFilter(_selectedTagFilter!),
-                          ),
-                          onDeleted: () =>
-                              setState(() => _selectedTagFilter = null),
-                        ),
+                      label: Text(
+                        _selectedIds.isNotEmpty
+                            ? AppLocalizations.of(context).historyDeselectAll
+                            : AppLocalizations.of(context).historySelectAll,
                       ),
-                    if (_selectedDateFilter != null)
-                      Chip(
-                        label: Text(
-                          AppLocalizations.of(context).historyAfterFilter(
-                            _formatDate(_selectedDateFilter!).split(' ')[0],
-                          ),
-                        ),
-                        onDeleted: () =>
-                            setState(() => _selectedDateFilter = null),
-                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-          Expanded(
-            child: ValueListenableBuilder<Box<ChatSession>>(
-              valueListenable: storage.chatBoxListenable,
-              builder: (context, box, _) {
-                final sessions = storage.searchSessions(
-                  query: _searchQuery,
-                  model: _selectedModelFilter,
-                  fromDate: _selectedDateFilter,
-                  tag: _selectedTagFilter,
-                );
+            if (_selectedModelFilter != null ||
+                _selectedDateFilter != null ||
+                _selectedTagFilter != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      if (_selectedModelFilter != null)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Chip(
+                            label: Text(
+                              AppLocalizations.of(context)
+                                  .historyModelFilter(_selectedModelFilter!),
+                            ),
+                            onDeleted: () =>
+                                setState(() => _selectedModelFilter = null),
+                          ),
+                        ),
+                      if (_selectedTagFilter != null)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Chip(
+                            label: Text(
+                              AppLocalizations.of(context)
+                                  .historyTagFilter(_selectedTagFilter!),
+                            ),
+                            onDeleted: () =>
+                                setState(() => _selectedTagFilter = null),
+                          ),
+                        ),
+                      if (_selectedDateFilter != null)
+                        Chip(
+                          label: Text(
+                            AppLocalizations.of(context).historyAfterFilter(
+                              _formatDate(_selectedDateFilter!).split(' ')[0],
+                            ),
+                          ),
+                          onDeleted: () =>
+                              setState(() => _selectedDateFilter = null),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            Expanded(
+              child: ValueListenableBuilder<Box<ChatSession>>(
+                valueListenable: storage.chatBoxListenable,
+                builder: (context, box, _) {
+                  final sessions = storage.searchSessions(
+                    query: _searchQuery,
+                    model: _selectedModelFilter,
+                    fromDate: _selectedDateFilter,
+                    tag: _selectedTagFilter,
+                  );
 
-                if (sessions.isEmpty) {
-                  if (_searchQuery.isNotEmpty ||
-                      _selectedModelFilter != null ||
-                      _selectedDateFilter != null ||
-                      _selectedTagFilter != null) {
+                  if (sessions.isEmpty) {
+                    if (_searchQuery.isNotEmpty ||
+                        _selectedModelFilter != null ||
+                        _selectedDateFilter != null ||
+                        _selectedTagFilter != null) {
+                      return _EmptyHistoryState(
+                        icon: Icons.search_off,
+                        title:
+                            AppLocalizations.of(context).historyNoResultsTitle,
+                        subtitle: AppLocalizations.of(context)
+                            .historyNoResultsSubtitle,
+                      );
+                    }
+
                     return _EmptyHistoryState(
-                      icon: Icons.search_off,
-                      title: AppLocalizations.of(context).historyNoResultsTitle,
+                      icon: Icons.chat_bubble_outline,
+                      title: AppLocalizations.of(context).historyNoChatTitle,
                       subtitle:
-                          AppLocalizations.of(context).historyNoResultsSubtitle,
+                          AppLocalizations.of(context).historyNoChatSubtitle,
+                      action: FilledButton.icon(
+                        onPressed: _handleNewChat,
+                        icon: const AppIcon(AppIcons.add),
+                        label: Text(
+                            AppLocalizations.of(context).historyStartNewChat),
+                      ),
                     );
                   }
 
-                  return _EmptyHistoryState(
-                    icon: Icons.chat_bubble_outline,
-                    title: AppLocalizations.of(context).historyNoChatTitle,
-                    subtitle:
-                        AppLocalizations.of(context).historyNoChatSubtitle,
-                    action: FilledButton.icon(
-                      onPressed: _handleNewChat,
-                      icon: const AppIcon(AppIcons.add),
-                      label: Text(
-                          AppLocalizations.of(context).historyStartNewChat),
-                    ),
-                  );
-                }
+                  // Split into Pinned and Recent if not searching
+                  List<ChatSession> pinnedSessions = [];
+                  List<ChatSession> recentSessions = [];
 
-                // Split into Pinned and Recent if not searching
-                List<ChatSession> pinnedSessions = [];
-                List<ChatSession> recentSessions = [];
+                  final isFiltering = _searchQuery.isNotEmpty ||
+                      _selectedModelFilter != null ||
+                      _selectedDateFilter != null ||
+                      _selectedTagFilter != null;
 
-                final isFiltering = _searchQuery.isNotEmpty ||
-                    _selectedModelFilter != null ||
-                    _selectedDateFilter != null ||
-                    _selectedTagFilter != null;
-
-                if (!isFiltering) {
-                  for (var session in sessions) {
-                    if (storage.isArchived(session.id)) {
-                      continue; // Skip archived chats in main history
+                  if (!isFiltering) {
+                    for (var session in sessions) {
+                      if (storage.isArchived(session.id)) {
+                        continue; // Skip archived chats in main history
+                      }
+                      if (storage.isPinned(session.id)) {
+                        pinnedSessions.add(session);
+                      } else {
+                        recentSessions.add(session);
+                      }
                     }
-                    if (storage.isPinned(session.id)) {
-                      pinnedSessions.add(session);
-                    } else {
-                      recentSessions.add(session);
-                    }
+                    // Sort recent sessions by date just in case
+                    // (Assuming sessions are already sorted by date from storageService)
+                  } else {
+                    // If filtering, still exclude archived?
+                    // Usually search searches everything, but Archive is meant to be hidden.
+                    // Let's hide archived unless explicitly searching in Archive screen.
+                    // Or should search find archived items?
+                    // Standard behavior: Archive hides from main list. Search might find them.
+                    // For now, let's exclude them to keep "Archive" meaning "Hidden".
+                    // OR include them but mark as archived?
+                    // Let's exclude for consistency.
+                    recentSessions = sessions
+                        .where((s) => !storage.isArchived(s.id))
+                        .toList();
                   }
-                  // Sort recent sessions by date just in case
-                  // (Assuming sessions are already sorted by date from storageService)
-                } else {
-                  // If filtering, still exclude archived?
-                  // Usually search searches everything, but Archive is meant to be hidden.
-                  // Let's hide archived unless explicitly searching in Archive screen.
-                  // Or should search find archived items?
-                  // Standard behavior: Archive hides from main list. Search might find them.
-                  // For now, let's exclude them to keep "Archive" meaning "Hidden".
-                  // OR include them but mark as archived?
-                  // Let's exclude for consistency.
-                  recentSessions =
-                      sessions.where((s) => !storage.isArchived(s.id)).toList();
-                }
 
-                if (!isFiltering &&
-                    pinnedSessions.isEmpty &&
-                    recentSessions.isEmpty) {
-                  return _EmptyHistoryState(
-                    icon: Icons.inventory_2_outlined,
-                    title: AppLocalizations.of(context).historyNoActiveTitle,
-                    subtitle:
-                        AppLocalizations.of(context).historyNoActiveSubtitle,
-                    action: TextButton.icon(
-                      onPressed: _handleViewArchived,
-                      icon: const AppIcon(AppIcons.archiveOutlined),
-                      label: Text(
-                          AppLocalizations.of(context).historyViewArchived),
-                    ),
-                  );
-                }
+                  if (!isFiltering &&
+                      pinnedSessions.isEmpty &&
+                      recentSessions.isEmpty) {
+                    return _EmptyHistoryState(
+                      icon: Icons.inventory_2_outlined,
+                      title: AppLocalizations.of(context).historyNoActiveTitle,
+                      subtitle:
+                          AppLocalizations.of(context).historyNoActiveSubtitle,
+                      action: TextButton.icon(
+                        onPressed: _handleViewArchived,
+                        icon: const AppIcon(AppIcons.archiveOutlined),
+                        label: Text(
+                            AppLocalizations.of(context).historyViewArchived),
+                      ),
+                    );
+                  }
 
-                // Optimization: Use CustomScrollView with Slivers to lazily build list items.
-                // This prevents constructing all list tiles at once for large histories.
-                return CustomScrollView(
-                  slivers: [
-                    const SliverPadding(padding: EdgeInsets.only(top: 8)),
-                    if (!isFiltering && pinnedSessions.isNotEmpty) ...[
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                          child: Text(
-                            AppLocalizations.of(context).historyPinned,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                              letterSpacing: 0.5,
+                  // Optimization: Use CustomScrollView with Slivers to lazily build list items.
+                  // This prevents constructing all list tiles at once for large histories.
+                  return CustomScrollView(
+                    slivers: [
+                      const SliverPadding(padding: EdgeInsets.only(top: 8)),
+                      if (!isFiltering && pinnedSessions.isNotEmpty) ...[
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                            child: Text(
+                              AppLocalizations.of(context).historyPinned,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.primary,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                        SliverList(
+                          delegate:
+                              SliverChildBuilderDelegate((context, index) {
+                            return _buildChatListTile(
+                              session: pinnedSessions[index],
+                              storage: storage,
+                              theme: theme,
+                              isPinned: true,
+                            );
+                          }, childCount: pinnedSessions.length),
+                        ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                            child: Text(
+                              AppLocalizations.of(context).historyRecent,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.onSurfaceVariant,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                       SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
+                          final session = recentSessions[index];
                           return _buildChatListTile(
-                            session: pinnedSessions[index],
+                            session: session,
                             storage: storage,
                             theme: theme,
-                            isPinned: true,
+                            isPinned:
+                                !isFiltering && storage.isPinned(session.id),
                           );
-                        }, childCount: pinnedSessions.length),
+                        }, childCount: recentSessions.length),
                       ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                          child: Text(
-                            AppLocalizations.of(context).historyRecent,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onSurfaceVariant,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
+                      const SliverPadding(padding: EdgeInsets.only(bottom: 8)),
                     ],
-                    SliverList(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final session = recentSessions[index];
-                        return _buildChatListTile(
-                          session: session,
-                          storage: storage,
-                          theme: theme,
-                          isPinned:
-                              !isFiltering && storage.isPinned(session.id),
-                        );
-                      }, childCount: recentSessions.length),
-                    ),
-                    const SliverPadding(padding: EdgeInsets.only(bottom: 8)),
-                  ],
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: _isSelectionMode
           ? null

@@ -196,6 +196,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final content = ref.watch(shareProvider);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return PopScope(
       canPop: false,
@@ -203,24 +204,28 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
         if (!didPop) _close();
       },
       child: Scaffold(
-        appBar: M3AppBar(
+        extendBodyBehindAppBar: true,
+        appBar: LiquidGlassDetachedAppBar(
           title: 'Shared with PocketLLM',
           onBack: _close,
         ),
         body: content == null
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    'Nothing is waiting. Share text, a link or a document '
-                    'from another app and choose PocketLLM.',
-                    style: theme.textTheme.bodyLarge,
-                    textAlign: TextAlign.center,
+            ? Padding(
+                padding: EdgeInsets.only(top: topInset),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(
+                      'Nothing is waiting. Share text, a link or a document '
+                      'from another app and choose PocketLLM.',
+                      style: theme.textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
                 children: [
                   if (content.hasText || content.files.isNotEmpty)
                     _PreviewCard(content: content),

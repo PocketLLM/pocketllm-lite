@@ -117,20 +117,30 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final modelsAsync = ref.watch(unifiedModelsProvider);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
-      appBar: const M3AppBar(title: 'A/B Model Comparison'),
+      extendBodyBehindAppBar: true,
+      appBar: const LiquidGlassDetachedAppBar(title: 'A/B Model Comparison'),
       body: modelsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) =>
-            Center(child: Text('Could not load models: $error')),
+        loading: () => Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (error, _) => Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: Center(child: Text('Could not load models: $error')),
+        ),
         data: (models) {
           if (models.length < 2) {
-            return const M3EmptyState(
-              icon: Icons.compare_arrows_rounded,
-              title: 'Two models are required',
-              description:
-                  'Install or connect at least two verified models before running a comparison.',
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: const M3EmptyState(
+                icon: Icons.compare_arrows_rounded,
+                title: 'Two models are required',
+                description:
+                    'Install or connect at least two verified models before running a comparison.',
+              ),
             );
           }
           _modelA = models.any((model) => model.id == _modelA)
@@ -142,7 +152,7 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
                   : models.firstWhere((model) => model.id != _modelA).id;
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 24),
             children: [
               Card.filled(
                 child: Padding(

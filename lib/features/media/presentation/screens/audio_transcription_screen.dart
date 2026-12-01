@@ -122,8 +122,10 @@ class _AudioTranscriptionScreenState
   Widget build(BuildContext context) {
     final recording = ref.watch(audioRecordingServiceProvider);
     final taskService = ref.watch(backgroundTaskServiceProvider);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Audio Workspace',
         actions: [
           if (_currentResult != null)
@@ -145,7 +147,7 @@ class _AudioTranscriptionScreenState
       body: ValueListenableBuilder<AudioRecordingState>(
         valueListenable: recording.state,
         builder: (context, recordingState, _) => ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.fromLTRB(0, topInset + 8, 0, 32),
           children: [
             _SpeechModelCard(
               installed: _modelInstalled,

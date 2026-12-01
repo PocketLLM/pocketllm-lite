@@ -88,23 +88,28 @@ class VoiceRecordingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: colors.surface,
       extendBodyBehindAppBar: true,
-      appBar: M3AppBar(
+      appBar: LiquidGlassDetachedAppBar(
         title: 'All Recordings',
-        backgroundColor: colors.surface.withValues(alpha: 0),
         titleWidget: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'All Recordings',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                'All Recordings',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                  color: colors.onSurface,
+                ),
               ),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: 9,
-                vertical: 3,
+                horizontal: 8,
+                vertical: 2,
               ),
               decoration: BoxDecoration(
                 color: colors.secondaryContainer,
@@ -115,6 +120,7 @@ class VoiceRecordingsScreen extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSecondaryContainer,
                   fontWeight: FontWeight.w600,
+                  fontSize: 10.5,
                 ),
               ),
             ),

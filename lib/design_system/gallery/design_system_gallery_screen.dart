@@ -41,7 +41,6 @@ class DesignSystemGalleryScreen extends StatelessWidget {
       length: 4,
       child: AppPage(
         title: 'Design system',
-        subtitle: 'Tokens, components, icons and every page',
         body: Column(
           children: [
             const TabBar(
