@@ -194,16 +194,24 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(appLocaleProvider);
 
-    return MaterialApp.router(
-      title: 'Pocket LLM Lite',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: themeMode,
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
-      debugShowCheckedModeBanner: false,
+    return ThemeTransitionScope(
+      child: Builder(
+        builder: (context) => MaterialApp.router(
+          title: 'Pocket LLM Lite',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeMode,
+          themeAnimationDuration:
+              ThemeTransitionScope.maybeOf(context)?.isTransitioning == true
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          debugShowCheckedModeBanner: false,
+        ),
+      ),
     );
   }
 }

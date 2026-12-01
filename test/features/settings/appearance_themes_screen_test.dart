@@ -9,6 +9,7 @@ import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/core/theme/theme_provider.dart';
 import 'package:pocketllm_lite/design_system/components/glass.dart';
+import 'package:pocketllm_lite/design_system/components/theme_transition.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/skill.dart';
 import 'package:pocketllm_lite/features/settings/presentation/providers/appearance_provider.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/customization_screen.dart';
@@ -129,6 +130,75 @@ void main() {
     expect(find.text('Haptic Feedback'), findsOneWidget);
     expect(find.text('Show Avatars'), findsOneWidget);
     expect(find.text('Animated icons'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('ThemeTransitionClipper builds valid clip paths for all 7 variants', () {
+    const size = Size(400, 800);
+    const origin = Offset(120, 200);
+    const maxRadius = 664.0;
+
+    for (final variant in ThemeTransitionVariant.values) {
+      final startPath = ThemeTransitionClipper(
+        variant: variant,
+        origin: origin,
+        maxRadius: maxRadius,
+        progress: 0.0,
+      ).getClip(size);
+      final midPath = ThemeTransitionClipper(
+        variant: variant,
+        origin: origin,
+        maxRadius: maxRadius,
+        progress: 0.5,
+      ).getClip(size);
+      final endPath = ThemeTransitionClipper(
+        variant: variant,
+        origin: origin,
+        maxRadius: maxRadius,
+        progress: 1.0,
+      ).getClip(size);
+
+      expect(startPath.getBounds().width, lessThanOrEqualTo(1.0));
+      expect(midPath.getBounds().width, greaterThan(0.0));
+      // Full reveal covers entire 400x800 viewport.
+      expect(endPath.contains(Offset.zero), isTrue, reason: '$variant TL');
+      expect(
+        endPath.contains(const Offset(399, 799)),
+        isTrue,
+        reason: '$variant BR',
+      );
+    }
+  });
+
+  testWidgets('AnimatedThemeToggler toggles theme inside ThemeTransitionScope',
+      (tester) async {
+    var dark = false;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => ThemeTransitionScope(
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+            home: Scaffold(
+              body: Center(
+                child: AnimatedThemeToggler(
+                  variant: ThemeTransitionVariant.star,
+                  isDark: dark,
+                  onThemeChanged: (next) => setState(() => dark = next),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(dark, isFalse);
+    await tester.tap(find.byType(AnimatedThemeToggler));
+    await tester.pumpAndSettle();
+    expect(dark, isTrue);
     expect(tester.takeException(), isNull);
   });
 }

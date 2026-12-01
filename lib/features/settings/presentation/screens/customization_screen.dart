@@ -207,9 +207,22 @@ class _AppearanceThemesSettingsScreenState
                 // 1. Dribbble-inspired Animated Theme Mode Card
                 _DribbbleThemePickerCard(
                   selectedMode: themeMode,
-                  onChanged: (mode) {
+                  onChanged: (mode, globalOrigin) {
+                    if (mode == themeMode) return;
                     HapticFeedback.selectionClick();
-                    ref.read(themeProvider.notifier).setThemeMode(mode);
+                    void apply() =>
+                        ref.read(themeProvider.notifier).setThemeMode(mode);
+                    final scope = ThemeTransitionScope.maybeOf(context);
+                    if (scope != null) {
+                      scope.runTransition(
+                        onApply: apply,
+                        globalOrigin: globalOrigin,
+                        variant: ThemeTransitionVariant.circle,
+                        duration: const Duration(milliseconds: 450),
+                      );
+                    } else {
+                      apply();
+                    }
                   },
                 ),
                 const SizedBox(height: 20),
@@ -962,7 +975,7 @@ class _DribbbleThemePickerCard extends StatelessWidget {
   });
 
   final ThemeMode selectedMode;
-  final ValueChanged<ThemeMode> onChanged;
+  final void Function(ThemeMode mode, Offset? globalOrigin) onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -996,7 +1009,7 @@ class _DribbbleThemePickerCard extends StatelessWidget {
                     label: 'Light',
                     mode: ThemeMode.light,
                     isSelected: selectedMode == ThemeMode.light,
-                    onTap: () => onChanged(ThemeMode.light),
+                    onTap: (origin) => onChanged(ThemeMode.light, origin),
                     preview: const _MiniWindowPreview(isDark: false),
                   ),
                 ),
@@ -1006,7 +1019,7 @@ class _DribbbleThemePickerCard extends StatelessWidget {
                     label: 'Dark',
                     mode: ThemeMode.dark,
                     isSelected: selectedMode == ThemeMode.dark,
-                    onTap: () => onChanged(ThemeMode.dark),
+                    onTap: (origin) => onChanged(ThemeMode.dark, origin),
                     preview: const _MiniWindowPreview(isDark: true),
                   ),
                 ),
@@ -1016,7 +1029,7 @@ class _DribbbleThemePickerCard extends StatelessWidget {
                     label: 'System',
                     mode: ThemeMode.system,
                     isSelected: selectedMode == ThemeMode.system,
-                    onTap: () => onChanged(ThemeMode.system),
+                    onTap: (origin) => onChanged(ThemeMode.system, origin),
                     preview: const _SystemSplitPreview(),
                   ),
                 ),
@@ -1041,7 +1054,7 @@ class _ThemePreviewOption extends StatelessWidget {
   final String label;
   final ThemeMode mode;
   final bool isSelected;
-  final VoidCallback onTap;
+  final ValueChanged<Offset?> onTap;
   final Widget preview;
 
   @override
@@ -1053,97 +1066,105 @@ class _ThemePreviewOption extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: '$label theme',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedScale(
-          scale: isSelected ? 1.0 : 0.96,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected
-                            ? colors.onSurface
-                            : colors.outlineVariant,
-                        width: isSelected ? 1.8 : 1.4,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: AnimatedScale(
-                      scale: isSelected ? 1.0 : 0.0,
+      child: Builder(
+        builder: (optionContext) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            final box = optionContext.findRenderObject() as RenderBox?;
+            final origin = (box != null && box.hasSize)
+                ? box.localToGlobal(box.size.center(Offset.zero))
+                : null;
+            onTap(origin);
+          },
+          child: AnimatedScale(
+            scale: isSelected ? 1.0 : 0.96,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
                       duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeOutBack,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colors.onSurface,
+                      curve: Curves.easeOutCubic,
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected
+                              ? colors.onSurface
+                              : colors.outlineVariant,
+                          width: isSelected ? 1.8 : 1.4,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: AnimatedScale(
+                        scale: isSelected ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 240),
+                        curve: Curves.easeOutBack,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: colors.onSurface,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 220),
-                      style: theme.textTheme.labelMedium!.copyWith(
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected
-                            ? colors.onSurface
-                            : colors.onSurfaceVariant,
-                      ),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 220),
+                        style: theme.textTheme.labelMedium!.copyWith(
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected
+                              ? colors.onSurface
+                              : colors.onSurfaceVariant,
+                        ),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                height: 76,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isSelected
-                        ? colors.onSurface
-                        : colors.outlineVariant.withValues(alpha: 0.45),
-                    width: isSelected ? 1.8 : 1.0,
-                  ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: colors.shadow.withValues(alpha: 0.14),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
+                  ],
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12.2),
-                  child: preview,
+                const SizedBox(height: 8),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isSelected
+                          ? colors.onSurface
+                          : colors.outlineVariant.withValues(alpha: 0.45),
+                      width: isSelected ? 1.8 : 1.0,
+                    ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: colors.shadow.withValues(alpha: 0.14),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12.2),
+                    child: preview,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

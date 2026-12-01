@@ -58,6 +58,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -733,20 +739,46 @@
       document.getElementById('valPadding').textContent = state.padding + ' dp';
     }
 
-    function applyTheme(mode) {
+    function applyTheme(mode, sourceEl) {
       const resolved = mode === 'system'
         ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
         : mode;
-      document.documentElement.setAttribute('data-theme', resolved);
-      document.querySelectorAll('.theme-opt').forEach(opt => {
-        const active = opt.dataset.mode === mode;
-        opt.classList.toggle('active', active);
-        opt.setAttribute('aria-checked', String(active));
-      });
+
+      const commit = () => {
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.querySelectorAll('.theme-opt').forEach(opt => {
+          const active = opt.dataset.mode === mode;
+          opt.classList.toggle('active', active);
+          opt.setAttribute('aria-checked', String(active));
+        });
+      };
+
+      if (typeof document.startViewTransition !== 'function' || !sourceEl) {
+        commit();
+        return;
+      }
+
+      const rect = sourceEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const maxR = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
+      const toX = (cx / vw) * 100 + '%';
+      const toY = (cy / vh) * 100 + '%';
+      const endR = (maxR / (Math.hypot(vw, vh) / Math.SQRT2)) * 100 + '%';
+
+      const vt = document.startViewTransition(commit);
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0% at ${toX} ${toY})`, `circle(${endR} at ${toX} ${toY})`] },
+          { duration: 420, easing: 'ease-in-out', fill: 'forwards', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(() => {});
     }
 
     document.querySelectorAll('.theme-opt').forEach(opt => {
-      opt.addEventListener('click', () => applyTheme(opt.dataset.mode));
+      opt.addEventListener('click', () => applyTheme(opt.dataset.mode, opt));
     });
 
     function buildPresets() {
