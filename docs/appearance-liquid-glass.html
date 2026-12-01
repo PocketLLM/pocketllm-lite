@@ -18,11 +18,10 @@
       --text: #141416;
       --text-muted: #6b6b73;
       --surface-elevated: #ffffff;
-      --bubble-user: #18181b;
-      --bubble-user-text: #ffffff;
-      --bubble-ai: #e8e8ed;
+      --bubble-user: #C7E7E5;
+      --bubble-user-text: #141416;
+      --bubble-ai: #EDF4F2;
       --bubble-ai-text: #141416;
-      --shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
       --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.06);
       --toggle-off: rgba(24, 24, 27, 0.14);
       --toggle-on: #141416;
@@ -42,11 +41,6 @@
       --text: #f4f4f6;
       --text-muted: #9a9aa4;
       --surface-elevated: #1c1c21;
-      --bubble-user: #f4f4f6;
-      --bubble-user-text: #141416;
-      --bubble-ai: #25252b;
-      --bubble-ai-text: #f4f4f6;
-      --shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
       --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.36);
       --toggle-off: rgba(255, 255, 255, 0.18);
       --toggle-on: #f4f4f6;
@@ -73,10 +67,9 @@
         radial-gradient(90% 55% at 85% 25%, var(--bg-glow-b), transparent 60%),
         var(--bg);
       color: var(--text);
-      transition: background 320ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms ease;
       display: flex;
       justify-content: center;
-      padding: 0 14px 48px;
+      padding: 0 18px 48px;
     }
 
     .shell {
@@ -90,8 +83,7 @@
       backdrop-filter: blur(28px) saturate(1.28);
       -webkit-backdrop-filter: blur(28px) saturate(1.28);
       border: 1px solid var(--rim-edge);
-      box-shadow: inset 0 1px 0 var(--rim-top), var(--shadow);
-      transition: background 280ms ease, border-color 240ms ease, box-shadow 260ms ease;
+      box-shadow: inset 0 1px 0 var(--rim-top), var(--shadow-sm);
     }
 
     .glass-thin {
@@ -100,10 +92,8 @@
       -webkit-backdrop-filter: blur(26px) saturate(1.26);
       border: 1px solid var(--rim-edge);
       box-shadow: inset 0 1px 0 var(--rim-top), var(--shadow-sm);
-      transition: background 280ms ease, border-color 240ms ease;
     }
 
-    /* Detached floating Liquid Glass AppBar (title only, centered) */
     .topbar {
       position: sticky;
       top: 12px;
@@ -113,7 +103,7 @@
       grid-template-columns: 42px 1fr 42px;
       align-items: center;
       gap: 8px;
-      margin: 12px 0 18px;
+      margin: 12px 0 22px;
     }
 
     .back-btn {
@@ -143,27 +133,14 @@
     .stack {
       display: flex;
       flex-direction: column;
-      gap: 20px;
-    }
-
-    .card {
-      border-radius: 24px;
-      padding: 16px;
+      gap: 28px;
     }
 
     .section-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0 0 10px 4px;
-    }
-
-    /* Dribbble-style Theme Mode Switcher */
-    .theme-heading {
       font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
     }
 
     .theme-grid {
@@ -179,9 +156,7 @@
       transform: scale(0.96);
     }
 
-    .theme-opt.active {
-      transform: scale(1);
-    }
+    .theme-opt.active { transform: scale(1); }
 
     .radio-row {
       display: flex;
@@ -197,7 +172,6 @@
       border: 1.5px solid var(--rim-edge);
       display: grid;
       place-items: center;
-      transition: border-color 220ms ease;
     }
 
     .theme-opt.active .radio-ring {
@@ -214,15 +188,12 @@
       transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .theme-opt.active .radio-dot {
-      transform: scale(1);
-    }
+    .theme-opt.active .radio-dot { transform: scale(1); }
 
     .radio-label {
       font-size: 12.5px;
       font-weight: 500;
       color: var(--text-muted);
-      transition: color 220ms ease, font-weight 220ms ease;
     }
 
     .theme-opt.active .radio-label {
@@ -236,7 +207,6 @@
       overflow: hidden;
       border: 1px solid var(--rim-edge);
       position: relative;
-      transition: border-color 240ms ease, box-shadow 260ms ease;
     }
 
     .theme-opt.active .mini-frame {
@@ -256,35 +226,17 @@
     .mini-light { background: #f7f7f8; }
     .mini-dark { background: #141416; }
 
-    .mini-top {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-
+    .mini-top { display: flex; align-items: center; gap: 3px; }
     .dot { width: 4px; height: 4px; border-radius: 50%; }
     .dot-r { background: #ff5f56; }
     .dot-y { background: #ffbd2e; }
     .dot-g { background: #27c93f; }
 
-    .mini-bar {
-      flex: 1;
-      height: 5px;
-      border-radius: 999px;
-      margin-left: 3px;
-    }
+    .mini-bar { flex: 1; height: 5px; border-radius: 999px; margin-left: 3px; }
+    .mini-light .mini-bar, .mini-light .mini-line { background: #e4e4e7; }
+    .mini-dark .mini-bar, .mini-dark .mini-line { background: #34343a; }
 
-    .mini-light .mini-bar,
-    .mini-light .mini-line { background: #e4e4e7; }
-    .mini-dark .mini-bar,
-    .mini-dark .mini-line { background: #34343a; }
-
-    .mini-bubble {
-      align-self: flex-end;
-      width: 44px;
-      height: 11px;
-      border-radius: 999px;
-    }
+    .mini-bubble { align-self: flex-end; width: 44px; height: 11px; border-radius: 999px; }
     .mini-light .mini-bubble { background: #27272a; }
     .mini-dark .mini-bubble { background: #3f3f46; }
 
@@ -303,41 +255,7 @@
     .mini-line { height: 4px; border-radius: 999px; }
     .mini-line.w1 { width: 52px; }
     .mini-line.w2 { width: 34px; }
-
-    .mini-split-light {
-      clip-path: inset(0 50% 0 0);
-    }
-
-    /* Live Preview */
-    .preview-card {
-      border-radius: 24px;
-      height: 224px;
-      padding: 14px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: background 240ms ease;
-    }
-
-    .preview-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .ai-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: var(--bubble-ai);
-      color: var(--text);
-      font-size: 10px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-    }
+    .mini-split-light { clip-path: inset(0 50% 0 0); }
 
     .preview-messages {
       display: flex;
@@ -351,78 +269,50 @@
       line-height: 1.38;
     }
 
-    .msg.user {
-      align-self: flex-end;
-      background: var(--bubble-user);
-      color: var(--bubble-user-text);
-    }
+    .msg.user { align-self: flex-end; }
+    .msg.ai { align-self: flex-start; }
 
-    .msg.ai {
-      align-self: flex-start;
-      background: var(--bubble-ai);
-      color: var(--bubble-ai-text);
-    }
-
-    .live-pill {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* Presets */
     .presets-row {
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding: 2px 0;
       scrollbar-width: none;
     }
     .presets-row::-webkit-scrollbar { display: none; }
 
-    .preset-card {
-      flex: 0 0 124px;
-      border-radius: 18px;
-      padding: 12px;
+    .preset-pill {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       cursor: pointer;
       transition: transform 200ms ease, border-color 200ms ease;
     }
 
-    .preset-card.active {
+    .preset-pill.active {
       border: 1.6px solid var(--text);
+      transform: scale(1);
     }
 
-    .dots-pair {
-      display: flex;
-      margin-bottom: 10px;
-    }
-
+    .dots-pair { display: flex; }
     .dots-pair span {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 1.5px solid var(--surface-elevated);
     }
-    .dots-pair span + span { margin-left: -4px; }
+    .dots-pair span + span { margin-left: -6px; }
 
     .preset-name {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    /* Clean spacing-separated rows — zero divider lines */
-    .rows-group {
-      border-radius: 22px;
-      padding: 14px 16px;
+    .rows-open {
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -436,10 +326,7 @@
       min-height: 38px;
     }
 
-    .row-label {
-      font-size: 15px;
-      font-weight: 500;
-    }
+    .row-label { font-size: 15.5px; font-weight: 500; }
 
     .stepper {
       height: 36px;
@@ -464,8 +351,6 @@
       place-items: center;
     }
 
-    .step-btn:hover { background: rgba(128, 128, 128, 0.14); }
-
     .step-val {
       min-width: 44px;
       text-align: center;
@@ -473,38 +358,6 @@
       font-weight: 700;
     }
 
-    /* Color swatches */
-    .swatch-label {
-      font-size: 13.5px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .swatches {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px;
-    }
-    .swatches::-webkit-scrollbar { display: none; }
-
-    .swatch {
-      flex: 0 0 auto;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 180ms ease, border-color 180ms ease;
-    }
-
-    .swatch.active {
-      transform: scale(1.1);
-      border-color: var(--text);
-    }
-
-    /* Monochrome Liquid Glass Switch */
     .lg-toggle {
       width: 52px;
       height: 30px;
@@ -517,9 +370,7 @@
       padding: 0;
     }
 
-    .lg-toggle.on {
-      background: var(--toggle-on);
-    }
+    .lg-toggle.on { background: var(--toggle-on); }
 
     .lg-thumb {
       position: absolute;
@@ -533,9 +384,7 @@
       transition: transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
     }
 
-    .lg-toggle.on .lg-thumb {
-      transform: translateX(22px);
-    }
+    .lg-toggle.on .lg-thumb { transform: translateX(22px); }
   </style>
 </head>
 <body>
@@ -549,83 +398,40 @@
     </header>
 
     <div class="stack">
-      <!-- Dribbble-style Animated Theme Mode Card -->
-      <section class="card glass">
-        <h2 class="theme-heading">Theme</h2>
+      <section>
+        <h2 class="section-title">Theme</h2>
         <div class="theme-grid" role="radiogroup" aria-label="Theme mode">
           <div class="theme-opt active" data-mode="light" role="radio" aria-checked="true" tabindex="0">
-            <div class="radio-row">
-              <span class="radio-ring"><span class="radio-dot"></span></span>
-              <span class="radio-label">Light</span>
-            </div>
-            <div class="mini-frame">
-              <div class="mini-window mini-light">
-                <div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div>
-                <div class="mini-bubble"></div>
-                <div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div>
-              </div>
-            </div>
+            <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">Light</span></div>
+            <div class="mini-frame"><div class="mini-window mini-light"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div></div>
           </div>
-
           <div class="theme-opt" data-mode="dark" role="radio" aria-checked="false" tabindex="0">
-            <div class="radio-row">
-              <span class="radio-ring"><span class="radio-dot"></span></span>
-              <span class="radio-label">Dark</span>
-            </div>
-            <div class="mini-frame">
-              <div class="mini-window mini-dark">
-                <div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div>
-                <div class="mini-bubble"></div>
-                <div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div>
-              </div>
-            </div>
+            <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">Dark</span></div>
+            <div class="mini-frame"><div class="mini-window mini-dark"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div></div>
           </div>
-
           <div class="theme-opt" data-mode="system" role="radio" aria-checked="false" tabindex="0">
-            <div class="radio-row">
-              <span class="radio-ring"><span class="radio-dot"></span></span>
-              <span class="radio-label">System</span>
-            </div>
+            <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">System</span></div>
             <div class="mini-frame">
-              <div class="mini-window mini-dark">
-                <div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div>
-                <div class="mini-bubble"></div>
-                <div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div>
-              </div>
-              <div class="mini-window mini-light mini-split-light">
-                <div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div>
-                <div class="mini-bubble"></div>
-                <div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div>
-              </div>
+              <div class="mini-window mini-dark"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div>
+              <div class="mini-window mini-light mini-split-light"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Live Chat Preview -->
-      <section class="preview-card glass-thin" id="previewCard">
-        <div class="preview-head">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          <span class="ai-badge">AI</span>
-          <strong style="font-size:14px">Assistant</strong>
-        </div>
-        <div class="preview-messages">
-          <div class="msg user" id="msgUser">Hey! How does the new design look?</div>
-          <div class="msg ai" id="msgAi">Clean Liquid Glass with instant live preview.</div>
-        </div>
-        <div class="live-pill glass">Live Preview</div>
+      <section class="preview-messages">
+        <div class="msg user" id="msgUser">Hey! How does the new design look?</div>
+        <div class="msg ai" id="msgAi">Clean Liquid Glass with instant live preview.</div>
       </section>
 
-      <!-- Chat Presets -->
       <section>
-        <h3 class="section-title">Chat Presets</h3>
+        <h3 class="section-title">Bubble Colors</h3>
         <div class="presets-row" id="presetsRow"></div>
       </section>
 
-      <!-- Typography & Layout -->
       <section>
         <h3 class="section-title">Typography &amp; Layout</h3>
-        <div class="rows-group glass">
+        <div class="rows-open">
           <div class="row-item">
             <span class="row-label">Font Size</span>
             <div class="stepper glass-thin">
@@ -653,37 +459,12 @@
         </div>
       </section>
 
-      <!-- Message Colors -->
-      <section>
-        <h3 class="section-title">Message Colors</h3>
-        <div class="rows-group glass">
-          <div>
-            <div class="swatch-label">User Bubble</div>
-            <div class="swatches" id="userSwatches"></div>
-          </div>
-          <div>
-            <div class="swatch-label">AI Bubble</div>
-            <div class="swatches" id="aiSwatches"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Behavior -->
       <section>
         <h3 class="section-title">Behavior</h3>
-        <div class="rows-group glass">
-          <div class="row-item">
-            <span class="row-label">Haptic Feedback</span>
-            <button class="lg-toggle on" type="button" role="switch" aria-checked="true"><span class="lg-thumb"></span></button>
-          </div>
-          <div class="row-item">
-            <span class="row-label">Show Avatars</span>
-            <button class="lg-toggle" type="button" role="switch" aria-checked="false"><span class="lg-thumb"></span></button>
-          </div>
-          <div class="row-item">
-            <span class="row-label">Animated icons</span>
-            <button class="lg-toggle on" type="button" role="switch" aria-checked="true"><span class="lg-thumb"></span></button>
-          </div>
+        <div class="rows-open">
+          <div class="row-item"><span class="row-label">Haptic Feedback</span><button class="lg-toggle on" type="button" role="switch" aria-checked="true"><span class="lg-thumb"></span></button></div>
+          <div class="row-item"><span class="row-label">Show Avatars</span><button class="lg-toggle" type="button" role="switch" aria-checked="false"><span class="lg-thumb"></span></button></div>
+          <div class="row-item"><span class="row-label">Animated icons</span><button class="lg-toggle on" type="button" role="switch" aria-checked="true"><span class="lg-thumb"></span></button></div>
         </div>
       </section>
     </div>
@@ -691,26 +472,24 @@
 
   <script>
     const presets = [
-      { name: 'Monochrome', user: '#1F2937', ai: '#E5E7EB' },
-      { name: 'Classic Sky', user: '#0284C7', ai: '#E0F2FE' },
-      { name: 'Forest Whisper', user: '#059669', ai: '#D1FAE5' },
-      { name: 'Ocean Teal', user: '#0D9488', ai: '#CCFBF1' },
-      { name: 'Warm Amber', user: '#D97706', ai: '#FEF3C7' },
-      { name: 'Coral Rose', user: '#E11D48', ai: '#FFE4E6' },
-      { name: 'Midnight Slate', user: '#334155', ai: '#1E293B' },
-    ];
-
-    const swatches = [
-      '#1F2937', '#475569', '#0EA5E9', '#06B6D4',
-      '#0D9488', '#10B981', '#F59E0B', '#F97316', '#F43F5E', '#EC4899'
+      { name: 'Ocean Mist', user: '#C7E7E5', ai: '#EDF4F2' },
+      { name: 'Sage & Stone', user: '#D5E5D5', ai: '#F0F2EA' },
+      { name: 'Sandstone', user: '#EBD6C5', ai: '#F5EEE6' },
+      { name: 'Arctic Blue', user: '#D3E5F3', ai: '#EDF3F7' },
+      { name: 'Buttercream', user: '#F1E3B9', ai: '#F5F1E5' },
+      { name: 'Eucalyptus', user: '#CCE5DB', ai: '#EEF5F2' },
+      { name: 'Terracotta', user: '#ECCBC2', ai: '#F7ECE9' },
+      { name: 'Warm Linen', user: '#E4DDD3', ai: '#F4F1EC' },
+      { name: 'Seafoam', user: '#CDE6EE', ai: '#EEF6F8' },
+      { name: 'Soft Graphite', user: '#D6D9DF', ai: '#EFF1F4' }
     ];
 
     const state = {
       fontSize: 16,
       radius: 16,
       padding: 16,
-      userColor: '#1F2937',
-      aiColor: '#E5E7EB'
+      userColor: '#C7E7E5',
+      aiColor: '#EDF4F2'
     };
 
     function contrastText(hex) {
@@ -786,42 +565,22 @@
       host.innerHTML = '';
       presets.forEach(p => {
         const el = document.createElement('div');
-        el.className = 'preset-card glass-thin' +
+        el.className = 'preset-pill glass-thin' +
           (state.userColor === p.user && state.aiColor === p.ai ? ' active' : '');
         el.innerHTML = `
           <div class="dots-pair">
             <span style="background:${p.user}"></span>
             <span style="background:${p.ai}"></span>
           </div>
-          <div class="preset-name">${p.name}</div>
+          <span class="preset-name">${p.name}</span>
         `;
         el.addEventListener('click', () => {
           state.userColor = p.user;
           state.aiColor = p.ai;
           buildPresets();
-          buildSwatches('userSwatches', 'userColor');
-          buildSwatches('aiSwatches', 'aiColor');
           renderPreview();
         });
         host.appendChild(el);
-      });
-    }
-
-    function buildSwatches(containerId, key) {
-      const host = document.getElementById(containerId);
-      host.innerHTML = '';
-      swatches.forEach(hex => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'swatch' + (state[key] === hex ? ' active' : '');
-        btn.style.background = hex;
-        btn.addEventListener('click', () => {
-          state[key] = hex;
-          buildPresets();
-          buildSwatches(containerId, key);
-          renderPreview();
-        });
-        host.appendChild(btn);
       });
     }
 
@@ -843,8 +602,6 @@
     });
 
     buildPresets();
-    buildSwatches('userSwatches', 'userColor');
-    buildSwatches('aiSwatches', 'aiColor');
     renderPreview();
   </script>
 </body>

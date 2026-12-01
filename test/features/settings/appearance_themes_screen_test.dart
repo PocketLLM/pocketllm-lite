@@ -94,14 +94,16 @@ void main() {
     // No extra sub-page hop tile.
     expect(find.text('Chat UI Customization'), findsNothing);
 
-    // Dribbble-inspired animated Theme Mode picker + inline Chat UI sections.
+    // Dribbble-inspired animated Theme Mode picker + open controls (no boxes).
     expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
-    expect(find.text('Live Preview'), findsOneWidget);
-    expect(find.text('Chat Presets'), findsOneWidget);
+    expect(find.text('Bubble Colors'), findsOneWidget);
     expect(find.text('Typography & Layout'), findsOneWidget);
+    expect(find.text('User Bubble'), findsNothing);
+    expect(find.text('AI Bubble'), findsNothing);
+    expect(find.text('Chat Background'), findsNothing);
     expect(find.byType(GlassPanel), findsWidgets);
 
     // Tapping Dark & Light animates and updates themeProvider.
@@ -113,23 +115,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(container.read(themeProvider), ThemeMode.light);
 
-    // Selecting Monochrome preset updates appearanceProvider immediately.
-    await tester.tap(find.text('Monochrome'));
+    // Selecting Ocean Mist preset updates appearanceProvider immediately.
+    await tester.tap(find.text('Ocean Mist'));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(container.read(appearanceProvider).userMsgColor, 0xFF1F2937);
+    expect(container.read(appearanceProvider).userMsgColor, 0xFFC7E7E5);
+    expect(container.read(appearanceProvider).aiMsgColor, 0xFFEDF4F2);
 
-    // Drag down on the outer ListView to reveal Behavior & Background controls.
+    // Drag down on the outer ListView to reveal Behavior controls.
     final listFinder = find.byType(ListView).first;
     for (var i = 0;
-        i < 6 && find.text('Chat Background').evaluate().isEmpty;
+        i < 6 && find.text('Animated icons').evaluate().isEmpty;
         i++) {
       await tester.drag(listFinder, const Offset(0, -300));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Chat Background'), findsOneWidget);
     expect(find.text('Haptic Feedback'), findsOneWidget);
     expect(find.text('Show Avatars'), findsOneWidget);
     expect(find.text('Animated icons'), findsOneWidget);
+    expect(find.text('Chat Background'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
