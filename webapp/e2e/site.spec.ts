@@ -159,3 +159,26 @@ test('the screens gallery has no orbs card and no horizontal scroll on desktop',
   );
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test('footer lists directories and write-ups with safe, tappable links', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const id of ['footer-listed-on', 'footer-read-more']) {
+    const row = page.getByTestId(id);
+    await expect(row).toBeVisible();
+    const links = row.locator('a');
+    expect(await links.count()).toBeGreaterThan(0);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      const rel = (await link.getAttribute('rel')) ?? '';
+      expect(rel).toContain('noopener');
+      expect(rel).not.toContain('nofollow');
+      const box = await link.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(43);
+    }
+  }
+  await expect(
+    page.getByTestId('footer-listed-on').locator('a[href^="https://goodaitools.com/"] img'),
+  ).toBeVisible();
+});

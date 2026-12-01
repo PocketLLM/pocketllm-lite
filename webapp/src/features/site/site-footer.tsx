@@ -1,5 +1,10 @@
 import Link from "next/link";
 import {
+  DIRECTORY_LISTINGS,
+  WRITEUP_LISTINGS,
+  type Listing,
+} from "./directories";
+import {
   FOOTER_LEGAL,
   FOOTER_PRODUCT,
   FOOTER_RESOURCES,
@@ -180,38 +185,16 @@ export function SiteFooter() {
         {/* Directory badges: the free listings ask for a followable link
             back. Images are self-hosted so the site makes no third-party
             requests. */}
-        <div className="footer-featured" aria-label="Directories">
-          <span className="footer-featured-label">Directories</span>
-          <a
-            href="https://goodaitools.com/ai/pocketllm-lite-vercel"
-            target="_blank"
-            rel="noopener"
-          >
-            <img
-              src="/badges/goodaitools.png"
-              alt="Good AI Tools"
-              width={207}
-              height={54}
-              loading="lazy"
-            />
-          </a>
-          <a
-            className="footer-featured-text"
-            href="https://fazier.com"
-            target="_blank"
-            rel="noopener"
-          >
-            Fazier
-          </a>
-          <a
-            className="footer-featured-text"
-            href="https://dang.ai"
-            target="_blank"
-            rel="noopener"
-          >
-            Dang.ai
-          </a>
-        </div>
+        <ListingRow
+          label="Listed on"
+          listings={DIRECTORY_LISTINGS}
+          testId="footer-listed-on"
+        />
+        <ListingRow
+          label="Read more"
+          listings={WRITEUP_LISTINGS}
+          testId="footer-read-more"
+        />
         <div className="footer-bottom">
           <span>© {year} PocketLLM Lite contributors. MIT licensed.</span>
           <span>
@@ -223,6 +206,43 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function ListingRow({
+  label,
+  listings,
+  testId,
+}: {
+  label: string;
+  listings: readonly Listing[];
+  testId: string;
+}) {
+  return (
+    <div className="footer-featured" aria-label={label} data-testid={testId}>
+      <span className="footer-featured-label">{label}</span>
+      {listings.map((item) => (
+        <a
+          key={item.id}
+          className={item.badge ? undefined : "footer-featured-text"}
+          href={item.href}
+          target="_blank"
+          rel="noopener"
+        >
+          {item.badge ? (
+            <img
+              src={item.badge.src}
+              alt={item.badge.alt}
+              width={item.badge.width}
+              height={item.badge.height}
+              loading="lazy"
+            />
+          ) : (
+            item.label
+          )}
+        </a>
+      ))}
+    </div>
   );
 }
 
