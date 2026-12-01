@@ -380,12 +380,10 @@ class _InteractiveSharkCanvasState extends State<InteractiveSharkCanvas>
   }
 
   void _syncTicker() {
-    // A dimmed shark behind a conversation stays still: animating it there
-    // only takes CPU from the model that is generating the reply.
-    final shouldRun = _appResumed &&
-        !_reduceMotion &&
-        _routeActive &&
-        !widget.dimmedForActiveChat;
+    // The shark keeps swimming behind a conversation (dimmed, capped at
+    // 30 fps); it pauses only off-screen, in the background or with
+    // reduce-motion on.
+    final shouldRun = _appResumed && !_reduceMotion && _routeActive;
     if (shouldRun && !_ticker.isActive) {
       _lastElapsed = Duration.zero;
       _pendingDt = 0;

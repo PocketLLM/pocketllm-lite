@@ -258,7 +258,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
                           child: Row(
                             children: [
-                              _TopBarSquareButton(
+                              LiquidGlassSquareButton(
                                 key: _menuBtnKey,
                                 icon: LucideIcons.alignLeft,
                                 tooltip: AppLocalizations.of(context).history,
@@ -343,7 +343,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              _TopBarSquareButton(
+                              LiquidGlassSquareButton(
                                 icon: LucideIcons.squarePen,
                                 tooltip: 'New chat',
                                 onTap: () {
@@ -434,46 +434,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TopBarSquareButton extends StatelessWidget {
-  const _TopBarSquareButton({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: SizedBox(
-        width: 42,
-        height: 42,
-        child: GlassPanel(
-          radius: 14,
-          density: GlassDensity.thin,
-          shadow: true,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: onTap,
-              child: Center(
-                child: Icon(icon, size: 19, color: colors.onSurface),
-              ),
             ),
           ),
         ),
