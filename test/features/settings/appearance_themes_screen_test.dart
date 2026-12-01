@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:pocketllm_lite/core/avatar/pixel_orb_avatar.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/core/theme/theme_provider.dart';
 import 'package:pocketllm_lite/design_system/components/glass.dart';
 import 'package:pocketllm_lite/design_system/components/theme_transition.dart';
+import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/skill.dart';
 import 'package:pocketllm_lite/features/settings/presentation/providers/appearance_provider.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/customization_screen.dart';
@@ -38,6 +40,16 @@ class _AppearanceTestStorage extends StorageService {
 
   @override
   List<Skill> getSkills() => const [];
+
+  @override
+  List<ChatPersona> getPersonas() => [
+        ChatPersona(
+          id: 'general_assistant',
+          name: 'General Assistant',
+          systemPrompt: 'Helpful',
+          avatarSeed: 'av1_deadbeef',
+        ),
+      ];
 }
 
 void main() {
@@ -115,20 +127,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(container.read(themeProvider), ThemeMode.light);
 
-    // Selecting Ocean Mist preset updates appearanceProvider and both preview bubbles.
+    // Agent avatar is off by default.
+    expect(container.read(appearanceProvider).showAvatars, isFalse);
+    expect(find.byType(PixelOrbAvatar), findsNothing);
+
+    // Selecting Ocean Mist updates ONLY user bubble color; AI reply stays open.
     await tester.tap(find.text('Ocean Mist'));
     await tester.pump(const Duration(milliseconds: 350));
     expect(container.read(appearanceProvider).userMsgColor, 0xFFC7E7E5);
-    expect(container.read(appearanceProvider).aiMsgColor, 0xFFEDF4F2);
+    expect(container.read(appearanceProvider).aiMsgColor, kThemeBubbleColor);
     expect(
       tester.widgetList<Container>(find.byType(Container)).any(
             (c) =>
                 c.decoration is BoxDecoration &&
                 (c.decoration! as BoxDecoration).color ==
-                    const Color(0xFFEDF4F2),
+                    const Color(0xFFC7E7E5),
           ),
       isTrue,
     );
+
+    // Enabling Show Avatars renders the active persona orb matching app bar.
+    await tester.runAsync(
+      () => container.read(appearanceProvider.notifier).updateShowAvatars(true),
+    );
+    await tester.pump();
+    final orb = tester.widget<PixelOrbAvatar>(find.byType(PixelOrbAvatar));
+    expect(orb.seed, 'av1_deadbeef');
+    expect(orb.fallbackKey, 'general_assistant');
 
     // Drag down on the outer ListView to reveal Behavior controls.
     final listFinder = find.byType(ListView).first;

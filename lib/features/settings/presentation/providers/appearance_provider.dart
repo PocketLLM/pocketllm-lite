@@ -83,10 +83,7 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
         AppConstants.userMsgColorKey,
         defaultValue: kThemeBubbleColor,
       ),
-      aiMsgColor: storage.getSetting(
-        AppConstants.aiMsgColorKey,
-        defaultValue: kThemeBubbleColor,
-      ),
+      aiMsgColor: kThemeBubbleColor,
       bubbleRadius: storage.getSetting(
         AppConstants.bubbleRadiusKey,
         defaultValue: 16.0,
@@ -191,22 +188,16 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
     required double radius,
     double? fontSize,
   }) async {
-    // Create new state
     state = state.copyWith(
       userMsgColor: userColor,
-      aiMsgColor: aiColor,
+      aiMsgColor: kThemeBubbleColor,
       bubbleRadius: radius,
-      fontSize:
-          fontSize, // optional update, maybe keep user pref? Requirement says "instantly applies all colours + radius + font size" - well wait, does preset imply font size?
-      // "Tapping a preset instantly applies all colours + radius + font size" - ok.
-      // But usually presets are for colors. "Classic Telegram" implies shape too.
-      // Let's update colors and radius. Font size might be personal preference, but if requested I will update it.
-      // Let's stick to Colors + Radius for theme presets mostly, but I'll allow passing others.
+      fontSize: fontSize,
     );
 
     final storage = ref.read(storageServiceProvider);
     await storage.saveSetting(AppConstants.userMsgColorKey, userColor);
-    await storage.saveSetting(AppConstants.aiMsgColorKey, aiColor);
+    await storage.saveSetting(AppConstants.aiMsgColorKey, kThemeBubbleColor);
     await storage.saveSetting(AppConstants.bubbleRadiusKey, radius);
     if (fontSize != null) {
       await storage.saveSetting(AppConstants.fontSizeKey, fontSize);

@@ -14,12 +14,10 @@ import '../providers/appearance_provider.dart';
 class ThemePreset {
   final String name;
   final int userColor;
-  final int aiColor;
 
   const ThemePreset({
     required this.name,
     required this.userColor,
-    required this.aiColor,
   });
 }
 
@@ -41,56 +39,16 @@ class CustomizationScreen extends AppearanceThemesSettingsScreen {
 class _AppearanceThemesSettingsScreenState
     extends ConsumerState<AppearanceThemesSettingsScreen> {
   static const List<ThemePreset> presets = [
-    ThemePreset(
-      name: 'Ocean Mist',
-      userColor: 0xFFC7E7E5,
-      aiColor: 0xFFEDF4F2,
-    ),
-    ThemePreset(
-      name: 'Sage & Stone',
-      userColor: 0xFFD5E5D5,
-      aiColor: 0xFFF0F2EA,
-    ),
-    ThemePreset(
-      name: 'Sandstone',
-      userColor: 0xFFEBD6C5,
-      aiColor: 0xFFF5EEE6,
-    ),
-    ThemePreset(
-      name: 'Arctic Blue',
-      userColor: 0xFFD3E5F3,
-      aiColor: 0xFFEDF3F7,
-    ),
-    ThemePreset(
-      name: 'Buttercream',
-      userColor: 0xFFF1E3B9,
-      aiColor: 0xFFF5F1E5,
-    ),
-    ThemePreset(
-      name: 'Eucalyptus',
-      userColor: 0xFFCCE5DB,
-      aiColor: 0xFFEEF5F2,
-    ),
-    ThemePreset(
-      name: 'Terracotta',
-      userColor: 0xFFECCBC2,
-      aiColor: 0xFFF7ECE9,
-    ),
-    ThemePreset(
-      name: 'Warm Linen',
-      userColor: 0xFFE4DDD3,
-      aiColor: 0xFFF4F1EC,
-    ),
-    ThemePreset(
-      name: 'Seafoam',
-      userColor: 0xFFCDE6EE,
-      aiColor: 0xFFEEF6F8,
-    ),
-    ThemePreset(
-      name: 'Soft Graphite',
-      userColor: 0xFFD6D9DF,
-      aiColor: 0xFFEFF1F4,
-    ),
+    ThemePreset(name: 'Ocean Mist', userColor: 0xFFC7E7E5),
+    ThemePreset(name: 'Sage & Stone', userColor: 0xFFD5E5D5),
+    ThemePreset(name: 'Sandstone', userColor: 0xFFEBD6C5),
+    ThemePreset(name: 'Arctic Blue', userColor: 0xFFD3E5F3),
+    ThemePreset(name: 'Buttercream', userColor: 0xFFF1E3B9),
+    ThemePreset(name: 'Eucalyptus', userColor: 0xFFCCE5DB),
+    ThemePreset(name: 'Terracotta', userColor: 0xFFECCBC2),
+    ThemePreset(name: 'Warm Linen', userColor: 0xFFE4DDD3),
+    ThemePreset(name: 'Seafoam', userColor: 0xFFCDE6EE),
+    ThemePreset(name: 'Soft Graphite', userColor: 0xFFD6D9DF),
   ];
 
   final List<ChatMessage> _previewMessages = [
@@ -136,9 +94,7 @@ class _AppearanceThemesSettingsScreenState
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final toggleStyle = _monochromeToggleStyle(colors);
-    final hasCustomBubbleColors =
-        appearance.userMsgColor != kThemeBubbleColor ||
-            appearance.aiMsgColor != kThemeBubbleColor;
+    final hasCustomBubbleColors = appearance.userMsgColor != kThemeBubbleColor;
 
     return PopScope(
       canPop: false,
@@ -514,8 +470,7 @@ class _AppearanceThemesSettingsScreenState
       clipBehavior: Clip.none,
       child: Row(
         children: presets.map((preset) {
-          final isSelected = appearance.userMsgColor == preset.userColor &&
-              appearance.aiMsgColor == preset.aiColor;
+          final isSelected = appearance.userMsgColor == preset.userColor;
 
           return Padding(
             padding: const EdgeInsets.only(right: 10),
@@ -539,7 +494,7 @@ class _AppearanceThemesSettingsScreenState
                         HapticFeedback.lightImpact();
                         notifier.applyPreset(
                           userColor: preset.userColor,
-                          aiColor: preset.aiColor,
+                          aiColor: kThemeBubbleColor,
                           radius: appearance.bubbleRadius,
                           fontSize: appearance.fontSize,
                         );
@@ -561,42 +516,16 @@ class _AppearanceThemesSettingsScreenState
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            SizedBox(
-                              width: 28,
+                            Container(
+                              width: 18,
                               height: 18,
-                              child: Stack(
-                                children: [
-                                  Positioned(
-                                    left: 0,
-                                    child: Container(
-                                      width: 18,
-                                      height: 18,
-                                      decoration: BoxDecoration(
-                                        color: Color(preset.userColor),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: colors.surface,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    left: 10,
-                                    child: Container(
-                                      width: 18,
-                                      height: 18,
-                                      decoration: BoxDecoration(
-                                        color: Color(preset.aiColor),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: colors.surface,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              decoration: BoxDecoration(
+                                color: Color(preset.userColor),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: colors.surface,
+                                  width: 1.5,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),

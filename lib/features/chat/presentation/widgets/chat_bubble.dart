@@ -1,5 +1,7 @@
+import '../../../../core/avatar/avatar_identity_service.dart';
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
+import '../../../../core/avatar/pixel_orb_seed.dart';
 import '../../../../core/widgets/liquid_glass_chat/user_message_focus_overlay.dart';
 import 'citation_chips.dart';
 import '../../../../design_system/design_system.dart';
@@ -281,21 +283,14 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     final userBubbleColor =
         resolveBubbleColor(appearance.userMsgColor, scheme.primaryContainer)
             .withValues(alpha: appearance.msgOpacity);
-    final hasCustomAiColor = appearance.aiMsgColor != kThemeBubbleColor;
-    final aiBubbleColor = hasCustomAiColor
-        ? Color(appearance.aiMsgColor).withValues(alpha: appearance.msgOpacity)
-        : Colors.transparent;
     final fontSize = appearance.fontSize;
     final bubblePad = EdgeInsets.symmetric(
       horizontal: appearance.chatPadding,
       vertical: appearance.chatPadding * 0.72,
     );
     final bubbleRadius = BorderRadius.circular(appearance.bubbleRadius);
-    final textColor = isUser
-        ? readableOn(userBubbleColor, scheme)
-        : (hasCustomAiColor
-            ? readableOn(aiBubbleColor, scheme)
-            : scheme.onSurface);
+    final textColor =
+        isUser ? readableOn(userBubbleColor, scheme) : scheme.onSurface;
 
     final storage = ref.watch(storageServiceProvider);
     final hasThinking =
@@ -525,35 +520,53 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
               },
               child: Container(
                 key: _bubbleKey,
-                width: hasCustomAiColor ? null : double.infinity,
-                padding: hasCustomAiColor ? bubblePad : null,
-                decoration: hasCustomAiColor
-                    ? BoxDecoration(
-                        color: aiBubbleColor,
-                        borderRadius: bubbleRadius,
-                      )
-                    : null,
-                color: hasCustomAiColor ? null : Colors.transparent,
+                width: double.infinity,
+                color: Colors.transparent,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Optional author orb (Settings › Customization). It
-                    // reflects what the model is doing while it writes.
+                    // Optional author orb (Settings › Appearance & Themes).
+                    // Matches the active persona's orb shown in the app bar.
                     if (appearance.showAvatars)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: PixelOrbAvatar(
-                          seed: message.avatarSeed,
-                          fallbackKey: 'assistant',
-                          size: 24,
-                          ringWidth: 0,
-                          pulseOnTap: false,
-                          motion: !widget.isStreaming
-                              ? PixelOrbMotion.staticFrame
-                              : (message.content.isEmpty
-                                  ? PixelOrbMotion.thinking
-                                  : PixelOrbMotion.streaming),
+                        child: Builder(
+                          builder: (context) {
+                            final personaId = ref.watch(
+                                  chatProvider.select((s) => s.activePersonaId),
+                                ) ??
+                                'general_assistant';
+                            final hasMsgSeed =
+                                PixelOrbSeedGenerator.isValidSeed(
+                              message.avatarSeed,
+                            );
+                            String? resolvedSeed =
+                                hasMsgSeed ? message.avatarSeed : null;
+                            if (resolvedSeed == null) {
+                              final persona = storage
+                                  .getPersonas()
+                                  .where((p) => p.id == personaId)
+                                  .firstOrNull;
+                              if (persona != null) {
+                                resolvedSeed = const AvatarIdentityService()
+                                    .ensureSeed(persona)
+                                    .avatarSeed;
+                              }
+                            }
+                            return PixelOrbAvatar(
+                              seed: resolvedSeed,
+                              fallbackKey: personaId,
+                              size: 24,
+                              ringWidth: 0,
+                              pulseOnTap: false,
+                              motion: !widget.isStreaming
+                                  ? PixelOrbMotion.staticFrame
+                                  : (message.content.isEmpty
+                                      ? PixelOrbMotion.thinking
+                                      : PixelOrbMotion.streaming),
+                            );
+                          },
                         ),
                       ),
                     if (hasToolCalls)
