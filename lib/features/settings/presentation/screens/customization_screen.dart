@@ -228,7 +228,10 @@ class _AppearanceThemesSettingsScreenState
                 _SectionTitle(title: 'Typography & Layout', colors: colors),
                 const SizedBox(height: 12),
                 _GlassSectionCard(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   child: Column(
                     children: [
                       _buildNumberStepper(
@@ -240,10 +243,7 @@ class _AppearanceThemesSettingsScreenState
                         suffix: 'sp',
                         onChanged: notifier.updateFontSize,
                       ),
-                      Divider(
-                        height: 24,
-                        color: colors.outlineVariant.withValues(alpha: 0.45),
-                      ),
+                      const SizedBox(height: 10),
                       _buildNumberStepper(
                         context,
                         label: 'Bubble Radius',
@@ -254,10 +254,7 @@ class _AppearanceThemesSettingsScreenState
                         suffix: 'dp',
                         onChanged: notifier.updateBubbleRadius,
                       ),
-                      Divider(
-                        height: 24,
-                        color: colors.outlineVariant.withValues(alpha: 0.45),
-                      ),
+                      const SizedBox(height: 10),
                       _buildNumberStepper(
                         context,
                         label: 'Padding',
@@ -325,13 +322,11 @@ class _AppearanceThemesSettingsScreenState
                 _SectionTitle(title: 'Behavior & Background', colors: colors),
                 const SizedBox(height: 12),
                 _GlassSectionCard(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Column(
                     children: [
                       LiquidGlassToggleListTile(
                         title: const Text('Haptic Feedback'),
-                        subtitle: const Text(
-                          'Subtle haptic sensations on touch interaction',
-                        ),
                         style: toggleStyle,
                         value: haptic,
                         onChanged: (val) async {
@@ -343,17 +338,8 @@ class _AppearanceThemesSettingsScreenState
                           if (mounted) setState(() {});
                         },
                       ),
-                      Divider(
-                        height: 1,
-                        indent: 16,
-                        endIndent: 16,
-                        color: colors.outlineVariant.withValues(alpha: 0.45),
-                      ),
                       LiquidGlassToggleListTile(
                         title: const Text('Show Avatars'),
-                        subtitle: const Text(
-                          'Display sender icons next to messages',
-                        ),
                         style: toggleStyle,
                         value: appearance.showAvatars,
                         onChanged: (val) {
@@ -361,21 +347,11 @@ class _AppearanceThemesSettingsScreenState
                           notifier.updateShowAvatars(val);
                         },
                       ),
-                      Divider(
-                        height: 1,
-                        indent: 16,
-                        endIndent: 16,
-                        color: colors.outlineVariant.withValues(alpha: 0.45),
-                      ),
                       ValueListenableBuilder<AppIconStyle>(
                         valueListenable: AppIconStyleSetting.notifier,
                         builder: (context, style, _) =>
                             LiquidGlassToggleListTile(
                           title: const Text('Animated icons'),
-                          subtitle: const Text(
-                            'Icons move when you tap them. Turn off for plain icons '
-                            'that use a little less power.',
-                          ),
                           style: toggleStyle,
                           value: style == AppIconStyle.animated,
                           onChanged: (value) {
@@ -390,17 +366,8 @@ class _AppearanceThemesSettingsScreenState
                           },
                         ),
                       ),
-                      Divider(
-                        height: 1,
-                        indent: 16,
-                        endIndent: 16,
-                        color: colors.outlineVariant.withValues(alpha: 0.45),
-                      ),
                       ListTile(
                         title: const Text('Chat Background'),
-                        subtitle: const Text(
-                          'Tap to set a custom background color',
-                        ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -504,13 +471,8 @@ class _AppearanceThemesSettingsScreenState
                   visualDensity: VisualDensity.compact,
                   color: colors.onSurface,
                 ),
-                Container(
-                  width: 1,
-                  height: 18,
-                  color: colors.outlineVariant.withValues(alpha: 0.6),
-                ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
                     '${value.toStringAsFixed(0)} $suffix',
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -518,11 +480,6 @@ class _AppearanceThemesSettingsScreenState
                       color: colors.onSurface,
                     ),
                   ),
-                ),
-                Container(
-                  width: 1,
-                  height: 18,
-                  color: colors.outlineVariant.withValues(alpha: 0.6),
                 ),
                 IconButton(
                   icon: const AppIcon(AppIcons.add, size: 17),
@@ -604,10 +561,6 @@ class _AppearanceThemesSettingsScreenState
                       ),
                     ],
                   ),
-                ),
-                Divider(
-                  height: 1,
-                  color: colors.outlineVariant.withValues(alpha: 0.35),
                 ),
                 Expanded(
                   child: Theme(
@@ -750,16 +703,6 @@ class _AppearanceThemesSettingsScreenState
                               style: theme.textTheme.labelLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: colors.onSurface,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              preset.note,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontSize: 10.5,
-                                color: colors.onSurfaceVariant,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1045,14 +988,7 @@ class _DribbbleThemePickerCard extends StatelessWidget {
                 color: colors.onSurface,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              'Switch to your preferred theme.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
