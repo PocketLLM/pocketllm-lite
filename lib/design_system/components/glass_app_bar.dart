@@ -54,77 +54,93 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
     }
   }
 
+  static bool _isEmptySpacer(Widget widget) =>
+      (widget is SizedBox && widget.child == null) || widget is Spacer;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final visibleActions = [
+      for (final action in actions)
+        if (!_isEmptySpacer(action)) action,
+    ];
+
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, _verticalGap, 10, _verticalGap),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: _verticalGap,
+        ),
         child: SizedBox(
           height: _barHeight,
-          child: Row(
-            children: [
-              if (showBack) ...[
-                LiquidGlassSquareButton(
-                  icon: LucideIcons.chevronLeft,
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onTap: () => _back(context),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: SizedBox(
-                    height: _barHeight,
-                    child: GlassPanel(
-                      radius: 999,
-                      density: GlassDensity.thin,
-                      shadow: true,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Semantics(
-                          header: true,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
-                                  color: theme.colorScheme.onSurface,
-                                ),
-                              ),
-                              if (subtitle != null && subtitle!.isNotEmpty)
-                                Text(
-                                  subtitle!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontSize: 10.5,
-                                    height: 1.1,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                            ],
+          child: NavigationToolbar(
+            centerMiddle: true,
+            middleSpacing: 8,
+            leading: showBack
+                ? LiquidGlassSquareButton(
+                    icon: LucideIcons.chevronLeft,
+                    tooltip:
+                        MaterialLocalizations.of(context).backButtonTooltip,
+                    onTap: () => _back(context),
+                  )
+                : null,
+            middle: SizedBox(
+              height: _barHeight,
+              child: GlassPanel(
+                radius: 999,
+                density: GlassDensity.thin,
+                shadow: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Semantics(
+                      header: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              color: theme.colorScheme.onSurface,
+                            ),
                           ),
-                        ),
+                          if (subtitle != null && subtitle!.isNotEmpty)
+                            Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 10.5,
+                                height: 1.1,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-              for (final action in actions) ...[
-                const SizedBox(width: 8),
-                _GlassActionSlot(child: action),
-              ],
-            ],
+            ),
+            trailing: visibleActions.isEmpty
+                ? null
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < visibleActions.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        _GlassActionSlot(child: visibleActions[i]),
+                      ],
+                    ],
+                  ),
           ),
         ),
       ),
@@ -199,11 +215,34 @@ class _GlassActionSlot extends StatelessWidget {
             style: IconButton.styleFrom(
               minimumSize: const Size.square(LiquidGlassSquareButton.size),
               maximumSize: const Size.square(LiquidGlassSquareButton.size),
+              padding: EdgeInsets.zero,
               iconSize: 19,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
-          child: Center(widthFactor: 1, child: child),
+          child: TextButtonTheme(
+            data: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(
+                  LiquidGlassSquareButton.size,
+                  LiquidGlassSquareButton.size,
+                ),
+                maximumSize: const Size(
+                  double.infinity,
+                  LiquidGlassSquareButton.size,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            child: Center(widthFactor: 1, child: child),
+          ),
         ),
       ),
     );

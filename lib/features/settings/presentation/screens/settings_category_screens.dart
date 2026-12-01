@@ -37,7 +37,6 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Prompts & Templates',
-        subtitle: 'Configure AI personas, templates, and enhancers',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -358,7 +357,6 @@ class _ModelsInferenceSettingsScreenState
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Models & Inference',
-        subtitle: 'Configure local GGUF and Ollama runtimes',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -574,7 +572,6 @@ class _KnowledgeSearchSettingsScreenState
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Knowledge & Search',
-        subtitle: 'Offline documents and web search',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -642,7 +639,6 @@ class _ChatsDataSettingsScreenState
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Chats & Data',
-        subtitle: 'Manage local database backup and data cleanup',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -805,7 +801,6 @@ class _AppearanceThemesSettingsScreenState
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Appearance & Themes',
-        subtitle: 'Configure app theme mode, accent seed, and haptics',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -971,7 +966,6 @@ class _SystemToolsSettingsScreenState
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'System & Diagnostics',
-        subtitle: 'Configure device updates, benchmark, and performance',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(

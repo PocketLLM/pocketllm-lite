@@ -167,7 +167,6 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Installed Local Models',
-        subtitle: 'Manage GGUF files stored on this device',
         onBack: () => context.pop(),
         actions: [
           IconButton(

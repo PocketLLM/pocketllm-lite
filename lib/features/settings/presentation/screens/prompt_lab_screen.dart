@@ -105,7 +105,6 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
       extendBodyBehindAppBar: true,
       appBar: const LiquidGlassDetachedAppBar(
         title: 'Prompt Lab',
-        subtitle: 'Run real prompts with supported parameters',
       ),
       body: modelsAsync.when(
         loading: () => Padding(

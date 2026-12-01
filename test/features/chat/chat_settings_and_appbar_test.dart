@@ -11,6 +11,7 @@ import 'package:pocketllm_lite/design_system/components/glass_app_bar.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/system_prompt.dart';
 import 'package:pocketllm_lite/features/chat/presentation/dialogs/chat_settings_dialog.dart';
+import 'package:pocketllm_lite/features/profile/presentation/screens/profile_screen.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/tool_permissions_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/device_telemetry_service.dart';
@@ -174,5 +175,94 @@ void main() {
 
     expect(find.text('Concise Coder'), findsOneWidget);
     expect(find.text('Reset'), findsOneWidget);
+  });
+
+  testWidgets(
+      'LiquidGlassDetachedAppBar skips empty spacers, centers title symmetrically, and wraps cleanly',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          appBar: LiquidGlassDetachedAppBar(
+            title: 'Customize Profile',
+            actions: [
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Save',
+                onPressed: () {},
+                icon: const Icon(Icons.check),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          body: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1 back button + 1 title capsule + 1 action slot (empty SizedBoxes skipped).
+    expect(find.byType(GlassPanel), findsNWidgets(3));
+
+    final backRect = tester.getRect(find.byType(LiquidGlassSquareButton));
+    final actionRect = tester.getRect(find.byTooltip('Save'));
+    final titleRect = tester.getRect(find.text('Customize Profile'));
+
+    // Symmetric horizontal screen margins (14dp left and 14dp right).
+    expect(backRect.left, closeTo(14.0, 0.5));
+    expect(360.0 - actionRect.right, closeTo(14.0, 0.5));
+    // Title is horizontally centered on the 360dp bar.
+    expect(titleRect.center.dx, closeTo(180.0, 1.0));
+  });
+
+  testWidgets(
+      'ProfileScreen renders title-only app bar with single Save action and avatar controls on preview card',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final storage = _StubStorage();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ProfileScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final appBar = tester.widget<LiquidGlassDetachedAppBar>(
+      find.byType(LiquidGlassDetachedAppBar),
+    );
+    expect(appBar.title, 'Customize Profile');
+    expect(appBar.subtitle, isNull);
+    expect(appBar.actions, hasLength(1));
+
+    expect(find.text('Up to date'), findsNothing);
+    expect(find.text('Unsaved changes'), findsNothing);
+    expect(find.byTooltip('Randomize avatar'), findsOneWidget);
+    expect(find.byTooltip('Upload photo'), findsOneWidget);
+    expect(find.byTooltip('Change backdrop color'), findsOneWidget);
+    expect(find.byTooltip('No changes to save'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

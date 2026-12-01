@@ -125,7 +125,6 @@ class _AudioTranscriptionScreenState
     return Scaffold(
       appBar: M3AppBar(
         title: 'Audio Workspace',
-        subtitle: 'Record, upload, and transcribe on device',
         actions: [
           if (_currentResult != null)
             IconButton(

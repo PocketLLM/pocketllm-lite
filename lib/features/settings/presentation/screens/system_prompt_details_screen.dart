@@ -136,7 +136,6 @@ class _SystemPromptDetailsScreenState
               tooltip: 'Delete Prompt',
               onPressed: _deletePrompt,
             ),
-          const SizedBox(width: 8),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

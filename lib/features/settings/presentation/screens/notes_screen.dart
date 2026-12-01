@@ -77,7 +77,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Notes',
-        subtitle: 'Saved on this device and included in backups',
         onBack: () => context.pop(),
       ),
       body: _notes.isEmpty

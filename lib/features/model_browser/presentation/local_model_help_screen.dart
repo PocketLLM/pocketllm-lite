@@ -12,7 +12,6 @@ class LocalModelHelpScreen extends StatelessWidget {
     return Scaffold(
       appBar: M3AppBar(
         title: 'GGUF Local Model Help',
-        subtitle: 'Understand offline local execution',
         onBack: () => context.pop(),
       ),
       body: ListView(

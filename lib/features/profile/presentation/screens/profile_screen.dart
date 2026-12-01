@@ -290,58 +290,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: colors.surface,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Customize Profile',
-        subtitle: canSave ? 'Unsaved changes' : 'Up to date',
         onBack: () => Navigator.maybePop(context),
         actions: [
-          _HeaderCircleButton(
-            icon: LucideIcons.shuffle,
-            tooltip: 'Randomize avatar',
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              setState(() {
-                _avatarImageBase64 = null;
-                _avatarCustomized = true;
-              });
-              _avatarController.randomizedSelectedOptions();
-            },
-          ),
-          const SizedBox(width: 8),
-          _HeaderCircleButton(
-            icon: LucideIcons.camera,
-            tooltip: 'Upload photo',
-            onPressed: _pickImage,
-          ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color:
-                    canSave ? colors.onSurface : colors.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: Material(
-                color: Colors.transparent,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: canSave ? _saveProfile : null,
-                  child: Tooltip(
-                    message: canSave ? 'Save profile' : 'No changes to save',
-                    child: Icon(
-                      LucideIcons.check,
-                      size: 19,
-                      color: canSave
-                          ? colors.surface
-                          : colors.onSurfaceVariant.withValues(alpha: 0.35),
-                    ),
-                  ),
-                ),
-              ),
+          IconButton(
+            tooltip: canSave ? 'Save profile' : 'No changes to save',
+            onPressed: canSave ? _saveProfile : null,
+            style: IconButton.styleFrom(
+              backgroundColor: canSave ? colors.primary : Colors.transparent,
+              disabledBackgroundColor: Colors.transparent,
+              foregroundColor: colors.onPrimary,
+              disabledForegroundColor:
+                  colors.onSurfaceVariant.withValues(alpha: 0.35),
             ),
+            icon: const Icon(LucideIcons.check, size: 19),
           ),
         ],
       ),
@@ -379,9 +340,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ),
                         ),
                         Positioned(
+                          left: 14,
+                          bottom: 14,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _PreviewCircleButton(
+                                icon: LucideIcons.shuffle,
+                                tooltip: 'Randomize avatar',
+                                onPressed: () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() {
+                                    _avatarImageBase64 = null;
+                                    _avatarCustomized = true;
+                                  });
+                                  _avatarController.randomizedSelectedOptions();
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              _PreviewCircleButton(
+                                icon: LucideIcons.camera,
+                                tooltip: 'Upload photo',
+                                onPressed: _pickImage,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
                           right: 14,
                           bottom: 14,
-                          child: _HeaderCircleButton(
+                          child: _PreviewCircleButton(
                             icon: LucideIcons.palette,
                             tooltip: 'Change backdrop color',
                             onPressed: _showColorPicker,
@@ -480,8 +468,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-class _HeaderCircleButton extends StatelessWidget {
-  const _HeaderCircleButton({
+class _PreviewCircleButton extends StatelessWidget {
+  const _PreviewCircleButton({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -498,7 +486,7 @@ class _HeaderCircleButton extends StatelessWidget {
       width: 42,
       height: 42,
       child: Material(
-        color: colors.surfaceContainerLow,
+        color: colors.surfaceContainerHigh,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
