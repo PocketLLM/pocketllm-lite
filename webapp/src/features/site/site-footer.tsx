@@ -1,11 +1,11 @@
-import Link from 'next/link';
+import Link from "next/link";
 import {
   FOOTER_LEGAL,
   FOOTER_PRODUCT,
   FOOTER_RESOURCES,
   FOOTER_USE_CASES,
   GITHUB_REPO,
-} from './config';
+} from "./config";
 
 /**
  * The footer: link columns over a grainy pastel landscape. The hills are an
@@ -26,8 +26,8 @@ export function SiteFooter() {
             </Link>
             <p>
               Offline AI chat for Android. Open models run on your phone, and
-              your chats, documents and memories stay under your control.
-              Open source, MIT licensed.
+              your chats, documents and memories stay under your control. Open
+              source, MIT licensed.
             </p>
             <div className="footer-social">
               <a
@@ -37,7 +37,12 @@ export function SiteFooter() {
                 aria-label="PocketLLM Lite on GitHub"
                 title="GitHub"
               >
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                >
                   <path
                     fill="currentColor"
                     d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"
@@ -100,7 +105,7 @@ export function SiteFooter() {
             <div>
               <h2>Resources</h2>
               {FOOTER_RESOURCES.map((link) =>
-                link.href.startsWith('http') ? (
+                link.href.startsWith("http") ? (
                   <a
                     key={link.href}
                     href={link.href}
@@ -113,7 +118,7 @@ export function SiteFooter() {
                   <Link key={link.href} href={link.href}>
                     {link.label}
                   </Link>
-                )
+                ),
               )}
             </div>
             <div>
@@ -126,11 +131,7 @@ export function SiteFooter() {
             </div>
             <div>
               <h2>Project</h2>
-              <a
-                href={GITHUB_REPO}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
                 GitHub ↗
               </a>
               <a
@@ -158,7 +159,7 @@ export function SiteFooter() {
             <div>
               <h2>Legal</h2>
               {FOOTER_LEGAL.map((link) =>
-                link.href.startsWith('http') ? (
+                link.href.startsWith("http") ? (
                   <a
                     key={link.href}
                     href={link.href}
@@ -171,20 +172,57 @@ export function SiteFooter() {
                   <Link key={link.href} href={link.href}>
                     {link.label}
                   </Link>
-                )
+                ),
               )}
             </div>
           </nav>
         </div>
+        {/* Directory badges: the free listings ask for a followable link
+            back. Images are self-hosted so the site makes no third-party
+            requests. */}
+        <div className="footer-featured" aria-label="Listed on">
+          <span className="footer-featured-label">Listed on</span>
+          <a href="https://twelve.tools" target="_blank" rel="noopener">
+            <img
+              src="/badges/twelve-tools.svg"
+              alt="Featured on Twelve Tools"
+              width={200}
+              height={54}
+              loading="lazy"
+            />
+          </a>
+          <a href="https://fazier.com" target="_blank" rel="noopener">
+            <img
+              src="/badges/fazier.svg"
+              alt="Featured on Fazier"
+              width={182}
+              height={43}
+              loading="lazy"
+            />
+          </a>
+          <a href="https://goodaitools.com" target="_blank" rel="noopener">
+            <img
+              src="/badges/goodaitools.png"
+              alt="Good AI Tools"
+              width={207}
+              height={54}
+              loading="lazy"
+            />
+          </a>
+          <a
+            className="footer-featured-text"
+            href="https://dang.ai"
+            target="_blank"
+            rel="noopener"
+          >
+            Dang.ai
+          </a>
+        </div>
         <div className="footer-bottom">
           <span>© {year} PocketLLM Lite contributors. MIT licensed.</span>
           <span>
-            Made with <span aria-label="love">♥</span> in the open on{' '}
-            <a
-              href={GITHUB_REPO}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            Made with <span aria-label="love">♥</span> in the open on{" "}
+            <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
           </span>
@@ -277,7 +315,7 @@ function FooterLandscape() {
         height="900"
         filter="url(#fl-grain)"
         opacity="0.75"
-        style={{ mixBlendMode: 'overlay' }}
+        style={{ mixBlendMode: "overlay" }}
       />
       <rect width="1440" height="900" filter="url(#fl-grain)" opacity="0.3" />
     </svg>
