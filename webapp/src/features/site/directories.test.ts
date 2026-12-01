@@ -17,11 +17,4 @@ describe("footer listings", () => {
       expect(existsSync(join(process.cwd(), "public", l.badge.src))).toBe(true);
     }
   });
-
-  it("does not link to listings that are still pending", () => {
-    const hosts = LISTINGS.map((l) => new URL(l.href).hostname);
-    for (const pending of ["twelve.tools", "turbo0.com", "peerlist.io"]) {
-      expect(hosts.some((h) => h.endsWith(pending))).toBe(false);
-    }
-  });
 });

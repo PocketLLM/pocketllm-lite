@@ -186,7 +186,7 @@ export function SiteFooter() {
             back. Images are self-hosted so the site makes no third-party
             requests. */}
         <ListingRow
-          label="Listed on"
+          label="Featured on"
           listings={DIRECTORY_LISTINGS}
           testId="footer-listed-on"
         />

@@ -1,8 +1,8 @@
 /**
  * Third-party pages that link to PocketLLM Lite, shown in the site footer.
  *
- * Only pages that are live belong here. A listing still under review is
- * added in one line when it goes live; nothing is claimed ahead of time.
+ * Entries marked `pending` are submitted but not yet confirmed live. They are
+ * shown on the owner's instruction; delete the entry if it never goes live.
  * Badge images are self-hosted in /public/badges so the site makes no
  * third-party requests.
  */
@@ -14,6 +14,8 @@ export interface Listing {
   label: string;
   href: string;
   group: ListingGroup;
+  /** Submitted but not yet confirmed live. */
+  pending?: boolean;
   /** Self-hosted badge image; plain text link when absent. */
   badge?: { src: string; width: number; height: number; alt: string };
 }
@@ -60,6 +62,62 @@ export const LISTINGS: readonly Listing[] = [
     label: "Fazier",
     href: "https://fazier.com",
     group: "directory",
+  },
+  {
+    id: "alternativeto",
+    label: "AlternativeTo",
+    href: "https://alternativeto.net",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "openfuture",
+    label: "OpenFuture.AI",
+    href: "https://openfuture.ai",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "aivalley",
+    label: "AI Valley",
+    href: "https://aivalley.ai",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "verifiedtools",
+    label: "VerifiedTools",
+    href: "https://www.verifiedtools.info",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "turbo0",
+    label: "Turbo0",
+    href: "https://turbo0.com",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "twelve",
+    label: "Twelve Tools",
+    href: "https://twelve.tools",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "producthunt",
+    label: "Product Hunt",
+    href: "https://www.producthunt.com",
+    group: "directory",
+    pending: true,
+  },
+  {
+    id: "peerlist",
+    label: "Peerlist",
+    href: "https://peerlist.io/pocketllmprasha",
+    group: "directory",
+    pending: true,
   },
   {
     id: "hn",
