@@ -10,6 +10,8 @@ import {
   Outfit,
 } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteHeader } from "@/features/site/chrome";
 import { SiteFooter } from "@/features/site/site-footer";
@@ -166,6 +168,11 @@ export default function RootLayout({
           <Toaster />
         </ThemeProvider>
         <JsonLd data={siteGraph()} />
+        {/* Vercel Web Analytics + Speed Insights. In production both scripts and
+            their beacons are served from this origin (/_vercel/...), so the
+            CSP and the "no third-party request" test still hold. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
