@@ -1,0 +1,134 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:pocketllm_lite/core/providers.dart';
+import 'package:pocketllm_lite/core/theme/app_theme.dart';
+import 'package:pocketllm_lite/core/theme/theme_provider.dart';
+import 'package:pocketllm_lite/design_system/components/glass.dart';
+import 'package:pocketllm_lite/features/chat/domain/models/skill.dart';
+import 'package:pocketllm_lite/features/settings/presentation/providers/appearance_provider.dart';
+import 'package:pocketllm_lite/features/settings/presentation/screens/customization_screen.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
+import 'package:pocketllm_lite/services/storage_service.dart';
+
+class _AppearanceTestStorage extends StorageService {
+  _AppearanceTestStorage(this.box);
+  final Box box;
+  final Map<String, dynamic> settings = {};
+
+  @override
+  dynamic getSetting(String key, {dynamic defaultValue}) =>
+      settings.containsKey(key) ? settings[key] : defaultValue;
+
+  @override
+  Future<void> saveSetting(String key, dynamic value) async {
+    settings[key] = value;
+  }
+
+  @override
+  ValueListenable<Box> get starredMessagesListenable => box.listenable();
+
+  @override
+  bool isMessageStarred(dynamic message) => false;
+
+  @override
+  List<Skill> getSkills() => const [];
+}
+
+void main() {
+  testWidgets(
+      'AppearanceThemesSettingsScreen unifies Dribbble theme switcher and chat UI controls with Liquid Glass',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final tempDir = Directory.systemTemp.createTempSync('appearance_test_');
+    late Box box;
+    await tester.runAsync(() async {
+      Hive.init(tempDir.path);
+      box = await Hive.openBox('appearance_test_settings');
+    });
+    addTearDown(() async {
+      await tester.runAsync(() async {
+        await Hive.close();
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+    });
+
+    final storage = _AppearanceTestStorage(box);
+    late ProviderContainer container;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+        ],
+        child: Builder(
+          builder: (context) {
+            container = ProviderScope.containerOf(context);
+            return MaterialApp(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const AppearanceThemesSettingsScreen(),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // No extra sub-page hop tile.
+    expect(find.text('Chat UI Customization'), findsNothing);
+
+    // Dribbble-inspired animated Theme Mode picker + inline Chat UI sections.
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('System'), findsOneWidget);
+    expect(find.text('Live Preview'), findsOneWidget);
+    expect(find.text('Chat Presets'), findsOneWidget);
+    expect(find.text('Typography & Layout'), findsOneWidget);
+    expect(find.byType(GlassPanel), findsWidgets);
+
+    // Tapping Dark & Light animates and updates themeProvider.
+    await tester.tap(find.text('Dark'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(container.read(themeProvider), ThemeMode.dark);
+
+    await tester.tap(find.text('Light'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(container.read(themeProvider), ThemeMode.light);
+
+    // Selecting Monochrome preset updates appearanceProvider immediately.
+    await tester.tap(find.text('Monochrome'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(container.read(appearanceProvider).userMsgColor, 0xFF1F2937);
+
+    // Drag down on the outer ListView to reveal Behavior & Background controls.
+    final listFinder = find.byType(ListView).first;
+    for (var i = 0;
+        i < 6 && find.text('Chat Background').evaluate().isEmpty;
+        i++) {
+      await tester.drag(listFinder, const Offset(0, -300));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Chat Background'), findsOneWidget);
+    expect(find.text('Haptic Feedback'), findsOneWidget);
+    expect(find.text('Show Avatars'), findsOneWidget);
+    expect(find.text('Animated icons'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

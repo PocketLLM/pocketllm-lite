@@ -1,7 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
 import '../../../../core/build_config.dart';
-import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +10,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/update_dialog.dart';
 import '../../../../services/update_service.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
@@ -19,6 +17,8 @@ import '../../../chat/presentation/providers/prompt_enhancer_provider.dart';
 import '../widgets/export_dialog.dart';
 import '../widgets/import_dialog.dart';
 import '../widgets/model_settings_dialog.dart';
+
+export 'customization_screen.dart' show AppearanceThemesSettingsScreen;
 
 // ==========================================
 // 1. PROMPTS & TEMPLATES SETTINGS SCREEN
@@ -768,111 +768,6 @@ class _ChatsDataSettingsScreenState
                       behavior: SnackBarBehavior.floating),
                 );
               }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ==========================================
-// 5. APPEARANCE & THEMES SETTINGS SCREEN
-// ==========================================
-class AppearanceThemesSettingsScreen extends ConsumerStatefulWidget {
-  const AppearanceThemesSettingsScreen({super.key});
-
-  @override
-  ConsumerState<AppearanceThemesSettingsScreen> createState() =>
-      _AppearanceThemesSettingsScreenState();
-}
-
-class _AppearanceThemesSettingsScreenState
-    extends ConsumerState<AppearanceThemesSettingsScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final themeMode = ref.watch(themeProvider);
-    final storage = ref.watch(storageServiceProvider);
-    final haptic =
-        storage.getSetting(AppConstants.hapticFeedbackKey, defaultValue: false);
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: LiquidGlassDetachedAppBar(
-        title: 'Appearance & Themes',
-        onBack: () => Navigator.pop(context),
-      ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
-          16,
-          16,
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Theme Mode',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                PocketGlassSegmentedControl<ThemeMode>(
-                  selected: themeMode,
-                  options: const [
-                    PocketSegmentOption(
-                      value: ThemeMode.light,
-                      label: 'Light',
-                      icon: Icons.light_mode_outlined,
-                    ),
-                    PocketSegmentOption(
-                      value: ThemeMode.dark,
-                      label: 'Dark',
-                      icon: Icons.dark_mode_outlined,
-                    ),
-                    PocketSegmentOption(
-                      value: ThemeMode.system,
-                      label: 'System',
-                      icon: Icons.brightness_auto_outlined,
-                    ),
-                  ],
-                  onChanged: (mode) {
-                    HapticFeedback.selectionClick();
-                    ref.read(themeProvider.notifier).setThemeMode(mode);
-                  },
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          LiquidGlassToggleListTile(
-            title: const Text('Haptic Feedback'),
-            subtitle:
-                const Text('Subtle haptic sensations on touch interaction'),
-            value: haptic,
-            onChanged: (val) async {
-              if (val) HapticFeedback.lightImpact();
-              await storage.saveSetting(AppConstants.hapticFeedbackKey, val);
-              setState(() {});
-            },
-          ),
-          const Divider(height: 1),
-          ListTile(
-            title: const Text('Chat UI Customization'),
-            subtitle: const Text('Colors, Fonts, Message Corner Radius'),
-            leading: AppIcon(AppIcons.paletteOutlined,
-                color: theme.colorScheme.primary),
-            trailing: const AppIcon(AppIcons.chevronRight),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              context.push('/settings/customization');
             },
           ),
         ],

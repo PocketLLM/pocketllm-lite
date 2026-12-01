@@ -57,6 +57,7 @@ class AppearanceState {
     bool? bubbleElevation,
     double? msgOpacity,
     int? customBgColor,
+    bool clearCustomBgColor = false,
   }) {
     return AppearanceState(
       userMsgColor: userMsgColor ?? this.userMsgColor,
@@ -67,7 +68,8 @@ class AppearanceState {
       showAvatars: showAvatars ?? this.showAvatars,
       bubbleElevation: bubbleElevation ?? this.bubbleElevation,
       msgOpacity: msgOpacity ?? this.msgOpacity,
-      customBgColor: customBgColor ?? this.customBgColor,
+      customBgColor:
+          clearCustomBgColor ? null : (customBgColor ?? this.customBgColor),
     );
   }
 }
@@ -173,20 +175,13 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
   }
 
   Future<void> updateCustomBgColor(int? color) async {
-    state = state.copyWith(customBgColor: color); // null allowed
-    if (color == null) {
-      // Ideally we should delete or save null, but StorageService might not support saving null directly if it expects type?
-      // Let's check storage service. If it uses Hive/Prefs, putting null usually removes or saves null.
-      // Assuming saveSetting handles null or we map strict types.
-      // If StorageService implementation is simple Hive put, it supports null.
-      await ref
-          .read(storageServiceProvider)
-          .saveSetting(AppConstants.customBgColorKey, null);
-    } else {
-      await ref
-          .read(storageServiceProvider)
-          .saveSetting(AppConstants.customBgColorKey, color);
-    }
+    state = state.copyWith(
+      customBgColor: color,
+      clearCustomBgColor: color == null,
+    );
+    await ref
+        .read(storageServiceProvider)
+        .saveSetting(AppConstants.customBgColorKey, color);
   }
 
   // Method to apply a full preset
