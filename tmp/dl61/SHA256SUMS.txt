@@ -1,0 +1,3 @@
+4a3f3b3e48d9ae0c7918f259de53a24dc7892a9503099bacd65f87d840412343  PocketLLM-Lite-v1.0.61-arm64-v8a.apk
+886e4d87afcc9a6b55dd04fc4e7cb5ad87f851ccb18a2b1683b21dd55f368083  PocketLLM-Lite-v1.0.61-armeabi-v7a.apk
+3dbd5b8cbe4cec637861964c6ee5bca7b076072a216b52165e601bc18bc963aa  PocketLLM-Lite-v1.0.61-x86_64.apk
