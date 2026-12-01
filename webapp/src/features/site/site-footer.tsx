@@ -180,27 +180,13 @@ export function SiteFooter() {
         {/* Directory badges: the free listings ask for a followable link
             back. Images are self-hosted so the site makes no third-party
             requests. */}
-        <div className="footer-featured" aria-label="Listed on">
-          <span className="footer-featured-label">Listed on</span>
-          <a href="https://twelve.tools" target="_blank" rel="noopener">
-            <img
-              src="/badges/twelve-tools.svg"
-              alt="Featured on Twelve Tools"
-              width={200}
-              height={54}
-              loading="lazy"
-            />
-          </a>
-          <a href="https://fazier.com" target="_blank" rel="noopener">
-            <img
-              src="/badges/fazier.svg"
-              alt="Featured on Fazier"
-              width={182}
-              height={43}
-              loading="lazy"
-            />
-          </a>
-          <a href="https://goodaitools.com" target="_blank" rel="noopener">
+        <div className="footer-featured" aria-label="Directories">
+          <span className="footer-featured-label">Directories</span>
+          <a
+            href="https://goodaitools.com/ai/pocketllm-lite-vercel"
+            target="_blank"
+            rel="noopener"
+          >
             <img
               src="/badges/goodaitools.png"
               alt="Good AI Tools"
@@ -208,6 +194,14 @@ export function SiteFooter() {
               height={54}
               loading="lazy"
             />
+          </a>
+          <a
+            className="footer-featured-text"
+            href="https://fazier.com"
+            target="_blank"
+            rel="noopener"
+          >
+            Fazier
           </a>
           <a
             className="footer-featured-text"
