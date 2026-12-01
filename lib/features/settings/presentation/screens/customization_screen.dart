@@ -24,7 +24,7 @@ class ThemePreset {
 }
 
 /// Unified Appearance & Themes screen combining the animated theme mode
-/// switcher with open, container-free chat customization controls.
+/// switcher with live chat UI customization inside Liquid Glass surfaces.
 class AppearanceThemesSettingsScreen extends ConsumerStatefulWidget {
   const AppearanceThemesSettingsScreen({super.key});
 
@@ -155,62 +155,89 @@ class _AppearanceThemesSettingsScreenState
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Neutral ambient wash for soft Liquid Glass refraction.
+            // Soft multi-spot neutral tonal backdrop so every Liquid Glass
+            // container refracts light naturally without purple accents.
             IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.55),
-                    radius: 1.15,
-                    colors: [
-                      colors.surfaceContainerHighest.withValues(
-                        alpha: isDark ? 0.30 : 0.55,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.7, -0.65),
+                        radius: 0.95,
+                        colors: [
+                          colors.surfaceContainerHighest.withValues(
+                            alpha: isDark ? 0.42 : 0.72,
+                          ),
+                          colors.surface.withValues(alpha: 0),
+                        ],
                       ),
-                      colors.surfaceContainerHigh.withValues(
-                        alpha: isDark ? 0.16 : 0.30,
-                      ),
-                      colors.surface.withValues(alpha: 0),
-                    ],
+                    ),
                   ),
-                ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0.85, 0.15),
+                        radius: 1.0,
+                        colors: [
+                          colors.surfaceContainerHigh.withValues(
+                            alpha: isDark ? 0.34 : 0.62,
+                          ),
+                          colors.surface.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             ListView(
               padding: EdgeInsets.fromLTRB(
-                20,
+                16,
                 LiquidGlassDetachedAppBar.bodyInset(context) + 12,
-                20,
+                16,
                 40,
               ),
               children: [
-                // 1. Dribbble-inspired Animated Theme Mode Switcher (no outer box)
-                _DribbbleThemePicker(
-                  selectedMode: themeMode,
-                  onChanged: (mode, globalOrigin) {
-                    if (mode == themeMode) return;
-                    HapticFeedback.selectionClick();
-                    void apply() =>
-                        ref.read(themeProvider.notifier).setThemeMode(mode);
-                    final scope = ThemeTransitionScope.maybeOf(context);
-                    if (scope != null) {
-                      scope.runTransition(
-                        onApply: apply,
-                        globalOrigin: globalOrigin,
-                        variant: ThemeTransitionVariant.circle,
-                        duration: const Duration(milliseconds: 450),
-                      );
-                    } else {
-                      apply();
-                    }
-                  },
+                // 1. Theme (title + Liquid Glass container with animated cards)
+                _SectionTitle(title: 'Theme', colors: colors),
+                const SizedBox(height: 12),
+                GlassPanel(
+                  radius: 26,
+                  density: GlassDensity.regular,
+                  shadow: true,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: _DribbbleThemePicker(
+                      selectedMode: themeMode,
+                      onChanged: (mode, globalOrigin) {
+                        if (mode == themeMode) return;
+                        HapticFeedback.selectionClick();
+                        void apply() =>
+                            ref.read(themeProvider.notifier).setThemeMode(mode);
+                        final scope = ThemeTransitionScope.maybeOf(context);
+                        if (scope != null) {
+                          scope.runTransition(
+                            onApply: apply,
+                            globalOrigin: globalOrigin,
+                            variant: ThemeTransitionVariant.circle,
+                            duration: const Duration(milliseconds: 450),
+                          );
+                        } else {
+                          apply();
+                        }
+                      },
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 24),
 
-                // 2. Frameless Live Chat Preview (directly on surface)
+                // 2. Live Preview (User & AI bubbles inside a Liquid Glass container)
                 _buildLivePreview(context),
                 const SizedBox(height: 26),
 
-                // 3. Bubble Colors (10 curated presets, no color pickers)
+                // 3. Bubble Colors (10 Liquid Glass preset pills)
                 Row(
                   children: [
                     Expanded(
@@ -220,27 +247,32 @@ class _AppearanceThemesSettingsScreenState
                       ),
                     ),
                     if (hasCustomBubbleColors)
-                      InkWell(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          notifier.applyPreset(
-                            userColor: kThemeBubbleColor,
-                            aiColor: kThemeBubbleColor,
-                            radius: appearance.bubbleRadius,
-                            fontSize: appearance.fontSize,
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(999),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          child: Text(
-                            'Reset',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
+                      GlassPanel(
+                        radius: 999,
+                        density: GlassDensity.thin,
+                        shadow: false,
+                        child: InkWell(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            notifier.applyPreset(
+                              userColor: kThemeBubbleColor,
+                              aiColor: kThemeBubbleColor,
+                              radius: appearance.bubbleRadius,
+                              fontSize: appearance.fontSize,
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(999),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            child: Text(
+                              'Reset',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colors.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -249,87 +281,113 @@ class _AppearanceThemesSettingsScreenState
                 ),
                 const SizedBox(height: 12),
                 _buildPresetsList(appearance, notifier),
-                const SizedBox(height: 28),
+                const SizedBox(height: 26),
 
-                // 4. Typography & Layout (open rows, no outer container)
+                // 4. Typography & Layout (Liquid Glass container + glass steppers)
                 _SectionTitle(title: 'Typography & Layout', colors: colors),
                 const SizedBox(height: 12),
-                _buildNumberStepper(
-                  context,
-                  label: 'Font Size',
-                  value: appearance.fontSize,
-                  min: 12,
-                  max: 24,
-                  suffix: 'sp',
-                  onChanged: notifier.updateFontSize,
+                GlassPanel(
+                  radius: 26,
+                  density: GlassDensity.regular,
+                  shadow: true,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: Column(
+                      children: [
+                        _buildNumberStepper(
+                          context,
+                          label: 'Font Size',
+                          value: appearance.fontSize,
+                          min: 12,
+                          max: 24,
+                          suffix: 'sp',
+                          onChanged: notifier.updateFontSize,
+                        ),
+                        const SizedBox(height: 14),
+                        _buildNumberStepper(
+                          context,
+                          label: 'Bubble Radius',
+                          value: appearance.bubbleRadius,
+                          min: 4,
+                          max: 40,
+                          step: 4,
+                          suffix: 'dp',
+                          onChanged: notifier.updateBubbleRadius,
+                        ),
+                        const SizedBox(height: 14),
+                        _buildNumberStepper(
+                          context,
+                          label: 'Padding',
+                          value: appearance.chatPadding,
+                          min: 8,
+                          max: 24,
+                          step: 2,
+                          suffix: 'dp',
+                          onChanged: notifier.updateChatPadding,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 12),
-                _buildNumberStepper(
-                  context,
-                  label: 'Bubble Radius',
-                  value: appearance.bubbleRadius,
-                  min: 4,
-                  max: 40,
-                  step: 4,
-                  suffix: 'dp',
-                  onChanged: notifier.updateBubbleRadius,
-                ),
-                const SizedBox(height: 12),
-                _buildNumberStepper(
-                  context,
-                  label: 'Padding',
-                  value: appearance.chatPadding,
-                  min: 8,
-                  max: 24,
-                  step: 2,
-                  suffix: 'dp',
-                  onChanged: notifier.updateChatPadding,
-                ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 26),
 
-                // 5. Behavior (open rows, no outer container)
+                // 5. Behavior (Liquid Glass container, zero divider lines)
                 _SectionTitle(title: 'Behavior', colors: colors),
-                const SizedBox(height: 6),
-                LiquidGlassToggleListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Haptic Feedback'),
-                  style: toggleStyle,
-                  value: haptic,
-                  onChanged: (val) async {
-                    if (val) HapticFeedback.lightImpact();
-                    await storage.saveSetting(
-                      AppConstants.hapticFeedbackKey,
-                      val,
-                    );
-                    if (mounted) setState(() {});
-                  },
-                ),
-                LiquidGlassToggleListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Show Avatars'),
-                  style: toggleStyle,
-                  value: appearance.showAvatars,
-                  onChanged: (val) {
-                    HapticFeedback.lightImpact();
-                    notifier.updateShowAvatars(val);
-                  },
-                ),
-                ValueListenableBuilder<AppIconStyle>(
-                  valueListenable: AppIconStyleSetting.notifier,
-                  builder: (context, style, _) => LiquidGlassToggleListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Animated icons'),
-                    style: toggleStyle,
-                    value: style == AppIconStyle.animated,
-                    onChanged: (value) {
-                      HapticFeedback.lightImpact();
-                      AppIconStyleSetting.value =
-                          value ? AppIconStyle.animated : AppIconStyle.classic;
-                      ref.read(storageServiceProvider).saveSetting(
-                            AppConstants.animatedIconsKey,
-                            value,
-                          );
-                    },
+                const SizedBox(height: 12),
+                GlassPanel(
+                  radius: 26,
+                  density: GlassDensity.regular,
+                  shadow: true,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      children: [
+                        LiquidGlassToggleListTile(
+                          title: const Text('Haptic Feedback'),
+                          style: toggleStyle,
+                          value: haptic,
+                          onChanged: (val) async {
+                            if (val) HapticFeedback.lightImpact();
+                            await storage.saveSetting(
+                              AppConstants.hapticFeedbackKey,
+                              val,
+                            );
+                            if (mounted) setState(() {});
+                          },
+                        ),
+                        LiquidGlassToggleListTile(
+                          title: const Text('Show Avatars'),
+                          style: toggleStyle,
+                          value: appearance.showAvatars,
+                          onChanged: (val) {
+                            HapticFeedback.lightImpact();
+                            notifier.updateShowAvatars(val);
+                          },
+                        ),
+                        ValueListenableBuilder<AppIconStyle>(
+                          valueListenable: AppIconStyleSetting.notifier,
+                          builder: (context, style, _) =>
+                              LiquidGlassToggleListTile(
+                            title: const Text('Animated icons'),
+                            style: toggleStyle,
+                            value: style == AppIconStyle.animated,
+                            onChanged: (value) {
+                              HapticFeedback.lightImpact();
+                              AppIconStyleSetting.value = value
+                                  ? AppIconStyle.animated
+                                  : AppIconStyle.classic;
+                              ref.read(storageServiceProvider).saveSetting(
+                                    AppConstants.animatedIconsKey,
+                                    value,
+                                  );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -362,32 +420,29 @@ class _AppearanceThemesSettingsScreenState
             label,
             style: theme.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.w500,
+              color: colors.onSurface,
             ),
           ),
         ),
         GlassPanel(
           radius: 999,
           density: GlassDensity.thin,
-          shadow: false,
-          child: SizedBox(
-            height: 38,
+          shadow: true,
+          child: Padding(
+            padding: const EdgeInsets.all(3),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  icon: const AppIcon(AppIcons.remove, size: 17),
-                  onPressed: isMin
-                      ? null
-                      : () {
-                          HapticFeedback.lightImpact();
-                          onChanged(value - step);
-                        },
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  visualDensity: VisualDensity.compact,
-                  color: colors.onSurface,
+                _GlassStepperButton(
+                  icon: AppIcons.remove,
+                  enabled: !isMin,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onChanged(value - step);
+                  },
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     '${value.toStringAsFixed(0)} $suffix',
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -396,17 +451,13 @@ class _AppearanceThemesSettingsScreenState
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const AppIcon(AppIcons.add, size: 17),
-                  onPressed: isMax
-                      ? null
-                      : () {
-                          HapticFeedback.lightImpact();
-                          onChanged(value + step);
-                        },
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  visualDensity: VisualDensity.compact,
-                  color: colors.onSurface,
+                _GlassStepperButton(
+                  icon: AppIcons.add,
+                  enabled: !isMax,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onChanged(value + step);
+                  },
                 ),
               ],
             ),
@@ -420,8 +471,6 @@ class _AppearanceThemesSettingsScreenState
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    // Neutral monochrome fallback scheme inside preview when no preset is
-    // selected, avoiding purple primaryContainer bleed.
     final previewTheme = theme.copyWith(
       colorScheme: colors.copyWith(
         primary: colors.onSurface,
@@ -430,13 +479,22 @@ class _AppearanceThemesSettingsScreenState
       ),
     );
 
-    return Theme(
-      data: previewTheme,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final message in _previewMessages) ChatBubble(message: message),
-        ],
+    return GlassPanel(
+      radius: 26,
+      density: GlassDensity.thin,
+      shadow: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Theme(
+          data: previewTheme,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final message in _previewMessages)
+                ChatBubble(message: message),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -469,8 +527,8 @@ class _AppearanceThemesSettingsScreenState
                 child: GlassPanel(
                   radius: 999,
                   density:
-                      isSelected ? GlassDensity.regular : GlassDensity.thin,
-                  shadow: isSelected,
+                      isSelected ? GlassDensity.thick : GlassDensity.regular,
+                  shadow: true,
                   child: Material(
                     type: MaterialType.transparency,
                     child: InkWell(
@@ -493,12 +551,9 @@ class _AppearanceThemesSettingsScreenState
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: isSelected
-                                ? colors.onSurface
-                                : colors.outlineVariant.withValues(alpha: 0.35),
-                            width: isSelected ? 1.6 : 1.0,
-                          ),
+                          border: isSelected
+                              ? Border.all(color: colors.onSurface, width: 1.6)
+                              : null,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -566,6 +621,48 @@ class _AppearanceThemesSettingsScreenState
   }
 }
 
+class _GlassStepperButton extends StatelessWidget {
+  const _GlassStepperButton({
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final AppIconSpec icon;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return GlassPanel(
+      radius: 999,
+      density: GlassDensity.regular,
+      shadow: false,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: enabled ? onTap : null,
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Center(
+              child: AppIcon(
+                icon,
+                size: 16,
+                color: enabled
+                    ? colors.onSurface
+                    : colors.onSurfaceVariant.withValues(alpha: 0.35),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title, required this.colors});
 
@@ -574,19 +671,23 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.onSurface,
-            letterSpacing: -0.2,
-          ),
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: colors.onSurface,
+              letterSpacing: -0.4,
+            ),
+      ),
     );
   }
 }
 
-/// Dribbble-inspired animated visual theme picker (Light, Dark, System) laid
-/// directly on the surface without a surrounding box container.
+/// Dribbble-inspired animated visual theme picker (Light, Dark, System) inside
+/// the Theme Liquid Glass container.
 class _DribbbleThemePicker extends StatelessWidget {
   const _DribbbleThemePicker({
     required this.selectedMode,
@@ -598,53 +699,36 @@ class _DribbbleThemePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text(
-          'Theme',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
-            color: colors.onSurface,
+        Expanded(
+          child: _ThemePreviewOption(
+            label: 'Light',
+            mode: ThemeMode.light,
+            isSelected: selectedMode == ThemeMode.light,
+            onTap: (origin) => onChanged(ThemeMode.light, origin),
+            preview: const _MiniWindowPreview(isDark: false),
           ),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _ThemePreviewOption(
-                label: 'Light',
-                mode: ThemeMode.light,
-                isSelected: selectedMode == ThemeMode.light,
-                onTap: (origin) => onChanged(ThemeMode.light, origin),
-                preview: const _MiniWindowPreview(isDark: false),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _ThemePreviewOption(
-                label: 'Dark',
-                mode: ThemeMode.dark,
-                isSelected: selectedMode == ThemeMode.dark,
-                onTap: (origin) => onChanged(ThemeMode.dark, origin),
-                preview: const _MiniWindowPreview(isDark: true),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _ThemePreviewOption(
-                label: 'System',
-                mode: ThemeMode.system,
-                isSelected: selectedMode == ThemeMode.system,
-                onTap: (origin) => onChanged(ThemeMode.system, origin),
-                preview: const _SystemSplitPreview(),
-              ),
-            ),
-          ],
+        const SizedBox(width: 10),
+        Expanded(
+          child: _ThemePreviewOption(
+            label: 'Dark',
+            mode: ThemeMode.dark,
+            isSelected: selectedMode == ThemeMode.dark,
+            onTap: (origin) => onChanged(ThemeMode.dark, origin),
+            preview: const _MiniWindowPreview(isDark: true),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _ThemePreviewOption(
+            label: 'System',
+            mode: ThemeMode.system,
+            isSelected: selectedMode == ThemeMode.system,
+            onTap: (origin) => onChanged(ThemeMode.system, origin),
+            preview: const _SystemSplitPreview(),
+          ),
         ),
       ],
     );

@@ -137,10 +137,20 @@
     }
 
     .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px 4px;
+    }
+
+    .glass-card {
+      border-radius: 26px;
+      padding: 16px;
+    }
+
+    .preview-box {
+      border-radius: 26px;
+      padding: 16px 14px;
     }
 
     .theme-grid {
@@ -400,26 +410,28 @@
     <div class="stack">
       <section>
         <h2 class="section-title">Theme</h2>
-        <div class="theme-grid" role="radiogroup" aria-label="Theme mode">
-          <div class="theme-opt active" data-mode="light" role="radio" aria-checked="true" tabindex="0">
-            <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">Light</span></div>
-            <div class="mini-frame"><div class="mini-window mini-light"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div></div>
-          </div>
-          <div class="theme-opt" data-mode="dark" role="radio" aria-checked="false" tabindex="0">
-            <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">Dark</span></div>
-            <div class="mini-frame"><div class="mini-window mini-dark"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div></div>
-          </div>
-          <div class="theme-opt" data-mode="system" role="radio" aria-checked="false" tabindex="0">
-            <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">System</span></div>
-            <div class="mini-frame">
-              <div class="mini-window mini-dark"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div>
-              <div class="mini-window mini-light mini-split-light"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div>
+        <div class="glass glass-card">
+          <div class="theme-grid" role="radiogroup" aria-label="Theme mode">
+            <div class="theme-opt active" data-mode="light" role="radio" aria-checked="true" tabindex="0">
+              <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">Light</span></div>
+              <div class="mini-frame"><div class="mini-window mini-light"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div></div>
+            </div>
+            <div class="theme-opt" data-mode="dark" role="radio" aria-checked="false" tabindex="0">
+              <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">Dark</span></div>
+              <div class="mini-frame"><div class="mini-window mini-dark"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div></div>
+            </div>
+            <div class="theme-opt" data-mode="system" role="radio" aria-checked="false" tabindex="0">
+              <div class="radio-row"><span class="radio-ring"><span class="radio-dot"></span></span><span class="radio-label">System</span></div>
+              <div class="mini-frame">
+                <div class="mini-window mini-dark"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div>
+                <div class="mini-window mini-light mini-split-light"><div class="mini-top"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span class="mini-bar"></span></div><div class="mini-bubble"></div><div class="mini-card"><span class="mini-line w1"></span><span class="mini-line w2"></span></div></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="preview-messages">
+      <section class="glass-thin preview-box preview-messages">
         <div class="msg user" id="msgUser">Hey! How does the new design look?</div>
         <div class="msg ai" id="msgAi">Clean Liquid Glass with instant live preview.</div>
       </section>
@@ -431,29 +443,29 @@
 
       <section>
         <h3 class="section-title">Typography &amp; Layout</h3>
-        <div class="rows-open">
+        <div class="glass glass-card rows-open">
           <div class="row-item">
             <span class="row-label">Font Size</span>
             <div class="stepper glass-thin">
-              <button class="step-btn" data-step="fontSize" data-delta="-1" type="button">−</button>
+              <button class="step-btn glass" data-step="fontSize" data-delta="-1" type="button">−</button>
               <span class="step-val" id="valFont">16 sp</span>
-              <button class="step-btn" data-step="fontSize" data-delta="1" type="button">+</button>
+              <button class="step-btn glass" data-step="fontSize" data-delta="1" type="button">+</button>
             </div>
           </div>
           <div class="row-item">
             <span class="row-label">Bubble Radius</span>
             <div class="stepper glass-thin">
-              <button class="step-btn" data-step="radius" data-delta="-4" type="button">−</button>
+              <button class="step-btn glass" data-step="radius" data-delta="-4" type="button">−</button>
               <span class="step-val" id="valRadius">16 dp</span>
-              <button class="step-btn" data-step="radius" data-delta="4" type="button">+</button>
+              <button class="step-btn glass" data-step="radius" data-delta="4" type="button">+</button>
             </div>
           </div>
           <div class="row-item">
             <span class="row-label">Padding</span>
             <div class="stepper glass-thin">
-              <button class="step-btn" data-step="padding" data-delta="-2" type="button">−</button>
+              <button class="step-btn glass" data-step="padding" data-delta="-2" type="button">−</button>
               <span class="step-val" id="valPadding">16 dp</span>
-              <button class="step-btn" data-step="padding" data-delta="2" type="button">+</button>
+              <button class="step-btn glass" data-step="padding" data-delta="2" type="button">+</button>
             </div>
           </div>
         </div>
@@ -461,7 +473,7 @@
 
       <section>
         <h3 class="section-title">Behavior</h3>
-        <div class="rows-open">
+        <div class="glass glass-card rows-open">
           <div class="row-item"><span class="row-label">Haptic Feedback</span><button class="lg-toggle on" type="button" role="switch" aria-checked="true"><span class="lg-thumb"></span></button></div>
           <div class="row-item"><span class="row-label">Show Avatars</span><button class="lg-toggle" type="button" role="switch" aria-checked="false"><span class="lg-thumb"></span></button></div>
           <div class="row-item"><span class="row-label">Animated icons</span><button class="lg-toggle on" type="button" role="switch" aria-checked="true"><span class="lg-thumb"></span></button></div>

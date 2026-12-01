@@ -115,11 +115,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(container.read(themeProvider), ThemeMode.light);
 
-    // Selecting Ocean Mist preset updates appearanceProvider immediately.
+    // Selecting Ocean Mist preset updates appearanceProvider and both preview bubbles.
     await tester.tap(find.text('Ocean Mist'));
     await tester.pump(const Duration(milliseconds: 350));
     expect(container.read(appearanceProvider).userMsgColor, 0xFFC7E7E5);
     expect(container.read(appearanceProvider).aiMsgColor, 0xFFEDF4F2);
+    expect(
+      tester.widgetList<Container>(find.byType(Container)).any(
+            (c) =>
+                c.decoration is BoxDecoration &&
+                (c.decoration! as BoxDecoration).color ==
+                    const Color(0xFFEDF4F2),
+          ),
+      isTrue,
+    );
 
     // Drag down on the outer ListView to reveal Behavior controls.
     final listFinder = find.byType(ListView).first;
