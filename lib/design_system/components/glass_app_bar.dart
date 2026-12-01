@@ -76,41 +76,44 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
               Flexible(
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: GlassPanel(
-                    radius: 999,
-                    density: GlassDensity.thin,
-                    shadow: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Semantics(
-                        header: true,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.2,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                            if (subtitle != null && subtitle!.isNotEmpty)
+                  child: SizedBox(
+                    height: _barHeight,
+                    child: GlassPanel(
+                      radius: 999,
+                      density: GlassDensity.thin,
+                      shadow: true,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Semantics(
+                          header: true,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                subtitle!,
+                                title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontSize: 10.5,
-                                  height: 1.1,
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                  color: theme.colorScheme.onSurface,
                                 ),
                               ),
-                          ],
+                              if (subtitle != null && subtitle!.isNotEmpty)
+                                Text(
+                                  subtitle!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 10.5,
+                                    height: 1.1,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -184,6 +187,7 @@ class _GlassActionSlot extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minWidth: LiquidGlassSquareButton.size,
+        minHeight: LiquidGlassSquareButton.size,
         maxHeight: LiquidGlassSquareButton.size,
       ),
       child: GlassPanel(
