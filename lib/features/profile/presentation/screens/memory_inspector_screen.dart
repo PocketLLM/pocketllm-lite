@@ -92,8 +92,11 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
         ) ==
         true;
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Local Memory Inspector',
         actions: [
           IconButton(
@@ -102,108 +105,112 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          const M3SectionHeader(
-            title: 'Memory controls',
-            icon: Icons.shield_outlined,
-          ),
-          LiquidGlassToggleListTile(
-            title: const Text('Automatic local extraction'),
-            subtitle: const Text(
-              'After a reply, the selected local model may save explicit, '
-              'durable facts. Off by default; secrets are rejected.',
+      body: Padding(
+        padding: EdgeInsets.only(top: topInset),
+        child: Column(
+          children: [
+            const M3SectionHeader(
+              title: 'Memory controls',
+              icon: Icons.shield_outlined,
             ),
-            value: autoExtraction,
-            onChanged: (value) async {
-              await storage.saveSetting(
-                AppConstants.autoMemoryExtractionKey,
-                value,
-              );
-              if (mounted) setState(() {});
-            },
-          ),
-          const M3SectionHeader(
-            title: 'Saved memories',
-            icon: Icons.memory_rounded,
-          ),
-          // Category filter chip bar
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: const Text('All Categories'),
-                  selected: _selectedCategory == null,
-                  onSelected: (_) => setState(() => _selectedCategory = null),
-                ),
-                const SizedBox(width: 8),
-                ...MemoryType.values.map((cat) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        label: Text(cat.displayName),
-                        selected: _selectedCategory == cat,
-                        onSelected: (selected) {
-                          setState(() {
-                            _selectedCategory = selected ? cat : null;
-                          });
-                        },
-                      ),
-                    )),
-              ],
+            LiquidGlassToggleListTile(
+              title: const Text('Automatic local extraction'),
+              subtitle: const Text(
+                'After a reply, the selected local model may save explicit, '
+                'durable facts. Off by default; secrets are rejected.',
+              ),
+              value: autoExtraction,
+              onChanged: (value) async {
+                await storage.saveSetting(
+                  AppConstants.autoMemoryExtractionKey,
+                  value,
+                );
+                if (mounted) setState(() {});
+              },
             ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: memories.isEmpty
-                ? const M3EmptyState(
-                    icon: Icons.memory_outlined,
-                    title: 'No saved memories',
-                    description:
-                        'Add one manually or enable automatic local extraction.',
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: memories.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final mem = memories[index];
-                      return Card(
-                        child: ListTile(
-                          title: Text(mem.fact),
-                          subtitle: Text(
-                            '${mem.type.displayName} • Confidence: ${(mem.confidence * 100).toInt()}% • Created: ${mem.createdAt.day}/${mem.createdAt.month}/${mem.createdAt.year}',
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              LiquidGlassToggle(
-                                value: mem.enabled,
-                                style: LiquidGlassToggleStyle.compact,
-                                onChanged: (val) async {
-                                  await memoryService.toggleMemory(mem.id, val);
-                                  if (!mounted) return;
-                                  setState(() {});
-                                },
-                              ),
-                              IconButton(
-                                icon: AppIcon(AppIcons.deleteOutlineRounded,
-                                    color: theme.colorScheme.error),
-                                onPressed: () async {
-                                  await memoryService.deleteMemory(mem.id);
-                                  if (!mounted) return;
-                                  setState(() {});
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+            const M3SectionHeader(
+              title: 'Saved memories',
+              icon: Icons.memory_rounded,
+            ),
+            // Category filter chip bar
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  FilterChip(
+                    label: const Text('All Categories'),
+                    selected: _selectedCategory == null,
+                    onSelected: (_) => setState(() => _selectedCategory = null),
                   ),
-          ),
-        ],
+                  const SizedBox(width: 8),
+                  ...MemoryType.values.map((cat) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          label: Text(cat.displayName),
+                          selected: _selectedCategory == cat,
+                          onSelected: (selected) {
+                            setState(() {
+                              _selectedCategory = selected ? cat : null;
+                            });
+                          },
+                        ),
+                      )),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: memories.isEmpty
+                  ? const M3EmptyState(
+                      icon: Icons.memory_outlined,
+                      title: 'No saved memories',
+                      description:
+                          'Add one manually or enable automatic local extraction.',
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: memories.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final mem = memories[index];
+                        return Card(
+                          child: ListTile(
+                            title: Text(mem.fact),
+                            subtitle: Text(
+                              '${mem.type.displayName} • Confidence: ${(mem.confidence * 100).toInt()}% • Created: ${mem.createdAt.day}/${mem.createdAt.month}/${mem.createdAt.year}',
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                LiquidGlassToggle(
+                                  value: mem.enabled,
+                                  style: LiquidGlassToggleStyle.compact,
+                                  onChanged: (val) async {
+                                    await memoryService.toggleMemory(
+                                        mem.id, val);
+                                    if (!mounted) return;
+                                    setState(() {});
+                                  },
+                                ),
+                                IconButton(
+                                  icon: AppIcon(AppIcons.deleteOutlineRounded,
+                                      color: theme.colorScheme.error),
+                                  onPressed: () async {
+                                    await memoryService.deleteMemory(mem.id);
+                                    if (!mounted) return;
+                                    setState(() {});
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

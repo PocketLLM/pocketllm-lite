@@ -28,8 +28,11 @@ class _PersonaManagementScreenState
     final colorScheme = theme.colorScheme;
     final storage = ref.watch(storageServiceProvider);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'AI Personas',
         onBack: () => context.pop(),
         actions: [
@@ -46,16 +49,19 @@ class _PersonaManagementScreenState
           final personas = storage.getPersonas();
 
           if (personas.isEmpty) {
-            return const M3EmptyState(
-              icon: Icons.face_retouching_natural,
-              title: 'No Personas Available',
-              description:
-                  'Create your first custom AI persona using the "+" button.',
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: const M3EmptyState(
+                icon: Icons.face_retouching_natural,
+                title: 'No Personas Available',
+                description:
+                    'Create your first custom AI persona using the "+" button.',
+              ),
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+            padding: EdgeInsets.fromLTRB(16.0, topInset + 16.0, 16.0, 16.0),
             itemCount: personas.length,
             itemBuilder: (context, index) {
               final persona = personas[index];

@@ -3,7 +3,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../core/utils/markdown_handlers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
+import '../../../../design_system/components/glass_app_bar.dart';
 import '../../../../services/external_navigation_service.dart';
 
 class Docs extends StatefulWidget {
@@ -163,7 +163,8 @@ PocketLLM Lite sends prompts, conversation context, and requested embedding text
         }
       },
       child: Scaffold(
-        appBar: M3AppBar(
+        extendBodyBehindAppBar: true,
+        appBar: LiquidGlassDetachedAppBar(
           title: 'Documentation',
           onBack: () {
             // Use GoRouter's pop method instead of Navigator.pop to avoid stack issues
@@ -174,22 +175,29 @@ PocketLLM Lite sends prompts, conversation context, and requested embedding text
               context.go('/settings');
             }
           },
-          bottom: TabBar(
-            controller: _tabController,
-            labelColor: theme.colorScheme.primary,
-            unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-            indicatorColor: theme.colorScheme.primary,
-            tabs: const [
-              Tab(text: 'Termux'),
-              Tab(text: 'Ollama'),
-            ],
-          ),
         ),
-        body: TabBarView(
-          controller: _tabController,
+        body: Column(
           children: [
-            _buildMarkdownTab(termuxDocs),
-            _buildMarkdownTab(ollamaDocs),
+            SizedBox(height: LiquidGlassDetachedAppBar.bodyInset(context)),
+            TabBar(
+              controller: _tabController,
+              labelColor: theme.colorScheme.primary,
+              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+              indicatorColor: theme.colorScheme.primary,
+              tabs: const [
+                Tab(text: 'Termux'),
+                Tab(text: 'Ollama'),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildMarkdownTab(termuxDocs),
+                  _buildMarkdownTab(ollamaDocs),
+                ],
+              ),
+            ),
           ],
         ),
       ),

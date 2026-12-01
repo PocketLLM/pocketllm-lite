@@ -14,7 +14,7 @@ import '../../core/constants/legal_constants.dart';
 import '../../core/localization/language_picker.dart';
 import '../../core/providers.dart';
 import '../../core/utils/url_validator.dart';
-import '../../core/widgets/m3_app_bar.dart';
+import '../../design_system/components/glass_app_bar.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/presentation/widgets/trace_style_sheet.dart';
 import '../profile/presentation/providers/profile_provider.dart';
@@ -81,13 +81,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       onPopInvokedWithResult: (didPop, result) async => _goBack(),
       child: Scaffold(
         backgroundColor: colors.surface,
-        appBar: M3AppBar(
+        extendBodyBehindAppBar: true,
+        appBar: LiquidGlassDetachedAppBar(
           title: l10n.settings,
           onBack: _goBack,
         ),
         body: SafeArea(
+          top: false,
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 48),
+            padding: EdgeInsets.fromLTRB(
+              0,
+              LiquidGlassDetachedAppBar.bodyInset(context),
+              0,
+              48,
+            ),
             children: [
               // ── Frameless Horizontal Profile Row (Avatar Left + Name/Version Right) ──
               Padding(

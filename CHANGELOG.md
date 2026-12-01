@@ -13,6 +13,13 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.62]
+
+### Changed
+
+- **Liquid Glass top bar across Settings:** the main Settings page, its six category pages and every page they open (Prompts, Templates, Prompt Lab, Notes, Docs, Benchmark, Usage statistics, Activity log, Privacy & network, Customization, Profile, Memory inspector, Personas, Skills, Starred messages, Tags, Model catalog, Hugging Face models, Documents, Media gallery and Error log) now use the detached Liquid Glass bar already used by Connectors. Content scrolls under the frosted bar, every action button is kept, and the Docs tabs sit just below it.
+- **`LiquidGlassDetachedAppBar` subtitle:** the bar accepts an optional second line, so pages such as Profile ("Unsaved changes") and Model catalog keep their status line.
+
 ## [1.0.61]
 
 ### Added

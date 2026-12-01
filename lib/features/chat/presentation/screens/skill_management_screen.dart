@@ -26,8 +26,11 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
     final colorScheme = theme.colorScheme;
     final storage = ref.watch(storageServiceProvider);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Agent Skills',
         onBack: () => context.pop(),
         actions: [
@@ -69,21 +72,24 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
           final skills = storage.getSkills();
 
           if (skills.isEmpty) {
-            return M3EmptyState(
-              icon: Icons.extension_rounded,
-              title: 'No Skills Installed',
-              description:
-                  'Install agent skills via GitHub URL or build one manually.',
-              action: FilledButton.icon(
-                onPressed: () => _showGitHubInstallDialog(context),
-                icon: const AppIcon(AppIcons.downloadRounded),
-                label: const Text('Install from GitHub'),
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: M3EmptyState(
+                icon: Icons.extension_rounded,
+                title: 'No Skills Installed',
+                description:
+                    'Install agent skills via GitHub URL or build one manually.',
+                action: FilledButton.icon(
+                  onPressed: () => _showGitHubInstallDialog(context),
+                  icon: const AppIcon(AppIcons.downloadRounded),
+                  label: const Text('Install from GitHub'),
+                ),
               ),
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+            padding: EdgeInsets.fromLTRB(16.0, topInset + 16.0, 16.0, 16.0),
             itemCount: skills.length,
             itemBuilder: (context, index) {
               final skill = skills[index];

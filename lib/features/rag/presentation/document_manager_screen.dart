@@ -21,17 +21,20 @@ class DocumentManagerScreen extends ConsumerWidget {
     final state = ref.watch(ragDocumentsProvider);
     final setup = state.setup;
     final ready = setup?.ready ?? false;
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Knowledge Base',
         onBack: () =>
             context.canPop() ? context.pop() : context.go('/settings'),
       ),
       body: RefreshIndicator(
+        edgeOffset: topInset,
         onRefresh: () async => ref.invalidate(ragDocumentsProvider),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 96),
+          padding: EdgeInsets.only(top: topInset, bottom: 96),
           children: [
             _SetupCard(setup: setup, isLoading: state.isLoading),
             if (state.error != null) _ErrorCard(message: state.error!),

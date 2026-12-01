@@ -24,7 +24,8 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
     final listenable = errorLog.listenable;
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Error Log',
         actions: [
           IconButton(
@@ -125,9 +126,10 @@ class _ErrorLogList extends ConsumerWidget {
           .getEntries(severity: severityFilter, category: categoryFilter),
       builder: (context, snapshot) {
         final entries = snapshot.data ?? [];
+        final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
           children: [
             Wrap(
               spacing: 8,

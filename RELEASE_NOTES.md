@@ -1,3 +1,17 @@
+# PocketLLM Lite v1.0.62 — Liquid Glass Settings
+
+## Highlights
+
+- **One look across Settings:** every Settings page, and every page Settings opens, now has the floating Liquid Glass top bar from Connectors. Lists scroll softly under the frosted bar, and all buttons stay where they were.
+- **Status lines kept:** pages that showed a second line under the title, like Profile's "Unsaved changes", still do.
+- **Media:** Pixel 10 screenshots of Settings to be added before the GitHub release.
+
+### Please read
+
+Visual change only; no settings, data or behaviour changed. 635 unit tests pass. The signed build installs over v1.0.61 on a Pixel 10 and shows the v1.0.62 What's New card; the Settings pages themselves were not yet checked on the phone.
+
+---
+
 # PocketLLM Lite v1.0.61 — Faster, More Focused Replies
 
 ## Highlights

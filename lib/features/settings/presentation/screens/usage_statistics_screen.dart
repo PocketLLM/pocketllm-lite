@@ -46,8 +46,11 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
     final statsAsync = ref.watch(usageStatisticsProvider);
     final theme = Theme.of(context);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Usage Statistics',
         onBack: () => Navigator.pop(context),
         actions: [
@@ -59,7 +62,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
       ),
       body: statsAsync.when(
         data: (stats) => SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -89,11 +92,17 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
             ],
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(
-          child: Text(
-            'Error loading stats: $err',
-            style: TextStyle(color: theme.colorScheme.error),
+        loading: () => Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (err, stack) => Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: Center(
+            child: Text(
+              'Error loading stats: $err',
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
           ),
         ),
       ),

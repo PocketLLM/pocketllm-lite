@@ -146,7 +146,8 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
         }
       },
       child: Scaffold(
-        appBar: M3AppBar(
+        extendBodyBehindAppBar: true,
+        appBar: LiquidGlassDetachedAppBar(
           title: 'Chat Appearance',
           onBack: () {
             if (GoRouter.of(context).canPop()) {
@@ -157,7 +158,12 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
           },
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+            16,
+            32,
+          ),
           children: [
             // 1. Live Preview Card
             _buildLivePreview(context, appearance),

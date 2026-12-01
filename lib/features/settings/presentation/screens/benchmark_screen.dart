@@ -326,7 +326,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
     }
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Performance Benchmark',
         onBack: () => context.pop(),
         actions: [
@@ -366,7 +367,12 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.fromLTRB(
+          16.0,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16.0,
+          16.0,
+          16.0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

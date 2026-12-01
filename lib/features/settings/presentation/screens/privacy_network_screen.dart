@@ -477,9 +477,17 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
     final isOllamaLocal = networkService.isLoopback(ollamaUri);
 
     return Scaffold(
-      appBar: const M3AppBar(title: 'Privacy & Network Centre'),
+      extendBodyBehindAppBar: true,
+      appBar: const LiquidGlassDetachedAppBar(
+        title: 'Privacy & Network Centre',
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           // ── Status Banner ──
           Card(

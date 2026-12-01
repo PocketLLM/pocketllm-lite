@@ -153,7 +153,8 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Activity Audit Trail',
         onBack: () {
           if (GoRouter.of(context).canPop()) {
@@ -179,7 +180,12 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
         children: [
           // Search and Filter Bar
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              LiquidGlassDetachedAppBar.bodyInset(context) + 8,
+              16,
+              16,
+            ),
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
               boxShadow: [

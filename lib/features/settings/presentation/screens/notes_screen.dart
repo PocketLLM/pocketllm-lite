@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
+import '../../../../design_system/components/glass_app_bar.dart';
 import '../../../../core/widgets/m3_empty_state.dart';
 
 /// Lists, reads, edits and deletes notes (including those created by the
@@ -72,21 +72,26 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Notes',
         subtitle: 'Saved on this device and included in backups',
         onBack: () => context.pop(),
       ),
       body: _notes.isEmpty
-          ? const M3EmptyState(
-              icon: Icons.sticky_note_2_outlined,
-              title: 'No notes yet',
-              description: 'When you allow the assistant to save a note, it '
-                  'appears here where you can read, edit or delete it.',
+          ? Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: const M3EmptyState(
+                icon: Icons.sticky_note_2_outlined,
+                title: 'No notes yet',
+                description: 'When you allow the assistant to save a note, it '
+                    'appears here where you can read, edit or delete it.',
+              ),
             )
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
               itemCount: _notes.length,
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
@@ -194,7 +199,8 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Edit note',
         onBack: () => Navigator.pop(context, false),
         actions: [
@@ -205,7 +211,12 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           TextField(
             controller: _title,

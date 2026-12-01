@@ -116,6 +116,25 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.62': ReleaseTourDefinition(
+        version: '1.0.62',
+        badgeLabel: "What's New · v1.0.62",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'Liquid Glass Settings',
+        notificationSummary:
+            'Every Settings page now has the floating Liquid Glass top bar, with lists scrolling softly beneath it.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Liquid Glass Across Settings',
+            description:
+                'Open Settings from this menu: every page there, from Prompts to Profile and Models, now has the same floating frosted top bar as Connectors, and lists scroll under it.',
+            tip: 'All buttons are where they were; only the look changed.',
+            spotlightRadius: 14,
+            onBeforeEnter: onCloseSidebar,
+          ),
+        ],
+      ),
       '1.0.61': ReleaseTourDefinition(
         version: '1.0.61',
         badgeLabel: "What's New · v1.0.61",
@@ -135,7 +154,8 @@ class ReleaseTourRegistry {
             title: 'The Chat Follows Along',
             description:
                 'While a reply streams in, the chat keeps it in view as long as you are near the bottom. Scroll up to read and it stays put; scroll back down and it follows again. The down-arrow button is gone.',
-            tip: 'Sending a message always brings you back to the latest reply.',
+            tip:
+                'Sending a message always brings you back to the latest reply.',
             spotlightRadius: 24,
             onBeforeEnter: onCloseSidebar,
           ),

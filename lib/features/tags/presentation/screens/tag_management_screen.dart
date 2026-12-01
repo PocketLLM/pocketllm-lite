@@ -86,19 +86,26 @@ class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
     final counts = storage.getTagUsageCounts();
     final tags = counts.keys.toList()..sort();
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Tag Management',
         onBack: () => Navigator.pop(context),
       ),
       body: tags.isEmpty
-          ? Center(
-              child: Text(
-                'No tags yet.',
-                style: Theme.of(context).textTheme.bodyMedium,
+          ? Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: Center(
+                child: Text(
+                  'No tags yet.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
             )
           : ListView.separated(
+              padding: EdgeInsets.only(top: topInset),
               itemCount: tags.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (context, index) {

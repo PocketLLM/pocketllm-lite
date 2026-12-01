@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/m3_app_bar.dart';
+import '../../../../design_system/components/glass_app_bar.dart';
 import '../../../chat/domain/models/chat_session.dart';
 
 class MediaGalleryScreen extends ConsumerWidget {
@@ -18,8 +18,14 @@ class MediaGalleryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final storage = ref.watch(storageServiceProvider);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(title: 'Media Gallery', subtitle: chatTitle),
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
+        title: 'Media Gallery',
+        subtitle: chatTitle,
+      ),
       body: ValueListenableBuilder<Box<ChatSession>>(
         valueListenable: storage.chatBoxListenable,
         builder: (context, box, _) {
@@ -45,16 +51,19 @@ class MediaGalleryScreen extends ConsumerWidget {
           }
 
           if (mediaItems.isEmpty) {
-            return Center(
-              child: Text(
-                'No images yet.',
-                style: Theme.of(context).textTheme.bodyMedium,
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: Center(
+                child: Text(
+                  'No images yet.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
             );
           }
 
           return GridView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 8,

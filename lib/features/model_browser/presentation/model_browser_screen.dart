@@ -31,8 +31,11 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
     final state = ref.watch(modelBrowserProvider);
     final theme = Theme.of(context);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Hugging Face Models',
         onBack: () {
           if (GoRouter.of(context).canPop()) {
@@ -42,68 +45,72 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
           }
         },
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search GGUF models...',
-                prefixIcon: const AppIcon(AppIcons.search),
-                suffixIcon: IconButton(
-                  icon: const AppIcon(AppIcons.clear),
-                  onPressed: () {
-                    _searchController.clear();
-                    _onSearch('');
-                  },
+      body: Padding(
+        padding: EdgeInsets.only(top: topInset),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search GGUF models...',
+                  prefixIcon: const AppIcon(AppIcons.search),
+                  suffixIcon: IconButton(
+                    icon: const AppIcon(AppIcons.clear),
+                    onPressed: () {
+                      _searchController.clear();
+                      _onSearch('');
+                    },
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  filled: true,
+                  fillColor:
+                      theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.3,
+                  ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.3,
-                ),
+                onSubmitted: _onSearch,
               ),
-              onSubmitted: _onSearch,
             ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              children: [
-                _buildSortChip(theme, 'Downloads', 'downloads'),
-                const SizedBox(width: 8),
-                _buildSortChip(theme, 'Likes', 'likes'),
-                const SizedBox(width: 8),
-                _buildSortChip(theme, 'Recent', 'lastModified'),
-              ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                children: [
+                  _buildSortChip(theme, 'Downloads', 'downloads'),
+                  const SizedBox(width: 8),
+                  _buildSortChip(theme, 'Likes', 'likes'),
+                  const SizedBox(width: 8),
+                  _buildSortChip(theme, 'Recent', 'lastModified'),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: state.isLoading
-                ? _buildLoadingState(theme)
-                : state.error != null
-                    ? Center(
-                        child: Text(
-                          'Error: ${state.error}',
-                          style: TextStyle(color: theme.colorScheme.error),
-                        ),
-                      )
-                    : state.models.isEmpty
-                        ? const Center(child: Text('No models found.'))
-                        : ListView.builder(
-                            itemCount: state.models.length,
-                            itemBuilder: (context, index) {
-                              final model = state.models[index];
-                              return _buildModelCard(context, model, theme);
-                            },
+            const SizedBox(height: 8),
+            Expanded(
+              child: state.isLoading
+                  ? _buildLoadingState(theme)
+                  : state.error != null
+                      ? Center(
+                          child: Text(
+                            'Error: ${state.error}',
+                            style: TextStyle(color: theme.colorScheme.error),
                           ),
-          ),
-        ],
+                        )
+                      : state.models.isEmpty
+                          ? const Center(child: Text('No models found.'))
+                          : ListView.builder(
+                              itemCount: state.models.length,
+                              itemBuilder: (context, index) {
+                                final model = state.models[index];
+                                return _buildModelCard(context, model, theme);
+                              },
+                            ),
+            ),
+          ],
+        ),
       ),
     );
   }

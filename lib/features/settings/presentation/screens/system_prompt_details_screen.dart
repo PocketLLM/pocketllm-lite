@@ -124,7 +124,8 @@ class _SystemPromptDetailsScreenState
     final isNew = _existingPrompt == null;
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: isNew ? 'New System Prompt' : 'Edit Prompt',
         onBack: () => context.pop(),
         actions: [
@@ -146,7 +147,12 @@ class _SystemPromptDetailsScreenState
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+            16,
+            16,
+          ),
           children: [
             Text(
               'Prompt Details',

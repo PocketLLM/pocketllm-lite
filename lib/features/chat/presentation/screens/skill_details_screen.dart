@@ -18,8 +18,11 @@ class SkillDetailsScreen extends ConsumerWidget {
     final storage = ref.watch(storageServiceProvider);
     final l10n = AppLocalizations.of(context);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: l10n.skillDetailsTitle,
         onBack: () => context.pop(),
       ),
@@ -29,11 +32,14 @@ class SkillDetailsScreen extends ConsumerWidget {
           final skills = storage.getSkills();
           final skillIndex = skills.indexWhere((s) => s.id == skillId);
           if (skillIndex == -1) {
-            return Center(
-              child: Text(
-                '${l10n.skillNotFound}: $skillId',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colorScheme.error,
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: Center(
+                child: Text(
+                  '${l10n.skillNotFound}: $skillId',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colorScheme.error,
+                  ),
                 ),
               ),
             );
@@ -41,7 +47,7 @@ class SkillDetailsScreen extends ConsumerWidget {
           final skill = skills[skillIndex];
 
           return ListView(
-            padding: const EdgeInsets.all(20.0),
+            padding: EdgeInsets.fromLTRB(20.0, topInset + 20.0, 20.0, 20.0),
             children: [
               // Skill card header
               Card(

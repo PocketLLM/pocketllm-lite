@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/widgets/m3_app_bar.dart';
+import '../../../../design_system/components/glass_app_bar.dart';
 import '../providers/profile_provider.dart';
 
 /// Profile customization screen with `avatar_maker`, backdrop palette picker,
@@ -283,10 +283,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final canSave = _hasChanges;
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: colors.surface,
-      appBar: M3AppBar(
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Customize Profile',
         subtitle: canSave ? 'Unsaved changes' : 'Up to date',
         onBack: () => Navigator.maybePop(context),
@@ -344,12 +346,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ],
       ),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             // ── Scrollable Preview + Name/Bio + AvatarMakerCustomizer ──
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 24),
                 children: [
                   Container(
                     height: 224,

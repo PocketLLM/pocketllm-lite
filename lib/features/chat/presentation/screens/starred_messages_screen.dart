@@ -23,8 +23,11 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
     final storage = ref.watch(storageServiceProvider);
     final theme = Theme.of(context);
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Starred Messages',
         onBack: () {
           if (GoRouter.of(context).canPop()) {
@@ -42,42 +45,45 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
           starred.sort((a, b) => b.starredAt.compareTo(a.starredAt));
 
           if (starred.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AppIcon(
-                    AppIcons.starBorder,
-                    size: 64,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No starred messages yet',
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Long press a message in chat to star it',
-                    style: TextStyle(
+            return Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AppIcon(
+                      AppIcons.starBorder,
+                      size: 64,
                       color: theme.colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.7,
+                        alpha: 0.5,
                       ),
-                      fontSize: 14,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Text(
+                      'No starred messages yet',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Long press a message in chat to star it',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
             itemCount: starred.length,
             itemBuilder: (context, index) {
               final item = starred[index];

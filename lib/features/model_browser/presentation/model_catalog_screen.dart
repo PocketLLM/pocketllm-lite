@@ -161,8 +161,11 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
     final customModels =
         state.models.values.where((m) => m.isCustomImport).toList();
 
+    final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Installed Local Models',
         subtitle: 'Manage GGUF files stored on this device',
         onBack: () => context.pop(),
@@ -179,6 +182,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
       ),
       body: CustomScrollView(
         slivers: [
+          SliverPadding(padding: EdgeInsets.only(top: topInset)),
           // Premium Custom Import Header Panel
           SliverToBoxAdapter(
             child: Padding(

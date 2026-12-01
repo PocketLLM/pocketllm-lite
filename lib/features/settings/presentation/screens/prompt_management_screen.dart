@@ -25,7 +25,8 @@ class PromptManagementScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        appBar: M3AppBar(
+        extendBodyBehindAppBar: true,
+        appBar: LiquidGlassDetachedAppBar(
           title: 'System Prompts Library',
           onBack: () {
             if (GoRouter.of(context).canPop()) {
@@ -49,55 +50,62 @@ class PromptManagementScreen extends ConsumerWidget {
           valueListenable: storage.promptBoxListenable,
           builder: (context, box, _) {
             final prompts = box.values.toList();
+            final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
             if (prompts.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AppIcon(
-                      AppIcons.tipsAndUpdatesOutlined,
-                      size: 64,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.5),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No saved prompts yet',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Create custom system prompts to\nreuse across your chats.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(
-                              context,
-                            )
-                                .colorScheme
-                                .onSurfaceVariant
-                                .withValues(alpha: 0.7),
-                          ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton.icon(
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        context.go('/settings/prompts/details/new');
-                      },
-                      icon: const AppIcon(AppIcons.add),
-                      label: const Text('Create Prompt'),
-                    ),
-                  ],
+              return Padding(
+                padding: EdgeInsets.only(top: topInset),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AppIcon(
+                        AppIcons.tipsAndUpdatesOutlined,
+                        size: 64,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.5),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No saved prompts yet',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Create custom system prompts to\nreuse across your chats.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(
+                                context,
+                              )
+                                  .colorScheme
+                                  .onSurfaceVariant
+                                  .withValues(alpha: 0.7),
+                            ),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          context.go('/settings/prompts/details/new');
+                        },
+                        icon: const AppIcon(AppIcons.add),
+                        label: const Text('Create Prompt'),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
 
             return ListView.builder(
+              padding: EdgeInsets.only(top: topInset),
               itemCount: prompts.length,
               itemBuilder: (context, index) {
                 final prompt = prompts[index];

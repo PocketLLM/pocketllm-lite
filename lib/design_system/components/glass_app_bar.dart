@@ -14,12 +14,16 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
   const LiquidGlassDetachedAppBar({
     super.key,
     required this.title,
+    this.subtitle,
     this.onBack,
     this.showBack = true,
     this.actions = const [],
   });
 
   final String title;
+
+  /// Optional second line under the title.
+  final String? subtitle;
   final VoidCallback? onBack;
   final bool showBack;
   final List<Widget> actions;
@@ -72,15 +76,30 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: theme.colorScheme.onSurface,
-                        ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          if (subtitle != null && subtitle!.isNotEmpty)
+                            Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

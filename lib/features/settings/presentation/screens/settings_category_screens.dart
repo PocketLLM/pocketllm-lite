@@ -34,13 +34,19 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
     final selectedModel = enhancerState.selectedModelId;
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Prompts & Templates',
         subtitle: 'Configure AI personas, templates, and enhancers',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           ListTile(
             title: const Text('Manage AI Personas'),
@@ -349,13 +355,19 @@ class _ModelsInferenceSettingsScreenState
     final defaultModel = storage.getSetting(AppConstants.defaultModelKey) ?? '';
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Models & Inference',
         subtitle: 'Configure local GGUF and Ollama runtimes',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           ListTile(
             title: const Text('Model Store'),
@@ -559,13 +571,19 @@ class _KnowledgeSearchSettingsScreenState
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Knowledge & Search',
         subtitle: 'Offline documents and web search',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           ListTile(
             title: const Text('Knowledge Base (Documents)'),
@@ -621,13 +639,19 @@ class _ChatsDataSettingsScreenState
         storage.getSetting(AppConstants.autoSaveChatsKey, defaultValue: true);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Chats & Data',
         subtitle: 'Manage local database backup and data cleanup',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           LiquidGlassToggleListTile(
             title: const Text('Auto-save chats'),
@@ -778,13 +802,19 @@ class _AppearanceThemesSettingsScreenState
         storage.getSetting(AppConstants.hapticFeedbackKey, defaultValue: false);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'Appearance & Themes',
         subtitle: 'Configure app theme mode, accent seed, and haptics',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -938,13 +968,19 @@ class _SystemToolsSettingsScreenState
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: M3AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: LiquidGlassDetachedAppBar(
         title: 'System & Diagnostics',
         subtitle: 'Configure device updates, benchmark, and performance',
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          LiquidGlassDetachedAppBar.bodyInset(context) + 16,
+          16,
+          16,
+        ),
         children: [
           ListTile(
             title: const Text('Inference Benchmark'),
