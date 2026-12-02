@@ -116,6 +116,26 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.64': ReleaseTourDefinition(
+        version: '1.0.64',
+        badgeLabel: "What's New · v1.0.64",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'Cleaner Screens',
+        notificationSummary:
+            'Titles only across Settings, Connectors, Model Store and sheets. MCP tool servers live in Connectors › Tools.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Cleaner screens',
+            description:
+                'Rows, sheets and dialogs are title-only now. Settings › Connectors › Tools lists web search, MCP tool servers and the fast tool router in one place.',
+            tip:
+                'Connect an MCP server to add its tools to the same confirmed-tool list.',
+            spotlightRadius: 16,
+            onBeforeEnter: onOpenSidebar,
+          ),
+        ],
+      ),
       '1.0.63': ReleaseTourDefinition(
         version: '1.0.63',
         badgeLabel: "What's New · v1.0.63",

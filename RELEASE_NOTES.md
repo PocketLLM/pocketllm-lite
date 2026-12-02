@@ -1,3 +1,20 @@
+# Blorple v1.0.64 — Cleaner Screens
+
+## Highlights
+
+- **Titles only:** list rows, sheets, dialogs and empty states across the app lose their explanatory second lines. Short status and metadata stay, and so do safety warnings.
+- **MCP in Connectors:** remote MCP tool servers and the fast tool router sit in Settings › Connectors › Tools, right after the web search providers.
+
+### Media
+
+`docs/screenshots/android/v1-0-64-settings.png`, `v1-0-64-connectors-mcp.png`, `v1-0-64-mcp-sheet.png`, `v1-0-64-translator.png`, `v1-0-64-system-updates.png`.
+
+### Notes
+
+- Same package name and signing key as v1.0.60 and later, so it installs over earlier builds. Production certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
+
+---
+
 # Blorple v1.0.63 — LiteRT-LM, Image Studio, Offline Translator & Liquid Glass Everywhere
 
 ## Highlights

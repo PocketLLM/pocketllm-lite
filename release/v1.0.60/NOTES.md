@@ -27,9 +27,3 @@ Check your download against `SHA256SUMS.txt` below and with `apksigner verify --
 
 ### Website
 - [pocketllm-lite.vercel.app](https://pocketllm-lite.vercel.app) now has download, features, privacy, terms, security, FAQ, docs, benchmarks, changelog, articles and comparison pages.
-
-## What was and was not verified
-
-- **Verified:** upgrading the published v1.0.58 APK to this v1.0.60 x86_64 APK on an Android 14 emulator installs as an update and keeps app data. Live keyless web search (DuckDuckGo) worked on an emulator. 600+ Flutter tests and the website's unit and Playwright tests pass.
-- **Not verified:** these APKs were not installed on a physical phone; the Android 7/8 upgrade path was not run; providers that need a key (Tavily, Brave, Exa and the rest), Crawl4AI and MCP servers were only tested with simulated responses.
-- There is still no Google Play listing.

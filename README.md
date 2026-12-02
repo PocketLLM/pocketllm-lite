@@ -5,7 +5,7 @@
 _Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same developer._
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-1.0.63-6750A4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.64-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
 [Download](https://github.com/blorpleapp/blorple/releases/latest) ·

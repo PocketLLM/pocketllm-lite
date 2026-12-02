@@ -15,6 +15,13 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.64]
+
+### Changed
+
+- **Titles only across the app:** list rows, sheets, dialogs and empty states no longer carry explanatory second lines. Short status and metadata stay (sizes, counts, On/Off, version), and safety warnings stay. Covers Settings, Connectors, Model Store, Translator, Image Studio, chat history, personas, skills, export and model setup.
+- **Settings header:** the line under your name is gone.
+
 ## [1.0.63]
 
 ### Added
