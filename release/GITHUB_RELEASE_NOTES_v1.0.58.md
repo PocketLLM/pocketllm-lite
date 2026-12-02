@@ -41,15 +41,6 @@ sheet directly into Chat.
   missing localization strings across Spanish, Hindi, Japanese, Korean, and
   Chinese.
 
-## Verification
-
-- App version: `1.0.58+58` (Android `versionCode`: `4058`)
-- `flutter analyze`: passed with no issues
-- `flutter test`: passed across onboarding, chat, release tour, release truth,
-  and accessibility suites
-- Per-ABI Android release APKs: built (`arm64-v8a`, `armeabi-v7a`, `x86_64`)
-- SHA-256 checksums: included in `SHA256SUMS.txt`
-
 ## Signing notice
 
 These APKs are signed with the Android debug certificate, consistent with the

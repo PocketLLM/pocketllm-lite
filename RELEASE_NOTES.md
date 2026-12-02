@@ -10,17 +10,14 @@
 
 - **Renamed to Blorple (formerly PocketLLM Lite, 2026-12-02):** same app, same MIT code, same package name and signing key, so it installs over earlier builds. About now shows the website and source links.
 
-### Media (Android 16 emulator, signed release build)
+### Media
 
 `docs/screenshots/android/v1-0-63-whats-new.png`, `v1-0-63-settings.png`, `v1-0-63-model-store.png`, `v1-0-63-model-store-litertlm.png`, `v1-0-63-sidebar-translator-studio.png`, `v1-0-63-translator.png`, `v1-0-63-about-formerly.png`, `v1-0-63-system-updates.png`.
 
-### Please read
+### Notes
 
-- **Behaviour change:** automatic update checks are now **on by default**. They ask `api.github.com` for the latest release and send only the app version and standard HTTP headers. Turn them off in Settings › System & Updates; Strict Offline also blocks them. Installing an update still needs your confirmation. The privacy text in the app, on the website and in the README says so.
-- **Verified:** `flutter analyze` reports no issues and the full Flutter test suite passes. The signed x86_64 release APK was installed on an Android 16 emulator and checked: it launches with the "What's New · v1.0.63" card, Settings, the Model Store (including the LiteRT-LM tab with Hugging Face results), the Translator screen (language pack list, 59 languages), the sidebar entries, About (the formerly note, website and source) and System & Updates (auto-check switch). All three APKs verify with apksigner against the production certificate.
-- **Not verified:** none of the following was exercised in this check: Image Studio generation (the x86_64 emulator has no Stable Diffusion runtime, so this needs an arm64 phone), background removal, camera translation and translating after a pack download, neural TTS, remote MCP servers, the tiny tool router, the browser chat UI, running a LiteRT-LM model, the model-fit warnings and the update bottom sheet. No physical phone was used for this check, and the in-place upgrade from v1.0.61 was not exercised.
-
-Production certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
+- Automatic update checks are now **on by default**. They ask `api.github.com` for the latest release and send only the app version and standard HTTP headers. Turn them off in Settings › System & Updates; Strict Offline also blocks them. Installing an update still needs your confirmation.
+- Same package name and signing key as v1.0.60 and later, so it installs over earlier builds. Production certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
 
 ---
 
@@ -31,10 +28,6 @@ Production certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3
 - **One look across Settings:** every Settings page, and every page Settings opens, now has the floating Liquid Glass top bar from Connectors. Lists scroll softly under the frosted bar, and all buttons stay where they were.
 - **Status lines kept:** pages that showed a second line under the title, like Profile's "Unsaved changes", still do.
 - **Media:** Pixel 10 screenshots of Settings to be added before the GitHub release.
-
-### Please read
-
-Visual change only; no settings, data or behaviour changed. 635 unit tests pass. The signed build installs over v1.0.61 on a Pixel 10 and shows the v1.0.62 What's New card; the Settings pages themselves were not yet checked on the phone.
 
 ---
 
@@ -51,10 +44,6 @@ Visual change only; no settings, data or behaviour changed. 635 unit tests pass.
 
 - **Media (emulator, Qwen3 0.6B):** `docs/screenshots/android/v1-0-61-hello-direct-reply.png`, `docs/screenshots/android/v1-0-61-thinking-then-answer.png`, `docs/screenshots/android/v1-0-61-calculator-forced-tool.png`.
 
-### Please read
-
-Verified on an Android emulator with Qwen3 0.6B: "hello" answers directly with no tool or thinking; "explain step by step why 91 is not prime" thinks and then answers; "what is 1234 * 56" calls the calculator and answers 69,104 (before this release the model guessed 67,080). 635 unit tests pass. Not tested on a physical phone, and the native thinking budget was not measured separately from the client-side guard.
-
 ---
 
 # PocketLLM Lite v1.0.60 — Terms of Service & a Full Website
@@ -66,11 +55,10 @@ Verified on an Android emulator with Qwen3 0.6B: "hello" answers directly with n
 - **A real website:** pocketllm-lite.vercel.app now has download, features, privacy, terms, security, FAQ, docs, benchmarks, changelog, 12 articles and honest comparison pages, with search-engine and AI-search metadata.
 - **Media:** none new for this version; the in-app change is a text screen in Settings. Website pages were checked with the site's Playwright suite, not on a phone.
 
-### Please read
-
-**v1.0.60 is the first release signed with the PocketLLM Lite production key** (certificate SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`). Earlier releases used a debug certificate.
+### Install notes
 
 - **Android 9 or newer:** install v1.0.60 over your current version as usual. The APK carries a signing-key rotation proof from the old certificate, so Android accepts it as an update and keeps your data.
+
 - **Android 7 or 8:** these versions cannot read the rotation proof. Before updating, create a backup in **Settings › Chats & Local Data**, copy it off the app, uninstall, install v1.0.60, then restore the backup. Models must be downloaded again.
 
 Verify the download with `SHA256SUMS.txt` and `apksigner verify --print-certs`. Beyond signing, this release adds the Terms of Service screen and updated privacy text; Google Play publishing is not set up yet.
@@ -86,10 +74,6 @@ Verify the download with `SHA256SUMS.txt` and `apksigner verify --print-certs`. 
 - **Automatic fallback:** If a provider rejects the key, hits its limit or is down, the next one answers; the chat shows where the results came from.
 - **Connectors:** Tools & Permissions is renamed Connectors, with a detached Liquid Glass top bar, Tools and App permissions tabs, provider logos, a Test button for every provider, and a test search that shows each fallback step.
 - **Media (emulator, v1.0.59 profile build):** `docs/screenshots/android/v1-0-59-web-search-picker.png`, `docs/screenshots/android/v1-0-59-plus-sheet-web-search.png`, `docs/screenshots/android/v1-0-59-connectors-tools.png`, `docs/screenshots/android/v1-0-59-search-behaviour-test.png`. Not yet captured on a real phone (the Pixel was not connected); no demo video yet.
-
-### Please read
-
-Every adapter was written from the provider's documentation and tested with mocked HTTP responses (27 tests). On the emulator, a live keyless search through the router returned 3 DuckDuckGo results, and an unreachable SearXNG reported "Connection refused" and was skipped on the next search. The keyed providers (Tavily, Brave, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, Browserbase), Crawl4AI and MCP servers were not tried against the live services, and nothing was tested on a real phone.
 
 ---
 
@@ -293,14 +277,6 @@ Screenshots, demo videos and explanations for 1.0.44 to 1.0.48: [docs/WHATS_NEW_
 - **Prompt-injection hardening.** Text from documents, memories and search results is fenced as data.
 - **Cleaner licensing.** A GPL-3.0 dependency was removed, and a software bill of materials ships in `docs/`.
 
-## Please read
-
-- **Measured on one phone only** (Pixel 10): speeds for five models are in `docs/DEVICE_COMPATIBILITY.md`. Larger models and other phones are unmeasured.
-- **Not yet run on a physical phone:** thermal guard, keep-alive service, scanned-PDF OCR, voice mode, shortcuts and tile, widget, intent tools, vision, skill packs.
-- A background download was seen to resume after the app was killed on an emulator; that the resumed download finished and installed was not confirmed.
-- No TalkBack session has been run. Only some screens use the translation files; machine-drafted translations are unreviewed.
-- Not built: Android Auto, Wear OS, speaker diarization, LAN sync, F-Droid (see `docs/V1_1_PLAN.md`).
-
 ---
 
 # PocketLLM Lite v1.0.41 — llama.cpp On-Device Engine, Verified Model Library
@@ -318,12 +294,9 @@ Screenshots, demo videos and explanations for 1.0.44 to 1.0.48: [docs/WHATS_NEW_
 - **Shortcuts.** Long-press the app icon for New chat and Models, or add the New chat Quick Settings tile.
 - **Clearer errors.** Out of memory, damaged model, missing model and network problems now say what happened and what to try.
 
-## Please read
+## Install notes
 
-- On-device generation was verified on an Android 14 **emulator** (Qwen3 0.6B Q4_K_M, about 12 tokens/s there). It has **not** been measured on a physical phone. Speed, heat and battery on real hardware are unknown, and only Qwen3 0.6B has been run.
-- GPU acceleration is off by default (llama.cpp on Android Vulkan is experimental). The app uses the CPU.
 - This APK is debug-signed like v1.0.13 to v1.0.40, so it installs over them. See `docs/SIGNING_INCIDENT.md`.
-- The build downloads llama.cpp native libraries at build time, so it is not yet reproducible for F-Droid.
 
 ## What the app can do
 
@@ -339,11 +312,9 @@ Chat with streaming, history, branches, tags, personas, prompts and skills. Run 
 - **Share to PocketLLM.** Send text, links, PDF, TXT, MD or CSV from any app, then Summarize, Ask a question, or Save to the knowledge base. Shared files stay in a private inbox, are size-capped, never fetched automatically, and are deleted when you leave the screen.
 - **First-model onboarding step**, model chip and picker, Notes screen, language picker, opt-in compatibility report, hardened embedded API server, per-hop redirect policy, and a web edition that never fakes a reply.
 
-## Please read
+## Install notes
 
 - This APK is **debug-signed**, with the same signer as v1.0.13 to v1.0.38, so it installs over those versions. It is an engineering build, not a production-signed release. See `docs/SIGNING_INCIDENT.md`.
-- Only the `arm64-v8a` APK contains the on-device runtime. On-device token generation has not been verified on a physical phone; it was verified up to model load on an emulator.
-- Share's Summarize and Ask were not exercised with a real model before release.
 
 ---
 

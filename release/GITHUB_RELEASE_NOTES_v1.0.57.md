@@ -26,14 +26,6 @@ panel. The panel now renders its content inside a transparent `Material`.
   is developed and verified against, so newer stable SDKs no longer turn
   `flutter analyze` red over the upstream `material_ui` deprecation.
 
-## Verification
-
-- App version: `1.0.57+57`
-- `flutter analyze`: passed with no issues
-- `flutter test`: 582 tests passed
-- Per-ABI Android release APKs: built
-- SHA-256 checksums: included in `SHA256SUMS.txt`
-
 ## Signing notice
 
 These APKs are signed with the Android debug certificate, consistent with the

@@ -21,15 +21,6 @@ license, then offers **Download now**, **Choose another**, or **Not now**.
 - The project is explicitly MIT licensed and now includes contribution guidance,
   issue forms, a pull-request checklist, a code of conduct, and CI.
 
-## Verification
-
-- App version: `1.0.38+38`
-- `flutter analyze`: passed with no issues
-- `flutter test`: 144 tests passed
-- Universal and per-ABI Android APK builds: passed
-- APK Signature Scheme v2: verified for all four APKs
-- SHA-256 checksums: included in `SHA256SUMS.txt`
-
 ## Important signing notice
 
 These APKs are signed with the Android debug certificate because no production

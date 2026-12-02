@@ -12,17 +12,6 @@
 - Evidence-based model compatibility labels and current Ollama/Termux guidance without unsupported model claims.
 - Responsive Material 3 repairs for compact, dark, and large-text layouts.
 
-## Verification
-
-- `dart format .`: no outstanding changes
-- `flutter analyze`: no issues
-- `flutter test`: 136/136 passed
-- Android integration: 6/6 flows passed on Android 17 Pixel 10 and API 36 emulator
-- Universal and split-per-ABI obfuscated release builds completed
-- Package: `com.pocketllm.pocketllm_lite`
-- Version: `1.0.36 (36)`; minSdk 24; targetSdk 36
-- APK Signature Scheme v2 verification passed
-
 ## Artifact
 
 - `PocketLLM-Lite-v1.0.36-android.apk`

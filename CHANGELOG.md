@@ -359,13 +359,6 @@ Reliability, tools, vision, licensing and source chips. Unreleased: built on the
 - Removed a GPL-3.0 dependency (`flutter_m3shapes`); expressive shapes are now drawn in the app (`AppShape`), keeping the MIT licence valid.
 - `docs/V1_1_PLAN.md` rewritten with honest status, decisions and what is not feasible.
 
-### Verified, and not
-
-- Verified on a Pixel 10: speed and first-token time for five models.
-- Verified on an emulator: a background download survived switching apps; after killing the app the partial file resumed on relaunch.
-- **Implemented and unit tested, not yet run on a physical phone:** thermal guard, keep-alive service, scanned-PDF OCR, voice mode, shortcuts, Quick Settings tile, widget, intent tools, vision, skill packs, Play build.
-- No TalkBack session has been run.
-
 ## [1.0.41]
 
 llama.cpp on-device engine, verified model library, animated icons.
@@ -394,11 +387,6 @@ llama.cpp on-device engine, verified model library, animated icons.
 - Setup popup after onboarding is skipped when a model was just installed; its text no longer mentions Cactus or tells people to install Ollama first.
 - `archive` is overridden to 4.7.x (needed by llamadart). It validates declared ZIP sizes, so a test fixture with a wrong declared size was corrected, and extraction now closes archive handles.
 - Documentation updated: README, Known Limitations, `docs/V1_1_PLAN.md`.
-
-### Verified, and not
-
-- Verified on an Android 14 x86_64 emulator: Qwen3 0.6B Q4_K_M loads in about 5 s and generates at about 12 tokens/s; the starter download is checksum-verified through the real UI.
-- **Not verified on a physical phone.** Speed, heat and battery there are unknown.
 
 ## [1.0.40]
 
