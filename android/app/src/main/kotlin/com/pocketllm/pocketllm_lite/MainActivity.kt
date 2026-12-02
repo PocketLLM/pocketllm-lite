@@ -86,7 +86,7 @@ class MainActivity : FlutterActivity() {
                     try {
                         KeepAliveService.start(
                             this,
-                            call.argument<String>("title") ?: "PocketLLM Lite",
+                            call.argument<String>("title") ?: "Blorple",
                             call.argument<String>("text") ?: "Working in the background",
                             call.argument<Int>("progress") ?: -1,
                             call.argument<String>("kind") ?: KeepAliveService.KIND_DOWNLOAD,

@@ -56,7 +56,7 @@ export async function GET(request: Request) {
               P
             </div>
             <div style={{ display: 'flex', fontSize: 26, fontWeight: 600 }}>
-              PocketLLM Lite
+              Blorple
             </div>
           </div>
           <div

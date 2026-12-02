@@ -518,7 +518,7 @@ class ChatNotifier extends Notifier<ChatState> {
     // An on-device reply keeps the app alive if the person switches apps.
     final replyLease = isLocalModel
         ? await ProcessKeepAlive.instance.acquire(
-            'PocketLLM is replying',
+            'Blorple is replying',
             'Writing a reply on this phone',
             kind: KeepAliveKind.reply,
           )

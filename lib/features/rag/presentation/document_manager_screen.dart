@@ -275,7 +275,7 @@ Future<ModelPrerequisiteResult?> _showEmbeddingSetup(
     modelId: modelId,
     title: 'Set up document search',
     explanation:
-        'PocketLLM needs this local embedding model to understand and search your documents. After verification, the interrupted document flow continues automatically.',
+        'Blorple needs this local embedding model to understand and search your documents. After verification, the interrupted document flow continues automatically.',
   );
 }
 

@@ -269,12 +269,12 @@ export function WizardView() {
               <div className="flex flex-col items-center text-center">
                 { }
                 <img
-                  src="/logo.png"
+                  src="/blorple-logo.png"
                   alt=""
                   className="h-14 w-14 rounded-2xl border border-border"
                 />
                 <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight">
-                  Welcome to PocketLLM
+                  Welcome to Blorple
                 </h1>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
                   Your chats stay on this device. No account. No cloud
@@ -521,7 +521,7 @@ export function WizardView() {
                 <h2 className="text-[13px] font-semibold">Persistent storage</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                   Without it, browsers may delete stored data under disk
-                  pressure. With it, PocketLLM&apos;s local data is marked
+                  pressure. With it, Blorple&apos;s local data is marked
                   durable.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">

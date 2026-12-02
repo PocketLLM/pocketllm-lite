@@ -15,7 +15,7 @@ class ExternalNavigationError implements Exception {
 }
 
 /// Opens user-visible HTTP(S) destinations through the same policy and audit
-/// boundary used by PocketLLM Lite's HTTP clients.
+/// boundary used by Blorple's HTTP clients.
 class ExternalNavigationService {
   final NetworkPolicyService _policy;
   final ExternalUrlLauncher _launcher;

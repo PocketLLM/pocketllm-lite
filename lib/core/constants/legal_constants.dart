@@ -1,12 +1,12 @@
 class LegalConstants {
   static const String privacyPolicy = '''
-### Privacy Policy for Pocket LLM Lite
+### Privacy Policy for Blorple
 
 **Effective Date: November 30, 2026**
 
-The full policy, including a table of every destination, is published at https://pocketllm-lite.vercel.app/privacy.
+The full policy, including a table of every destination, is published at https://www.blorple.app/privacy.
 
-PocketLLM Lite performs AI inference locally by default and does not include behavioral analytics, advertising trackers, or remote crash reporting. Chats remain on the device when using local inference. Configured providers and optional online actions connect to external services as described below and in the application’s Privacy & Network settings.
+Blorple performs AI inference locally by default and does not include behavioral analytics, advertising trackers, or remote crash reporting. Chats remain on the device when using local inference. Configured providers and optional online actions connect to external services as described below and in the application’s Privacy & Network settings.
 
 #### 1. Local Data Storage & Inference
 - **Chat History & Personas:** All messages, prompt templates, personas, custom skills, and attached files are stored locally in sandbox Hive databases on your device.
@@ -33,7 +33,7 @@ The application includes optional network capabilities, which are disabled or su
 You retain complete control over all stored data. Clearing app history, deleting specific chats, or uninstalling the app permanently removes all local databases.
 
 #### 6. External Domains List
-When optional online features are activated, PocketLLM Lite may communicate with:
+When optional online features are activated, Blorple may communicate with:
 - `api.github.com` (Update checks)
 - `huggingface.co` and the download servers it redirects to (Model discovery & binary downloads)
 - The web search provider named in each confirmation: `html.duckduckgo.com`, `wikipedia.org`, `export.arxiv.org` with no key, or the provider you set up (for example `api.tavily.com`, `api.search.brave.com`, `api.exa.ai`) (Web search)
@@ -48,19 +48,21 @@ When optional online features are activated, PocketLLM Lite may communicate with
 In **Settings > Privacy & Network Centre**, you can toggle **Strict Offline Mode** to block all non-loopback application-owned requests and policy-aware HTTP(S) link handoffs. Loopback is allowed. The setting is not a device firewall and cannot control another app after a confirmed handoff such as an email draft or package installation.
 
 #### 8. AI-Generated Content and Reporting
-Replies in this app are written by AI language models, not by people, and they can be wrong, biased or offensive. Check anything important. Long-press a reply and choose **Report response** to flag harmful or inaccurate output. A report stays on your device unless you choose to share it through the system share sheet; PocketLLM Lite never sends it anywhere by itself.
+Replies in this app are written by AI language models, not by people, and they can be wrong, biased or offensive. Check anything important. Long-press a reply and choose **Report response** to flag harmful or inaccurate output. A report stays on your device unless you choose to share it through the system share sheet; Blorple never sends it anywhere by itself.
 
 #### 9. Notifications and Background Work
 While a model downloads or a long reply is generated, Android shows a notification so the work is not stopped when you switch apps. It is removed when the work ends. Voice features use the microphone only while you are in a voice conversation or dictating.
 ''';
 
   static const String aboutApp = '''
-### About Pocket LLM Lite
+### About Blorple
+
+_Formerly PocketLLM Lite · renamed 2026-12-02. Same app, same MIT code, same developer._
 
 **Developed By: Prashant Choudhary (Mr-Dark-debug on GitHub)**  
 **Developer Profile: https://github.com/Mr-Dark-debug**  
 
-PocketLLM Lite is an open-source, auditable local AI workspace featuring transparent networking, local-by-default inference, private memory, document intelligence, and permission-controlled agent tools.
+Blorple is an open-source, auditable local AI workspace featuring transparent networking, local-by-default inference, private memory, document intelligence, and permission-controlled agent tools.
 
 #### Core Principles
 - **Local-First:** Compatible GGUF models can run on-device; loopback Ollama remains on the device, while configured LAN/remote providers receive the request content they need.
@@ -69,14 +71,14 @@ PocketLLM Lite is an open-source, auditable local AI workspace featuring transpa
 ''';
 
   static const String termsOfService = '''
-### Terms of Service for Pocket LLM Lite
+### Terms of Service for Blorple
 
 **Last updated: November 30, 2026**
 
-The full terms are published at https://pocketllm-lite.vercel.app/terms. This is a summary of what applies when you use the app.
+The full terms are published at https://www.blorple.app/terms. This is a summary of what applies when you use the app.
 
 #### 1. Free, open-source software
-PocketLLM Lite is free and open source under the MIT License. It is provided **"as is", without warranty of any kind**. There is no paid tier, account or service contract.
+Blorple is free and open source under the MIT License. It is provided **"as is", without warranty of any kind**. There is no paid tier, account or service contract.
 
 #### 2. You are responsible for your use
 You choose the models, skills, remote servers, search providers and API keys the app uses, and you are responsible for following their licences and terms and the laws that apply to you. Do not use the app for unlawful purposes.
@@ -98,7 +100,7 @@ These terms may change with new versions. Continuing to use the app after an upd
 ''';
 
   static const String license = '''
-### License for Pocket LLM Lite
+### License for Blorple
 
 **MIT License**
 

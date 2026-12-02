@@ -72,7 +72,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
 
     final displayName =
-        profile.name.trim().isNotEmpty ? profile.name.trim() : 'PocketLLM User';
+        profile.name.trim().isNotEmpty ? profile.name.trim() : 'Blorple User';
     final bioLine = profile.bio.trim().isNotEmpty
         ? profile.bio.trim()
         : 'Local-first AI · Private on-device';
@@ -303,10 +303,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.info,
-                    title: 'About PocketLLM Lite',
+                    title: 'About Blorple',
                     onTap: () => _showMarkdownDialog(
                       context,
-                      'About Pocket LLM Lite',
+                      'About Blorple',
                       LegalConstants.aboutApp,
                     ),
                   ),
@@ -315,7 +315,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: 'Open-source licenses',
                     onTap: () => showLicensePage(
                       context: context,
-                      applicationName: 'PocketLLM Lite',
+                      applicationName: 'Blorple',
                       applicationVersion: _version,
                     ),
                   ),

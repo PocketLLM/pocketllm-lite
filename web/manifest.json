@@ -1,11 +1,11 @@
 {
-    "name": "pocketllm_lite",
-    "short_name": "pocketllm_lite",
+    "name": "Blorple",
+    "short_name": "Blorple",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F3EEFF",
+    "theme_color": "#4C3DFF",
+    "description": "Private, offline AI chat. Open models run on your device.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

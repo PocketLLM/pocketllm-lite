@@ -1,4 +1,4 @@
-/// Web search and content extraction for PocketLLM's agent tools.
+/// Web search and content extraction for Blorple's agent tools.
 ///
 /// See `docs/WEB_SEARCH.md` for the routing rules and `.env.example` for
 /// every variable.

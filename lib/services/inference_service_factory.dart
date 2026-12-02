@@ -71,7 +71,7 @@ class InferenceServiceFactory {
       localModels = await localService.listModels();
     } catch (error) {
       throw InferenceError(
-        'Local model discovery failed. PocketLLM did not switch runtimes '
+        'Local model discovery failed. Blorple did not switch runtimes '
         'silently.',
         error,
       );

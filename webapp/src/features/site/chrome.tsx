@@ -50,9 +50,9 @@ export function SiteHeader() {
       }`}
     >
       <div className="nav-bar">
-        <Link className="brand" href="/" aria-label="PocketLLM Lite home">
-          <img src="/logo.png" alt="" width={26} height={26} />
-          <span>PocketLLM</span>
+        <Link className="brand" href="/" aria-label="Blorple home">
+          <img src="/blorple-logo.png" alt="" width={26} height={26} />
+          <span>Blorple</span>
         </Link>
         <nav className="nav-links" aria-label="Main">
           {NAV_LINKS.map((link) => (

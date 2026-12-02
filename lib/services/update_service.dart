@@ -793,7 +793,7 @@ class UpdateService {
               progress: 1.0,
               apkPath: finalFile.path,
               message:
-                  'Allow "Install unknown apps" for PocketLLM Lite to install the verified update.',
+                  'Allow "Install unknown apps" for Blorple to install the verified update.',
             ),
           );
           return;
@@ -856,7 +856,7 @@ class UpdateService {
   String _sanitizeApkFilename(String? raw) {
     final base = (raw ?? '').split(RegExp(r'[/\\]')).last.trim();
     final cleaned = base.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
-    if (cleaned.isEmpty) return 'pocketllm_lite_update.apk';
+    if (cleaned.isEmpty) return 'blorple_update.apk';
     return cleaned.toLowerCase().endsWith('.apk') ? cleaned : '$cleaned.apk';
   }
 
@@ -933,7 +933,7 @@ class UpdateService {
       );
       await plugin.show(
         release.version.hashCode & 0x7fffffff,
-        'PocketLLM Lite v${release.version} is available',
+        'Blorple v${release.version} is available',
         'Open the app to download and install the verified update.',
         details,
       );

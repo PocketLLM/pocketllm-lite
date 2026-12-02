@@ -5,7 +5,7 @@ import { PageHero, RelatedGrid } from '@/features/site/page-parts';
 export const metadata: Metadata = {
   title: 'Page not found',
   description:
-    'The page you requested does not exist on PocketLLM Lite. Browse downloads, docs, comparisons, blog posts, or the FAQ.',
+    'The page you requested does not exist on Blorple. Browse downloads, docs, comparisons, blog posts, or the FAQ.',
   robots: { index: false, follow: true },
 };
 
@@ -33,7 +33,7 @@ export default function NotFound() {
             items={[
               {
                 label: 'Home',
-                title: 'PocketLLM Lite overview',
+                title: 'Blorple overview',
                 body: 'Offline AI chat for Android with on-device GGUF models and zero analytics.',
                 href: '/',
               },

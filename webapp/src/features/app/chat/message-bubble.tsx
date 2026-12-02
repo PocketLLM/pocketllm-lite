@@ -120,7 +120,7 @@ export const MessageBubble = memo(function MessageBubble({
     await noteRepo.put({
       id: uuid(),
       title,
-      content: `${message.content}\n\n---\nSaved from a PocketLLM chat · ${new Date(now).toLocaleString()}`,
+      content: `${message.content}\n\n---\nSaved from a Blorple chat · ${new Date(now).toLocaleString()}`,
       pinned: false,
       createdAt: now,
       updatedAt: now,

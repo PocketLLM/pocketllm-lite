@@ -168,7 +168,7 @@ class SharedContentPolicy {
       if (kind == null) {
         rejected.add(RejectedSharedItem(
           item.name,
-          'Unsupported type (${item.mimeType ?? 'unknown'}). PocketLLM reads '
+          'Unsupported type (${item.mimeType ?? 'unknown'}). Blorple reads '
           'PDF, TXT, Markdown and CSV.',
         ));
         continue;

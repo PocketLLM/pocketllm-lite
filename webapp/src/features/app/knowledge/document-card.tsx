@@ -30,7 +30,7 @@ export interface DocumentCardProps {
   onDelete: (doc: DocumentRecord) => void;
   /** Removes a failed import without a dialog. */
   onDismiss: (doc: DocumentRecord) => void;
-  /** Knowledge → Chat hand-off ("Ask PocketLLM"). */
+  /** Knowledge → Chat hand-off ("Ask Blorple"). */
   onAsk: (doc: DocumentRecord) => void;
 }
 
@@ -92,7 +92,7 @@ export function DocumentCard({
               onClick={() => onAsk(doc)}
             >
               <MessageSquareText className="h-4 w-4" />
-              Ask PocketLLM
+              Ask Blorple
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!canReindex} onClick={() => onReindex(doc)}>
               <RefreshCw className={reindexing ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />

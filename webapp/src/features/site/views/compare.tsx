@@ -39,7 +39,7 @@ function CompareTable({
         <thead>
           <tr>
             <th scope="col">Question</th>
-            <th scope="col">PocketLLM Lite</th>
+            <th scope="col">Blorple</th>
             <th scope="col">{them}</th>
           </tr>
         </thead>
@@ -78,7 +78,7 @@ function ChoiceCards({
         </ul>
       </div>
       <div className="compare-card">
-        <h2>Choose PocketLLM Lite if…</h2>
+        <h2>Choose Blorple if…</h2>
         <p className="muted-note">The case this project is built for.</p>
         <ul>
           {usItems.map((item) => (
@@ -150,32 +150,32 @@ function ComparisonFaq({
 const HUB_LINKS = [
   {
     label: 'Comparison',
-    title: 'PocketLLM Lite vs PocketPal AI',
-    body: 'The strongest store app, compared honestly. PocketPal wins on distribution, iOS and voices; PocketLLM Lite wins on documents and auditability.',
+    title: 'Blorple (formerly PocketLLM) vs PocketPal AI',
+    body: 'The strongest store app, compared honestly. PocketPal wins on distribution, iOS and voices; Blorple wins on documents and auditability.',
     href: '/compare/pocketllm-vs-pocketpal-ai',
   },
   {
     label: 'Comparison',
-    title: 'PocketLLM Lite vs Pocket LLM',
-    body: 'Two MIT Android apps. Pocket LLM has LiteRT, OCR, a LAN web UI and a €2.99 Pro tier; PocketLLM Lite is GGUF-first with document citations.',
+    title: 'Blorple (formerly PocketLLM) vs Pocket LLM',
+    body: 'Two MIT Android apps. Pocket LLM has LiteRT, OCR, a LAN web UI and a €2.99 Pro tier; Blorple is GGUF-first with document citations.',
     href: '/compare/pocketllm-vs-pocket-llm',
   },
   {
     label: 'Comparison',
-    title: 'PocketLLM Lite vs MLC LLM',
+    title: 'Blorple (formerly PocketLLM) vs MLC LLM',
     body: 'A compiler and runtime compared with an end-user app. Different jobs, different install effort, different model formats.',
     href: '/compare/pocketllm-vs-mlc-llm',
   },
   {
     label: 'Comparison',
-    title: 'PocketLLM Lite vs Ollama',
-    body: 'Ollama runs on your computer. PocketLLM Lite runs on your phone and can use Ollama as a server. They work well together.',
+    title: 'Blorple (formerly PocketLLM) vs Ollama',
+    body: 'Ollama runs on your computer. Blorple runs on your phone and can use Ollama as a server. They work well together.',
     href: '/compare/pocketllm-vs-ollama',
   },
   {
     label: 'Roundup',
     title: 'Best offline AI apps for Android in 2026',
-    body: 'Four picks for four different people, including the cases where PocketLLM Lite is the wrong choice.',
+    body: 'Four picks for four different people, including the cases where Blorple is the wrong choice.',
     href: '/compare/best-offline-ai-apps-android-2026',
   },
 ];
@@ -185,7 +185,7 @@ export function CompareHubPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'Compare PocketLLM Lite with other local AI apps',
+          name: 'Compare Blorple with other local AI apps',
           description:
             'Honest comparisons with PocketPal AI, Pocket LLM, MLC LLM and Ollama, including where each alternative is the better choice.',
           path: '/compare',
@@ -195,7 +195,7 @@ export function CompareHubPage() {
         kicker="Compare"
         muted="No scoreboards."
         title=" Just the trade-offs."
-        lede="Every app here is trying to keep AI on your device. They make different bets about models, platforms and distribution. This section says what each one does better, including when the answer is not PocketLLM Lite."
+        lede="Every app here is trying to keep AI on your device. They make different bets about models, platforms and distribution. This section says what each one does better, including when the answer is not Blorple."
         trail={[{ name: 'Compare', path: '/compare' }]}
       >
         <div className="pill-row">
@@ -209,7 +209,7 @@ export function CompareHubPage() {
         <div className="shell">
           <Callout title="We build one of these apps" tone="warn">
             <p>
-              PocketLLM Lite is this project. We try to compensate by stating
+              Blorple is this project. We try to compensate by stating
               the other app&apos;s advantages first and linking to their own
               documentation. We have not run a head-to-head speed or quality
               test, so none of these pages claim one.
@@ -256,7 +256,7 @@ export function CompareHubPage() {
                   hides the thing you care about.
                 </li>
                 <li>
-                  PocketLLM Lite&apos;s own limits are on{' '}
+                  Blorple&apos;s own limits are on{' '}
                   <Link href="/faq">the FAQ</Link>,{' '}
                   <Link href="/download">the download page</Link> and{' '}
                   <a
@@ -314,7 +314,7 @@ export function CompareHubPage() {
                   </tr>
                   <tr>
                     <th scope="row">An auditable Android workspace with document citations</th>
-                    <td>PocketLLM Lite</td>
+                    <td>Blorple</td>
                     <td>GGUF on-device, pinned starters, RAG with source chips, Strict Offline.</td>
                   </tr>
                 </tbody>
@@ -326,7 +326,7 @@ export function CompareHubPage() {
 
       <CtaBand
         title="Read the code, not just the table."
-        body="PocketLLM Lite is MIT licensed. The APK is free, the source is public, and the known limitations are written down."
+        body="Blorple is MIT licensed. The APK is free, the source is public, and the known limitations are written down."
         version={getLatestVersion()}
       />
     </>
@@ -339,9 +339,9 @@ export function CompareHubPage() {
 
 const POCKETPAL_FAQ: Faq[] = [
   {
-    question: 'Is PocketPal AI better than PocketLLM Lite?',
+    question: 'Is PocketPal AI better than Blorple?',
     answer:
-      'For most people who want to install an app from a store, yes. PocketPal is on the App Store and Google Play, works on iOS and Android, ships on-device neural voices and has GPU/NPU acceleration paths. PocketLLM Lite is Android-only, distributed as a production-signed GitHub APK (since v1.0.60) with no store listing, and focuses on document search, reasoning steps and an application-level network boundary. The better choice depends on which of those you need.',
+      'For most people who want to install an app from a store, yes. PocketPal is on the App Store and Google Play, works on iOS and Android, ships on-device neural voices and has GPU/NPU acceleration paths. Blorple is Android-only, distributed as a production-signed GitHub APK (since v1.0.60) with no store listing, and focuses on document search, reasoning steps and an application-level network boundary. The better choice depends on which of those you need.',
   },
   {
     question: 'Are both apps open source?',
@@ -351,12 +351,12 @@ const POCKETPAL_FAQ: Faq[] = [
   {
     question: 'Can I use both apps with the same model file?',
     answer:
-      'Both use GGUF models through llama.cpp, so a compatible GGUF file can often be used by both. Model templates and chat formats still affect quality. PocketLLM Lite pins and verifies its ten starter models; imported files are your responsibility.',
+      'Both use GGUF models through llama.cpp, so a compatible GGUF file can often be used by both. Model templates and chat formats still affect quality. Blorple pins and verifies its ten starter models; imported files are your responsibility.',
   },
   {
-    question: 'Does PocketLLM Lite work on an iPhone?',
+    question: 'Does Blorple work on an iPhone?',
     answer:
-      'No. PocketLLM Lite is an Android app. There is no iOS build and no web chat.',
+      'No. Blorple is an Android app. There is no iOS build and no web chat.',
   },
 ];
 
@@ -366,17 +366,17 @@ export function PocketPalComparison() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite vs PocketPal AI',
+          name: 'Blorple (formerly PocketLLM) vs PocketPal AI',
           description:
-            'A factual comparison of PocketLLM Lite and PocketPal AI: platforms, distribution, models, documents, voice, pricing, network controls and verification.',
+            'A factual comparison of Blorple and PocketPal AI: platforms, distribution, models, documents, voice, pricing, network controls and verification.',
           path: '/compare/pocketllm-vs-pocketpal-ai',
         })}
       />
       <PageHero
         kicker="Comparison"
-        muted="PocketLLM Lite"
+        muted="Blorple"
         title=" vs PocketPal AI."
-        lede="PocketPal is the most polished local-AI app on mobile, and it is on both app stores. PocketLLM Lite is narrower by design: an Android workspace for GGUF models, documents and an auditable network boundary."
+        lede="PocketPal is the most polished local-AI app on mobile, and it is on both app stores. Blorple is narrower by design: an Android workspace for GGUF models, documents and an auditable network boundary."
         trail={[
           { name: 'Compare', path: '/compare' },
           {
@@ -400,14 +400,14 @@ export function PocketPalComparison() {
               iOS support and on-device neural voices, PocketPal is the safer
               recommendation. If you want an Android app you can audit, with
               document search, readable reasoning steps and a boundary that
-              blocks app traffic, PocketLLM Lite is built for that. Neither is a
+              blocks app traffic, Blorple is built for that. Neither is a
               drop-in replacement for the other.
             </p>
           </Callout>
 
           <CompareTable
             them="PocketPal AI"
-            caption="Feature comparison between PocketLLM Lite and PocketPal AI, checked 30 November 2026."
+            caption="Feature comparison between Blorple and PocketPal AI, checked 30 November 2026."
             rows={[
               {
                 label: 'Platforms',
@@ -514,7 +514,7 @@ export function PocketPalComparison() {
               <h2>Distribution is PocketPal&apos;s biggest advantage</h2>
               <p>
                 PocketPal is a normal store app. You install it, it updates, and
-                you do not think about certificates. PocketLLM Lite&apos;s APKs
+                you do not think about certificates. Blorple&apos;s APKs
                 are production-signed since v1.0.60 and attached to GitHub releases.
                 On Android 9 and newer they update in place over older builds,
                 but they do not update themselves, and Android 7 and 8 need a
@@ -531,7 +531,7 @@ export function PocketPalComparison() {
               <p>
                 Both apps run models locally and both say chats stay on the
                 device unless you turn on a network feature. The controls differ.
-                PocketLLM Lite has Strict Offline, which blocks non-loopback
+                Blorple has Strict Offline, which blocks non-loopback
                 app-managed requests before they are made, plus a session audit
                 log. PocketPal describes per-feature network use: web search,
                 remote servers, model and voice downloads, PalsHub, purchases,
@@ -547,7 +547,7 @@ export function PocketPalComparison() {
 
               <h2>Documents and reasoning are where this project spends its effort</h2>
               <p>
-                PocketLLM Lite treats documents as a first-class workspace:
+                Blorple treats documents as a first-class workspace:
                 import PDF, TXT, Markdown or CSV, choose keyword, semantic or
                 hybrid retrieval, and show tappable source passages with the
                 document and page. The chips show what the model was given, not
@@ -556,7 +556,7 @@ export function PocketPalComparison() {
                 but it is not what its README promises.
               </p>
               <p>
-                The same pattern applies to reasoning. PocketLLM Lite surfaces a
+                The same pattern applies to reasoning. Blorple surfaces a
                 headline for each step, a Steps sheet and a detailed activity
                 rail for tool calls. That is useful when a local model is slow
                 and you want to see that it is working, and when a tool call
@@ -565,7 +565,7 @@ export function PocketPalComparison() {
 
               <h2>What we did not test</h2>
               <p>
-                We did not run PocketPal and PocketLLM Lite side by side on the
+                We did not run PocketPal and Blorple side by side on the
                 same phone with the same model. We have no head-to-head
                 tokens-per-second numbers, no blind answer-quality comparison
                 and no thermal data for either app. The only speed numbers this
@@ -578,7 +578,7 @@ export function PocketPalComparison() {
             <Verdict>
               <p>
                 For most people who just want a private AI app from a store,
-                PocketPal is the safer recommendation. PocketLLM Lite is for the
+                PocketPal is the safer recommendation. Blorple is for the
                 person who wants to read the source, pin the model hash, search
                 their own documents and watch the network boundary. If you are
                 that person, the sideloaded GitHub APK, with no store listing, is the price of
@@ -641,7 +641,7 @@ export function PocketPalComparison() {
                 href: 'https://apps.apple.com/us/app/pocketpal-ai/id6502579498',
               },
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`,
               },
             ]}
@@ -651,7 +651,7 @@ export function PocketPalComparison() {
 
       <CtaBand
         title="Try the narrower tool."
-        body="PocketLLM Lite is free and MIT licensed. Install it, verify the checksum, and decide whether the trade-offs fit."
+        body="Blorple is free and MIT licensed. Install it, verify the checksum, and decide whether the trade-offs fit."
         version={version}
       />
     </>
@@ -664,24 +664,24 @@ export function PocketPalComparison() {
 
 const POCKET_LLM_FAQ: Faq[] = [
   {
-    question: 'Are PocketLLM Lite and Pocket LLM the same app?',
+    question: 'Are Blorple and Pocket LLM the same app?',
     answer:
-      'No. They are separate projects with similar names. Pocket LLM is dineshsoudagar/local-llms-on-android, an Android app built on LiteRT and ONNX Runtime. PocketLLM Lite is this project, built on Flutter and llama.cpp, with GGUF as its main format.',
+      'No. They are separate projects with similar names. Pocket LLM is dineshsoudagar/local-llms-on-android, an Android app built on LiteRT and ONNX Runtime. Blorple is this project, built on Flutter and llama.cpp, with GGUF as its main format.',
   },
   {
     question: 'Which one supports more model formats?',
     answer:
-      'Pocket LLM supports LiteRT, ONNX and — on its Google Play build — GGUF and Hugging Face imports. PocketLLM Lite supports GGUF through llama.cpp and still loads legacy Cactus bundles. Pocket LLM has the broader format list; PocketLLM Lite has a narrower, pinned GGUF path.',
+      'Pocket LLM supports LiteRT, ONNX and — on its Google Play build — GGUF and Hugging Face imports. Blorple supports GGUF through llama.cpp and still loads legacy Cactus bundles. Pocket LLM has the broader format list; Blorple has a narrower, pinned GGUF path.',
   },
   {
     question: 'Is Pocket LLM free?',
     answer:
-      'The app is free to install. Its Google Play build has a one-time Pro purchase of €2.99 that unlocks web search, image tools (create, enhance, upscale, remove) and an offline translator; free users get three tries of the pro tools. The GitHub APK does not include GGUF support or the Pro tools, according to its own comparison table. PocketLLM Lite has no paid tier.',
+      'The app is free to install. Its Google Play build has a one-time Pro purchase of €2.99 that unlocks web search, image tools (create, enhance, upscale, remove) and an offline translator; free users get three tries of the pro tools. The GitHub APK does not include GGUF support or the Pro tools, according to its own comparison table. Blorple has no paid tier.',
   },
   {
     question: 'Does Pocket LLM have a web UI?',
     answer:
-      'Yes. Its LAN server includes a browser chat UI, a password, and an OpenAI-compatible API. PocketLLM Lite’s embedded server exposes an OpenAI-compatible API but no browser chat UI. Pocket LLM is ahead on that workflow.',
+      'Yes. Its LAN server includes a browser chat UI, a password, and an OpenAI-compatible API. Blorple’s embedded server exposes an OpenAI-compatible API but no browser chat UI. Pocket LLM is ahead on that workflow.',
   },
 ];
 
@@ -691,7 +691,7 @@ export function PocketLlmComparison() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite vs Pocket LLM',
+          name: 'Blorple (formerly PocketLLM) vs Pocket LLM',
           description:
             'A factual comparison of two MIT Android local-AI apps: model formats, document tools, voice, LAN server, pricing and distribution.',
           path: '/compare/pocketllm-vs-pocket-llm',
@@ -701,7 +701,7 @@ export function PocketLlmComparison() {
         kicker="Comparison"
         muted="Two Android apps,"
         title=" two bets on local AI."
-        lede="Pocket LLM bets on LiteRT and ONNX with a Play Store build and a Pro tier. PocketLLM Lite bets on GGUF, pinned models and an auditable workspace. Both are MIT licensed. The names are similar; the products are not."
+        lede="Pocket LLM bets on LiteRT and ONNX with a Play Store build and a Pro tier. Blorple bets on GGUF, pinned models and an auditable workspace. Both are MIT licensed. The names are similar; the products are not."
         trail={[
           { name: 'Compare', path: '/compare' },
           { name: 'vs Pocket LLM', path: '/compare/pocketllm-vs-pocket-llm' },
@@ -721,7 +721,7 @@ export function PocketLlmComparison() {
               Pocket LLM is the easier install and the broader toolkit: Play
               Store distribution, LiteRT/ONNX, scanned-PDF OCR, audio
               transcription, a LAN web UI and an offline translator behind a
-              one-time €2.99 Pro purchase. PocketLLM Lite is the narrower,
+              one-time €2.99 Pro purchase. Blorple is the narrower,
               auditable path: GGUF models with pinned hashes, document retrieval
               with source chips, reasoning steps, a strict network boundary and
               no paid tier. If you want the Play Store and more media tools,
@@ -732,7 +732,7 @@ export function PocketLlmComparison() {
 
           <CompareTable
             them="Pocket LLM"
-            caption="Feature comparison between PocketLLM Lite and Pocket LLM, checked 30 November 2026."
+            caption="Feature comparison between Blorple and Pocket LLM, checked 30 November 2026."
             rows={[
               {
                 label: 'Distribution',
@@ -846,7 +846,7 @@ export function PocketLlmComparison() {
                 only in the Play build.
               </p>
               <p>
-                PocketLLM Lite is the opposite bet. GGUF through llama.cpp is
+                Blorple is the opposite bet. GGUF through llama.cpp is
                 the main path, and the app ships ten starter models with byte
                 size, SHA-256 and licence pinned. The trade-off is real: GGUF
                 files are larger and the project has only published CPU numbers
@@ -857,28 +857,28 @@ export function PocketLlmComparison() {
               <h2>Pocket LLM is ahead on media</h2>
               <p>
                 Scanned-PDF OCR, audio-file transcription, native image input
-                and Pro image tools are genuinely useful, and PocketLLM Lite
+                and Pro image tools are genuinely useful, and Blorple
                 does not match them. This project&apos;s OCR is ML Kit Latin for
                 images, and scanned-PDF OCR is explicitly not a verified path.
                 If your work is mostly paper, audio or images, Pocket LLM is the
                 better fit.
               </p>
 
-              <h2>PocketLLM Lite is stricter about the boundary</h2>
+              <h2>Blorple is stricter about the boundary</h2>
               <p>
                 Strict Offline blocks non-loopback app-managed requests before
                 they leave, and the app keeps a session audit log. Pocket LLM
                 describes itself as privacy-first with no telemetry, but its
                 README does not document an equivalent switch that blocks
                 network paths. If you need to demonstrate the boundary rather
-                than trust a statement, PocketLLM Lite has more to show you.
+                than trust a statement, Blorple has more to show you.
               </p>
 
               <h2>The €2.99 question</h2>
               <p>
                 Pocket LLM&apos;s Pro tier is a one-time purchase, not a
                 subscription, and it funds an indie developer. That is a fair
-                model. PocketLLM Lite has no paid tier, which is also a choice:
+                model. Blorple has no paid tier, which is also a choice:
                 the project has no revenue, no store listing and no store
                 update channel yet. &ldquo;Free&rdquo; is not automatically better;
                 it shifts the cost to maintenance and to you.
@@ -891,7 +891,7 @@ export function PocketLlmComparison() {
                 tools and a LAN web UI, Pocket LLM is the more complete product
                 today. If you want a GGUF-first workspace with pinned models,
                 source-grounded document answers and an auditable network
-                boundary, PocketLLM Lite is built for that. Choose the tool for
+                boundary, Blorple is built for that. Choose the tool for
                 the work, not for the name.
               </p>
             </Verdict>
@@ -951,7 +951,7 @@ export function PocketLlmComparison() {
                 href: 'https://github.com/dineshsoudagar/local-llms-on-android/blob/main/docs/lan/README.md',
               },
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`,
               },
             ]}
@@ -974,14 +974,14 @@ export function PocketLlmComparison() {
 
 const MLC_FAQ: Faq[] = [
   {
-    question: 'Can PocketLLM Lite load MLC models?',
+    question: 'Can Blorple load MLC models?',
     answer:
-      'No. MLC LLM uses model libraries compiled for a target device, not general GGUF files. PocketLLM Lite loads GGUF through llama.cpp and legacy Cactus bundles. A model prepared for one runtime is not a drop-in file for the other.',
+      'No. MLC LLM uses model libraries compiled for a target device, not general GGUF files. Blorple loads GGUF through llama.cpp and legacy Cactus bundles. A model prepared for one runtime is not a drop-in file for the other.',
   },
   {
-    question: 'Is MLC LLM faster than PocketLLM Lite?',
+    question: 'Is MLC LLM faster than Blorple?',
     answer:
-      'MLC LLM is built around GPU acceleration and can be faster on supported hardware, but there is no head-to-head benchmark between the two apps on the same phone and model. PocketLLM Lite has only published CPU numbers for five models on a Pixel 10. Anyone claiming a winner without that test is guessing.',
+      'MLC LLM is built around GPU acceleration and can be faster on supported hardware, but there is no head-to-head benchmark between the two apps on the same phone and model. Blorple has only published CPU numbers for five models on a Pixel 10. Anyone claiming a winner without that test is guessing.',
   },
   {
     question: 'Is MLC Chat an app I can just install?',
@@ -991,7 +991,7 @@ const MLC_FAQ: Faq[] = [
   {
     question: 'Which licence applies?',
     answer:
-      'MLC LLM is Apache-2.0 licensed; PocketLLM Lite is MIT licensed. Model weights have their own licences in both cases. Apache-2.0 includes an express patent grant, which some companies prefer.',
+      'MLC LLM is Apache-2.0 licensed; Blorple is MIT licensed. Model weights have their own licences in both cases. Apache-2.0 includes an express patent grant, which some companies prefer.',
   },
 ];
 
@@ -1001,9 +1001,9 @@ export function MlcComparison() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite vs MLC LLM',
+          name: 'Blorple (formerly PocketLLM) vs MLC LLM',
           description:
-            'MLC LLM is a compiler and runtime for pre-converted models. PocketLLM Lite is an Android GGUF chat app. A comparison of purpose, install effort and trade-offs.',
+            'MLC LLM is a compiler and runtime for pre-converted models. Blorple is an Android GGUF chat app. A comparison of purpose, install effort and trade-offs.',
           path: '/compare/pocketllm-vs-mlc-llm',
         })}
       />
@@ -1011,7 +1011,7 @@ export function MlcComparison() {
         kicker="Comparison"
         muted="A runtime"
         title=" is not an app."
-        lede="MLC LLM is a compiler, runtime and SDK for running models on many devices. PocketLLM Lite is an Android chat workspace for GGUF files. Comparing them feature by feature misses the point, so this page compares the jobs they do."
+        lede="MLC LLM is a compiler, runtime and SDK for running models on many devices. Blorple is an Android chat workspace for GGUF files. Comparing them feature by feature misses the point, so this page compares the jobs they do."
         trail={[
           { name: 'Compare', path: '/compare' },
           { name: 'vs MLC LLM', path: '/compare/pocketllm-vs-mlc-llm' },
@@ -1019,7 +1019,7 @@ export function MlcComparison() {
       >
         <div className="pill-row">
           <span className="pill">MLC: Apache-2.0</span>
-          <span className="pill">PocketLLM Lite: MIT</span>
+          <span className="pill">Blorple: MIT</span>
           <span className="pill">Different model formats</span>
         </div>
       </PageHero>
@@ -1032,14 +1032,14 @@ export function MlcComparison() {
               compiler, GPU-focused runtime and SDKs across Android, iOS, WebGPU
               and Python, MLC LLM is the right layer. If you want to install an
               Android app, download a GGUF file and chat with your documents,
-              PocketLLM Lite is the shorter path. MLC Chat is a demo of the
+              Blorple is the shorter path. MLC Chat is a demo of the
               runtime, not a general GGUF client.
             </p>
           </Callout>
 
           <CompareTable
             them="MLC LLM"
-            caption="Purpose and feature comparison between PocketLLM Lite and MLC LLM, checked 30 November 2026."
+            caption="Purpose and feature comparison between Blorple and MLC LLM, checked 30 November 2026."
             rows={[
               {
                 label: 'What it is',
@@ -1150,7 +1150,7 @@ export function MlcComparison() {
                 question.
               </p>
 
-              <h2>PocketLLM Lite&apos;s advantage is the last mile</h2>
+              <h2>Blorple&apos;s advantage is the last mile</h2>
               <p>
                 The app handles the parts that are tedious after the model runs:
                 the starter catalog, checksums, document import and retrieval,
@@ -1162,7 +1162,7 @@ export function MlcComparison() {
 
               <h2>No shared benchmark</h2>
               <p>
-                MLC&apos;s demo targets a Snapdragon 8 Gen 2 device. PocketLLM
+                MLC&apos;s demo targets a Snapdragon 8 Gen 2 device. Blorple
                 Lite&apos;s only benchmark is CPU-only on a Pixel 10 Tensor G5.
                 The hardware, runtime and models differ, so the numbers cannot
                 be compared. If GPU throughput is your deciding factor, measure
@@ -1173,9 +1173,9 @@ export function MlcComparison() {
             <Verdict>
               <p>
                 Choose MLC if you are building the runtime layer or need
-                GPU-accelerated research across platforms. Choose PocketLLM Lite
+                GPU-accelerated research across platforms. Choose Blorple
                 if you want a finished Android workspace for GGUF models and
-                documents. The projects could coexist: a future PocketLLM Lite
+                documents. The projects could coexist: a future Blorple
                 backend could use a runtime like MLC, but today they are
                 alternatives only for the question &ldquo;how should I run a
                 model on this phone?&rdquo;
@@ -1236,7 +1236,7 @@ export function MlcComparison() {
                 href: 'https://llm.mlc.ai/docs/compilation/compile_models.html',
               },
               {
-                label: 'PocketLLM Lite repository',
+                label: 'Blorple repository',
                 href: GITHUB_REPO,
               },
             ]}
@@ -1259,19 +1259,19 @@ export function MlcComparison() {
 
 const OLLAMA_FAQ: Faq[] = [
   {
-    question: 'Does PocketLLM Lite run Ollama on the phone?',
+    question: 'Does Blorple run Ollama on the phone?',
     answer:
-      'No. PocketLLM Lite is the client. It can connect to an Ollama server on the same phone (for example a community Termux build), on your laptop or on a server you control, or it can run GGUF models directly on the phone through llama.cpp without Ollama at all.',
+      'No. Blorple is the client. It can connect to an Ollama server on the same phone (for example a community Termux build), on your laptop or on a server you control, or it can run GGUF models directly on the phone through llama.cpp without Ollama at all.',
   },
   {
     question: 'Can I connect to Ollama on my computer over Wi-Fi?',
     answer:
-      'Yes, if Ollama is listening on an address your phone can reach. Ollama binds to localhost by default, so a LAN setup usually requires setting OLLAMA_HOST=0.0.0.0:11434 and allowing the port through the computer’s firewall. Only do this on a trusted network: Ollama does not provide TLS or authentication by default, and PocketLLM Lite does not add encryption to the connection.',
+      'Yes, if Ollama is listening on an address your phone can reach. Ollama binds to localhost by default, so a LAN setup usually requires setting OLLAMA_HOST=0.0.0.0:11434 and allowing the port through the computer’s firewall. Only do this on a trusted network: Ollama does not provide TLS or authentication by default, and Blorple does not add encryption to the connection.',
   },
   {
     question: 'Is there an official Ollama app for Android?',
     answer:
-      'Ollama’s official downloads target macOS, Windows, Linux and Docker. Android and Termux builds are community projects, not official targets. PocketLLM Lite does not bundle or certify an Ollama server for Android.',
+      'Ollama’s official downloads target macOS, Windows, Linux and Docker. Android and Termux builds are community projects, not official targets. Blorple does not bundle or certify an Ollama server for Android.',
   },
   {
     question: 'Which is faster, Ollama on a laptop or a model on the phone?',
@@ -1286,9 +1286,9 @@ export function OllamaComparison() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite vs Ollama',
+          name: 'Blorple (formerly PocketLLM) vs Ollama',
           description:
-            'Ollama is a desktop and server runtime. PocketLLM Lite is an Android client that can use Ollama over the network or run GGUF models on the phone itself.',
+            'Ollama is a desktop and server runtime. Blorple is an Android client that can use Ollama over the network or run GGUF models on the phone itself.',
           path: '/compare/pocketllm-vs-ollama',
         })}
       />
@@ -1296,7 +1296,7 @@ export function OllamaComparison() {
         kicker="Comparison"
         muted="A server and a client"
         title=" walk into a phone."
-        lede="Ollama runs models on a computer. PocketLLM Lite runs them on your phone and can also use Ollama as a server. They are complementary, not interchangeable. Here is when to use which, including the network setup that makes it work."
+        lede="Ollama runs models on a computer. Blorple runs them on your phone and can also use Ollama as a server. They are complementary, not interchangeable. Here is when to use which, including the network setup that makes it work."
         trail={[
           { name: 'Compare', path: '/compare' },
           { name: 'vs Ollama', path: '/compare/pocketllm-vs-ollama' },
@@ -1304,7 +1304,7 @@ export function OllamaComparison() {
       >
         <div className="pill-row">
           <span className="pill">Ollama: desktop + server</span>
-          <span className="pill">PocketLLM Lite: Android client</span>
+          <span className="pill">Blorple: Android client</span>
           <span className="pill">They work together</span>
         </div>
       </PageHero>
@@ -1314,16 +1314,16 @@ export function OllamaComparison() {
           <Callout title="The short answer" tone="good">
             <p>
               If you have a laptop, desktop or homelab with the RAM to run a
-              larger model, run Ollama there and point PocketLLM Lite at it.
+              larger model, run Ollama there and point Blorple at it.
               If you want AI that works with no server, no Wi-Fi and no
-              computer, run a GGUF model on the phone instead. PocketLLM Lite
+              computer, run a GGUF model on the phone instead. Blorple
               supports both; Ollama is the server half.
             </p>
           </Callout>
 
           <CompareTable
             them="Ollama"
-            caption="Role comparison between PocketLLM Lite and Ollama, checked 30 November 2026."
+            caption="Role comparison between Blorple and Ollama, checked 30 November 2026."
             rows={[
               {
                 label: 'What it is',
@@ -1412,19 +1412,19 @@ export function OllamaComparison() {
               }
             />
             <Prose>
-              <h2>1. Ollama on a computer, PocketLLM Lite on the phone</h2>
+              <h2>1. Ollama on a computer, Blorple on the phone</h2>
               <p>
                 This is the useful pairing. Install Ollama on the computer, pull
                 a model, and make the server reachable on your local network.
                 Ollama binds to localhost by default, so you normally need to
                 set <code>OLLAMA_HOST=0.0.0.0:11434</code> and allow port 11434
-                through the firewall. Then add the endpoint in PocketLLM Lite:
+                through the firewall. Then add the endpoint in Blorple:
                 <code>http://&lt;computer-ip&gt;:11434</code>. The app appends
                 the Ollama paths it needs.
               </p>
               <p>
                 Security: only do this on a network you trust. Ollama does not
-                provide TLS or authentication by default. PocketLLM Lite sends
+                provide TLS or authentication by default. Blorple sends
                 prompts, history and any attachments the request needs to that
                 host. Put the server behind a firewall, do not expose it to the
                 public internet, and turn it off when you are done. See the{' '}
@@ -1436,7 +1436,7 @@ export function OllamaComparison() {
               <p>
                 Android is not an official Ollama target. Community Termux
                 builds exist, and if one is listening on{' '}
-                <code>127.0.0.1:11434</code>, PocketLLM Lite can use it like any
+                <code>127.0.0.1:11434</code>, Blorple can use it like any
                 other endpoint. This project does not bundle, test or support
                 that setup. Performance, battery use and stability are unknown,
                 and a phone running both a server and a client is doing more
@@ -1457,7 +1457,7 @@ export function OllamaComparison() {
                 On-device inference stays on the phone. A LAN Ollama request
                 sends the prompt, conversation context and any attachments to
                 the computer you configured. A remote Ollama endpoint sends them
-                over the internet. PocketLLM Lite can use Strict Offline to block
+                over the internet. Blorple can use Strict Offline to block
                 non-loopback requests, but that also blocks the LAN server; the
                 boundary and the server are alternatives, not a package.
               </p>
@@ -1466,7 +1466,7 @@ export function OllamaComparison() {
             <Verdict>
               <p>
                 Use Ollama when you want a server and have the hardware. Use
-                PocketLLM Lite on the phone when you want the model with you.
+                Blorple on the phone when you want the model with you.
                 Use both when you want a small model offline and a larger one at
                 home, and accept that the second setup sends your prompts to the
                 machine you configured.
@@ -1528,7 +1528,7 @@ export function OllamaComparison() {
                 href: 'https://github.com/ollama/ollama',
               },
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`,
               },
             ]}
@@ -1538,7 +1538,7 @@ export function OllamaComparison() {
 
       <CtaBand
         title="Keep a model on the phone."
-        body="PocketLLM Lite runs GGUF models with no server, and connects to Ollama when you have one."
+        body="Blorple runs GGUF models with no server, and connects to Ollama when you have one."
         version={version}
       />
     </>
@@ -1553,17 +1553,17 @@ const ROUNDUP_FAQ: Faq[] = [
   {
     question: 'Are these apps free?',
     answer:
-      'PocketPal AI and Pocket LLM are free to install; PocketPal has an optional one-time Plus purchase in store builds for hands-free voice and the local API server, and Pocket LLM has a €2.99 one-time Pro purchase on Google Play for web search, image tools and the offline translator. MLC LLM and Ollama are free and open source. PocketLLM Lite is free with no paid tier. Model files may have their own licences.',
+      'PocketPal AI and Pocket LLM are free to install; PocketPal has an optional one-time Plus purchase in store builds for hands-free voice and the local API server, and Pocket LLM has a €2.99 one-time Pro purchase on Google Play for web search, image tools and the offline translator. MLC LLM and Ollama are free and open source. Blorple is free with no paid tier. Model files may have their own licences.',
   },
   {
     question: 'Which app is the fastest?',
     answer:
-      'There is no fair cross-app answer. Speed depends on the phone, the model, the quantisation, the context and the backend. PocketLLM Lite has published CPU numbers for one phone (Pixel 10). PocketPal, Pocket LLM and MLC document GPU or NPU paths on supported devices but we have not benchmarked them against PocketLLM Lite. Measure on your own phone.',
+      'There is no fair cross-app answer. Speed depends on the phone, the model, the quantisation, the context and the backend. Blorple has published CPU numbers for one phone (Pixel 10). PocketPal, Pocket LLM and MLC document GPU or NPU paths on supported devices but we have not benchmarked them against Blorple. Measure on your own phone.',
   },
   {
     question: 'Which app is the most private?',
     answer:
-      'All four apps run models locally and describe local-first network behaviour. The controls differ: PocketLLM Lite has Strict Offline and a session audit log; the others document per-feature network use. None of the apps has published an independent security audit, and none is a device firewall. The most private option is the one whose network features you understand and actually turn off.',
+      'All four apps run models locally and describe local-first network behaviour. The controls differ: Blorple has Strict Offline and a session audit log; the others document per-feature network use. None of the apps has published an independent security audit, and none is a device firewall. The most private option is the one whose network features you understand and actually turn off.',
   },
   {
     question: 'Did you test all of these apps?',
@@ -1604,7 +1604,7 @@ const ROUNDUP_TABLE = [
     best: 'GPU research, custom apps',
   },
   {
-    name: 'PocketLLM Lite',
+    name: 'Blorple',
     platforms: 'Android',
     distribution: 'GitHub APK, production-signed (since v1.0.60)',
     runtime: 'llama.cpp / GGUF',
@@ -1633,7 +1633,7 @@ export function BestOfflineAppsPage() {
         data={webPageSchema({
           name: 'Best offline AI apps for Android in 2026',
           description:
-            'A documentation-based roundup of PocketPal AI, Pocket LLM, MLC Chat, PocketLLM Lite and Ollama, with the trade-offs and the cases where each is the wrong choice.',
+            'A documentation-based roundup of PocketPal AI, Pocket LLM, MLC Chat, Blorple and Ollama, with the trade-offs and the cases where each is the wrong choice.',
           path: '/compare/best-offline-ai-apps-android-2026',
           type: 'TechArticle',
         })}
@@ -1662,7 +1662,7 @@ export function BestOfflineAppsPage() {
         <div className="shell">
           <Callout title="Bias warning" tone="warn">
             <p>
-              PocketLLM Lite is this project. We have tried to state where the
+              Blorple is this project. We have tried to state where the
               other apps are better, because a roundup that hides that is
               useless. We have not tested every app on the same phone, and we do
               not have a lab. Treat this as a map, not a verdict.
@@ -1732,7 +1732,7 @@ export function BestOfflineAppsPage() {
                 </p>
               </div>
               <div className="compare-card">
-                <h2>PocketLLM Lite — the auditable workspace</h2>
+                <h2>Blorple — the auditable workspace</h2>
                 <p className="muted-note">
                   Best for an Android workspace with documents and a visible
                   network boundary.
@@ -1759,7 +1759,7 @@ export function BestOfflineAppsPage() {
                   MIT licensed, official installers for macOS, Windows, Linux
                   and Docker, a model library, an OpenAI-compatible API and an
                   active ecosystem. It is not an Android app; Android servers are
-                  community projects. PocketLLM Lite can use it as an endpoint.
+                  community projects. Blorple can use it as an endpoint.
                 </p>
                 <p className="muted-note">
                   Caveat: you are running a service. Bind it to a trusted
@@ -1851,13 +1851,13 @@ export function BestOfflineAppsPage() {
               <p>
                 Pocket LLM. Its Play build imports GGUF and Hugging Face models,
                 reads scanned PDFs, transcribes audio and serves a browser chat
-                UI over your LAN. PocketLLM Lite is stronger on document
+                UI over your LAN. Blorple is stronger on document
                 retrieval with citations, but weaker on OCR and media formats.
               </p>
 
               <h2>&ldquo;I want to pin model hashes and read the source&rdquo;</h2>
               <p>
-                PocketLLM Lite. The starter catalog pins size, SHA-256 and
+                Blorple. The starter catalog pins size, SHA-256 and
                 licence; a mismatched download is rejected. The source is MIT
                 licensed, the safety claims are documented, and the signing history
                 is written down instead of hidden.
@@ -1866,7 +1866,7 @@ export function BestOfflineAppsPage() {
               <h2>&ldquo;I want maximum GPU speed on a flagship&rdquo;</h2>
               <p>
                 MLC LLM if you can compile and target your device; PocketPal if
-                you want a store app with GPU/NPU paths. PocketLLM Lite&apos;s
+                you want a store app with GPU/NPU paths. Blorple&apos;s
                 published benchmark is CPU-only on a Pixel 10, so it is not the
                 pick for this goal today.
               </p>
@@ -1874,11 +1874,11 @@ export function BestOfflineAppsPage() {
               <h2>&ldquo;I have a gaming PC&rdquo;</h2>
               <p>
                 Run Ollama there and use any compatible client, including
-                PocketLLM Lite. You get larger models and faster generation, at
+                Blorple. You get larger models and faster generation, at
                 the cost of a network dependency and a server to secure.
               </p>
 
-              <h2>Where PocketLLM Lite is the wrong answer</h2>
+              <h2>Where Blorple is the wrong answer</h2>
               <p>
                 If you use an iPhone, need a Play Store install, want neural
                 voices, expect GPU/NPU acceleration, need scanned-PDF OCR or
@@ -1894,7 +1894,7 @@ export function BestOfflineAppsPage() {
                 with. For most people, that is PocketPal. For a Play Store app
                 with media tools, Pocket LLM. For a runtime, MLC. For a server,
                 Ollama. For an auditable Android workspace with document
-                citations, PocketLLM Lite. Those are different jobs, and the
+                citations, Blorple. Those are different jobs, and the
                 category is better for having all of them.
               </p>
             </Verdict>
@@ -1924,15 +1924,15 @@ export function BestOfflineAppsPage() {
                 href: 'https://docs.ollama.com/quickstart',
               },
               {
-                label: 'PocketLLM Lite repository',
+                label: 'Blorple repository',
                 href: GITHUB_REPO,
               },
               {
-                label: 'PocketLLM Lite licence',
+                label: 'Blorple licence',
                 href: LICENSE_URL,
               },
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`,
               },
             ]}
@@ -1948,7 +1948,7 @@ export function BestOfflineAppsPage() {
 
       <CtaBand
         title="Pick the tool, then read the limits."
-        body="If PocketLLM Lite is the fit, the APK is free. The download page explains how to verify the signing certificate before you install."
+        body="If Blorple is the fit, the APK is free. The download page explains how to verify the signing certificate before you install."
         version={version}
       />
     </>

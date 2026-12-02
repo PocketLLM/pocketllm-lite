@@ -317,7 +317,7 @@ class McpHttpClient {
     final result = await _rpc('initialize', {
       'protocolVersion': protocolVersion,
       'capabilities': <String, dynamic>{},
-      'clientInfo': {'name': 'pocketllm-lite', 'version': '1.0'},
+      'clientInfo': {'name': 'blorple', 'version': '1.0'},
     });
     final version = result['protocolVersion'];
     _negotiatedVersion = version is String ? version : protocolVersion;

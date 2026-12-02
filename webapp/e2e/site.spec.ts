@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const CORE_ROUTES: [string, RegExp][] = [
-  ['/', /PocketLLM Lite — Offline AI Chat for Android/],
+  ['/', /Blorple — Private, offline AI chat for Android/],
   ['/features', /^Features/],
   ['/docs', /^Documentation/],
   ['/docs/quickstart', /^Quickstart/],
@@ -11,7 +11,7 @@ const CORE_ROUTES: [string, RegExp][] = [
   ['/faq', /^Frequently asked questions/],
   ['/security', /^Security and privacy model/],
   ['/compare', /^Compare local AI apps/],
-  ['/compare/pocketllm-vs-pocketpal-ai', /^PocketLLM Lite vs PocketPal AI/],
+  ['/compare/pocketllm-vs-pocketpal-ai', /^Blorple \(formerly PocketLLM\) vs PocketPal AI/],
   [
     '/compare/best-offline-ai-apps-android-2026',
     /^Best offline AI apps for Android in 2026/,
@@ -24,6 +24,7 @@ const CORE_ROUTES: [string, RegExp][] = [
   ['/blog/building-flutter-on-device-llm-app', /^Building a Flutter app that runs LLMs/],
   ['/blog/how-we-benchmark-on-real-phones', /^How we benchmark local LLMs/],
   ['/blog/audit-network-traffic-netguard', /^How to audit PocketLLM Lite/],
+  ['/blog/pocketllm-lite-is-now-blorple', /^PocketLLM Lite is now Blorple/],
   ['/privacy', /^Privacy policy/],
   ['/terms', /^Terms of service/],
 ];
@@ -37,7 +38,7 @@ test('every core route renders with unique title, single H1, and canonical URL',
     await expect(page).toHaveTitle(titlePattern);
 
     const title = await page.title();
-    const brandMatches = title.match(/PocketLLM Lite/g) ?? [];
+    const brandMatches = title.match(/Blorple/g) ?? [];
     expect(brandMatches.length, `Duplicate brand in title: ${title}`).toBeLessThanOrEqual(1);
 
     await expect(page.locator('h1:visible'), path).toHaveCount(1);
@@ -46,7 +47,7 @@ test('every core route renders with unique title, single H1, and canonical URL',
       .locator('link[rel="canonical"]')
       .getAttribute('href');
     expect(canonical, path).toMatch(
-      /^https:\/\/pocketllm-lite\.vercel\.app(\/.*)?$/
+      /^https:\/\/www\.blorple\.app(\/.*)?$/
     );
   }
 });
@@ -69,7 +70,7 @@ test('faq includes GGUF vs Cactus and supported languages answers', async ({
     page.getByText('What is the difference between GGUF models and Cactus bundles?')
   ).toBeVisible();
   await expect(
-    page.getByText('What languages does PocketLLM Lite support?')
+    page.getByText('What languages does Blorple support?')
   ).toBeVisible();
 });
 
@@ -96,21 +97,21 @@ test('discovery endpoints and OG image route respond with 200', async ({
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const sitemapText = await sitemap.text();
-  expect(sitemapText).toContain('https://pocketllm-lite.vercel.app/privacy');
+  expect(sitemapText).toContain('https://www.blorple.app/privacy');
   expect(sitemapText).toContain(
-    'https://pocketllm-lite.vercel.app/blog/ollama-on-android-termux'
+    'https://www.blorple.app/blog/ollama-on-android-termux'
   );
-  expect(sitemapText).toContain('https://pocketllm-lite.vercel.app/use-cases');
+  expect(sitemapText).toContain('https://www.blorple.app/use-cases');
 
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain(
-    'Sitemap: https://pocketllm-lite.vercel.app/sitemap.xml'
+    'Sitemap: https://www.blorple.app/sitemap.xml'
   );
 
   const llms = await request.get('/llms.txt');
   expect(llms.status()).toBe(200);
-  expect(await llms.text()).toContain('# PocketLLM Lite');
+  expect(await llms.text()).toContain('# Blorple');
 
   const og = await request.get('/og?title=Test&kicker=Test');
   expect(og.status()).toBe(200);

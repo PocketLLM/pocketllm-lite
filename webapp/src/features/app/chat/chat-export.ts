@@ -100,7 +100,7 @@ export function exportChatToPrint(
 
   const body = visible
     .map((m) => {
-      const role = m.role === 'user' ? 'you' : 'PocketLLM';
+      const role = m.role === 'user' ? 'you' : 'Blorple';
       const time = new Date(m.createdAt).toLocaleString();
       const toolBlocks = m.toolEvents
         .map((id) => toolById.get(id))
@@ -132,7 +132,7 @@ export function exportChatToPrint(
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>${escapeHtml(chat.title)} — PocketLLM export</title>
+<title>${escapeHtml(chat.title)} — Blorple export</title>
 <style>
   @page { margin: 18mm 16mm; }
   * { box-sizing: border-box; }
@@ -164,10 +164,10 @@ export function exportChatToPrint(
 <body>
   <div class="doc-header">
     <h1>${escapeHtml(chat.title)}</h1>
-    <p>PocketLLM Web · exported ${date} · ${visible.length} messages · stays on this device</p>
+    <p>Blorple Web · exported ${date} · ${visible.length} messages · stays on this device</p>
   </div>
   ${body}
-  <div class="doc-footer">Exported locally from PocketLLM Web — no cloud involved in producing this file.</div>
+  <div class="doc-footer">Exported locally from Blorple Web — no cloud involved in producing this file.</div>
   <div class="print-hint">Use “Save as PDF” in the print dialog to keep a copy.</div>
   <script>window.addEventListener('load', () => setTimeout(() => window.print(), 350));</script>
 </body>
@@ -193,7 +193,7 @@ export function messageToMarkdown(
   m: Message,
   toolById: Map<string, ToolEvent>
 ): string {
-  const who = m.role === 'user' ? 'You' : 'PocketLLM';
+  const who = m.role === 'user' ? 'You' : 'Blorple';
   const time = new Date(m.createdAt).toLocaleString();
   const header = `### ${who} · ${time}`;
 
@@ -245,7 +245,7 @@ export function exportChatToMarkdown(
   const parts: string[] = [
     `# ${chat.title || 'Untitled chat'}`,
     '',
-    `> Exported from **PocketLLM Web** on ${exported} · ${visible.length} messages · produced entirely on this device.`,
+    `> Exported from **Blorple Web** on ${exported} · ${visible.length} messages · produced entirely on this device.`,
     '',
     '---',
     '',

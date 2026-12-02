@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "PocketLLM Lite",
+  "appTitle": "Blorple",
   "chatSettings": "Chat Settings",
   "enableTools": "Native Agentic Tools",
   "enableRag": "Knowledge Base (RAG)",
@@ -57,7 +57,7 @@
     }
   },
   "chatInputHintEnhancing": "Enhancing your prompt...",
-  "chatInputHintMessage": "Message Pocket LLM...",
+  "chatInputHintMessage": "Message Blorple...",
   "chatInputSelectPersona": "Select Persona",
   "chatInputActivePersona": "Active Persona: {name}",
   "@chatInputActivePersona": {
@@ -78,7 +78,7 @@
   "chatInputSendShortcut": "Send (Ctrl/⌘ + Enter)",
   "chatInputAiLimitationsLabel": "About AI limitations",
   "chatInputAiLimitationsTitle": "AI limitations",
-  "chatInputAiLimitationsBody": "PocketLLM can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.",
+  "chatInputAiLimitationsBody": "Blorple can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.",
   "chatInputGotIt": "Got it",
   "chatInputAiDisclaimer": "AI can make mistakes. Check important info.",
   "chatInputSelectAiPersona": "Select AI Persona",
@@ -208,7 +208,7 @@
     }
   },
   "historyOpenChat": "Open chat",
-  "onboardingWelcomeTitle": "Welcome to PocketLLM",
+  "onboardingWelcomeTitle": "Welcome to Blorple",
   "onboardingWelcomeBody": "A local-first assistant with clear network controls.\n\nRun models on this phone, or connect an Ollama or OpenAI-compatible server you choose. Optional online features stay under your control.",
   "onboardingSetupTitle": "Setup & Chat",
   "onboardingSetupBody": "Choose a verified on-device model, or connect to an Ollama server on a trusted computer. Android/Termux builds are experimental and not officially supported by Ollama.\n\nCustomize your experience with different models, system prompts, and themes.",
@@ -248,7 +248,7 @@
   "setupDiscoveryOffTitle": "Model discovery is off",
   "setupDiscoveryOffBody": "Strict Offline Mode or the online model browsing switch is on, so the catalog will not be contacted. Go back one step to change that, or import a GGUF file or use your own server below.",
   "setupFindTitle": "Find a model for this phone",
-  "setupFindBody": "PocketLLM checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.",
+  "setupFindBody": "Blorple checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.",
   "setupFindModels": "Find models",
   "setupCheckingDevice": "Checking your device and catalog…",
   "setupCouldNotLoad": "Could not load models",

@@ -89,33 +89,33 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
           skills: List<dynamic>.from(data['skills'] as List? ?? const []),
           documentIndex: documentIndex,
         );
-        file = File('${directory.path}/pocketllm_backup_$timestamp.pllm');
+        file = File('${directory.path}/blorple_backup_$timestamp.pllm');
         await file.writeAsString(encrypted, flush: true);
-        subject = 'pocketllm_backup_$timestamp.pllm';
+        subject = 'blorple_backup_$timestamp.pllm';
       } else if (_selectedFormat == ExportFormat.csv) {
         // CSV Export (Summary)
         final csvString = storage.exportToCsv(
           chatIds: widget.selectedChatIds?.toList(),
         );
-        file = File('${directory.path}/pocketllm_chats_$timestamp.csv');
+        file = File('${directory.path}/blorple_chats_$timestamp.csv');
         await file.writeAsString(csvString);
-        subject = 'pocketllm_chats_$timestamp.csv';
+        subject = 'blorple_chats_$timestamp.csv';
       } else if (_selectedFormat == ExportFormat.markdown) {
         // Markdown Export (Readable)
         final mdString = storage.exportToMarkdown(
           chatIds: widget.selectedChatIds?.toList(),
         );
-        file = File('${directory.path}/pocketllm_chats_$timestamp.md');
+        file = File('${directory.path}/blorple_chats_$timestamp.md');
         await file.writeAsString(mdString);
-        subject = 'pocketllm_chats_$timestamp.md';
+        subject = 'blorple_chats_$timestamp.md';
       } else {
         // PDF Export
         final pdfBytes = await storage.exportToPdf(
           chatIds: widget.selectedChatIds?.toList(),
         );
-        file = File('${directory.path}/pocketllm_chats_$timestamp.pdf');
+        file = File('${directory.path}/blorple_chats_$timestamp.pdf');
         await file.writeAsBytes(pdfBytes);
-        subject = 'pocketllm_chats_$timestamp.pdf';
+        subject = 'blorple_chats_$timestamp.pdf';
       }
 
       // Share file
@@ -125,7 +125,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
         // ignore: deprecated_member_use
         await Share.shareXFiles(
           [XFile(file.path)],
-          text: 'PocketLLM Lite Export',
+          text: 'Blorple Export',
           subject: subject,
           sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
         );

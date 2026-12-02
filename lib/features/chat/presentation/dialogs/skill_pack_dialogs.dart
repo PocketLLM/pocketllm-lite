@@ -22,12 +22,12 @@ Future<void> exportSkillPack(BuildContext context, WidgetRef ref) async {
     return;
   }
   final directory = await getTemporaryDirectory();
-  final file = File('${directory.path}/pocketllm-skills.json');
+  final file = File('${directory.path}/blorple-skills.json');
   await file.writeAsString(SkillPack.encode(skills));
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],
-      subject: 'PocketLLM skill pack',
+      subject: 'Blorple skill pack',
     ),
   );
 }

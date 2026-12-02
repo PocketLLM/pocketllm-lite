@@ -103,7 +103,7 @@ class _AudioTranscriptionScreenState
       modelId: CactusWhisperTranscriber.modelId,
       title: 'Set up local transcription',
       explanation:
-          'PocketLLM needs Whisper Tiny to transcribe this audio on device. After the verified download, transcription resumes automatically.',
+          'Blorple needs Whisper Tiny to transcribe this audio on device. After the verified download, transcription resumes automatically.',
     );
     if (!mounted) return;
     if (result == ModelPrerequisiteResult.installed) {

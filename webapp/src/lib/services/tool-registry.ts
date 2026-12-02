@@ -237,7 +237,7 @@ toolRegistry.register({
 
 toolRegistry.register({
   name: 'create_note',
-  description: 'Creates a persistent note in the user\u2019s PocketLLM notes library.',
+  description: 'Creates a persistent note in the user\u2019s Blorple notes library.',
   parameters: {
     title: { type: 'string', description: 'Note title', required: true },
     content: { type: 'string', description: 'Note body', required: true },

@@ -14,7 +14,7 @@ import '../../chat/presentation/providers/models_provider.dart';
 import '../../rag/providers/rag_provider.dart';
 import '../providers/share_provider.dart';
 
-/// Shown when another app shares text, a link or documents to PocketLLM.
+/// Shown when another app shares text, a link or documents to Blorple.
 ///
 /// Nothing is processed until the user picks an action, nothing is stored
 /// unless they choose Save, and the copied files are deleted when they leave.
@@ -155,7 +155,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
         saved++;
       }
       if (content.hasText && content.files.isEmpty) {
-        final dir = await Directory.systemTemp.createTemp('pocketllm_share_');
+        final dir = await Directory.systemTemp.createTemp('blorple_share_');
         final note = File(p.join(dir.path, 'shared-text.txt'));
         await note.writeAsString(content.text!.trim());
         await rag.ingestFile(note);
@@ -206,7 +206,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: LiquidGlassDetachedAppBar(
-          title: 'Shared with PocketLLM',
+          title: 'Shared with Blorple',
           onBack: _close,
         ),
         body: content == null
@@ -217,7 +217,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
                     padding: const EdgeInsets.all(32),
                     child: Text(
                       'Nothing is waiting. Share text, a link or a document '
-                      'from another app and choose PocketLLM.',
+                      'from another app and choose Blorple.',
                       style: theme.textTheme.bodyLarge,
                       textAlign: TextAlign.center,
                     ),
@@ -260,7 +260,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
                   const SizedBox(height: 16),
                   if (content.isEmpty)
                     Text(
-                      'There is nothing PocketLLM can read in this share.',
+                      'There is nothing Blorple can read in this share.',
                       style: theme.textTheme.bodyMedium,
                     )
                   else ...[
@@ -268,7 +268,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Text(
-                          'This is only a link. PocketLLM does not open web '
+                          'This is only a link. Blorple does not open web '
                           'pages on its own, so the model would see just the '
                           'address. Paste the page text or share it as a '
                           'document to work with its contents.',

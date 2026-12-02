@@ -61,7 +61,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
   Future<void> _exportLog() async {
     final text = await ref.read(errorLogServiceProvider).exportLog();
     await SharePlus.instance.share(
-      ShareParams(text: text, subject: 'PocketLLM Lite Error Log'),
+      ShareParams(text: text, subject: 'Blorple Error Log'),
     );
   }
 

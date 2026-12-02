@@ -21,7 +21,7 @@ function Mark({ logo }: { logo: BrandLogo }) {
  */
 export function LogoMarquee() {
   return (
-    <div className="logo-marquee" role="group" aria-label="Free and open models PocketLLM Lite runs">
+    <div className="logo-marquee" role="group" aria-label="Free and open models Blorple runs">
       <div className="marquee-viewport">
         <div className="marquee-track">
           <ul className="marquee-set">

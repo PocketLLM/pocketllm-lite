@@ -1,4 +1,4 @@
-/// PocketLLM Lite design system.
+/// Blorple design system.
 ///
 /// One import for everything that makes the app look and feel the same:
 /// tokens (spacing, radii, sizes, motion), icons, and shared components. Change

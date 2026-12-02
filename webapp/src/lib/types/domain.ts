@@ -1,5 +1,5 @@
 /**
- * PocketLLM Lite Web — Domain Types
+ * Blorple Web — Domain Types
  * ------------------------------------------------------------------
  * Platform-independent data contracts shared by every layer:
  * repositories, services, runtimes and UI. Modeled directly on the

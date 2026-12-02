@@ -1,7 +1,7 @@
-# Share to PocketLLM
+# Share to Blorple
 
 Android users can send text, links and a few document types from any app to
-PocketLLM using the standard share sheet. Nothing is processed until the user
+Blorple using the standard share sheet. Nothing is processed until the user
 chooses an action, and nothing is kept unless they choose to save it.
 
 ## What is accepted
@@ -9,7 +9,7 @@ chooses an action, and nothing is kept unless they choose to save it.
 | Shared item | Handling |
 | --- | --- |
 | Plain text (`text/plain`, `ACTION_SEND`) | Previewed, up to 200 KB. Links inside it are listed. |
-| A link on its own | Shown, with an explanation that PocketLLM does not fetch pages. |
+| A link on its own | Shown, with an explanation that Blorple does not fetch pages. |
 | PDF, `.txt`, `.md`, `.csv` | Copied to a private inbox, up to 25 MB each and 5 per share. |
 | Several documents (`ACTION_SEND_MULTIPLE`) | Same limits; extras beyond five are reported, not used. |
 | Anything else (images, archives, executables, Office files) | Refused with a visible reason. |
@@ -30,8 +30,8 @@ told so and sent to model setup; nothing is invented.
 Enforced in `ShareIntentHandler.kt` (platform) and `SharedContentPolicy` (Dart):
 
 * Only `content://` URIs are read. `file://` is refused because it would let
-  another app point PocketLLM at its own private files.
-* URIs that belong to PocketLLM's own FileProvider are refused.
+  another app point Blorple at its own private files.
+* URIs that belong to Blorple's own FileProvider are refused.
 * Size is counted while copying; the sender's declared size is not trusted.
 * Files are copied to `cache/shared_inbox/<uuid>/<sanitised-name>` immediately,
   because the sender's temporary read grant only lasts while the activity is

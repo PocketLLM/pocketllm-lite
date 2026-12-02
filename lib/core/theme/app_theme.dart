@@ -3,7 +3,7 @@ import '../design_system/pocket_design_system.dart';
 import '../widgets/liquid_glass_toggle/liquid_glass_toggle.dart';
 import 'package:flutter/material.dart';
 
-/// Material 3 Expressive Design System for PocketLLM Lite.
+/// Material 3 Expressive Design System for Blorple.
 ///
 /// This theme uses pure seed-based color generation and comprehensive
 /// component themes following the M3 Expressive design philosophy:

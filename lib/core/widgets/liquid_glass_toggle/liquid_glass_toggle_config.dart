@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
-/// Preset profiles for quick setup across PocketLLM Lite.
+/// Preset profiles for quick setup across Blorple.
 enum LiquidGlassTogglePreset {
   /// Balanced iOS-style liquid crystal feel.
   standard,

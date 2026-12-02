@@ -679,7 +679,7 @@ class _ChatsDataSettingsScreenState
           ListTile(
             title: const Text('Import Data'),
             subtitle:
-                const Text('Restore a validated encrypted PocketLLM archive'),
+                const Text('Restore a validated encrypted Blorple archive'),
             leading: AppIcon(AppIcons.upload, color: theme.colorScheme.primary),
             trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
@@ -1009,7 +1009,7 @@ class _SystemToolsSettingsScreenState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Releases are loaded directly from GitHub. PocketLLM is currently running version $_version.',
+                    'Releases are loaded directly from GitHub. Blorple is currently running version $_version.',
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.onPrimaryContainer,

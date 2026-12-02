@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Required for in-app APK updates from GitHub releases -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- The OTA dependency still declares legacy/broad permissions. PocketLLM
+    <!-- The OTA dependency still declares legacy/broad permissions. Blorple
          uses app-specific storage and the platform package installer instead. -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -69,7 +69,7 @@
     </queries>
 
     <application
-        android:label="PocketLLM Lite"
+        android:label="Blorple"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="false"
@@ -104,7 +104,7 @@
                 <action android:name="com.pocketllm.pocketllm_lite.MODEL_STORE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <!-- Share to PocketLLM: text, links and a few document types. Only
+            <!-- Share to Blorple: text, links and a few document types. Only
                  content:// streams are read (see ShareIntentHandler). -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

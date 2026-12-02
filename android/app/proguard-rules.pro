@@ -1,5 +1,5 @@
 # ============================================================================
-# ProGuard Rules for Pocket LLM Lite
+# ProGuard Rules for Blorple
 # ============================================================================
 # These rules configure R8/ProGuard for code shrinking, optimization, and
 # obfuscation while preserving functionality of all app features.

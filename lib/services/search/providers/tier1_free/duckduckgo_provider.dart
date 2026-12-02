@@ -141,7 +141,7 @@ class DuckDuckGoProvider extends WebSearchProvider {
           'format': 'json',
           'no_html': '1',
           'skip_disambig': '1',
-          't': 'pocketllm',
+          't': 'blorple',
         }),
       ),
     );

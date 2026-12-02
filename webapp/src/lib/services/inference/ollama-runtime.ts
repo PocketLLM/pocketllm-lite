@@ -126,7 +126,7 @@ export class OllamaRuntime extends InferenceRuntime {
         message:
           'Mixed content blocked: this page is HTTPS but the Ollama URL is HTTP.',
         detail:
-          'Browsers block HTTP requests from HTTPS pages. Serve PocketLLM over HTTP (e.g. localhost) or put Ollama behind an HTTPS proxy.',
+          'Browsers block HTTP requests from HTTPS pages. Serve Blorple over HTTP (e.g. localhost) or put Ollama behind an HTTPS proxy.',
       };
     }
     try {
@@ -138,7 +138,7 @@ export class OllamaRuntime extends InferenceRuntime {
           ok: false,
           message: 'Ollama rejected this origin (CORS).',
           detail:
-            'Start Ollama with OLLAMA_ORIGINS=* (or your PocketLLM origin) so the browser is allowed to talk to it, then retry.',
+            'Start Ollama with OLLAMA_ORIGINS=* (or your Blorple origin) so the browser is allowed to talk to it, then retry.',
         };
       }
       if (!res.ok) {

@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'PocketLLM Lite';
+  String get appTitle => 'Blorple';
 
   @override
   String get chatSettings => 'Chat Settings';
@@ -164,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatInputHintEnhancing => 'Enhancing your prompt...';
 
   @override
-  String get chatInputHintMessage => 'Message Pocket LLM...';
+  String get chatInputHintMessage => 'Message Blorple...';
 
   @override
   String get chatInputSelectPersona => 'Select Persona';
@@ -216,7 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatInputAiLimitationsBody =>
-      'PocketLLM can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.';
+      'Blorple can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.';
 
   @override
   String get chatInputGotIt => 'Got it';
@@ -516,7 +516,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyOpenChat => 'Open chat';
 
   @override
-  String get onboardingWelcomeTitle => 'Welcome to PocketLLM';
+  String get onboardingWelcomeTitle => 'Welcome to Blorple';
 
   @override
   String get onboardingWelcomeBody =>
@@ -606,7 +606,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupFindBody =>
-      'PocketLLM checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.';
+      'Blorple checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.';
 
   @override
   String get setupFindModels => 'Find models';

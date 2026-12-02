@@ -11,7 +11,7 @@
  *   5. Context     — honest token estimate of the visible conversation
  *   6. Knowledge   — retrieval scope + per-chat retrieval-mode pin
  *   7. Tools       — tool calls that ran in this chat, with outcomes
- *   8. Activity    — 14-day message sparkline + you-vs-PocketLLM split
+ *   8. Activity    — 14-day message sparkline + you-vs-Blorple split
  *   9. Tags        — tags applied to this chat
  *
  * Everything is read-only context + navigation; edits stay in their own
@@ -369,7 +369,7 @@ export function InspectorPanel({
               </div>
             </div>
 
-            {/* You vs PocketLLM split */}
+            {/* You vs Blorple split */}
             <div className="mt-2.5">
               {(() => {
                 const total = messages.length;
@@ -381,7 +381,7 @@ export function InspectorPanel({
                     <div
                       className="flex h-1.5 overflow-hidden rounded-full bg-muted"
                       role="img"
-                      aria-label={`You wrote ${userPct}% of the messages, PocketLLM ${100 - userPct}%.`}
+                      aria-label={`You wrote ${userPct}% of the messages, Blorple ${100 - userPct}%.`}
                     >
                       <div
                         className="h-full bg-brand transition-all duration-500"
@@ -398,7 +398,7 @@ export function InspectorPanel({
                         You · {stats.userMsgs.length} ({userPct}%)
                       </span>
                       <span className="flex items-center gap-1">
-                        PocketLLM · {stats.assistantMsgs.length} ({100 - userPct}%)
+                        Blorple · {stats.assistantMsgs.length} ({100 - userPct}%)
                         <span className="h-1.5 w-1.5 rounded-sm bg-muted-foreground/50" aria-hidden />
                       </span>
                     </div>

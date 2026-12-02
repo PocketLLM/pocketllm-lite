@@ -1,20 +1,22 @@
 <div align="center">
 
-<img src="assets/logo.png" width="96" alt="PocketLLM Lite logo" />
+<img src="assets/branding/blorple-logo.png" width="112" alt="Blorple logo" />
 
-# PocketLLM Lite
+# Blorple
 
-**A local-first AI chat workspace for Android. Your models, your documents, your apps, your device.**
+**Private AI that lives on your phone. A local-first AI chat workspace for Android.**
+
+_Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same developer._
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter)](https://flutter.dev)
 [![Version](https://img.shields.io/badge/version-1.0.62-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
-[Download APK (v1.0.62)](https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.62) ·
-[Website](https://pocketllm-lite.vercel.app/) ·
+[Download APK](https://github.com/PocketLLM/pocketllm-lite/releases/latest) ·
+[Website](https://www.blorple.app/) ·
 [Quick start](#try-it-in-five-minutes) ·
-[Benchmarks](https://pocketllm-lite.vercel.app/benchmarks) ·
-[Privacy Policy](https://pocketllm-lite.vercel.app/privacy) ·
+[Benchmarks](https://www.blorple.app/benchmarks) ·
+[Privacy Policy](https://www.blorple.app/privacy) ·
 [Known limitations](docs/KNOWN_LIMITATIONS.md) ·
 [Authors](AUTHORS.md) ·
 [Contribute](CONTRIBUTING.md)
@@ -23,7 +25,7 @@
 
 ---
 
-## Why PocketLLM Lite
+## Why Blorple
 
 - **Runs GGUF models directly on your phone.** On-device inference runs through
   [llama.cpp](https://github.com/ggml-org/llama.cpp) (via
@@ -34,7 +36,7 @@
   account and no hosted inference.
 - **Bring your own server whenever you want.** Connect a local or LAN
   [Ollama](https://ollama.com) host, LM Studio, vLLM, or any OpenAI-compatible
-  `/v1` endpoint from the same model switcher. PocketLLM makes it clear when
+  `/v1` endpoint from the same model switcher. Blorple makes it clear when
   requests stay on-device versus when they use a server you configured.
 - **Acts on your apps, with your say.** Built-in local tools and Android app
   connectors let models calculate, read live device context, search your
@@ -131,7 +133,7 @@ physical-phone speeds.
 ### Hardware guidance
 
 RAM is the primary constraint: the quantized GGUF file plus its KV context cache
-must fit in free memory alongside Android. PocketLLM profiles device RAM, CPU
+must fit in free memory alongside Android. Blorple profiles device RAM, CPU
 cores, ABI, and free storage to rank starter models conservatively and displays
 `unknown` whenever Android does not expose a metric. Measured speeds on a
 physical Pixel 10 (Tensor G5, 12 GB) across five GGUF models are recorded in
@@ -151,7 +153,7 @@ Tavily web search, or remote Ollama/OpenAI servers you configure). Turning on
 *Strict Offline Mode* blocks all non-loopback app traffic at the transport
 gateway. It is an application-level boundary rather than an OS firewall:
 handing data to an external Android app via an intent (such as opening your mail
-or SMS app with a confirmed draft) leaves PocketLLM's sandbox. Full policy:
+or SMS app with a confirmed draft) leaves Blorple's sandbox. Full policy:
 [`SECURITY.md`](SECURITY.md) and
 [`assets/network_policy.json`](assets/network_policy.json).
 
@@ -211,7 +213,7 @@ native runtime.
 
 ## Contributing
 
-PocketLLM Lite is MIT licensed. Bug reports, physical-device compatibility
+Blorple is MIT licensed. Bug reports, physical-device compatibility
 measurements, translation reviews, accessibility testing, documentation, and
 focused pull requests are welcome. Start with
 [`CONTRIBUTING.md`](CONTRIBUTING.md), follow the
@@ -221,9 +223,9 @@ items. Report security issues privately via [`SECURITY.md`](SECURITY.md).
 
 ## Further reading
 
-[Website](https://pocketllm-lite.vercel.app/) ·
-[Privacy Policy](https://pocketllm-lite.vercel.app/privacy) ·
-[Terms of Service](https://pocketllm-lite.vercel.app/terms) ·
+[Website](https://www.blorple.app/) ·
+[Privacy Policy](https://www.blorple.app/privacy) ·
+[Terms of Service](https://www.blorple.app/terms) ·
 [Obtainium config](obtainium.json) ·
 [Authors](AUTHORS.md) ·
 [Changelog](CHANGELOG.md) ·

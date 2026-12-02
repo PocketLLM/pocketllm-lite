@@ -81,7 +81,7 @@ class PlatformDeviceToolActionService implements DeviceToolActionService {
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'pocketllm_reminders',
-          'PocketLLM reminders',
+          'Blorple reminders',
           channelDescription: 'User-confirmed reminders created in chat',
           importance: Importance.high,
           priority: Priority.high,

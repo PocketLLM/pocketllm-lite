@@ -1,8 +1,8 @@
 # Development guide
 
-Everything you need to run, test and change PocketLLM Lite. For project rules
+Everything you need to run, test and change Blorple. For contribution rules
 (theme tokens, shared widgets, versioning, changelog) read
-[`Agents.MD`](Agents.MD) and [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) first.
 
 ## Prerequisites
 
@@ -95,8 +95,7 @@ Rules that keep the privacy promise true:
 - Service tests inject fakes for inference and storage. Look at
   `test/services/openai_server_service_test.dart` for a self-contained example
   that starts a real loopback server on port 0.
-- Write the failing test first for bug fixes. Several recent fixes were
-  reproduced this way (see `docs/QA_TEST_REPORT.md`).
+- Write the failing test first for bug fixes.
 - `integration_test/core_flows_test.dart` needs a device or emulator:
   `flutter test integration_test`.
 - Do not assert on performance numbers in unit tests; record measurements in a
@@ -150,14 +149,15 @@ npx next build
 npx eslint src           # currently has known react-hooks findings
 ```
 
-`webapp/AGENTS.md` warns that this Next.js version differs from older releases;
-read `node_modules/next/dist/docs/` before changing framework-level code.
+This Next.js version differs from older releases; read
+`node_modules/next/dist/docs/` before changing framework-level code.
 Fonts are self-hosted through `next/font`; do not add third-party font or
 script tags. Run `node scripts/growth_report.mjs` for public repository metrics.
 
 ## Release checklist (maintainers)
 
-1. Bump `pubspec.yaml` following the patch/minor rule in `Agents.MD`.
+1. Bump `pubspec.yaml`: increment the patch number up to 100, then reset it
+   to 0 and increment the minor version (`1.0.99` → `1.0.100` → `1.1.0`).
 2. Update `CHANGELOG.md`, `RELEASE_NOTES.md` and the README version badge
    (`release_truth_test` fails if they disagree).
 3. `flutter analyze && flutter test`.

@@ -78,7 +78,7 @@ class MemoryService {
     };
     if (memory.sensitive) {
       throw new Error(
-        'This looks like a secret (key, password or card number). PocketLLM refuses to store it as a memory.'
+        'This looks like a secret (key, password or card number). Blorple refuses to store it as a memory.'
       );
     }
     await this.dedupe(memory);

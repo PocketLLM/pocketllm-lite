@@ -1,6 +1,6 @@
 # Community Code of Conduct
 
-PocketLLM Lite welcomes contributors of every experience level. Participate
+Blorple welcomes contributors of every experience level. Participate
 with curiosity, patience, and respect.
 
 ## Expected behavior

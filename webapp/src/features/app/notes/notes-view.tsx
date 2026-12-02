@@ -351,7 +351,7 @@ export function NotesView() {
         fresh.content,
         '',
         '—',
-        `PocketLLM · exported ${new Date().toLocaleString()}`,
+        `Blorple · exported ${new Date().toLocaleString()}`,
       ].join('\n');
       const filename = `note-${slugify(title)}.txt`;
       downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), filename);

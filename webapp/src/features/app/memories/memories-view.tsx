@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MemoriesView — what PocketLLM remembers about you.
+ * MemoriesView — what Blorple remembers about you.
  *
  * Route: #/app/memories
  * A manager for the local memory store: stats, filters, search, and
@@ -227,7 +227,7 @@ export function MemoriesView() {
       <div className="mx-auto w-full max-w-4xl px-4 pb-24 pt-6 sm:px-6 sm:pt-8">
         <PageHeader
           title="Memory"
-          description="What PocketLLM remembers about you. Everything is editable and stays on this device."
+          description="What Blorple remembers about you. Everything is editable and stays on this device."
           actions={
             <Button onClick={openAdd}>
               <Plus aria-hidden />
@@ -247,7 +247,7 @@ export function MemoriesView() {
             <EmptyState
               icon={Brain}
               title="No memories yet"
-              description="Add a fact manually, or let PocketLLM extract memories from your chats — automatic extraction is opt-in in Settings → Memory. Everything stays on this device."
+              description="Add a fact manually, or let Blorple extract memories from your chats — automatic extraction is opt-in in Settings → Memory. Everything stays on this device."
               action={
                 <Button onClick={openAdd}>
                   <Plus aria-hidden />
@@ -344,7 +344,7 @@ export function MemoriesView() {
 
         <Section
           title="How memory works"
-          description="Memories are short facts PocketLLM can weave into the system prompt of a chat. You are always in control:"
+          description="Memories are short facts Blorple can weave into the system prompt of a chat. You are always in control:"
           className="mt-10"
         >
           <ul className="grid gap-3 sm:grid-cols-3">

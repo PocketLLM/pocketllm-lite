@@ -2,7 +2,7 @@
   "name": "pocketllm-lite-web",
   "version": "1.0.0",
   "private": true,
-  "description": "PocketLLM Lite Web Edition — marketing site + local-first AI workspace (Next.js 16, TypeScript, Tailwind 4, shadcn/ui).",
+  "description": "Blorple Web Edition — marketing site + local-first AI workspace (Next.js 16, TypeScript, Tailwind 4, shadcn/ui).",
   "scripts": {
     "predev": "node scripts/copy-ort.mjs && node scripts/fetch-releases.mjs",
     "dev": "next dev -p 3000",

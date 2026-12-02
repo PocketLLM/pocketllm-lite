@@ -163,12 +163,12 @@ export function AboutSettings() {
           <div className="flex min-w-0 items-center gap-4">
             { }
             <img
-              src="/logo.png"
-              alt="PocketLLM logo"
+              src="/blorple-logo.png"
+              alt="Blorple logo"
               className="h-12 w-12 rounded-xl border border-border"
             />
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-semibold">PocketLLM Lite</h2>
+              <h2 className="font-display text-lg font-semibold">Blorple</h2>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                 <span className="rounded bg-muted px-1.5 py-0.5 font-mono">
                   v{APP_VERSION}

@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     url.searchParams.set('direction', '-1');
 
     const res = await fetch(url.toString(), {
-      headers: { 'User-Agent': 'PocketLLM-Lite-Web' },
+      headers: { 'User-Agent': 'Blorple-Web' },
       signal: AbortSignal.timeout(12_000),
     });
     if (!res.ok) {

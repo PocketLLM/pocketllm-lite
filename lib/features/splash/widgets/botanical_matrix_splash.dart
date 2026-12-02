@@ -115,7 +115,7 @@ class _SplashThemePalette {
 
 /// Animated dot-matrix botanical splash artwork supporting both dark and light
 /// themes, with an unhurried stem-to-blossom bloom, gentle wind sway, petal
-/// shimmer waves, and a large bold geometric `POCKETLLM` display wordmark.
+/// shimmer waves, and a large bold geometric `BLORPLE` display wordmark.
 ///
 /// Respects [MediaQueryData.disableAnimations] by rendering the settled,
 /// fully bloomed artwork without starting a ticker.
@@ -135,7 +135,7 @@ class BotanicalMatrixSplash extends StatefulWidget {
   /// Optional brightness override; defaults to `Theme.of(context).brightness`.
   final Brightness? brightness;
 
-  /// Whether to paint the bold `POCKETLLM` display wordmark at the bottom.
+  /// Whether to paint the bold `BLORPLE` display wordmark at the bottom.
   final bool showWordmark;
 
   /// When true, starts already bloomed with softer ambient sway (for chat backdrop).
@@ -189,7 +189,7 @@ class _BotanicalMatrixSplashState extends State<BotanicalMatrixSplash>
         widget.brightness ?? Theme.of(context).brightness;
 
     return Semantics(
-      label: widget.showWordmark ? 'PocketLLM' : null,
+      label: widget.showWordmark ? 'Blorple' : null,
       excludeSemantics: true,
       child: RepaintBoundary(
         child: CustomPaint(
@@ -341,17 +341,15 @@ class BotanicalMatrixPainter extends CustomPainter {
     Offset(0.24, 0.345),
   ];
 
-  // Glyph advance width factors (relative to capHeight) for POCKETLLM.
+  // Glyph advance width factors (relative to capHeight) for BLORPLE.
   static const List<(String, double)> _wordmarkGlyphs = <(String, double)>[
-    ('P', 0.74),
+    ('B', 0.76),
+    ('L', 0.65),
     ('O', 0.84),
-    ('C', 0.76),
-    ('K', 0.78),
+    ('R', 0.78),
+    ('P', 0.74),
+    ('L', 0.65),
     ('E', 0.69),
-    ('T', 0.73),
-    ('L', 0.65),
-    ('L', 0.65),
-    ('M', 0.96),
   ];
 
   static Uint8List _decodeRle(String rle, int total) {
@@ -495,7 +493,7 @@ class BotanicalMatrixPainter extends CustomPainter {
     // 5. Floating pixel sparkles & mini-stars around the stems.
     _paintSparkles(canvas, artW, artH, scale, palette, bloom, motionT);
 
-    // 6. Big, bold bespoke geometric display wordmark: POCKETLLM.
+    // 6. Big, bold bespoke geometric display wordmark: BLORPLE.
     if (showWordmark) {
       _paintBoldWordmark(canvas, artW, artH, scale, palette, t);
     }
@@ -833,7 +831,7 @@ class BotanicalMatrixPainter extends CustomPainter {
     }
   }
 
-  /// Paints a large, bold, bespoke geometric display `POCKETLLM` wordmark
+  /// Paints a large, bold, bespoke geometric display `BLORPLE` wordmark
   /// without any surrounding box or lines.
   void _paintBoldWordmark(
     Canvas canvas,
@@ -953,6 +951,58 @@ class BotanicalMatrixPainter extends CustomPainter {
             ),
           );
         return Path.combine(PathOperation.difference, outer, inner);
+
+      case 'B':
+        // Stem plus two stacked bowls; the lower bowl is slightly wider.
+        final split = y0 + h * 0.48;
+        Path bowl(double top, double bottom, double right) {
+          final bh = bottom - top;
+          final ih = math.max(2.0, bh - st * 1.84);
+          final outerBowl = Path()
+            ..addRRect(
+              RRect.fromRectAndCorners(
+                Rect.fromLTRB(x0, top, right, bottom),
+                topRight: Radius.circular(bh * 0.5),
+                bottomRight: Radius.circular(bh * 0.5),
+              ),
+            );
+          final innerBowl = Path()
+            ..addRRect(
+              RRect.fromRectAndCorners(
+                Rect.fromLTRB(
+                  x0 + st,
+                  top + st * 0.92,
+                  right - st * 0.94,
+                  bottom - st * 0.92,
+                ),
+                topRight: Radius.circular(ih * 0.5),
+                bottomRight: Radius.circular(ih * 0.5),
+              ),
+            );
+          return Path.combine(PathOperation.difference, outerBowl, innerBowl);
+        }
+
+        final stemB = Path()..addRect(Rect.fromLTRB(x0, y0, x0 + st, y1));
+        return Path.combine(
+          PathOperation.union,
+          stemB,
+          Path.combine(
+            PathOperation.union,
+            bowl(y0, split + st * 0.46, x1 - w * 0.08),
+            bowl(split - st * 0.46, y1, x1),
+          ),
+        );
+
+      case 'R':
+        final pPath = _buildGlyphPath('P', x0, y0, w * 0.94, h, st);
+        final legTop = y0 + h * 0.58 - st * 0.9;
+        final leg = Path()
+          ..moveTo(x0 + w * 0.40, legTop)
+          ..lineTo(x0 + w * 0.40 + st * 1.1, legTop)
+          ..lineTo(x1 + st * 0.06, y1)
+          ..lineTo(x1 - st * 1.12, y1)
+          ..close();
+        return Path.combine(PathOperation.union, pPath, leg);
 
       case 'O':
         final rOut = Radius.circular(w * 0.45);

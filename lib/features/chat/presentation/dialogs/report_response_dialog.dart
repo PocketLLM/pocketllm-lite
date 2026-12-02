@@ -164,7 +164,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                       SharePlus.instance.share(
                         ShareParams(
                           text: report.toShareText(),
-                          subject: 'PocketLLM Lite response report',
+                          subject: 'Blorple response report',
                         ),
                       );
                     },

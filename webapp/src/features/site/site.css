@@ -1,4 +1,4 @@
-/* PocketLLM Lite website. Scoped to .site so the app's own styles never mix in. */
+/* Blorple website. Scoped to .site so the app's own styles never mix in. */
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -180,6 +180,9 @@ html { scroll-behavior: smooth; }
 .site .hero-copy .hero-title { font-size: clamp(34px, 4.1vw, 56px); white-space: nowrap; }
 .site .hero-copy .hero-actions, .site .hero-copy .hero-actions a, .site .hero-copy .download-note { pointer-events: auto; }
 .site .hero-lede { color: var(--ink-2); font-size: 14px; max-width: 400px; margin: 16px auto 0; line-height: 1.55; }
+.site .hero-kicker { margin-bottom: 14px; color: var(--muted); }
+/* Permanent rename note under the hero (renamed 2026-12-02). */
+.site .hero-formerly { display: block; width: fit-content; margin: 8px auto 0; max-width: min(520px, 100%); font-size: 11.5px; line-height: 1.5; color: var(--muted); background: rgba(255,255,255,.86); padding: 5px 14px; border-radius: 14px; backdrop-filter: blur(4px); }
 .site .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
 .site .center-row { justify-content: center; }
 .site .download-note { margin-top: 16px; font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 6px; }
@@ -396,6 +399,7 @@ html { scroll-behavior: smooth; }
 .site .footer-featured a { display: inline-flex; align-items: center; min-height: 44px; }
 .site .footer-featured img { height: 40px; width: auto; }
 .site .footer-featured-text { text-decoration: underline; text-underline-offset: 3px; }
+.site .footer-name-note { margin-top: 28px; max-width: 560px; font-size: 12px; line-height: 1.55; color: var(--muted); font-style: italic; }
 .site .footer-bottom {
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   margin-top: 56px; padding-top: 16px; border-top: 1px solid rgba(17, 17, 19, .14);

@@ -85,7 +85,7 @@ export function PersonaSelector({ chat }: { chat: Chat }) {
             )}
           >
             <UserRound className="h-3.5 w-3.5 text-muted-foreground" />
-            No persona — base PocketLLM only
+            No persona — base Blorple only
           </button>
           {personas.length > 0 && (
             <p className="border-y border-border bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">

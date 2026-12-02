@@ -1,4 +1,4 @@
-# PocketLLM Lite design system
+# Blorple design system
 
 One import gives you everything that makes the app look the same:
 
@@ -75,7 +75,7 @@ Kept in `lib/design_system/pages/app_pages.dart`. `test/design_system/design_sys
 | Onboarding | `/onboarding` | Start | Four steps ending in first-model setup. |
 | Chat | `/chat` | Chat | Messages, composer, model chip, overflow menu. |
 | Voice conversation | `/voice` | Chat | Hands-free listen, think, speak loop. |
-| Share to PocketLLM | `/share` | Chat | Review shared text or files, then summarize, ask or save. |
+| Share to Blorple | `/share` | Chat | Review shared text or files, then summarize, ask or save. |
 | Model browser | `/model-browser` | Models | Hugging Face GGUF search. |
 | Model detail | `/model-detail` | Models | One model: files, license, download. |
 | Model Store | `/settings/model-catalog` | Models | Starter library, Cactus catalog, installed models. |

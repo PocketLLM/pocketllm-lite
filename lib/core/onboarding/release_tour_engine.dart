@@ -167,15 +167,15 @@ class ReleaseTourRegistry {
         presentationMode: ReleasePresentationMode.notification,
         notificationTitle: 'Terms of Service & a Full Website',
         notificationSummary:
-            'Settings now has the Terms of Service, and the privacy policy lists every web search provider. Docs, FAQ and comparisons live at pocketllm-lite.vercel.app.',
+            'Settings now has the Terms of Service, and the privacy policy lists every web search provider. Docs, FAQ and comparisons live at www.blorple.app.',
         steps: [
           ReleaseTourStep(
             targetKey: menuButtonKey,
             title: 'Terms of Service in Settings',
             description:
-                'Settings › Terms of Service explains in plain words that PocketLLM Lite is free, open source and provided as is, and who is responsible for models, providers and AI output. The privacy policy now names every web search provider.',
+                'Settings › Terms of Service explains in plain words that Blorple is free, open source and provided as is, and who is responsible for models, providers and AI output. The privacy policy now names every web search provider.',
             tip:
-                'The full privacy policy, terms, FAQ, docs and comparison guides are on pocketllm-lite.vercel.app.',
+                'The full privacy policy, terms, FAQ, docs and comparison guides are on www.blorple.app.',
             spotlightRadius: 14,
             onBeforeEnter: onCloseSidebar,
           ),
@@ -191,7 +191,7 @@ class ReleaseTourRegistry {
             description:
                 'Turn on web search from the + button and pick the search the model uses. DuckDuckGo and Wikipedia work right away; add Tavily, Brave, Exa, TinyFish or your own SearXNG server for better results.',
             tip:
-                'If one search fails or hits its limit, PocketLLM moves to the next one automatically.',
+                'If one search fails or hits its limit, Blorple moves to the next one automatically.',
             spotlightRadius: 24,
             onBeforeEnter: onCloseSidebar,
           ),
@@ -317,7 +317,7 @@ class ReleaseTourRegistry {
             targetKey: menuButtonKey,
             title: 'Upgraded Workspace Sidebar',
             description:
-                'Branded with the PocketLLM logo, one-tap Check for Updates, tappable Recent Chats history, and a minimal profile footer.',
+                'Branded with the Blorple logo, one-tap Check for Updates, tappable Recent Chats history, and a minimal profile footer.',
             spotlightRadius: 14,
             onBeforeEnter: onCloseSidebar,
           ),
@@ -387,7 +387,7 @@ class ReleaseTourRegistry {
             targetKey: sidebarToolsKey,
             title: 'Cached Verified APK Retry',
             description:
-                'If you grant install permissions or dismiss the installer, PocketLLM reuses the verified APK without re-downloading.',
+                'If you grant install permissions or dismiss the installer, Blorple reuses the verified APK without re-downloading.',
             spotlightRadius: 20,
             onBeforeEnter: onOpenSidebar,
             settleDelay: const Duration(milliseconds: 360),
@@ -410,7 +410,7 @@ class ReleaseTourRegistry {
             targetKey: sidebarToolsKey,
             title: 'Liquid Glass Physics Toggles',
             description:
-                'Every switch across PocketLLM now uses a 4-oscillator Liquid Glass toggle engine with tactile drag and automatic rest sleep.',
+                'Every switch across Blorple now uses a 4-oscillator Liquid Glass toggle engine with tactile drag and automatic rest sleep.',
             spotlightRadius: 20,
             onBeforeEnter: onOpenSidebar,
             settleDelay: const Duration(milliseconds: 360),

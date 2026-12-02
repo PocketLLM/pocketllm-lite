@@ -122,7 +122,7 @@ class ShareIntentHandler(private val context: Context) {
             return failure(fallbackName, "Only content:// shares are accepted.")
         }
         if (uri.authority == "${context.packageName}.fileProvider") {
-            return failure(fallbackName, "A share from PocketLLM's own storage was ignored.")
+            return failure(fallbackName, "A share from Blorple's own storage was ignored.")
         }
         val resolver = context.contentResolver
         var displayName = fallbackName

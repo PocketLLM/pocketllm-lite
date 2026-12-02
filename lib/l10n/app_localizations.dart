@@ -109,7 +109,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'PocketLLM Lite'**
+  /// **'Blorple'**
   String get appTitle;
 
   /// No description provided for @chatSettings.
@@ -391,7 +391,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatInputHintMessage.
   ///
   /// In en, this message translates to:
-  /// **'Message Pocket LLM...'**
+  /// **'Message Blorple...'**
   String get chatInputHintMessage;
 
   /// No description provided for @chatInputSelectPersona.
@@ -487,7 +487,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatInputAiLimitationsBody.
   ///
   /// In en, this message translates to:
-  /// **'PocketLLM can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.'**
+  /// **'Blorple can run compatible models on your device or use endpoints you configure. Models can make mistakes or invent facts. Check anything important.'**
   String get chatInputAiLimitationsBody;
 
   /// No description provided for @chatInputGotIt.
@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to PocketLLM'**
+  /// **'Welcome to Blorple'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeBody.
@@ -1171,7 +1171,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupFindBody.
   ///
   /// In en, this message translates to:
-  /// **'PocketLLM checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.'**
+  /// **'Blorple checks your free memory and storage, then lists models that should fit. Choosing one downloads it from Hugging Face; no personal data is sent.'**
   String get setupFindBody;
 
   /// No description provided for @setupFindModels.

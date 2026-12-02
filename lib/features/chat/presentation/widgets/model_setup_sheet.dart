@@ -489,7 +489,7 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Text(
-            'Point PocketLLM Lite at Ollama running in Termux (127.0.0.1:11434) or on your local Wi-Fi desktop.',
+            'Point Blorple at Ollama running in Termux (127.0.0.1:11434) or on your local Wi-Fi desktop.',
             style: theme.textTheme.bodySmall?.copyWith(
               height: 1.4,
               color: colors.onSurfaceVariant,

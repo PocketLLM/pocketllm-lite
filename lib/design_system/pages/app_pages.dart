@@ -45,7 +45,7 @@ const appPages = <AppPageInfo>[
     summary: 'Hands-free listen, think, speak loop.',
   ),
   AppPageInfo(
-    title: 'Share to PocketLLM',
+    title: 'Share to Blorple',
     route: '/share',
     group: 'Chat',
     summary: 'Review shared text or files, then summarize, ask or save.',

@@ -187,7 +187,7 @@ class SearchHttp {
   final NetworkGateway gateway;
 
   static const String userAgent =
-      'PocketLLM-Lite/1.0 (on-device assistant; +https://pocketllm-lite.vercel.app)';
+      'Blorple/1.0 (on-device assistant; +https://www.blorple.app)';
 
   Future<http.Response> get(
     String providerId,

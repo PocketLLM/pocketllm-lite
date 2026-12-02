@@ -602,7 +602,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Enable "Allow from this source" for PocketLLM Lite in Android Settings, then come back — the update will continue automatically.',
+                              'Enable "Allow from this source" for Blorple in Android Settings, then come back — the update will continue automatically.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.onPrimaryContainer,
                               ),

@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Security fixes target the latest published PocketLLM Lite release. Older builds may not receive fixes.
+Security fixes target the latest published Blorple release. Older builds may not receive fixes.
 
 ## Report a vulnerability privately
 
@@ -17,7 +17,7 @@ Please avoid accessing other people's data, disrupting services, or publishing e
 
 ## Product security boundaries
 
-PocketLLM Lite is local-first, not network-free:
+Blorple is local-first, not network-free:
 
 - chats, settings, imported documents, indexes, memories, and local notes are stored in the application sandbox;
 - provider API keys and embedded-server keys use platform secure storage;
@@ -32,7 +32,7 @@ Downloaded models and third-party skills remain third-party content. Review thei
 
 ## Verify a download
 
-Starting with **v1.0.60**, release APKs are signed with the PocketLLM Lite production key:
+Starting with **v1.0.60**, release APKs are signed with the Blorple production key:
 
 - Certificate: `CN=PocketLLM Lite, OU=Release, O=PocketLLM, C=DE`
 - SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`

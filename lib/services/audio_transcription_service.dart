@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:cactus/cactus.dart' as cactus;
 // Pinned Cactus 1.3.0 local adapter. The public STT wrapper can download from
-// Supabase internally, which cannot satisfy PocketLLM's central network policy.
+// Supabase internally, which cannot satisfy Blorple's central network policy.
 // ignore: implementation_imports
 import 'package:cactus/src/services/context.dart';
 import 'package:path/path.dart' as path;

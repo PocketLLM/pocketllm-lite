@@ -2,7 +2,7 @@
  * Low-level IndexedDB promise wrapper.
  *
  * A tiny, dependency-free foundation for the OOP repository layer.
- * Every database operation in PocketLLM flows through here so that
+ * Every database operation in Blorple flows through here so that
  * storage behavior (quota errors, missing stores, upgrades) can be
  * handled uniformly.
  */
@@ -44,7 +44,7 @@ function reqToPromise<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
-/** Opens (and lazily upgrades) the PocketLLM database. */
+/** Opens (and lazily upgrades) the Blorple database. */
 export function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);

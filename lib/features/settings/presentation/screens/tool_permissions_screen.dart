@@ -615,7 +615,7 @@ class _AppPermissionsTab extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: AppBanner(
-            message: 'PocketLLM detects your phone\'s real default apps. '
+            message: 'Blorple detects your phone\'s real default apps. '
                 'Tap any app to configure read/write capabilities, grant OS '
                 'permissions, or unlock Android Restricted Settings.',
           ),

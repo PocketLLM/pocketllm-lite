@@ -242,7 +242,7 @@ export function StorageSettings() {
       toast({
         title: granted ? 'Persistent storage granted' : 'Not granted',
         description: granted
-          ? 'The browser will avoid evicting PocketLLM data under storage pressure.'
+          ? 'The browser will avoid evicting Blorple data under storage pressure.'
           : 'This browser declined. Data stays best-effort — export backups if it matters.',
         variant: granted ? undefined : 'destructive',
       });

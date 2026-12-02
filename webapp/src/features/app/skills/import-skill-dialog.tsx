@@ -190,7 +190,7 @@ export function ImportSkillDialog({
           <DialogTitle>Import skill from URL</DialogTitle>
           <DialogDescription>
             Paste the raw markdown URL of a skill (for example a
-            raw.githubusercontent.com link). PocketLLM reads its first
+            raw.githubusercontent.com link). Blorple reads its first
             heading as the name, the first paragraph as the description and
             the rest as the instructions.
           </DialogDescription>

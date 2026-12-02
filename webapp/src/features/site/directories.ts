@@ -1,5 +1,6 @@
 /**
- * Third-party pages that link to PocketLLM Lite, shown in the site footer.
+ * Third-party pages that link to Blorple (listed as PocketLLM Lite before the
+ * 2026-12-02 rename), shown in the site footer.
  *
  * Entries marked `pending` are submitted but not yet confirmed live. They are
  * shown on the owner's instruction; delete the entry if it never goes live.
@@ -30,7 +31,7 @@ export const LISTINGS: readonly Listing[] = [
       src: "/badges/goodaitools.png",
       width: 207,
       height: 54,
-      alt: "PocketLLM Lite on Good AI Tools",
+      alt: "Blorple on Good AI Tools",
     },
   },
   {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Material 3 Expressive Motion System for PocketLLM Lite.
+/// Material 3 Expressive Motion System for Blorple.
 ///
 /// Provides spring-based animation definitions and standard durations/curves
 /// following the M3 Expressive motion-physics guidance.

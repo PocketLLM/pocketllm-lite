@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Measures cold-start time and idle memory for an installed PocketLLM build.
+# Measures cold-start time and idle memory for an installed Blorple build.
 #
 #   scripts/perf/android_cold_start.sh [runs] [adb-serial]
 #

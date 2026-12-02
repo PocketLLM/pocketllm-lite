@@ -120,7 +120,7 @@ void main() {
       UserMemoryEntry(
         id: 'persistent-memory',
         type: MemoryType.project,
-        subject: 'PocketLLM',
+        subject: 'Blorple',
         fact: 'The release target is version 1.0.36.',
         confidence: 1,
         createdAt: DateTime.utc(2026, 8, 25),

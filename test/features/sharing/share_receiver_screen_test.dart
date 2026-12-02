@@ -101,7 +101,7 @@ void main() {
     testWidgets('an empty share says there is nothing to read', (tester) async {
       await tester.pumpWidget(_app(const SharedContent()));
       await tester.pump();
-      expect(find.textContaining('nothing PocketLLM can read'), findsOneWidget);
+      expect(find.textContaining('nothing Blorple can read'), findsOneWidget);
       expect(find.byKey(const Key('share-summarize')), findsNothing);
     });
 

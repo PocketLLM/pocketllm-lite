@@ -25,7 +25,7 @@ class LocalModelHelpScreen extends StatelessWidget {
             icon: Icons.memory_rounded,
             title: 'What is GGUF & Cactus?',
             description:
-                'GGUF is the file format used by llama.cpp and Ollama. The on-device runtime in this build (Cactus) does not read GGUF: it loads its own bundle format (a config.txt plus *.weights files), which the Model Store downloads for you, including Whisper for speech. GGUF files from Hugging Face are meant for Ollama or any OpenAI-compatible server that PocketLLM connects to.',
+                'GGUF is the file format used by llama.cpp and Ollama. The on-device runtime in this build (Cactus) does not read GGUF: it loads its own bundle format (a config.txt plus *.weights files), which the Model Store downloads for you, including Whisper for speech. GGUF files from Hugging Face are meant for Ollama or any OpenAI-compatible server that Blorple connects to.',
           ),
           const SizedBox(height: 20),
 
@@ -43,7 +43,7 @@ class LocalModelHelpScreen extends StatelessWidget {
             description:
                 '1. For on-device use, open the Model Store and download a model: those bundles are the format the runtime loads.\n'
                 '2. To use a GGUF from Hugging Face, copy its Ollama command from the model page and run it on the computer that hosts Ollama.\n'
-                '3. Then add that Ollama server in Settings so PocketLLM can chat with it.\n'
+                '3. Then add that Ollama server in Settings so Blorple can chat with it.\n'
                 '4. A GGUF imported onto the phone is stored but not loadable by the built-in runtime.',
           ),
           const SizedBox(height: 20),
@@ -56,7 +56,7 @@ class LocalModelHelpScreen extends StatelessWidget {
             description:
                 '• Context Window: Higher values consume more memory. Use the smallest context that fits your task and the model/runtime limit; no one value is ideal for every phone.\n'
                 '• Quantization and model size: Smaller files often need less memory, but architecture and runtime support still matter.\n'
-                '• Device conditions: Monitor free RAM, storage, battery, and temperature. PocketLLM does not claim a GPU or NPU path unless runtime evidence identifies it.',
+                '• Device conditions: Monitor free RAM, storage, battery, and temperature. Blorple does not claim a GPU or NPU path unless runtime evidence identifies it.',
           ),
           const SizedBox(height: 32),
         ],

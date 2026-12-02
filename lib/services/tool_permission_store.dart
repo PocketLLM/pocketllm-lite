@@ -81,7 +81,7 @@ class ToolCatalog {
     ToolCatalogEntry(
       id: 'read_clipboard',
       title: 'Read Clipboard (Foreground)',
-      description: 'Read current clipboard text while PocketLLM is open.',
+      description: 'Read current clipboard text while Blorple is open.',
       category: ToolCategory.contextAndDevice,
       networkBadge: ToolNetworkBadge.offline,
       defaultPolicy: ToolExecutionPolicy.askBeforeRunning,

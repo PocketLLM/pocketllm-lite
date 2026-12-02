@@ -20,7 +20,7 @@ const PURPOSE_INFO: Record<string, string> = {
   'huggingface-search': 'Searching the Hugging Face model catalog.',
   'huggingface-download': 'Downloading model files from Hugging Face.',
   'github-skill': 'Fetching a skill definition from GitHub when you add one.',
-  'update-check': 'Checking for PocketLLM app updates.',
+  'update-check': 'Checking for Blorple app updates.',
   'external-resource': 'Other app-owned resources you explicitly approve.',
   webhook: 'Outbound webhook calls from the webhook tool.',
 };

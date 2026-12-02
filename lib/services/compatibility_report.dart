@@ -87,7 +87,7 @@ class CompatibilityReport {
         ? '$totalTokens tokens (estimated from text length)'
         : '$totalTokens tokens (runtime-measured)';
     return '''
-### PocketLLM Lite compatibility report
+### Blorple compatibility report
 
 - **App version:** $appVersion
 - **Android:** ${androidRelease ?? 'not recorded'}

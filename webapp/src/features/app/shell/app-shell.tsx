@@ -98,8 +98,8 @@ export function AppShell() {
       wizard: 'Welcome',
     };
     document.title = seg.length
-      ? `${titles[seg[0]] ?? 'App'} · PocketLLM`
-      : 'PocketLLM App';
+      ? `${titles[seg[0]] ?? 'App'} · Blorple`
+      : 'Blorple App';
   }, [route.appSegments]);
 
   if (!hydrated) {
@@ -107,7 +107,7 @@ export function AppShell() {
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
           { }
-          <img src="/logo.png" alt="" className="h-12 w-12 rounded-xl animate-pulse" />
+          <img src="/blorple-logo.png" alt="" className="h-12 w-12 rounded-xl animate-pulse" />
           <p className="text-sm text-muted-foreground">Opening local storage…</p>
         </div>
       </div>

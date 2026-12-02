@@ -1,6 +1,6 @@
 # Web search & content extraction
 
-PocketLLM's agent tools (`web_search`, `fetch_url`, `wikipedia_search`,
+Blorple's agent tools (`web_search`, `fetch_url`, `wikipedia_search`,
 `arxiv_search`) go through one router in `lib/services/search/`. It works with
 no keys at all and uses any keys, self-hosted servers or MCP servers you add.
 

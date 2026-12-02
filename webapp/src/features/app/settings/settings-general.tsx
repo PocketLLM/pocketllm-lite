@@ -39,7 +39,7 @@ export function GeneralSettings() {
             <Input
               id="setting-display-name"
               value={name}
-              placeholder="What should PocketLLM call you?"
+              placeholder="What should Blorple call you?"
               maxLength={60}
               onChange={(e) => setName(e.target.value)}
               onBlur={commitName}

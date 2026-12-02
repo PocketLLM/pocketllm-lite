@@ -124,7 +124,7 @@ class ModelDownloadWorker(
             connection.instanceFollowRedirects = false
             connection.connectTimeout = 30_000
             connection.readTimeout = 60_000
-            connection.setRequestProperty("User-Agent", "PocketLLM-Lite")
+            connection.setRequestProperty("User-Agent", "Blorple")
             if (existing > 0) connection.setRequestProperty("Range", "bytes=$existing-")
             val code = connection.responseCode
             if (code in intArrayOf(301, 302, 303, 307, 308)) {

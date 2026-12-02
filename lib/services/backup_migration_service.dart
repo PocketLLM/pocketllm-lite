@@ -151,7 +151,7 @@ class BackupMigrationService {
       final envelopeVersion = envelope['version'];
       if (envelope['format'] != 'pocketllm-backup' ||
           envelopeVersion != 2 && envelopeVersion != 3) {
-        throw const BackupDecryptError('Not a supported PocketLLM backup.');
+        throw const BackupDecryptError('Not a supported Blorple backup.');
       }
       final kdf = Map<String, dynamic>.from(envelope['kdf'] as Map);
       final cipher = Map<String, dynamic>.from(envelope['cipher'] as Map);

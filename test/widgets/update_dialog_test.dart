@@ -96,7 +96,7 @@ void main() {
     final release = AppRelease(
       tagName: 'v1.0.53',
       version: '1.0.53',
-      name: 'PocketLLM Lite v1.0.53',
+      name: 'Blorple v1.0.53',
       body: 'Installer fix',
       apkDownloadUrl: 'https://example.test/v1.0.53.apk',
       apkFilename: 'PocketLLM-Lite-v1.0.53-arm64-v8a.apk',
@@ -184,7 +184,7 @@ void main() {
     final release = AppRelease(
       tagName: 'v1.0.53',
       version: '1.0.53',
-      name: 'PocketLLM Lite v1.0.53',
+      name: 'Blorple v1.0.53',
       body: 'Installer fix',
       apkDownloadUrl: 'https://example.test/v1.0.53.apk',
       apkFilename: 'PocketLLM-Lite-v1.0.53-arm64-v8a.apk',
@@ -254,7 +254,7 @@ void main() {
     final release = AppRelease(
       tagName: 'v1.0.53',
       version: '1.0.53',
-      name: 'PocketLLM Lite v1.0.53',
+      name: 'Blorple v1.0.53',
       body: 'Cancel test',
       apkDownloadUrl: 'https://example.test/v1.0.53.apk',
       apkFilename: 'PocketLLM-Lite-v1.0.53-arm64-v8a.apk',

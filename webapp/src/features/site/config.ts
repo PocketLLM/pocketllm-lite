@@ -1,14 +1,15 @@
 /**
  * One place for the site's canonical identity.
  *
- * There is no custom domain yet, so every canonical URL, sitemap entry and
- * structured-data reference points at the Vercel production domain. When a
- * custom domain is added later, change SITE_URL here and in next.config.ts
- * (for the legacy redirects) — nothing else hardcodes the host.
+ * Every canonical URL, sitemap entry and structured-data reference points at
+ * SITE_URL. The old Vercel domain redirects here (see next.config.ts).
  */
-export const SITE_URL = 'https://pocketllm-lite.vercel.app';
-export const SITE_NAME = 'PocketLLM Lite';
-export const SITE_TAGLINE = 'Offline AI chat for Android. No account. No cloud.';
+export const SITE_URL = 'https://www.blorple.app';
+export const SITE_NAME = 'Blorple';
+export const SITE_TAGLINE = 'Private AI that lives on your phone.';
+/** The app was renamed on RENAMED_ON; the note stays on the site for good. */
+export const FORMER_NAME = 'PocketLLM Lite';
+export const RENAMED_ON = '2026-12-02';
 export const GITHUB_REPO = 'https://github.com/PocketLLM/pocketllm-lite';
 export const GITHUB_ORG = 'https://github.com/PocketLLM';
 export const LICENSE_URL = `${GITHUB_REPO}/blob/main/LICENSE`;
@@ -19,9 +20,9 @@ export const RELEASES_URL = `${GITHUB_REPO}/releases`;
 export const SUPPORT_EMAIL = 'prashantc592114@gmail.com';
 
 /** Facts about the shipped Android app. Keep these in sync with pubspec.yaml. */
-export const APP_VERSION = '1.0.58';
-export const APP_RELEASED_AT = '2026-11-29';
-export const CONTENT_UPDATED = '2026-11-30';
+export const APP_VERSION = '1.0.61';
+export const APP_RELEASED_AT = '2026-11-30';
+export const CONTENT_UPDATED = '2026-12-02';
 export const ANDROID_MIN = 'Android 7.0 (API 24)';
 export const PACKAGE_ID = 'com.pocketllm.pocketllm_lite';
 

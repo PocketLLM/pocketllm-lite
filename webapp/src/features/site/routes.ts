@@ -33,10 +33,10 @@ export type SitePage = {
 export const SITE_PAGES: SitePage[] = [
   {
     path: '/',
-    title: 'PocketLLM Lite — Offline AI Chat for Android | No Account, No Cloud',
+    title: 'Blorple — Private, offline AI chat for Android',
     description:
-      'Offline AI chat for Android with on-device GGUF models via llama.cpp, legacy Cactus support, Ollama/OpenAI servers, local RAG, and zero analytics.',
-    kicker: 'PocketLLM Lite',
+      'Blorple (formerly PocketLLM Lite) is offline AI chat for Android: on-device GGUF models via llama.cpp, Ollama/OpenAI servers, local RAG, no account.',
+    kicker: 'Blorple',
     group: 'Product',
     priority: 1,
     changeFrequency: 'weekly',
@@ -64,19 +64,19 @@ export const SITE_PAGES: SitePage[] = [
     path: '/download',
     title: 'Download for Android',
     description:
-      'Download PocketLLM Lite APKs for arm64, x86_64 and armeabi-v7a. Verify the checksum and signing certificate, then install without an account.',
+      'Download Blorple APKs for arm64, x86_64 and armeabi-v7a. Verify the checksum and signing certificate, then install without an account.',
     kicker: 'Download',
     group: 'Product',
     priority: 0.95,
     changeFrequency: 'weekly',
     lastModified: '2026-11-30',
-    keywords: ['PocketLLM Lite APK', 'offline AI APK', 'local LLM APK'],
+    keywords: ['Blorple APK', 'offline AI APK', 'local LLM APK'],
   },
   {
     path: '/changelog',
     title: 'Changelog',
     description:
-      'Every published PocketLLM Lite release with its own notes, assets, sizes and checksums, straight from the GitHub releases.',
+      'Every published Blorple release with its own notes, assets, sizes and checksums, straight from the GitHub releases.',
     kicker: 'Changelog',
     group: 'Product',
     priority: 0.6,
@@ -87,7 +87,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/docs',
     title: 'Documentation',
     description:
-      'How PocketLLM Lite works: install builds, choose a model, connect Ollama, search documents, use voice, set the network boundary and restore a backup.',
+      'How Blorple works: install builds, choose a model, connect Ollama, search documents, use voice, set the network boundary and restore a backup.',
     kicker: 'Documentation',
     group: 'Documentation',
     priority: 0.8,
@@ -136,7 +136,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/security',
     title: 'Security and privacy model',
     description:
-      'What PocketLLM Lite stores, what Strict Offline blocks, how downloads and backups are verified, and which security claims the project does not make.',
+      'What Blorple stores, what Strict Offline blocks, how downloads and backups are verified, and which security claims the project does not make.',
     kicker: 'Security',
     group: 'Evidence',
     priority: 0.65,
@@ -148,7 +148,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/compare',
     title: 'Compare local AI apps for Android',
     description:
-      'Four honest comparisons: PocketPal AI, MLC LLM, Pocket LLM and Ollama. What each one does better, and where PocketLLM Lite fits.',
+      'Four honest comparisons: PocketPal AI, MLC LLM, Pocket LLM and Ollama. What each one does better, and where Blorple fits.',
     kicker: 'Compare',
     group: 'Compare',
     priority: 0.75,
@@ -157,9 +157,9 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/compare/pocketllm-vs-pocketpal-ai',
-    title: 'PocketLLM Lite vs PocketPal AI',
+    title: 'Blorple (formerly PocketLLM) vs PocketPal AI',
     description:
-      'PocketPal is the stronger store app with iOS and neural voices. PocketLLM Lite is the auditable Android workspace with document RAG and a strict network boundary.',
+      'PocketPal is the stronger store app with iOS and neural voices. Blorple is the auditable Android workspace with document RAG and a strict network boundary.',
     kicker: 'Comparison',
     group: 'Compare',
     priority: 0.7,
@@ -168,9 +168,9 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/compare/pocketllm-vs-mlc-llm',
-    title: 'PocketLLM Lite vs MLC LLM',
+    title: 'Blorple (formerly PocketLLM) vs MLC LLM',
     description:
-      'MLC LLM is a compiler and runtime for pre-converted models. PocketLLM Lite is an Android chat app for GGUF files. They solve different jobs.',
+      'MLC LLM is a compiler and runtime for pre-converted models. Blorple is an Android chat app for GGUF files. They solve different jobs.',
     kicker: 'Comparison',
     group: 'Compare',
     priority: 0.65,
@@ -179,9 +179,9 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/compare/pocketllm-vs-pocket-llm',
-    title: 'PocketLLM Lite vs Pocket LLM',
+    title: 'Blorple (formerly PocketLLM) vs Pocket LLM',
     description:
-      'Both are MIT-licensed Android apps that run models locally. Pocket LLM ships on Play with LiteRT tools; PocketLLM Lite focuses on GGUF, document RAG and auditability.',
+      'Both are MIT-licensed Android apps that run models locally. Pocket LLM ships on Play with LiteRT tools; Blorple focuses on GGUF, document RAG and auditability.',
     kicker: 'Comparison',
     group: 'Compare',
     priority: 0.7,
@@ -190,9 +190,9 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/compare/pocketllm-vs-ollama',
-    title: 'PocketLLM Lite vs Ollama',
+    title: 'Blorple (formerly PocketLLM) vs Ollama',
     description:
-      'Ollama is a desktop and server runtime. PocketLLM Lite is an Android client that can use Ollama over your network or run GGUF models on the phone itself.',
+      'Ollama is a desktop and server runtime. Blorple is an Android client that can use Ollama over your network or run GGUF models on the phone itself.',
     kicker: 'Comparison',
     group: 'Compare',
     priority: 0.7,
@@ -203,7 +203,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/compare/best-offline-ai-apps-android-2026',
     title: 'Best offline AI apps for Android in 2026',
     description:
-      'Four honest picks for local AI on Android: PocketPal AI, Pocket LLM, MLC Chat and PocketLLM Lite. What each is actually good at, and who should use it.',
+      'Four honest picks for local AI on Android: PocketPal AI, Pocket LLM, MLC Chat and Blorple. What each is actually good at, and who should use it.',
     kicker: 'Roundup',
     group: 'Compare',
     priority: 0.8,
@@ -219,7 +219,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/use-cases',
     title: 'Use cases: travel, journalists, and Ollama on Android',
     description:
-      'Practical guides for running PocketLLM Lite offline while travelling, handling sensitive notes, or connecting an Android phone to Ollama.',
+      'Practical guides for running Blorple offline while travelling, handling sensitive notes, or connecting an Android phone to Ollama.',
     kicker: 'Use cases',
     group: 'Use cases',
     priority: 0.7,
@@ -230,7 +230,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/use-cases/offline-ai-for-travel',
     title: 'Offline AI for travel',
     description:
-      'A phone that still answers on a plane, a train or a foreign SIM: what PocketLLM Lite can do offline, what needs a connection, and how to prepare before you leave.',
+      'A phone that still answers on a plane, a train or a foreign SIM: what Blorple can do offline, what needs a connection, and how to prepare before you leave.',
     kicker: 'Use case',
     group: 'Use cases',
     priority: 0.65,
@@ -241,7 +241,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/use-cases/private-ai-for-journalists',
     title: 'Private AI for journalists',
     description:
-      'What stays on the device, what leaves it, and where the boundary ends. A practical, non-heroic look at using PocketLLM Lite for sensitive work.',
+      'What stays on the device, what leaves it, and where the boundary ends. A practical, non-heroic look at using Blorple for sensitive work.',
     kicker: 'Use case',
     group: 'Use cases',
     priority: 0.65,
@@ -252,7 +252,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/use-cases/ollama-android-client',
     title: 'Ollama on Android: a practical client guide',
     description:
-      'Use PocketLLM Lite as the Android client for Ollama on a laptop, server or the same phone. Three setups, exact endpoints and the security trade-offs.',
+      'Use Blorple as the Android client for Ollama on a laptop, server or the same phone. Three setups, exact endpoints and the security trade-offs.',
     kicker: 'Use case',
     group: 'Use cases',
     priority: 0.7,
@@ -264,12 +264,27 @@ export const SITE_PAGES: SitePage[] = [
     path: '/blog',
     title: 'Engineering notes on local-first AI',
     description:
-      'Twelve engineering and setup notes from building a local-first AI app: Termux Ollama, airplane mode, GGUF vs Cactus, local PDF RAG, local OpenAI server, Flutter runtime, benchmarks, and privacy.',
+      'Thirteen notes from building a local-first AI app: the Blorple rename, Termux Ollama, airplane mode, GGUF vs Cactus, local PDF RAG, local OpenAI server, Flutter runtime, benchmarks, and privacy.',
     kicker: 'Blog',
     group: 'Blog',
     priority: 0.7,
     changeFrequency: 'weekly',
-    lastModified: '2026-11-30',
+    lastModified: '2026-12-02',
+  },
+  {
+    path: '/blog/pocketllm-lite-is-now-blorple',
+    title: 'PocketLLM Lite is now Blorple',
+    description:
+      'Same app, same MIT code, same developer, new name. Why the app was renamed on 2026-12-02, what changes, what stays identical, and what v1.0.61 does.',
+    kicker: 'Announcement',
+    group: 'Blog',
+    priority: 0.8,
+    changeFrequency: 'monthly',
+    lastModified: '2026-12-02',
+    type: 'article',
+    publishedTime: '2026-12-02',
+    modifiedTime: '2026-12-02',
+    keywords: ['Blorple', 'PocketLLM Lite', 'PocketLLM Lite renamed', 'Blorple Android'],
   },
   {
     path: '/blog/local-openai-api-android',
@@ -451,7 +466,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/privacy',
     title: 'Privacy policy',
     description:
-      'How PocketLLM Lite handles your data: local storage, optional network features, on-device voice, the local API server and zero analytics SDKs.',
+      'How Blorple handles your data: local storage, optional network features, on-device voice, the local API server and zero analytics SDKs.',
     kicker: 'Legal',
     group: 'Legal',
     priority: 0.4,
@@ -462,7 +477,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/terms',
     title: 'Terms of service',
     description:
-      'The terms that apply to PocketLLM Lite: MIT-licensed source, no warranty, your responsibility for models and connected services.',
+      'The terms that apply to Blorple: MIT-licensed source, no warranty, your responsibility for models and connected services.',
     kicker: 'Legal',
     group: 'Legal',
     priority: 0.3,

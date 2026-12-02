@@ -1,5 +1,5 @@
 /**
- * Content for the PocketLLM Lite website. Every number here is a fact about
+ * Content for the Blorple website. Every number here is a fact about
  * the shipped app; nothing is a placeholder or an invented metric.
  */
 

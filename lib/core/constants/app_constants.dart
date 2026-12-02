@@ -6,7 +6,7 @@ class AppConstants {
   static const String openAiServerAllowedOriginsKey =
       'openai_server_allowed_origins';
 
-  static const String appName = 'Pocket LLM Lite';
+  static const String appName = 'Blorple';
   static const String defaultOllamaBaseUrl = 'http://127.0.0.1:11434';
 
   // Hive Boxes

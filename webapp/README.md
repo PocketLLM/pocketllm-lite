@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="public/pocketllm-website/assets/logo.png" width="76" alt="PocketLLM Lite logo" />
+<img src="public/pocketllm-website/assets/logo.png" width="76" alt="Blorple logo" />
 
-# PocketLLM Lite Web Edition
+# Blorple Web Edition
 
 **Your AI, on your terms.** The complete web app with a local-first AI workspace in one Next.js project.
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38BDF8) ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-New%20York-18181B)
 
-<img src="public/pocketllm-website/assets/hero-local-ai.webp" alt="PocketLLM Lite — local AI hero" width="880" />
+<img src="public/pocketllm-website/assets/hero-local-ai.webp" alt="Blorple — local AI hero" width="880" />
 
 </div>
 
@@ -62,7 +62,7 @@ cp .env.example .env
 cd webapp
 git init
 git add -A
-git commit -m "PocketLLM Lite web edition"
+git commit -m "Blorple web edition"
 git remote add origin https://github.com/<your-user>/pocketllm-web.git
 git push -u origin main
 ```
@@ -164,7 +164,7 @@ webapp/
 ## FAQ
 
 **Do I need a database or an account system?**
-No. PocketLLM Lite is local-first: your data stays in your browser, exportable as encrypted `.pllm` backups. No sign-up, no server state.
+No. Blorple is local-first: your data stays in your browser, exportable as encrypted `.pllm` backups. No sign-up, no server state.
 
 **Can I chat with a real model?**
 Yes. Run [Ollama](https://ollama.com) locally and point the app to it (*Models → Runtime*), or configure any OpenAI-compatible endpoint. There is no built-in hosted model, so you always bring your own runtime; until then the Offline Sandbox lets you explore the app.
@@ -179,6 +179,6 @@ The app registers a service worker (`public/sw.js`) and is an installable PWA �
 
 <div align="center">
 
-Made with ☕ &nbsp;·&nbsp; PocketLLM Lite — *Your AI, on your terms.*
+Made with ☕ &nbsp;·&nbsp; Blorple — *Your AI, on your terms.*
 
 </div>

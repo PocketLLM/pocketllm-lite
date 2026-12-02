@@ -1,5 +1,12 @@
 import Link from 'next/link';
-import { APP_VERSION, ANDROID_MIN, DOWNLOAD_PATH, GITHUB_REPO } from '../config';
+import {
+  APP_VERSION,
+  ANDROID_MIN,
+  DOWNLOAD_PATH,
+  FORMER_NAME,
+  GITHUB_REPO,
+  RENAMED_ON,
+} from '../config';
 import {
   DOCS_SECTIONS,
   FEATURE_GRID,
@@ -81,13 +88,14 @@ export function HomePage() {
       <section className="hero hero-hands">
         <HandHero className="hands-stage" />
         <div className="hero-copy">
+          <p className="eyebrow hero-kicker">Meet Blorple</p>
           <h1 className="hero-title">
             <span className="display-muted">Private AI that lives</span>
-            in your pocket.
+            on your phone.
           </h1>
           <p className="hero-lede">
-            PocketLLM Lite runs open models on your Android phone. No account,
-            no cloud required. Nothing leaves the device unless you choose a
+            Blorple runs open models on your Android phone. No account, no
+            cloud required. Nothing leaves the device unless you choose a
             server.
           </p>
           <div className="hero-actions">
@@ -97,6 +105,10 @@ export function HomePage() {
             </Link>
           </div>
           <DownloadNote version={version} />
+          <p className="hero-formerly">
+            Formerly {FORMER_NAME} — same app, same MIT code, new name. Renamed{' '}
+            <time dateTime={RENAMED_ON}>{RENAMED_ON}</time>.
+          </p>
         </div>
         <LogoMarquee />
       </section>
@@ -111,8 +123,8 @@ export function HomePage() {
             under your control. Everything else is a setting you can see.”
           </blockquote>
           <div className="quote-by reveal">
-            <img src="/logo.png" alt="" width={36} height={36} />
-            <strong>PocketLLM Lite</strong>
+            <img src="/blorple-logo.png" alt="" width={36} height={36} />
+            <strong>Blorple</strong>
             <span>Open source, MIT licensed</span>
           </div>
         </div>
@@ -120,7 +132,7 @@ export function HomePage() {
 
       <section
         className="section stats-section"
-        aria-label="PocketLLM Lite in numbers"
+        aria-label="Blorple in numbers"
       >
         <div className="shell">
           <div className="stats-grid">
@@ -225,7 +237,7 @@ export function HomePage() {
             items={[
               {
                 label: 'Compare',
-                title: 'PocketLLM vs PocketPal, MLC and more',
+                title: 'Blorple vs PocketPal, MLC and more',
                 body: 'Five honest comparisons, including what the other app does better.',
                 href: '/compare',
               },
@@ -244,7 +256,7 @@ export function HomePage() {
               {
                 label: 'Use case',
                 title: 'Ollama on Android',
-                body: 'Use PocketLLM as the client for Ollama on your laptop, server or phone.',
+                body: 'Use Blorple as the client for Ollama on your laptop, server or phone.',
                 href: '/use-cases/ollama-android-client',
               },
               {
@@ -325,7 +337,7 @@ export function FeaturesPage() {
             actually ships with.
           </p>
           <KeyValueTable
-            headers={['Layer', 'What PocketLLM Lite does']}
+            headers={['Layer', 'What Blorple does']}
             rows={[
               {
                 label: 'On-device runtime',
@@ -599,7 +611,7 @@ export function DocsPage() {
               <h2>Set the network boundary.</h2>
               <p>
                 Strict Offline blocks app-managed requests to anything but your
-                own device before PocketLLM makes them. Loopback stays
+                own device before Blorple makes them. Loopback stays
                 available, so a local Ollama works. Hugging Face discovery, web
                 search, GitHub skill installs, update checks and remote
                 inference only use the network when you turn them on.
@@ -607,7 +619,7 @@ export function DocsPage() {
               <p>
                 This is an application-level boundary, not an OS firewall. A
                 browser, email composer or package installer you hand an action
-                to is outside PocketLLM’s transport. Read the{' '}
+                to is outside Blorple’s transport. Read the{' '}
                 <Link href="/security">security page</Link> for the full model.
               </p>
             </section>
@@ -696,7 +708,7 @@ export function QuickstartPage() {
         <div className="shell narrow">
           <Prose>
             <Callout title="Before you start" tone="warn">
-              Since v1.0.60 the APKs on GitHub are signed with a PocketLLM Lite
+              Since v1.0.60 the APKs on GitHub are signed with a Blorple
               production key. There is no Play Store listing, so Android will
               warn you about installing from an unknown source. On Android 9
               and newer the build installs as a normal update over older ones.
@@ -735,7 +747,7 @@ export function QuickstartPage() {
             <div className="article-figure">
               <Phone
                 src="model-store"
-                alt="PocketLLM Lite Model Store showing verified starter models with sizes and licences"
+                alt="Blorple Model Store showing verified starter models with sizes and licences"
               />
               <span>The Model Store after first launch.</span>
             </div>
@@ -763,7 +775,7 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
               Open the downloaded file. Android will ask permission for the app
               you used to open it (Files, Chrome, or another file manager) to
               install unknown apps. Allow it for that app only, install
-              PocketLLM Lite, then turn the permission back off if you do not
+              Blorple, then turn the permission back off if you do not
               need it.
             </p>
             <p>
@@ -824,7 +836,7 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
             <div className="article-figure">
               <Phone
                 src="new-chat-bloom"
-                alt="PocketLLM Lite new chat screen with a serif greeting and three starter prompts"
+                alt="Blorple new chat screen with a serif greeting and three starter prompts"
               />
               <span>A new chat, with the model already on the phone.</span>
             </div>
@@ -881,7 +893,7 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
               Chats, settings, imported documents, indexes, memories and notes
               are stored in the app sandbox on the phone. API keys use platform
               secure storage. Backups are encrypted <code>.pllm</code> files
-              you create and choose where to save. There is no PocketLLM
+              you create and choose where to save. There is no Blorple
               account and no developer-hosted copy of your chats.
             </p>
           </Prose>
@@ -922,7 +934,7 @@ export function DownloadPage() {
         kicker="Download"
         muted="The current build,"
         title=" and every build before it."
-        lede={`PocketLLM Lite ${version.replace(
+        lede={`Blorple ${version.replace(
           /^v/,
           ''
         )} for Android. Free, MIT licensed, no account. Pick the ABI that matches your phone.`}
@@ -939,7 +951,7 @@ export function DownloadPage() {
       <section className="section-tight">
         <div className="shell">
           <Callout title="Production-signed since v1.0.60, not on Play Store" tone="warn">
-            The APKs attached to GitHub releases are signed with a PocketLLM
+            The APKs attached to GitHub releases are signed with a Blorple
             Lite production key from v1.0.60. There is no Play Store listing
             yet. On Android 9 and newer the update installs over older builds
             and keeps your data. On Android 7 and 8, export a backup,

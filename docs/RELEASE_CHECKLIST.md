@@ -17,7 +17,7 @@ assistant cannot supply. Status reflects 2026-10-15 (pass 2).
 
 ## B. Version and documents
 
-- [ ] `pubspec.yaml` version bumped per `Agents.MD` (patch to 100, then minor)
+- [ ] `pubspec.yaml` version bumped (patch to 100, then minor)
 - [ ] `CHANGELOG.md`, `RELEASE_NOTES.md`, README badge agree
       (`test/regressions/release_truth_test.dart` enforces this)
 - [ ] `docs/KNOWN_LIMITATIONS.md` updated for anything new or removed

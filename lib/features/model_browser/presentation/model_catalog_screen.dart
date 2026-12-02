@@ -1012,7 +1012,7 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   model.description ??
-                      'This GGUF file is registered in PocketLLM Lite but cannot be loaded by the on-device runtime in this build, which only runs Cactus bundles from the Model Store. Serve it with Ollama or an OpenAI-compatible server to use it.',
+                      'This GGUF file is registered in Blorple but cannot be loaded by the on-device runtime in this build, which only runs Cactus bundles from the Model Store. Serve it with Ollama or an OpenAI-compatible server to use it.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     height: 1.5,

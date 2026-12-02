@@ -1,7 +1,7 @@
 /**
  * CapabilityProbe — browser capability diagnostics.
  *
- * Probes only what PocketLLM genuinely needs to make local runtime
+ * Probes only what Blorple genuinely needs to make local runtime
  * decisions (no aggressive fingerprinting). Results power the
  * Settings → Models "Capabilities" panel and runtime recommendations.
  */

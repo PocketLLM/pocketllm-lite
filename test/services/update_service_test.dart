@@ -48,7 +48,7 @@ void main() {
   test('release metadata pairs APK with a published checksum asset', () {
     final release = AppRelease.fromJson({
       'tag_name': 'v1.0.36',
-      'name': 'PocketLLM Lite 1.0.36',
+      'name': 'Blorple 1.0.36',
       'body': 'Verified release',
       'published_at': '2026-08-25T12:00:00Z',
       'assets': [
@@ -79,7 +79,7 @@ void main() {
     final release = AppRelease.fromJson(
       {
         'tag_name': 'v1.0.52',
-        'name': 'PocketLLM Lite 1.0.52',
+        'name': 'Blorple 1.0.52',
         'body': 'Split APKs',
         'published_at': '2026-11-28T05:00:00Z',
         'assets': [

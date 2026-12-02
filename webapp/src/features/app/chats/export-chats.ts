@@ -59,8 +59,8 @@ export async function exportChats(chats: Chat[]): Promise<string> {
 
   const filename =
     chats.length === 1
-      ? `pocketllm-chat-${slugify(chats[0].title)}.json`
-      : `pocketllm-chats-${fileTimestamp()}.json`;
+      ? `blorple-chat-${slugify(chats[0].title)}.json`
+      : `blorple-chats-${fileTimestamp()}.json`;
 
   downloadBlob(
     new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
@@ -81,7 +81,7 @@ export async function exportChatsToMarkdown(chats: Chat[]): Promise<string> {
   const toolById = new Map(allToolEvents.map((t) => [t.id, t] as const));
 
   const parts: string[] = [
-    '# PocketLLM chats export',
+    '# Blorple chats export',
     '',
     `> ${chats.length} conversation${chats.length === 1 ? '' : 's'} · exported ${new Date().toLocaleString()} · produced entirely on this device.`,
     '',
@@ -117,7 +117,7 @@ export async function exportChatsToMarkdown(chats: Chat[]): Promise<string> {
     parts.push('---', '');
   }
 
-  const filename = `pocketllm-chats-${fileTimestamp()}.md`;
+  const filename = `blorple-chats-${fileTimestamp()}.md`;
   downloadBlob(
     new Blob([parts.join('\n')], { type: 'text/markdown;charset=utf-8' }),
     filename

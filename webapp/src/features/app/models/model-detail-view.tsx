@@ -297,7 +297,7 @@ export function ModelDetailView({ modelId }: { modelId: string }) {
                       </button>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-64 text-xs">
-                      Capability stays unknown until verified — PocketLLM never
+                      Capability stays unknown until verified — Blorple never
                       guesses from filenames.
                     </TooltipContent>
                   </Tooltip>
@@ -325,7 +325,7 @@ export function ModelDetailView({ modelId }: { modelId: string }) {
                   Browser GGUF inference ships with the WebGPU runtime build:
                   downloads here are real and checksum-verified, but running
                   this model in-chat requires the desktop WebGPU build of
-                  PocketLLM. This Lite Web build chats through Ollama or an
+                  Blorple. This Lite Web build chats through Ollama or an
                   OpenAI-compatible endpoint you connect in Providers.
                 </p>
               </div>

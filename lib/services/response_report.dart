@@ -1,7 +1,7 @@
 /// Why a user is reporting an AI response.
 ///
 /// Google Play requires apps that generate AI content to let users report
-/// harmful or offensive output from inside the app. PocketLLM never sends a
+/// harmful or offensive output from inside the app. Blorple never sends a
 /// report anywhere by itself: the user reviews the exact text, then chooses
 /// whether to share it (email, GitHub issue, chat app) or only keep it on the
 /// device.
@@ -41,7 +41,7 @@ class ResponseReport {
   /// no device identifiers, no chat history, no other messages.
   String toShareText() {
     final buffer = StringBuffer()
-      ..writeln('PocketLLM Lite: report of an AI response')
+      ..writeln('Blorple: report of an AI response')
       ..writeln('Reason: ${reason.label}')
       ..writeln('Model: ${modelName.isEmpty ? 'unknown' : modelName}')
       ..writeln('Date: ${createdAt.toUtc().toIso8601String()}');

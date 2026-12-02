@@ -1,6 +1,6 @@
 # Known Limitations
 
-Applies to PocketLLM Lite v1.0.41.
+Applies to Blorple v1.0.41.
 
 ## Additions and corrections on the unreleased v1.1 branch
 
@@ -13,7 +13,7 @@ These supersede the matching lines below for builds from this branch.
 - **Source chips** show the passages given to the model, not proof that the model used them.
 - **Accessibility**: automated checks exist for shared components only; no TalkBack session has been run (`docs/ACCESSIBILITY.md`).
 - **Localization**: only the chat composer and menu, chat empty state, chat history and onboarding are on the translation files; settings and all other screens are English. Non-English text is machine-drafted and unreviewed, and has not been looked at on a phone (long words may not fit some buttons).
-- **Not feasible or not built**: Android Auto, Wear OS, speaker diarization, neural offline TTS, LAN sync, F-Droid (see `docs/V1_1_PLAN.md`).
+- **Not feasible or not built**: Android Auto, Wear OS, speaker diarization, neural offline TTS, LAN sync, F-Droid.
 - **Licences**: `syncfusion_flutter_pdf` is under the Syncfusion community licence, which has eligibility conditions that the maintainer must confirm. Google ML Kit (OCR) is proprietary.
 
 - Local model compatibility, quality, speed, and memory use depend on the exact file, quantization, context, backend, device, and thermal state. On-device inference runs GGUF models through llama.cpp (the `llamadart` package) and older Cactus-format bundles (`config.txt` plus `.weights`) through the Cactus runtime. **Token generation was verified on a physical Pixel 10 (Android 17, Tensor G5, 12 GB) on 2026-11-26/27** with five models: SmolLM2 360M, Qwen3 0.6B, Gemma 3 1B, Llama 3.2 1B and Qwen3 1.7B (speeds in `docs/DEVICE_COMPATIBILITY.md`). Qwen3 1.7B was also run through full chats, including its reasoning phase, in v1.0.48. **No other phone has been measured**, so speed, heat and battery elsewhere are unknown. Llama 3.2 3B, Qwen3 4B, Phi-4 mini and Gemma 3 4B have not been run on a test device.
@@ -21,7 +21,7 @@ These supersede the matching lines below for builds from this branch.
 - Model downloads need a connection to huggingface.co (or the Cactus catalog for Cactus bundles). Downloads are verified against a pinned size and SHA-256 for the starter models, but they still stop when the app process is killed; they resume when you retry.
 - The build downloads llama.cpp native archives from the llamadart release assets, so builds need network access and are not yet reproducible. This blocks F-Droid until the runtime is vendored or built from source.
 - Automatic task-based model routing and hardcoded model-family profiles were removed. Model switching is manual until verified manifests and measured load results can support reliable routing.
-- Image attachment is available only when the selected local manifest or configured remote provider explicitly confirms vision input. Ollama's tags response does not establish this capability, so PocketLLM fails closed there.
+- Image attachment is available only when the selected local manifest or configured remote provider explicitly confirms vision input. Ollama's tags response does not establish this capability, so Blorple fails closed there.
 - Android device telemetry measures RAM, storage, ABI, CPU cores, battery, and thermal status where APIs expose them. Cross-vendor GPU/NPU evidence and several iOS measurements remain unavailable and display as unknown.
 - Android OCR uses the bundled ML Kit Latin recognizer. iOS OCR, additional scripts, table reconstruction, and OCR of scanned PDF pages are not enabled.
 - Text PDFs, TXT, Markdown, and CSV are supported. Encrypted, malformed, or image-only PDFs return errors; layout/table preservation is best effort.
@@ -32,9 +32,9 @@ These supersede the matching lines below for builds from this branch.
 - Tool reminders compile and schedule through the OS with permission and reboot receivers, but delivery varies with OEM background restrictions and was not verified on a physical device. Inexact scheduling may not fire at the exact second.
 - Tool-created notes are persistent and backed up but do not yet have a dedicated note-management screen.
 - The canonical tool representation is model-independent JSON with a legacy XML adapter. Dedicated Qwen/LFM prompt-template adapters are not shipped because the installed backend does not yet expose verified per-model template metadata.
-- Qwen3.5, LFM2.5, Gemma 3n, SmolLM3, BGE small, and EmbeddingGemma were researched but are not bundled or compatibility-certified. Official upstream format/benchmark claims do not prove Cactus loading, phone memory fit, templates, projections, or license acceptance in PocketLLM.
-- Ollama officially documents macOS, Windows, and Linux. PocketLLM accepts a user-configured HTTP endpoint, but Android/Termux Ollama builds are community/experimental and are not certified by this project.
-- Strict Offline is an application-level boundary, not a device firewall. Loopback is intentionally allowed. OS components invoked after an allowed action, such as the package installer, browser, or email composer, are outside PocketLLM's transport.
+- Qwen3.5, LFM2.5, Gemma 3n, SmolLM3, BGE small, and EmbeddingGemma were researched but are not bundled or compatibility-certified. Official upstream format/benchmark claims do not prove Cactus loading, phone memory fit, templates, projections, or license acceptance in Blorple.
+- Ollama officially documents macOS, Windows, and Linux. Blorple accepts a user-configured HTTP endpoint, but Android/Termux Ollama builds are community/experimental and are not certified by this project.
+- Strict Offline is an application-level boundary, not a device firewall. Loopback is intentionally allowed. OS components invoked after an allowed action, such as the package installer, browser, or email composer, are outside Blorple's transport.
 - The embedded OpenAI-compatible server supports authenticated models, chat, SSE, and embeddings with in-app host/port/start controls. It does not yet implement trusted-host or configurable CORS allowlists; LAN mode therefore shows a warning.
 - Legacy plaintext JSON import remains for compatibility. New `.pllm` backups use authenticated encryption and application-level rollback, but an OS/process kill during low-level file replacement cannot provide a database-wide ACID guarantee.
 - No production Android signing key is configured in this checkout. A release-mode debug-signed artifact may be used for engineering verification and an explicitly labeled GitHub pre-release only; it is not a production-signed upgrade.

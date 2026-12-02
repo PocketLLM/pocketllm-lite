@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'PocketLLM Lite';
+  String get appTitle => 'Blorple';
 
   @override
   String get chatSettings => 'Ajustes de Chat';
@@ -166,7 +166,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatInputHintEnhancing => 'Mejorando el prompt...';
 
   @override
-  String get chatInputHintMessage => 'Mensaje para Pocket LLM...';
+  String get chatInputHintMessage => 'Mensaje para Blorple...';
 
   @override
   String get chatInputSelectPersona => 'Seleccionar persona';
@@ -218,7 +218,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatInputAiLimitationsBody =>
-      'PocketLLM puede ejecutar modelos compatibles en tu dispositivo o usar los endpoints que configures. Los modelos pueden cometer errores o inventar datos. Verifica lo importante.';
+      'Blorple puede ejecutar modelos compatibles en tu dispositivo o usar los endpoints que configures. Los modelos pueden cometer errores o inventar datos. Verifica lo importante.';
 
   @override
   String get chatInputGotIt => 'Entendido';
@@ -519,7 +519,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyOpenChat => 'Abrir chat';
 
   @override
-  String get onboardingWelcomeTitle => 'Bienvenido a PocketLLM';
+  String get onboardingWelcomeTitle => 'Bienvenido a Blorple';
 
   @override
   String get onboardingWelcomeBody =>
@@ -612,7 +612,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupFindBody =>
-      'PocketLLM comprueba tu memoria y almacenamiento libres y muestra los modelos que deberían caber. Al elegir uno se descarga de Hugging Face; no se envían datos personales.';
+      'Blorple comprueba tu memoria y almacenamiento libres y muestra los modelos que deberían caber. Al elegir uno se descarga de Hugging Face; no se envían datos personales.';
 
   @override
   String get setupFindModels => 'Buscar modelos';

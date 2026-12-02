@@ -1,4 +1,4 @@
-# Label definitions for PocketLLM Lite. Sync with a label-sync action or:
+# Label definitions for Blorple. Sync with a label-sync action or:
 #   gh label create "<name>" --color <hex> --description "<text>" --force
 - name: good first issue
   color: 7057ff

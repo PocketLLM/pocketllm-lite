@@ -1180,7 +1180,7 @@ class StorageService {
   String exportToMarkdown({List<String>? chatIds}) {
     logActivity('Data Export', 'Exported data as Markdown');
     final buffer = StringBuffer();
-    buffer.writeln('# PocketLLM Lite Chat Export');
+    buffer.writeln('# Blorple Chat Export');
     buffer.writeln('Exported on: ${DateTime.now().toString()}\n');
 
     var sessions = getChatSessions();

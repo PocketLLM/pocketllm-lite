@@ -23,7 +23,7 @@ class PocketJacketPalette {
   final Color shadowColor;
 }
 
-/// Core PocketLLM Lite Design System tokens supporting Dark & Light parity.
+/// Core Blorple Design System tokens supporting Dark & Light parity.
 @immutable
 class PocketDesignTokens extends ThemeExtension<PocketDesignTokens> {
   const PocketDesignTokens({

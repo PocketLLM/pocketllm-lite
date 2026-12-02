@@ -12,6 +12,9 @@ export function ogImageUrl(title: string, kicker = SITE_NAME): string {
   return `/og?${params.toString()}`;
 }
 
+/** The home page uses the static brand card: wordmark and tagline only. */
+export const HOME_OG_IMAGE = '/blorple-og.png';
+
 export function pageMetadata(input: {
   title: string;
   description: string;
@@ -38,7 +41,7 @@ export function pageMetadata(input: {
   } = input;
 
   const socialTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
-  const image = ogImageUrl(title, kicker);
+  const image = path === '/' ? HOME_OG_IMAGE : ogImageUrl(title, kicker);
   const imageAlt = `${socialTitle} — ${description.slice(0, 120)}`;
 
   return {

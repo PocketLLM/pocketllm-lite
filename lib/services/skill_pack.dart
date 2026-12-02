@@ -57,7 +57,7 @@ class SkillPack {
     }
     if (data is! Map || data['format'] != format) {
       return const SkillPackResult.failure(
-          'This file is not a PocketLLM skill pack.');
+          'This file is not a Blorple skill pack.');
     }
     if (data['version'] is! int || (data['version'] as int) > version) {
       return const SkillPackResult.failure(

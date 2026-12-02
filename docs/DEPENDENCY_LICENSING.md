@@ -4,7 +4,7 @@ Assessed 2026-10-15 (pass 2). Sources are the package pages and vendor pages
 named below, fetched on that date. This is an engineering assessment, not legal
 advice; the maintainer should confirm anything marked "needs maintainer".
 
-PocketLLM Lite's own source is MIT. A dependency's license is separate: the MIT
+Blorple's own source is MIT. A dependency's license is separate: the MIT
 license of this repository does not relicense a dependency, and users who fork,
 rebuild or redistribute the app are bound by each dependency's own terms.
 
@@ -54,7 +54,7 @@ committed test, and its bundled-binary licenses must be recorded here.
 | --- | --- |
 | Package | `cactus` 1.3.0 on pub.dev, verified publisher cactuscompute.com, Android API 24+, license listed as "unknown" ([page](https://pub.dev/packages/cactus)) |
 | Maintenance | The Flutter repository was archived upstream in July 2026 (see `KNOWN_LIMITATIONS.md`); the last release is about nine months old |
-| Telemetry | Enabled by default upstream; PocketLLM disables it and blocks the unmanaged download paths |
+| Telemetry | Enabled by default upstream; Blorple disables it and blocks the unmanaged download paths |
 | Isolation | Already behind `InferenceService` adapters, so a second backend can be added without rewriting the chat pipeline |
 
 Strategy (no premature rewrite):

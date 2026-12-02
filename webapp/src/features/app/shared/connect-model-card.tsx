@@ -38,7 +38,7 @@ export function ConnectModelCard({
             Connect an AI model to start chatting
           </h2>
           <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-            PocketLLM Web does not ship a model. It talks to a runtime you
+            Blorple Web does not ship a model. It talks to a runtime you
             control. Until one is connected it cannot answer, and it will never
             invent a reply.
           </p>

@@ -30,7 +30,7 @@ class KeepAliveService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "PocketLLM Lite"
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Blorple"
         val text = intent?.getStringExtra(EXTRA_TEXT) ?: "Working in the background"
         val progress = intent?.getIntExtra(EXTRA_PROGRESS, -1) ?: -1
         val kind = intent?.getStringExtra(EXTRA_KIND) ?: KIND_DOWNLOAD

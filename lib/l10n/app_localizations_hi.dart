@@ -164,7 +164,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatInputHintEnhancing => 'आपका प्रॉम्प्ट बेहतर किया जा रहा है...';
 
   @override
-  String get chatInputHintMessage => 'Pocket LLM को संदेश लिखें...';
+  String get chatInputHintMessage => 'Blorple को संदेश लिखें...';
 
   @override
   String get chatInputSelectPersona => 'पर्सोना चुनें';
@@ -216,7 +216,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatInputAiLimitationsBody =>
-      'PocketLLM आपके डिवाइस पर समर्थित मॉडल चला सकता है या आपके द्वारा कॉन्फ़िगर किए गए एंडपॉइंट इस्तेमाल कर सकता है। मॉडल गलती कर सकते हैं या तथ्य गढ़ सकते हैं। महत्वपूर्ण जानकारी की जाँच करें।';
+      'Blorple आपके डिवाइस पर समर्थित मॉडल चला सकता है या आपके द्वारा कॉन्फ़िगर किए गए एंडपॉइंट इस्तेमाल कर सकता है। मॉडल गलती कर सकते हैं या तथ्य गढ़ सकते हैं। महत्वपूर्ण जानकारी की जाँच करें।';
 
   @override
   String get chatInputGotIt => 'समझ गया';
@@ -517,7 +517,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get historyOpenChat => 'चैट खोलें';
 
   @override
-  String get onboardingWelcomeTitle => 'PocketLLM में आपका स्वागत है';
+  String get onboardingWelcomeTitle => 'Blorple में आपका स्वागत है';
 
   @override
   String get onboardingWelcomeBody =>
@@ -606,7 +606,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get setupFindBody =>
-      'PocketLLM आपकी खाली मेमोरी और स्टोरेज जाँचता है, फिर फ़िट होने वाले मॉडल दिखाता है। चुनने पर वह Hugging Face से डाउनलोड होता है; कोई व्यक्तिगत डेटा नहीं भेजा जाता।';
+      'Blorple आपकी खाली मेमोरी और स्टोरेज जाँचता है, फिर फ़िट होने वाले मॉडल दिखाता है। चुनने पर वह Hugging Face से डाउनलोड होता है; कोई व्यक्तिगत डेटा नहीं भेजा जाता।';
 
   @override
   String get setupFindModels => 'मॉडल खोजें';

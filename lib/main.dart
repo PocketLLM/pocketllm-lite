@@ -197,7 +197,7 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
     return ThemeTransitionScope(
       child: Builder(
         builder: (context) => MaterialApp.router(
-          title: 'Pocket LLM Lite',
+          title: 'Blorple',
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeMode,

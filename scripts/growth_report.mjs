@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Weekly public-metrics snapshot for PocketLLM Lite.
+// Weekly public-metrics snapshot for Blorple.
 //
 // Reads only public GitHub API data (no tokens required, no telemetry from the
 // app). Prints a Markdown table you can paste into GROWTH_STRATEGY.md or an

@@ -19,7 +19,7 @@ export function PrivacySettings() {
     <div className="space-y-6">
       <Section
         title="Privacy"
-        description="PocketLLM has no account and no server-side profile. These switches control what leaves this browser — nothing else does."
+        description="Blorple has no account and no server-side profile. These switches control what leaves this browser — nothing else does."
       >
         <SettingRows>
           <SettingRow

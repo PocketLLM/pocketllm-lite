@@ -25,9 +25,9 @@ export function SiteFooter() {
       <div className="footer-inner shell">
         <div className="footer-top">
           <div className="footer-brand">
-            <Link className="brand" href="/" aria-label="PocketLLM Lite home">
-              <img src="/logo.png" alt="" width={28} height={28} />
-              <span>PocketLLM Lite</span>
+            <Link className="brand" href="/" aria-label="Blorple home">
+              <img src="/blorple-logo.png" alt="" width={28} height={28} />
+              <span>Blorple</span>
             </Link>
             <p>
               Offline AI chat for Android. Open models run on your phone, and
@@ -39,7 +39,7 @@ export function SiteFooter() {
                 href={GITHUB_REPO}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="PocketLLM Lite on GitHub"
+                aria-label="Blorple on GitHub"
                 title="GitHub"
               >
                 <svg
@@ -56,7 +56,7 @@ export function SiteFooter() {
               </a>
               <Link
                 href="/download"
-                aria-label="Download PocketLLM Lite"
+                aria-label="Download Blorple"
                 title="Download"
               >
                 <svg
@@ -195,8 +195,13 @@ export function SiteFooter() {
           listings={WRITEUP_LISTINGS}
           testId="footer-read-more"
         />
+        <p className="footer-name-note" data-testid="footer-name-note">
+          Why &lsquo;Blorple&rsquo;? In a 1985 text adventure, blorple is a
+          spell that reveals an object&rsquo;s hidden connections. This app
+          does that for your documents. The name stuck.
+        </p>
         <div className="footer-bottom">
-          <span>© {year} PocketLLM Lite contributors. MIT licensed.</span>
+          <span>© {year} Blorple contributors. MIT licensed.</span>
           <span>
             Made with <span aria-label="love">♥</span> in the open on{" "}
             <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">

@@ -259,7 +259,7 @@ class GenerationPipeline {
                 this.pendingToolEvent = event;
                 this.setState(
                   'waitingForToolConfirmation',
-                  `PocketLLM wants to run ${event.tool}`
+                  `Blorple wants to run ${event.tool}`
                 );
                 const approved = await new Promise<boolean>((resolve) => {
                   this.confirmationResolver = resolve;

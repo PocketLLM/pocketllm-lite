@@ -71,9 +71,9 @@ export function UseCasesIndexPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite use cases',
+          name: 'Blorple use cases',
           description:
-            'Practical guides for running PocketLLM Lite offline while travelling, handling sensitive notes, or connecting Android to an Ollama server.',
+            'Practical guides for running Blorple offline while travelling, handling sensitive notes, or connecting Android to an Ollama server.',
           path: '/use-cases',
         })}
       />
@@ -81,7 +81,7 @@ export function UseCasesIndexPage() {
         kicker="Use cases"
         muted="Real workflows,"
         title=" honest boundaries."
-        lede="Three practical guides showing what PocketLLM Lite handles on-device, when it pairs with your own Ollama server, and where the boundary stops."
+        lede="Three practical guides showing what Blorple handles on-device, when it pairs with your own Ollama server, and where the boundary stops."
         trail={[{ name: 'Use cases', path: '/use-cases' }]}
       >
         <div className="pill-row">
@@ -120,7 +120,7 @@ export function UseCasesIndexPage() {
               {
                 label: 'Ollama',
                 title: 'Ollama on Android',
-                body: 'Connect PocketLLM Lite to Ollama on a laptop, homelab, or Termux loopback with explicit network warnings.',
+                body: 'Connect Blorple to Ollama on a laptop, homelab, or Termux loopback with explicit network warnings.',
                 href: '/use-cases/ollama-android-client',
               },
             ]}
@@ -143,7 +143,7 @@ export function UseCasesIndexPage() {
 
 const TRAVEL_FAQ: Faq[] = [
   {
-    question: 'Does PocketLLM Lite work without Wi-Fi or mobile data?',
+    question: 'Does Blorple work without Wi-Fi or mobile data?',
     answer:
       'Yes, after setup. Once the APK, a GGUF model and any optional voice bundle are on the phone, chat and document search run on the device through llama.cpp. The app does not need an account or a server. Downloads, web search and any remote provider you configure still need a connection.',
   },
@@ -155,7 +155,7 @@ const TRAVEL_FAQ: Faq[] = [
   {
     question: 'Can it translate for me offline?',
     answer:
-      'A general model can translate text, but PocketLLM Lite has no dedicated translator, no speech-to-speech translation and no offline phrasebook. Quality depends on the model and the language pair, and the app makes no accuracy claim. Do not rely on it for medical, legal or emergency communication.',
+      'A general model can translate text, but Blorple has no dedicated translator, no speech-to-speech translation and no offline phrasebook. Quality depends on the model and the language pair, and the app makes no accuracy claim. Do not rely on it for medical, legal or emergency communication.',
   },
   {
     question: 'Do my documents work on a plane?',
@@ -170,7 +170,7 @@ const TRAVEL_FAQ: Faq[] = [
   {
     question: 'Is it a replacement for maps, weather or emergency services?',
     answer:
-      'No. PocketLLM Lite does not include maps, live transport data, weather, flight information or emergency calling. It is a chat and document workspace. Use the tools designed for those jobs.',
+      'No. Blorple does not include maps, live transport data, weather, flight information or emergency calling. It is a chat and document workspace. Use the tools designed for those jobs.',
   },
 ];
 
@@ -182,7 +182,7 @@ export function TravelPage() {
         data={webPageSchema({
           name: 'Offline AI for travel',
           description:
-            'What PocketLLM Lite can do on a plane, a train or a foreign SIM, what needs a connection, and how to prepare the phone before you leave.',
+            'What Blorple can do on a plane, a train or a foreign SIM, what needs a connection, and how to prepare the phone before you leave.',
           path: '/use-cases/offline-ai-for-travel',
         })}
       />
@@ -421,19 +421,19 @@ export function TravelPage() {
           <Sources
             items={[
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: KNOWN_LIMITATIONS_URL,
               },
               {
-                label: 'PocketLLM Lite device compatibility and benchmarks',
+                label: 'Blorple device compatibility and benchmarks',
                 href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
               },
               {
-                label: 'PocketLLM Lite README',
+                label: 'Blorple README',
                 href: GITHUB_REPO,
               },
               {
-                label: 'PocketLLM Lite download and signing notes',
+                label: 'Blorple download and signing notes',
                 href: `${GITHUB_REPO}/blob/main/docs/RELEASE_SIGNING.md`,
               },
             ]}
@@ -473,7 +473,7 @@ const JOURNALIST_FAQ: Faq[] = [
   {
     question: 'Are the APKs production-signed?',
     answer:
-      'Yes, since v1.0.60. GitHub release APKs are signed with a PocketLLM Lite production key, and the certificate fingerprint is published in SECURITY.md. Releases up to v1.0.58 were debug-signed. There is still no Play Store listing. On Android 9 and newer v1.0.60 updates older builds in place; Android 7 and 8 need a backup and reinstall.',
+      'Yes, since v1.0.60. GitHub release APKs are signed with a Blorple production key, and the certificate fingerprint is published in SECURITY.md. Releases up to v1.0.58 were debug-signed. There is still no Play Store listing. On Android 9 and newer v1.0.60 updates older builds in place; Android 7 and 8 need a backup and reinstall.',
   },
   {
     question: 'What happens to audio I record for transcription?',
@@ -495,7 +495,7 @@ export function JournalistsPage() {
         data={webPageSchema({
           name: 'Private AI for journalists',
           description:
-            'A practical look at what PocketLLM Lite keeps on the device, what can leave it, and which security claims it does not make.',
+            'A practical look at what Blorple keeps on the device, what can leave it, and which security claims it does not make.',
           path: '/use-cases/private-ai-for-journalists',
         })}
       />
@@ -503,7 +503,7 @@ export function JournalistsPage() {
         kicker="Use case"
         muted="Sensitive work needs"
         title=" a smaller promise."
-        lede="“Private” is not a badge. It is a description of a boundary, and every boundary has an edge. This page says what PocketLLM Lite keeps on the phone, what can leave it, and where the app stops being able to help."
+        lede="“Private” is not a badge. It is a description of a boundary, and every boundary has an edge. This page says what Blorple keeps on the phone, what can leave it, and where the app stops being able to help."
         trail={[
           { name: 'Use cases', path: '/use-cases' },
           {
@@ -523,7 +523,7 @@ export function JournalistsPage() {
         <div className="shell">
           <Callout title="Read this first" tone="warn">
             <p>
-              PocketLLM Lite is useful for working with sensitive material on
+              Blorple is useful for working with sensitive material on
               your own phone, but it is not a secure enclave, a hardened
               operating system, a device firewall or an audited messenger. If
               your threat model includes a compromised phone, targeted spyware,
@@ -589,7 +589,7 @@ export function JournalistsPage() {
                 {
                   label: 'Links, shares, reports',
                   value:
-                    'Opened through Android after the network policy records the destination. The receiving app is outside PocketLLM Lite.',
+                    'Opened through Android after the network policy records the destination. The receiving app is outside Blorple.',
                 },
                 {
                   label: 'Encrypted .pllm backup',
@@ -757,23 +757,23 @@ export function JournalistsPage() {
           <Sources
             items={[
               {
-                label: 'PocketLLM Lite privacy policy',
+                label: 'Blorple privacy policy',
                 href: '/privacy',
               },
               {
-                label: 'PocketLLM Lite security policy',
+                label: 'Blorple security policy',
                 href: SECURITY_URL,
               },
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: KNOWN_LIMITATIONS_URL,
               },
               {
-                label: 'PocketLLM Lite release signing notes',
+                label: 'Blorple release signing notes',
                 href: `${GITHUB_REPO}/blob/main/docs/RELEASE_SIGNING.md`,
               },
               {
-                label: 'PocketLLM Lite repository',
+                label: 'Blorple repository',
                 href: GITHUB_REPO,
               },
             ]}
@@ -783,7 +783,7 @@ export function JournalistsPage() {
 
       <CtaBand
         title="Use the smallest boundary that works."
-        body="PocketLLM Lite is free and MIT licensed. Read the security model before you decide what to put on it."
+        body="Blorple is free and MIT licensed. Read the security model before you decide what to put on it."
         version={version}
       />
     </>
@@ -806,7 +806,7 @@ const OLLAMA_GUIDE_FAQ: Faq[] = [
       'Ollama listens on 127.0.0.1:11434 by default, so only the computer can reach it. Set OLLAMA_HOST=0.0.0.0:11434 and restart Ollama, then allow TCP 11434 through the computer firewall for your private network. The Ollama FAQ documents OLLAMA_HOST for network exposure.',
   },
   {
-    question: 'Does PocketLLM Lite support Ollama on the phone itself?',
+    question: 'Does Blorple support Ollama on the phone itself?',
     answer:
       'It accepts a loopback endpoint such as http://127.0.0.1:11434, so a community Android or Termux Ollama build can be used if it is listening there. Android is not an official Ollama target, and this project does not bundle, test or certify that setup.',
   },
@@ -818,12 +818,12 @@ const OLLAMA_GUIDE_FAQ: Faq[] = [
   {
     question: 'Is the connection encrypted?',
     answer:
-      'Not by the app. Ollama’s default HTTP endpoint has no TLS or authentication, and PocketLLM Lite does not add either. Use it only on a trusted network, restrict the port with a firewall, and do not expose it to the public internet. If you need remote access, put it behind a VPN or a properly configured TLS reverse proxy that you understand.',
+      'Not by the app. Ollama’s default HTTP endpoint has no TLS or authentication, and Blorple does not add either. Use it only on a trusted network, restrict the port with a firewall, and do not expose it to the public internet. If you need remote access, put it behind a VPN or a properly configured TLS reverse proxy that you understand.',
   },
   {
     question: 'Which is better: a model on the phone or Ollama on my laptop?',
     answer:
-      'A laptop or desktop usually runs larger models faster, but it adds a server, a network and a security boundary to manage. A phone model travels with you and needs no network but is small. PocketLLM Lite supports both; choose per task. The project has not published a phone-versus-laptop benchmark.',
+      'A laptop or desktop usually runs larger models faster, but it adds a server, a network and a security boundary to manage. A phone model travels with you and needs no network but is small. Blorple supports both; choose per task. The project has not published a phone-versus-laptop benchmark.',
   },
 ];
 
@@ -835,7 +835,7 @@ export function OllamaGuidePage() {
         data={webPageSchema({
           name: 'Ollama on Android: a practical client guide',
           description:
-            'Three ways to use Ollama with PocketLLM Lite on Android, with exact endpoints, host binding, firewall notes and the security trade-offs.',
+            'Three ways to use Ollama with Blorple on Android, with exact endpoints, host binding, firewall notes and the security trade-offs.',
           path: '/use-cases/ollama-android-client',
           type: 'TechArticle',
         })}
@@ -844,7 +844,7 @@ export function OllamaGuidePage() {
         kicker="Use case"
         muted="Ollama is the server."
         title=" This is the phone."
-        lede="PocketLLM Lite is an Android client that can run GGUF models itself or connect to Ollama on a computer, a homelab or the same phone. Here are the three setups, the exact endpoint, and the part most guides skip: what leaves the device and how to keep the port closed."
+        lede="Blorple is an Android client that can run GGUF models itself or connect to Ollama on a computer, a homelab or the same phone. Here are the three setups, the exact endpoint, and the part most guides skip: what leaves the device and how to keep the port closed."
         trail={[
           { name: 'Use cases', path: '/use-cases' },
           {
@@ -865,7 +865,7 @@ export function OllamaGuidePage() {
           <Callout title="The short version" tone="neutral">
             <p>
               Run Ollama where the model fits: a laptop, desktop, server or
-              homelab. Point PocketLLM Lite at{' '}
+              homelab. Point Blorple at{' '}
               <code>http://&lt;computer-ip&gt;:11434</code> over a trusted
               network. If you have no server, run a GGUF model on the phone
               instead. Android is not an official Ollama target, so a Termux
@@ -898,7 +898,7 @@ export function OllamaGuidePage() {
                 <h2>2. Ollama on the same phone</h2>
                 <p className="muted-note">Possible through a community Termux build. Not official, not certified.</p>
                 <p>
-                  PocketLLM Lite can use a loopback endpoint at{' '}
+                  Blorple can use a loopback endpoint at{' '}
                   <code>127.0.0.1:11434</code>. The app does not bundle an
                   Ollama server, and the project does not test performance,
                   battery or stability for this setup.
@@ -937,7 +937,7 @@ export function OllamaGuidePage() {
                   phone on the same network.
                 </>
               }
-              body="Commands are for a terminal on the computer. The app path follows the guide built into PocketLLM Lite: Settings → Providers → Ollama."
+              body="Commands are for a terminal on the computer. The app path follows the guide built into Blorple: Settings → Providers → Ollama."
             />
             <CheckList
               items={[
@@ -1013,16 +1013,16 @@ export function OllamaGuidePage() {
                   value: <code>http://localhost:11434</code>,
                 },
                 {
-                  label: 'PocketLLM Lite default endpoint',
+                  label: 'Blorple default endpoint',
                   value: <code>http://127.0.0.1:11434</code>,
                 },
                 {
-                  label: 'PocketLLM Lite LAN entry',
+                  label: 'Blorple LAN entry',
                   value: <code>http://HOST_IP:11434</code>,
                 },
                 {
                   label: 'OpenAI-compatible API',
-                  value: 'Served under /v1 by Ollama; PocketLLM Lite can also expose its own /v1 server.',
+                  value: 'Served under /v1 by Ollama; Blorple can also expose its own /v1 server.',
                 },
                 {
                   label: 'Strict Offline',
@@ -1030,7 +1030,7 @@ export function OllamaGuidePage() {
                 },
                 {
                   label: 'Encryption and authentication',
-                  value: 'Not provided by Ollama’s default HTTP endpoint or added by PocketLLM Lite.',
+                  value: 'Not provided by Ollama’s default HTTP endpoint or added by Blorple.',
                 },
               ]}
             />
@@ -1049,7 +1049,7 @@ export function OllamaGuidePage() {
             <Prose>
               <h2>What leaves the phone</h2>
               <p>
-                When you chat with a remote Ollama model, PocketLLM Lite sends
+                When you chat with a remote Ollama model, Blorple sends
                 the prompt, the relevant conversation context and any
                 attachments the request needs to the endpoint you configured.
                 The request appears in the app’s network audit. Document
@@ -1071,7 +1071,7 @@ export function OllamaGuidePage() {
               <p>
                 Do not expose port 11434 directly to the internet. Put the
                 server behind a VPN or a TLS reverse proxy with authentication
-                that you understand and maintain. PocketLLM Lite adds no
+                that you understand and maintain. Blorple adds no
                 encryption to the connection, so the transport security has to
                 come from your network.
               </p>
@@ -1111,7 +1111,7 @@ export function OllamaGuidePage() {
               items={[
                 {
                   label: 'Comparison',
-                  title: 'PocketLLM Lite vs Ollama',
+                  title: 'Blorple vs Ollama',
                   body: 'When a server is the right answer, and when it is not.',
                   href: '/compare/pocketllm-vs-ollama',
                 },
@@ -1150,7 +1150,7 @@ export function OllamaGuidePage() {
                 href: 'https://docs.ollama.com/api/openai-compatibility',
               },
               {
-                label: 'PocketLLM Lite known limitations',
+                label: 'Blorple known limitations',
                 href: KNOWN_LIMITATIONS_URL,
               },
             ]}
@@ -1160,7 +1160,7 @@ export function OllamaGuidePage() {
 
       <CtaBand
         title="One endpoint, no surprises."
-        body="PocketLLM Lite is free and MIT licensed. The Ollama guide ships inside the app, and the security limits are documented."
+        body="Blorple is free and MIT licensed. The Ollama guide ships inside the app, and the security limits are documented."
         version={version}
       />
     </>

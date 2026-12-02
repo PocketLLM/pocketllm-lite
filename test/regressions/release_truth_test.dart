@@ -31,7 +31,7 @@ void main() {
   test('shipping Dart source excludes known false-success fixtures', () {
     final forbidden = <String>[
       'invoice #1029',
-      'PocketLLM Native Core',
+      'Blorple Native Core',
       'Result: Recursion in Dart is a technique where a function calls itself',
       'This app is designed to run completely offline',
       '100% offline. Fits completely in sandboxed memory',
@@ -83,8 +83,6 @@ void main() {
       File('webapp/src/features/site/site-footer.tsx'),
       File('webapp/src/features/marketing/releases-data.ts'),
       File('README.md'),
-      File('docs/pr_submissions/PR_awesome_ollama.md'),
-      File('docs/pr_submissions/PR_awesome_local_ai.md'),
     ];
     final forbidden = <String>[
       'Version 1.0.13 Available',

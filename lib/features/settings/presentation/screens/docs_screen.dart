@@ -54,7 +54,7 @@ class _DocsState extends State<Docs> with SingleTickerProviderStateMixin {
 # Termux Setup Guide
 
 ## What Termux Is
-Termux provides an Android terminal and Linux package environment without requiring root. It is an advanced, separately maintained app; PocketLLM Lite does not install, update, or control it.
+Termux provides an Android terminal and Linux package environment without requiring root. It is an advanced, separately maintained app; Blorple does not install, update, or control it.
 
 ## Install from an Official Source
 
@@ -78,7 +78,7 @@ Only request shared-storage access if you need it:
 termux-setup-storage
 ```
 
-This grants Termux access to shared device storage; it is not required merely to connect PocketLLM Lite to a server.
+This grants Termux access to shared device storage; it is not required merely to connect Blorple to a server.
 
 ## Useful Commands
 
@@ -90,7 +90,7 @@ This grants Termux access to shared device storage; it is not required merely to
 
 ## Important Boundary
 
-Ollama's official documentation lists macOS, Windows, and Linux. It does not document Android or Termux as a supported platform. Any Termux build is therefore a community or experimental setup whose commands and compatibility may change. PocketLLM Lite can connect to a working HTTP endpoint, but it does not certify a Termux Ollama build.
+Ollama's official documentation lists macOS, Windows, and Linux. It does not document Android or Termux as a supported platform. Any Termux build is therefore a community or experimental setup whose commands and compatibility may change. Blorple can connect to a working HTTP endpoint, but it does not certify a Termux Ollama build.
 
 ## More Information
 
@@ -109,9 +109,9 @@ Ollama's official quickstart supports macOS, Windows, and Linux. Install it on a
 ollama list
 ```
 
-PocketLLM Lite discovers the models actually returned by your chosen endpoint. It does not hardcode a recommended catalog because model availability, memory needs, formats, and capabilities change.
+Blorple discovers the models actually returned by your chosen endpoint. It does not hardcode a recommended catalog because model availability, memory needs, formats, and capabilities change.
 
-## Connect PocketLLM Lite
+## Connect Blorple
 
 1. Open **Settings > Providers > Ollama**.
 2. Enter the base URL, normally `http://HOST_IP:11434`.
@@ -124,7 +124,7 @@ PocketLLM Lite discovers the models actually returned by your chosen endpoint. I
 
 Ollama binds to `127.0.0.1:11434` by default. Its official FAQ documents `OLLAMA_HOST` for network exposure. Restrict access with your operating-system firewall and use only a trusted network; the plain HTTP endpoint is not an Internet-safe authentication boundary.
 
-PocketLLM Lite sends prompts, conversation context, and requested embedding text to the endpoint you configure. These requests appear in the app's network audit. **Strict Offline Mode blocks non-loopback Ollama endpoints**, including private LAN hosts.
+Blorple sends prompts, conversation context, and requested embedding text to the endpoint you configure. These requests appear in the app's network audit. **Strict Offline Mode blocks non-loopback Ollama endpoints**, including private LAN hosts.
 
 ## Model and Resource Guidance
 

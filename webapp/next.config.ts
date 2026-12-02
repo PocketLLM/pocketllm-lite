@@ -53,6 +53,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // The app was renamed to Blorple on 2026-12-02; the old Vercel
+        // domain keeps working and lands on the new one.
+        source: "/:path*",
+        has: [{ type: "host", value: "pocketllm-lite.vercel.app" }],
+        destination: "https://www.blorple.app/:path*",
+        permanent: true,
+      },
+      {
         source: "/releases",
         destination: "/download",
         permanent: true,

@@ -1,7 +1,9 @@
 flutter_native_splash:
-  color: "#6750A4"
-  image: assets/logo.png
+  color: "#F3EEFF"
+  color_dark: "#141218"
+  image: assets/branding/splash/blorple-splash.png
   android_12:
-    image: assets/logo.png
-    color: "#6750A4"
+    image: assets/branding/splash/blorple-splash-android12.png
+    color: "#F3EEFF"
+    color_dark: "#141218"
   web: false

@@ -9,7 +9,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'PocketLLM ライト';
+  String get appTitle => 'Blorple';
 
   @override
   String get chatSettings => 'チャット設定';
@@ -157,7 +157,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatInputHintEnhancing => 'プロンプトを改善中...';
 
   @override
-  String get chatInputHintMessage => 'Pocket LLM にメッセージを入力...';
+  String get chatInputHintMessage => 'Blorple にメッセージを入力...';
 
   @override
   String get chatInputSelectPersona => 'ペルソナを選択';
@@ -208,7 +208,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatInputAiLimitationsBody =>
-      'PocketLLM は対応するモデルを端末上で動かすか、設定したエンドポイントを利用できます。モデルは誤った情報や事実ではない内容を出力することがあります。重要なことは確認してください。';
+      'Blorple は対応するモデルを端末上で動かすか、設定したエンドポイントを利用できます。モデルは誤った情報や事実ではない内容を出力することがあります。重要なことは確認してください。';
 
   @override
   String get chatInputGotIt => '了解';
@@ -507,7 +507,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyOpenChat => 'チャットを開く';
 
   @override
-  String get onboardingWelcomeTitle => 'PocketLLM へようこそ';
+  String get onboardingWelcomeTitle => 'Blorple へようこそ';
 
   @override
   String get onboardingWelcomeBody =>
@@ -595,7 +595,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupFindBody =>
-      'PocketLLM が空きメモリとストレージを確認し、動作しそうなモデルを表示します。選択すると Hugging Face からダウンロードされます。個人情報は送信されません。';
+      'Blorple が空きメモリとストレージを確認し、動作しそうなモデルを表示します。選択すると Hugging Face からダウンロードされます。個人情報は送信されません。';
 
   @override
   String get setupFindModels => 'モデルを探す';

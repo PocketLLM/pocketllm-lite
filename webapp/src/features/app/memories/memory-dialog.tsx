@@ -112,8 +112,8 @@ export function MemoryDialog({
           <DialogTitle>{memory ? 'Edit memory' : 'Add memory'}</DialogTitle>
           <DialogDescription>
             {memory
-              ? 'Update what PocketLLM remembers about you.'
-              : 'A fact or preference PocketLLM can inject into chats where memory is enabled.'}
+              ? 'Update what Blorple remembers about you.'
+              : 'A fact or preference Blorple can inject into chats where memory is enabled.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -179,7 +179,7 @@ export function MemoryDialog({
               onValueChange={([v]) => setConfidence(v)}
             />
             <p className="text-[11px] text-muted-foreground">
-              How sure PocketLLM should be of this fact — low-confidence
+              How sure Blorple should be of this fact — low-confidence
               memories are less likely to be included in prompts.
             </p>
           </div>

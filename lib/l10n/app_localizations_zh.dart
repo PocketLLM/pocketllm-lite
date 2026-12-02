@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'PocketLLM 精简版';
+  String get appTitle => 'Blorple';
 
   @override
   String get chatSettings => '对话设置';
@@ -155,7 +155,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatInputHintEnhancing => '正在优化提示词...';
 
   @override
-  String get chatInputHintMessage => '给 Pocket LLM 发送消息...';
+  String get chatInputHintMessage => '给 Blorple 发送消息...';
 
   @override
   String get chatInputSelectPersona => '选择角色';
@@ -206,7 +206,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatInputAiLimitationsBody =>
-      'PocketLLM 可以在你的设备上运行兼容模型，或使用你配置的端点。模型可能会出错或编造事实，重要内容请自行核实。';
+      'Blorple 可以在你的设备上运行兼容模型，或使用你配置的端点。模型可能会出错或编造事实，重要内容请自行核实。';
 
   @override
   String get chatInputGotIt => '知道了';
@@ -504,7 +504,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyOpenChat => '打开对话';
 
   @override
-  String get onboardingWelcomeTitle => '欢迎使用 PocketLLM';
+  String get onboardingWelcomeTitle => '欢迎使用 Blorple';
 
   @override
   String get onboardingWelcomeBody =>
@@ -586,7 +586,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupFindBody =>
-      'PocketLLM 会检查可用内存和存储空间，列出可能适合的模型。选择后会从 Hugging Face 下载，不会发送任何个人数据。';
+      'Blorple 会检查可用内存和存储空间，列出可能适合的模型。选择后会从 Hugging Face 下载，不会发送任何个人数据。';
 
   @override
   String get setupFindModels => '查找模型';

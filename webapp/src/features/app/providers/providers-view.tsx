@@ -4,7 +4,7 @@
  * ProvidersView — connect runtimes you control.
  *
  * Two provider families: Ollama (local server) and OpenAI-compatible
- * endpoints. Every action is explicit: PocketLLM never shares anything
+ * endpoints. Every action is explicit: Blorple never shares anything
  * without the user pressing a button. Connection tests surface the
  * layered diagnostics from the runtime verbatim.
  */
@@ -292,7 +292,7 @@ export function ProvidersView() {
               API keys are kept for this session in memory only — the browser
               has no secure keychain. Everything else (names, URLs, model
               choices) is stored locally in this browser. Delete a provider any
-              time; PocketLLM keeps working without any.
+              time; Blorple keeps working without any.
             </p>
           </div>
         </Section>
@@ -487,7 +487,7 @@ function OllamaSection({
               {editing ? 'Edit Ollama provider' : 'Add Ollama provider'}
             </DialogTitle>
             <DialogDescription>
-              Point PocketLLM at an Ollama server you control. The default
+              Point Blorple at an Ollama server you control. The default
               works when Ollama runs on the same machine.
             </DialogDescription>
           </DialogHeader>

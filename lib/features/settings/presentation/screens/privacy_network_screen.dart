@@ -317,7 +317,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
         builder: (context) => AlertDialog(
           title: const Text('Expose API on the local network?'),
           content: const Text(
-            'Other devices on this network may reach PocketLLM on this port. '
+            'Other devices on this network may reach Blorple on this port. '
             'The API uses plain HTTP with no encryption, so the key and your '
             'prompts are visible to anyone on that network. Use it only on a '
             'network you trust, keep the API key private, and configure your '
@@ -674,7 +674,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                     subtitle: Text(
                       localApiServer.isRunning
                           ? 'Listening on ${_serverLocalhostOnly ? "127.0.0.1" : "0.0.0.0"}:${localApiServer.boundPort}'
-                          : 'Expose actual PocketLLM models through /v1/models, '
+                          : 'Expose actual Blorple models through /v1/models, '
                               '/v1/chat/completions, and /v1/embeddings.',
                     ),
                     value: localApiServer.isRunning,

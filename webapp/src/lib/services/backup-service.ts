@@ -114,7 +114,7 @@ class BackupService {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pocketllm-backup-${new Date().toISOString().slice(0, 10)}.pllm`;
+    a.download = `blorple-backup-${new Date().toISOString().slice(0, 10)}.pllm`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     void logService.recordActivity('backup.exported', 'Encrypted .pllm export');
@@ -135,7 +135,7 @@ class BackupService {
       throw new CorruptBackupError('File is not valid JSON');
     }
     if (envelope.magic !== 'PLLM-BACKUP') {
-      throw new CorruptBackupError('Not a PocketLLM backup file');
+      throw new CorruptBackupError('Not a Blorple backup file');
     }
     if (![3, 4].includes(envelope.schemaVersion)) {
       throw new CorruptBackupError(

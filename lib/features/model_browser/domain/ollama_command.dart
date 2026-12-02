@@ -2,7 +2,7 @@
 ///
 /// Ollama documents `hf.co/{owner}/{repo}[:{quantization}]` as a model name,
 /// so a GGUF found on Hugging Face can be served from a computer running
-/// Ollama and used from PocketLLM as a remote runtime.
+/// Ollama and used from Blorple as a remote runtime.
 ///
 /// Returns null when [repoId] is not a plain `owner/repo` identifier, so a
 /// malformed or hostile id can never be turned into a shell command.

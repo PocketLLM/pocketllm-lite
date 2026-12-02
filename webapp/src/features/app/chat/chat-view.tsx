@@ -581,7 +581,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
   // and we must not clobber it with a stale one).
   const generatingTitleRef = useRef<string | null>(null);
   useEffect(() => {
-    const MARKER = '● Generating… · PocketLLM';
+    const MARKER = '● Generating… · Blorple';
     if (busy) {
       if (generatingTitleRef.current === null) {
         generatingTitleRef.current = document.title;
@@ -1237,7 +1237,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
           aria-label="Tool confirmation"
           className="mx-auto mb-2 w-full max-w-3xl rounded-xl border-2 border-brand-strong bg-brand-soft px-4 py-3 px-4 dark:bg-brand/10"
         >
-          <p className="text-[13px] font-semibold">PocketLLM wants to run a tool</p>
+          <p className="text-[13px] font-semibold">Blorple wants to run a tool</p>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
             <span className="font-mono font-medium">{pipeline.pendingToolEvent.tool}</span> — review the exact
             arguments before approving. Authorization applies only to these values.
@@ -1389,10 +1389,10 @@ export function ChatView({ chatId }: { chatId: string | null }) {
                     ? 'Connect a model to start chatting'
                     : busy
                       ? 'Generating…'
-                      : 'Message PocketLLM… “/” for commands · Shift+Enter for a new line'
+                      : 'Message Blorple… “/” for commands · Shift+Enter for a new line'
                 }
                 disabled={connection.blocked}
-                aria-label="Message PocketLLM"
+                aria-label="Message Blorple"
                 rows={1}
                 className="max-h-[180px] min-h-[38px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-muted-foreground/75"
               />

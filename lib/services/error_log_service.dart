@@ -133,10 +133,10 @@ class ErrorLogService {
 
   Future<String> exportLog() async {
     final entries = await getEntries();
-    if (entries.isEmpty) return 'PocketLLM Lite Error Log\nNo entries.';
+    if (entries.isEmpty) return 'Blorple Error Log\nNo entries.';
 
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-    final buffer = StringBuffer('PocketLLM Lite Error Log\n');
+    final buffer = StringBuffer('Blorple Error Log\n');
     buffer.writeln('Entries: ${entries.length}');
     buffer.writeln();
 

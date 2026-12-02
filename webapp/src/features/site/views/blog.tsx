@@ -20,6 +20,7 @@ import { getLatestVersion } from '../releases-server';
 import { SITE_PAGES } from '../routes';
 
 const POST_PATHS = [
+  '/blog/pocketllm-lite-is-now-blorple',
   '/blog/ollama-on-android-termux',
   '/blog/airplane-mode-ai-android-2026',
   '/blog/gguf-vs-cactus-bundles',
@@ -41,6 +42,7 @@ const POSTS = POST_PATHS.map((path) => {
 });
 
 const READING_TIME: Record<string, number> = {
+  '/blog/pocketllm-lite-is-now-blorple': 4,
   '/blog/ollama-on-android-termux': 6,
   '/blog/airplane-mode-ai-android-2026': 6,
   '/blog/gguf-vs-cactus-bundles': 7,
@@ -76,7 +78,7 @@ function PostMeta({
     <div className="article-meta">
       <span>{formatDate(published)}</span>
       <span>{READING_TIME[path] ?? 6} min read</span>
-      <span>By PocketLLM Lite</span>
+      <span>By the Blorple developer</span>
     </div>
   );
 }
@@ -119,7 +121,7 @@ export function BlogIndexPage() {
         kicker="Blog"
         muted="Notes from"
         title=" a local-first build."
-        lede="Twelve engineering and setup notes grounded in the shipped codebase: Termux Ollama setups, airplane mode testing, GGUF vs Cactus, local PDF RAG, the local OpenAI server, Flutter runtime engineering, real-phone benchmarks, NetGuard verification, and zero analytics."
+        lede="Thirteen engineering and setup notes grounded in the shipped codebase: the rename to Blorple, Termux Ollama setups, airplane mode testing, GGUF vs Cactus, local PDF RAG, the local OpenAI server, Flutter runtime engineering, real-phone benchmarks, NetGuard verification, and zero analytics."
         trail={[{ name: 'Blog', path: '/blog' }]}
       >
         <div className="pill-row">
@@ -145,7 +147,7 @@ export function BlogIndexPage() {
               eyebrow="The posts"
               title={
                 <>
-                  <span className="display-muted">Twelve notes</span> worth
+                  <span className="display-muted">Thirteen notes</span> worth
                   writing down.
                 </>
               }
@@ -194,6 +196,183 @@ export function BlogIndexPage() {
         title="Read the source too."
         body="The posts link to the repository. The APK is free, MIT licensed and production-signed since v1.0.60; the download page explains how to verify it."
       />
+    </>
+  );
+}
+
+/* ================================================================== */
+/* Rename announcement                                                */
+/* ================================================================== */
+
+export function RenamePost() {
+  const version = getLatestVersion();
+  const repoLabel = GITHUB_REPO.replace('https://', '');
+  return (
+    <>
+      <JsonLd
+        data={articleSchema({
+          title: 'PocketLLM Lite is now Blorple',
+          description:
+            'Same app, same MIT code, same developer, new name. Why the app was renamed on 2026-12-02, what changes, what stays identical, and what v1.0.61 does.',
+          path: '/blog/pocketllm-lite-is-now-blorple',
+          datePublished: '2026-12-02',
+          dateModified: '2026-12-02',
+        })}
+      />
+      <PageHero
+        kicker="Announcement"
+        muted="PocketLLM Lite"
+        title=" is now Blorple."
+        lede="Same app, same code, same developer. A new name, a new logo and a new address. This post covers why, what changes, what does not, and what the latest release actually does."
+        trail={[
+          { name: 'Blog', path: '/blog' },
+          {
+            name: 'PocketLLM Lite is now Blorple',
+            path: '/blog/pocketllm-lite-is-now-blorple',
+          },
+        ]}
+      >
+        <PostMeta path="/blog/pocketllm-lite-is-now-blorple" published="2026-12-02" />
+      </PageHero>
+
+      <section className="section-tight">
+        <div className="shell narrow">
+          <Callout title="The short version" tone="good">
+            <p>
+              On 2026-12-02 PocketLLM Lite was renamed to Blorple. Nothing you
+              installed has to change: the Android package name stays the same,
+              so the next release installs over the one you have and keeps your
+              chats, models and settings.
+            </p>
+          </Callout>
+
+          <Prose>
+            <h2>Why rename at all</h2>
+            <p>
+              &ldquo;PocketLLM&rdquo; was never only ours. There is an Android
+              app called Pocket LLM, there are other projects called PocketLLM,
+              and search results, store listings and directory pages mixed them
+              up. People asked whether they were the same app. They are not, and
+              a name that only fits one of them is the simplest fix.
+            </p>
+            <p>
+              Blorple comes from a 1985 text adventure, where it is a spell that
+              reveals an object&rsquo;s hidden connections. Finding the
+              connections in your own documents is a large part of what this app
+              does, so the name stuck.
+            </p>
+
+            <h2>What stays exactly the same</h2>
+          </Prose>
+
+          <KeyValueTable
+            headers={['Thing', 'Status']}
+            rows={[
+              { label: 'Licence', value: 'MIT, unchanged.' },
+              {
+                label: 'Code and history',
+                value: 'The same repository and the same commit history. Nothing was rewritten.',
+              },
+              { label: 'Developer', value: 'The same person, working in the open.' },
+              {
+                label: 'Android package',
+                value: (
+                  <>
+                    <code>com.pocketllm.pocketllm_lite</code>, unchanged, so updates
+                    install in place.
+                  </>
+                ),
+              },
+              {
+                label: 'Releases and signing',
+                value:
+                  'Published on GitHub and signed with the same production key used since v1.0.60.',
+              },
+              {
+                label: 'No-analytics policy',
+                value:
+                  'The app still ships with no advertising, analytics or crash-reporting SDKs, and the regression test that enforces it is still there.',
+              },
+              {
+                label: 'Your data',
+                value:
+                  'Nothing moves. Chats, documents, memories and models stay on your phone.',
+              },
+            ]}
+          />
+
+          <Prose>
+            <h2>What changes</h2>
+            <ul>
+              <li>
+                <strong>The name.</strong> Blorple, written in lowercase in the
+                wordmark.
+              </li>
+              <li>
+                <strong>The logo.</strong> A small purple blob that looks a bit
+                like a speech bubble, because that is mostly what the app is.
+              </li>
+              <li>
+                <strong>The website.</strong> www.blorple.app. The old
+                pocketllm-lite.vercel.app address redirects here, page by page.
+              </li>
+              <li>
+                <strong>The repository.</strong>{' '}
+                <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
+                  {repoLabel} ↗
+                </a>
+                . Old GitHub links, release downloads and clone URLs keep working
+                through GitHub&rsquo;s redirect.
+              </li>
+            </ul>
+            <p>
+              Two honest gaps. The in-app name changes with the next release;
+              {version ? ` ${version}` : ' the current release'} still says
+              PocketLLM Lite on your phone. And the screenshots on this site show
+              the old name until they are re-captured from a rebranded build. I
+              would rather leave them than fake them.
+            </p>
+
+            <h2>What the latest release does</h2>
+            <p>
+              v1.0.61, published on 2026-11-30, is about making small on-device
+              models behave. Each point below is in the shipped code.
+            </p>
+            <ul>
+              <li>
+                <strong>A per-turn intent check.</strong> Before each reply the
+                app decides what the message needs. A greeting gets no tools, no
+                document or memory lookup and no thinking. Other messages are
+                offered only the tools they point at.
+              </li>
+              <li>
+                <strong>Forced tools for unambiguous requests.</strong> An
+                arithmetic expression, &ldquo;set a timer&rdquo; or &ldquo;set an
+                alarm&rdquo; offers only that tool and requires the first step to
+                call it. Before this change, Qwen3 0.6B on the emulator answered
+                &ldquo;1234 * 56&rdquo; with 67,080. The right answer is 69,104.
+              </li>
+              <li>
+                <strong>Bounded thinking.</strong> Reasoning is switched off for
+                simple turns and capped at 512 tokens when it is on, so a reply
+                can no longer end inside the model&rsquo;s thoughts.
+              </li>
+              <li>
+                <strong>Calmer streaming.</strong> The chat follows a streaming
+                reply while you are near the bottom and stops when you scroll up
+                to read. The reply re-renders about 15 times a second instead of
+                50, which leaves more CPU for the model.
+              </li>
+            </ul>
+            <p>
+              The full notes are on the <Link href="/changelog">changelog</Link>,
+              and every build is on the <Link href="/download">download page</Link>.
+            </p>
+          </Prose>
+        </div>
+      </section>
+
+      <CtaBand version={version} />
     </>
   );
 }

@@ -68,7 +68,7 @@ const fontVariables = [
   .join(" ");
 
 /**
- * Root layout for PocketLLM Lite.
+ * Root layout for Blorple.
  *
  * The marketing site is server rendered: every page has its own route,
  * metadata and canonical URL, and the interactive pieces (the header menu,
@@ -80,13 +80,13 @@ const fontVariables = [
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Private AI that lives in your pocket`,
+    default: `${SITE_NAME} — Private, offline AI chat for Android`,
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "PocketLLM Lite is a local-first, open-source AI chat app for Android. Run GGUF models on-device through llama.cpp, connect Ollama or any OpenAI-compatible server, and keep chats, documents and memories on your phone.",
+    "Blorple (formerly PocketLLM Lite) is a local-first, open-source AI chat app for Android. Run GGUF models on-device through llama.cpp, connect Ollama or any OpenAI-compatible server, and keep chats, documents and memories on your phone.",
   keywords: [
-    "PocketLLM",
+    "Blorple",
     "local LLM",
     "offline AI",
     "Android AI",
@@ -97,16 +97,20 @@ export const metadata: Metadata = {
     "on-device AI",
     "RAG",
   ],
-  authors: [{ name: "PocketLLM Lite contributors" }],
-  creator: "PocketLLM Lite contributors",
+  authors: [{ name: "Blorple contributors" }],
+  creator: "Blorple contributors",
   manifest: "/manifest.json",
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/blorple-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/blorple-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    title: `${SITE_NAME} — Private AI that lives in your pocket`,
+    title: `${SITE_NAME} — Private, offline AI chat for Android`,
     description: SITE_TAGLINE,
     type: "website",
     url: SITE_URL,
@@ -114,20 +118,18 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og?title=Private%20AI%20that%20lives%20in%20your%20pocket&kicker=PocketLLM%20Lite",
+        url: "/blorple-og.png",
         width: 1200,
         height: 630,
-        alt: "PocketLLM Lite — offline AI chat for Android",
+        alt: "blorple — Private AI that lives on your phone.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Private AI that lives in your pocket`,
+    title: `${SITE_NAME} — Private, offline AI chat for Android`,
     description: SITE_TAGLINE,
-    images: [
-      "/og?title=Private%20AI%20that%20lives%20in%20your%20pocket&kicker=PocketLLM%20Lite",
-    ],
+    images: ["/blorple-og.png"],
   },
 };
 

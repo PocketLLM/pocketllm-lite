@@ -1,4 +1,4 @@
-# Translating PocketLLM Lite
+# Translating Blorple
 
 This guide is for volunteers translating the app's interface. You only edit
 ARB (JSON) files under `lib/l10n/` — never the generated Dart files.

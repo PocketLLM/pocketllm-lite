@@ -120,7 +120,7 @@ export function BenchmarksPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite benchmarks: tokens per second on a Pixel 10',
+          name: 'Blorple benchmarks: tokens per second on a Pixel 10',
           description:
             'Measured llama.cpp generation speed for five GGUF models on a Pixel 10, with method, outliers and what the numbers do not cover.',
           path: '/benchmarks',
@@ -372,14 +372,19 @@ type FaqItem = {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'Is PocketLLM Lite really offline?',
+    question: 'Is Blorple the same app as PocketLLM Lite?',
+    answer:
+      'Yes. Same developer, same MIT-licensed code, same GitHub releases and the same Android package, so it updates in place. It was renamed on 2026-12-02 because "PocketLLM" kept colliding with other apps of similar names. Old links to the previous site and repository land here.',
+  },
+  {
+    question: 'Is Blorple really offline?',
     answer:
       'Yes for on-device models. After you install the APK and download a GGUF model, chat runs on the phone through llama.cpp with no network. Optional features such as Hugging Face search, model downloads, web search, GitHub skill imports and update checks need a connection, and each one is a visible action. Strict Offline blocks non-loopback app requests before they leave.',
   },
   {
     question: 'Do I need an account or a subscription?',
     answer:
-      'No. There is no PocketLLM account, no sign-up and no paid tier in the app. The source is MIT licensed. You can build it yourself or use the APKs published on GitHub.',
+      'No. There is no Blorple account, no sign-up and no paid tier in the app. The source is MIT licensed. You can build it yourself or use the APKs published on GitHub.',
   },
   {
     question: 'Which Android versions and phones are supported?',
@@ -409,7 +414,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Is it on Google Play or F-Droid?',
     answer:
-      'Not yet. There is no Play Store listing. Since v1.0.60 the APKs attached to GitHub releases are signed with a PocketLLM Lite production key; releases up to v1.0.58 were debug-signed. F-Droid is also blocked for now because the build downloads llama.cpp native archives at build time and is not reproducible. The repository documents both constraints.',
+      'Not yet. There is no Play Store listing. Since v1.0.60 the APKs attached to GitHub releases are signed with a Blorple production key; releases up to v1.0.58 were debug-signed. F-Droid is also blocked for now because the build downloads llama.cpp native archives at build time and is not reproducible. The repository documents both constraints.',
   },
   {
     question: 'Will a new APK update my existing install?',
@@ -419,7 +424,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Does it work on iPhone?',
     answer:
-      'No. PocketLLM Lite is an Android app. There is no iOS build and no web chat. The website is documentation and downloads only.',
+      'No. Blorple is an Android app. There is no iOS build and no web chat. The website is documentation and downloads only.',
   },
   {
     question: 'Can I use Ollama or another server?',
@@ -429,7 +434,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Does it run Ollama on the phone itself?',
     answer:
-      'PocketLLM Lite is the client, not the Ollama server. It can run GGUF models directly on the phone without Ollama. Ollama officially documents macOS, Windows and Linux; Android/Termux builds are community projects and are not certified by this project.',
+      'Blorple is the client, not the Ollama server. It can run GGUF models directly on the phone without Ollama. Ollama officially documents macOS, Windows and Linux; Android/Termux builds are community projects and are not certified by this project.',
   },
   {
     question: 'Does it search the web?',
@@ -444,7 +449,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What leaves the device?',
     answer:
-      'On-device chat does not leave the device. Network features you invoke can send data to the destination you chose: Hugging Face for model search and downloads, GitHub for update checks and skills, the search provider named in each web search confirmation, and any remote model provider you configure. Text-to-speech uses your phone’s installed speech engine, which may have its own network behaviour. A browser or email app you hand content to is outside PocketLLM’s transport.',
+      'On-device chat does not leave the device. Network features you invoke can send data to the destination you chose: Hugging Face for model search and downloads, GitHub for update checks and skills, the search provider named in each web search confirmation, and any remote model provider you configure. Text-to-speech uses your phone’s installed speech engine, which may have its own network behaviour. A browser or email app you hand content to is outside Blorple’s transport.',
   },
   {
     question: 'Can I run the app as an OpenAI-compatible server?',
@@ -479,10 +484,10 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What is the difference between GGUF models and Cactus bundles?',
     answer:
-      'PocketLLM Lite runs standard .gguf weights as its primary on-device format through llama.cpp (llamadart), including 10 pinned starter models, Hugging Face GGUF search, and local .gguf file imports. Legacy Cactus bundles (config.txt + .weights) still load through the Cactus runtime for older installs and Whisper bundles, even though Cactus Flutter 1.3 was archived upstream in July 2026.',
+      'Blorple runs standard .gguf weights as its primary on-device format through llama.cpp (llamadart), including 10 pinned starter models, Hugging Face GGUF search, and local .gguf file imports. Legacy Cactus bundles (config.txt + .weights) still load through the Cactus runtime for older installs and Whisper bundles, even though Cactus Flutter 1.3 was archived upstream in July 2026.',
   },
   {
-    question: 'What languages does PocketLLM Lite support?',
+    question: 'What languages does Blorple support?',
     answer:
       'The in-app language picker supports System default, English, Spanish, Hindi, Japanese, Korean, and Chinese across core chat, history, model setup, and onboarding (212 keys per locale). Remaining settings screens stay in English, and non-English translations are marked as unreviewed in the picker.',
   },
@@ -494,7 +499,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What is the licence?',
     answer:
-      'The app source is MIT licensed. Model files, fonts, skills and third-party services keep their own licences and terms. The MIT licence does not grant rights to the PocketLLM name or logo as trademarks.',
+      'The app source is MIT licensed. Model files, fonts, skills and third-party services keep their own licences and terms. The MIT licence does not grant rights to the Blorple name or logo as trademarks.',
   },
   {
     question: 'How can I help?',
@@ -508,7 +513,7 @@ export function FaqPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite FAQ',
+          name: 'Blorple FAQ',
           description:
             'Straight answers about offline operation, supported phones, models, signing, updates, privacy, voice, documents and the local API server.',
           path: '/faq',
@@ -577,9 +582,9 @@ export function SecurityPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite security and privacy model',
+          name: 'Blorple security and privacy model',
           description:
-            'What PocketLLM Lite stores, what the network boundary blocks, how model downloads and backups are verified, and which security claims it does not make.',
+            'What Blorple stores, what the network boundary blocks, how model downloads and backups are verified, and which security claims it does not make.',
           path: '/security',
           type: 'AboutPage',
         })}
@@ -588,7 +593,7 @@ export function SecurityPage() {
         kicker="Security"
         muted="A boundary"
         title=" you can inspect."
-        lede="PocketLLM Lite is local-first, not magic. This page explains what stays on the phone, what can leave it, how downloads and backups are checked, and where the guarantees stop."
+        lede="Blorple is local-first, not magic. This page explains what stays on the phone, what can leave it, how downloads and backups are checked, and where the guarantees stop."
         trail={[{ name: 'Security', path: '/security' }]}
       >
         <div className="pill-row">
@@ -616,7 +621,7 @@ export function SecurityPage() {
               personas, skills and local diagnostic logs are stored in the
               Android application sandbox. Provider API keys and the embedded
               server&apos;s key use the platform&apos;s secure storage. There is
-              no PocketLLM account and no developer-hosted copy of your chats.
+              no Blorple account and no developer-hosted copy of your chats.
             </p>
             <p>
               The app can display device RAM, storage, ABI, CPU cores, battery
@@ -630,7 +635,7 @@ export function SecurityPage() {
               Every app-managed connection goes through one policy gateway, and
               the app keeps a live session audit log. <strong>Strict Offline</strong>{' '}
               blocks non-loopback application-owned HTTP/Dio requests and
-              policy-aware link handoffs before PocketLLM makes them.
+              policy-aware link handoffs before Blorple makes them.
             </p>
             <p>Loopback stays available deliberately, so a local Ollama server works.</p>
             <div className="table-wrap">
@@ -691,7 +696,7 @@ export function SecurityPage() {
                     <th scope="row">Link, email or installer handoff</th>
                     <td className="muted">Maybe</td>
                     <td>
-                      The app you hand the action to. It is outside PocketLLM&apos;s
+                      The app you hand the action to. It is outside Blorple&apos;s
                       transport.
                     </td>
                   </tr>
@@ -722,7 +727,7 @@ export function SecurityPage() {
 
             <h2>4. The optional local API server</h2>
             <p>
-              PocketLLM Lite can expose an OpenAI-compatible server from inside
+              Blorple can expose an OpenAI-compatible server from inside
               the app: <code>/v1/models</code>, <code>/v1/chat/completions</code>{' '}
               with SSE streaming, and <code>/v1/embeddings</code>. Requests
               require an API key, and the server binds to loopback by default.
@@ -768,7 +773,7 @@ export function SecurityPage() {
               blocked until the runtime is vendored or built from source.
             </p>
             <p>
-              Since v1.0.60 the APKs on GitHub are signed with a PocketLLM Lite
+              Since v1.0.60 the APKs on GitHub are signed with a Blorple
               production key. Releases up to v1.0.58 were debug-signed. Check
               the SHA-256 in SHA256SUMS.txt on the release page, and run{' '}
               <code>apksigner verify --print-certs</code> to compare the

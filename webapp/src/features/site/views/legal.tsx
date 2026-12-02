@@ -24,9 +24,9 @@ export function PrivacyPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite Privacy Policy',
+          name: 'Blorple Privacy Policy',
           description:
-            'Comprehensive privacy policy for PocketLLM Lite: zero developer telemetry, on-device storage inventory, Android permission disclosures, optional third-party endpoints, and user controls.',
+            'Comprehensive privacy policy for Blorple: zero developer telemetry, on-device storage inventory, Android permission disclosures, optional third-party endpoints, and user controls.',
           path: '/privacy',
           type: 'WebPage',
         })}
@@ -35,7 +35,7 @@ export function PrivacyPage() {
         kicker="Legal"
         muted="Your data stays"
         title=" on your phone."
-        lede="Comprehensive Privacy Policy for PocketLLM Lite (Android app, source builds, and website). Zero developer telemetry, zero user accounts, and clear disclosures for every optional network path. Last updated November 30, 2026."
+        lede="Comprehensive Privacy Policy for Blorple (Android app, source builds, and website). Zero developer telemetry, zero user accounts, and clear disclosures for every optional network path. Last updated November 30, 2026."
         trail={[{ name: 'Privacy policy', path: '/privacy' }]}
       />
       <section className="section-tight">
@@ -43,7 +43,7 @@ export function PrivacyPage() {
           <Prose>
             <Callout title="Executive privacy summary" tone="good">
               <p>
-                PocketLLM Lite has no user accounts, no advertising SDK, no
+                Blorple has no user accounts, no advertising SDK, no
                 behavioural analytics, and no remote crash-reporting SDK. Chats,
                 documents, vector indexes, memories, notes, personas, and
                 settings stay inside your Android application sandbox. The App
@@ -56,7 +56,7 @@ export function PrivacyPage() {
 
             <h2>At-a-glance data inventory</h2>
             <p>
-              This table summarises what data exists when you use PocketLLM Lite,
+              This table summarises what data exists when you use Blorple,
               where it lives, whether the developer receives it, and how you
               remove it.
             </p>
@@ -139,10 +139,10 @@ export function PrivacyPage() {
 
             <h2>1. Identity, scope &amp; independent maintainer notice</h2>
             <p>
-              This Privacy Policy applies to the PocketLLM Lite mobile
+              This Privacy Policy applies to the Blorple mobile
               application (&ldquo;the App&rdquo;), builds compiled from its
               public source repository, and the project website at{' '}
-              <code>{SITE_URL}</code> (&ldquo;the Site&rdquo;). PocketLLM Lite
+              <code>{SITE_URL}</code> (&ldquo;the Site&rdquo;). Blorple
               is an independent, MIT-licensed open-source software project
               maintained by Prashant C (&ldquo;the Developer&rdquo;,
               &ldquo;we&rdquo;, or &ldquo;us&rdquo;), not a commercial
@@ -159,7 +159,7 @@ export function PrivacyPage() {
 
             <h2>2. Zero developer collection &amp; CI enforcement</h2>
             <p>
-              PocketLLM Lite is built on a strict zero-telemetry policy:
+              Blorple is built on a strict zero-telemetry policy:
             </p>
             <ul>
               <li>
@@ -183,7 +183,7 @@ export function PrivacyPage() {
                 from an app store or operating system distribution channel in
                 the future, that store vendor (such as Google Play) may collect
                 its own aggregate install or crash statistics under its own
-                privacy policy independently of PocketLLM Lite.
+                privacy policy independently of Blorple.
               </li>
             </ul>
 
@@ -230,7 +230,7 @@ export function PrivacyPage() {
 
             <h2>4. Android permissions &amp; prominent disclosures</h2>
             <p>
-              PocketLLM Lite does not request broad filesystem permissions
+              Blorple does not request broad filesystem permissions
               (<code>MANAGE_EXTERNAL_STORAGE</code>,{' '}
               <code>READ_EXTERNAL_STORAGE</code>, and{' '}
               <code>WRITE_EXTERNAL_STORAGE</code> are explicitly removed in the
@@ -383,7 +383,7 @@ export function PrivacyPage() {
 
             <h2>5. Optional network features &amp; third-party destinations</h2>
             <p>
-              PocketLLM Lite is local-first, not network-free. On-device{' '}
+              Blorple is local-first, not network-free. On-device{' '}
               <code>llama.cpp</code> inference never transmits prompts or
               completions. When you explicitly enable or trigger an optional
               network feature, requests go directly from your device to the
@@ -505,7 +505,7 @@ export function PrivacyPage() {
 
             <h2>7. Optional local OpenAI-compatible API server</h2>
             <p>
-              PocketLLM Lite includes an optional embedded HTTP server exposing{' '}
+              Blorple includes an optional embedded HTTP server exposing{' '}
               <code>/v1/models</code>, <code>/v1/chat/completions</code> (SSE),
               and <code>/v1/embeddings</code>. It binds to loopback (
               <code>127.0.0.1</code>) by default and requires a bearer API key.
@@ -525,7 +525,7 @@ export function PrivacyPage() {
               replacing live data.
             </p>
             <p>
-              <strong>Important limitations:</strong> PocketLLM Lite has not
+              <strong>Important limitations:</strong> Blorple has not
               undergone a third-party security audit. Local database storage is
               not separately encrypted at rest beyond Android&apos;s full-disk
               or file-based encryption and app sandbox. If your device is
@@ -540,7 +540,7 @@ export function PrivacyPage() {
               gateway recorded in a live session audit log. Turning on{' '}
               <strong>Strict Offline Mode</strong> blocks non-loopback
               application-owned HTTP/Dio requests and policy-aware HTTP(S) link
-              handoffs before PocketLLM makes them. Loopback (
+              handoffs before Blorple makes them. Loopback (
               <code>127.0.0.1</code> / <code>localhost</code>) stays open by
               design so a local server on the same phone continues to work.
               Strict Offline is an application-level control, not an OS
@@ -577,7 +577,7 @@ export function PrivacyPage() {
 
             <h2>11. Children&apos;s privacy</h2>
             <p>
-              PocketLLM Lite is a general productivity and developer tool and is
+              Blorple is a general productivity and developer tool and is
               not directed to children under 13 (or the equivalent minimum age
               of digital consent in your jurisdiction, such as 16 under GDPR or
               18 under India&apos;s DPDP Act without parental consent). The
@@ -669,9 +669,9 @@ export function TermsPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite Terms of Service',
+          name: 'Blorple Terms of Service',
           description:
-            'Comprehensive Terms of Service for PocketLLM Lite: MIT open-source licence boundaries, AI non-reliance disclaimers, tool and LAN server risk, AS-IS warranties, limitation of liability, and indemnification.',
+            'Comprehensive Terms of Service for Blorple: MIT open-source licence boundaries, AI non-reliance disclaimers, tool and LAN server risk, AS-IS warranties, limitation of liability, and indemnification.',
           path: '/terms',
           type: 'WebPage',
         })}
@@ -680,7 +680,7 @@ export function TermsPage() {
         kicker="Legal"
         muted="Clear terms,"
         title=" full user responsibility."
-        lede="Terms of Service and Risk Disclosures for PocketLLM Lite. Free, MIT-licensed open-source software provided strictly AS IS, with zero warranties and zero liability for how you run models, tools, or local servers. Last updated November 30, 2026."
+        lede="Terms of Service and Risk Disclosures for Blorple. Free, MIT-licensed open-source software provided strictly AS IS, with zero warranties and zero liability for how you run models, tools, or local servers. Last updated November 30, 2026."
         trail={[{ name: 'Terms of service', path: '/terms' }]}
       />
       <section className="section-tight">
@@ -688,7 +688,7 @@ export function TermsPage() {
           <Prose>
             <Callout title="Important open-source & risk notice" tone="warn">
               <p>
-                PocketLLM Lite is free, volunteer-maintained open-source
+                Blorple is free, volunteer-maintained open-source
                 software released under the MIT Licence by an independent
                 developer (Prashant C). It is NOT a commercial SaaS product,
                 medical or legal advisor, or audited security appliance. You
@@ -701,7 +701,7 @@ export function TermsPage() {
             <h2>1. Scope &amp; binding acceptance</h2>
             <p>
               These Terms of Service (&ldquo;Terms&rdquo;) govern your download,
-              compilation, installation, and use of the PocketLLM Lite Android
+              compilation, installation, and use of the Blorple Android
               application, any related builds, the optional embedded local API
               server, documentation, and the website at{' '}
               <code>{SITE_URL}</code> (collectively, &ldquo;the App&rdquo;).
@@ -717,7 +717,7 @@ export function TermsPage() {
 
             <h2>2. Open-source MIT licence, forks &amp; trademarks</h2>
             <p>
-              The original PocketLLM Lite source code in the official repository
+              The original Blorple source code in the official repository
               is licensed under the{' '}
               <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer">
                 MIT Licence
@@ -731,7 +731,7 @@ export function TermsPage() {
               <li>
                 <strong>No trademark licence:</strong> the MIT Licence applies
                 only to software copyright and grants no right or licence to use
-                the &ldquo;PocketLLM&rdquo; or &ldquo;PocketLLM Lite&rdquo;
+                the &ldquo;Blorple&rdquo; or &ldquo;Blorple&rdquo;
                 names, logos, or branding to endorse or misrepresent modified
                 builds.
               </li>
@@ -754,7 +754,7 @@ export function TermsPage() {
 
             <h2>3. Zero hosted services &amp; zero data custodianship</h2>
             <p>
-              PocketLLM Lite provides no user accounts, no cloud sync, no hosted
+              Blorple provides no user accounts, no cloud sync, no hosted
               backups, and no Developer-operated inference servers. The
               Developer never has access to your prompts, chats, documents, API
               keys, or <code>.pllm</code> backup files, and therefore cannot
@@ -795,7 +795,7 @@ export function TermsPage() {
 
             <h2>5. Local tools, Android app connectors &amp; external intents</h2>
             <p>
-              PocketLLM Lite includes built-in local tools (calculator, notes,
+              Blorple includes built-in local tools (calculator, notes,
               reminders, clipboard, document search) and optional Android
               connectors (contacts lookup, calendar events, clock alarms/timers,
               and SMS or email drafts via confirmation cards or intents).
@@ -858,7 +858,7 @@ export function TermsPage() {
             <h2>8. Release builds, signing &amp; device hardware risk</h2>
             <p>
               Unless explicitly stated on an official distribution channel,
-              GitHub release APKs from v1.0.60 are signed with a PocketLLM Lite
+              GitHub release APKs from v1.0.60 are signed with a Blorple
               production key; earlier releases up to v1.0.58 were debug-signed.
               The App is not distributed through Google Play. Installing from
               GitHub requires enabling unknown-app installation on your device.
@@ -948,7 +948,7 @@ export function TermsPage() {
             <h2>12. Limitation of liability</h2>
             <p>
               TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT
-              SHALL PRASHANT C OR ANY POCKETLLM LITE CONTRIBUTOR BE LIABLE FOR
+              SHALL PRASHANT C OR ANY BLORPLE CONTRIBUTOR BE LIABLE FOR
               ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL,
               EXEMPLARY, OR PUNITIVE DAMAGES WHATSOEVER—WHETHER BASED ON
               CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, PRODUCT
@@ -989,7 +989,7 @@ export function TermsPage() {
             <h2>13. Indemnification &amp; hold harmless</h2>
             <p>
               To the maximum extent permitted by applicable law, you agree to
-              indemnify, defend, and hold harmless Prashant C and PocketLLM Lite
+              indemnify, defend, and hold harmless Prashant C and Blorple
               contributors from and against any and all third-party claims,
               demands, actions, damages, losses, liabilities, regulatory
               penalties, and reasonable legal fees arising out of or resulting
@@ -1003,7 +1003,7 @@ export function TermsPage() {
 
             <h2>14. No support, SLA or continuity obligation</h2>
             <p>
-              PocketLLM Lite is a volunteer open-source project with no service
+              Blorple is a volunteer open-source project with no service
               level agreement (SLA) and no obligation to provide technical
               support, security patches, bug fixes, or future updates. The
               Developer reserves the right to modify, suspend, deprecate,

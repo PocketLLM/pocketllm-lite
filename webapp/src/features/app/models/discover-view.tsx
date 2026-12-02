@@ -271,7 +271,7 @@ export function ModelDiscoverView() {
             <p className="text-[13px] leading-relaxed text-muted-foreground">
               Installing from arbitrary repositories is limited to the curated
               catalog — verify provenance and licensing yourself before using a
-              model. PocketLLM never installs or executes anything you did not
+              model. Blorple never installs or executes anything you did not
               explicitly choose.
             </p>
           </div>

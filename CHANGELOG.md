@@ -1,6 +1,8 @@
 # Changelog
 
-All notable changes to PocketLLM - Lite will be documented in this file.
+All notable changes to Blorple will be documented in this file. Blorple was
+called PocketLLM Lite until it was renamed on 2026-12-02; entries before that
+date use the old name.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -17,6 +19,7 @@ We use a specific versioning pattern:
 
 ### Changed
 
+- **Renamed to Blorple (2026-12-02):** the app, website and docs now use the name Blorple and the new mascot logo (Android adaptive and themed icons, iOS icons, splash, web icons, in-app sidebar, About). About shows "Formerly PocketLLM Lite · renamed 2026-12-02". The Android package name, Dart package, method channels, storage keys and backup formats are unchanged, so the update installs in place and keeps all data. The website moved to `www.blorple.app`; the old Vercel domain redirects to it.
 - **Liquid Glass top bar across Settings:** the main Settings page, its six category pages and every page they open (Prompts, Templates, Prompt Lab, Notes, Docs, Benchmark, Usage statistics, Activity log, Privacy & network, Customization, Profile, Memory inspector, Personas, Skills, Starred messages, Tags, Model catalog, Hugging Face models, Documents, Media gallery and Error log) now use the detached Liquid Glass bar already used by Connectors. Content scrolls under the frosted bar, every action button is kept, and the Docs tabs sit just below it.
 - **`LiquidGlassDetachedAppBar` subtitle:** the bar accepts an optional second line, so pages such as Profile ("Unsaved changes") and Model catalog keep their status line.
 

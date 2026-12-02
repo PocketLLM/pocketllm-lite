@@ -98,7 +98,7 @@ export function ShortcutsDialog() {
             Keyboard shortcuts
           </DialogTitle>
           <DialogDescription>
-            PocketLLM is built keyboard-first — every surface is reachable
+            Blorple is built keyboard-first — every surface is reachable
             without touching the mouse.
           </DialogDescription>
         </DialogHeader>

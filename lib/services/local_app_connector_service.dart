@@ -278,7 +278,7 @@ class LocalAppConnectorService extends ChangeNotifier {
     _appCache[AppConnectorId.notifications] = ResolvedAppInfo(
       connectorId: AppConnectorId.notifications,
       installed: true,
-      appName: 'PocketLLM Reminders',
+      appName: 'Blorple Reminders',
       readGranted: notifGranted,
       writeGranted: notifGranted,
       isSideloaded: _permissionStatuses['isSideloaded'] == true,

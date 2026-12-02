@@ -79,15 +79,18 @@ dev_dependencies:
 flutter_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/logo.png"
-  adaptive_icon_background: "#ffffff"
+  image_path_android: "assets/branding/blorple-logo.png"
+  image_path_ios: "assets/branding/blorple-icon-square.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "assets/branding/launcher/adaptive-background.png"
+  adaptive_icon_foreground: "assets/branding/launcher/adaptive-foreground.png"
 
 flutter_native_splash:
-  color: "#ffffff"
-  image: "assets/logo.png"
+  color: "#F3EEFF"
+  image: "assets/branding/splash/blorple-splash.png"
   android_12:
-    image: "assets/logo.png"
-    icon_background_color: "#ffffff"
+    image: "assets/branding/splash/blorple-splash-android12.png"
+    color: "#F3EEFF"
 
 dependency_overrides:
   # llamadart needs archive ^4.4 while pdf 3.11 caps archive <4.1. pdf only uses
@@ -99,5 +102,6 @@ flutter:
   generate: true
   assets:
     - assets/
+    - assets/branding/app/
     - assets/search_logos/
     - third_party/pulsoicon/LICENSE

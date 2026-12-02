@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible PocketLLM Lite problem
+description: Report a reproducible Blorple problem
 title: "[Bug]: "
 labels: ["bug", "needs triage"]
 body:
   - type: markdown
     attributes:
-      value: Thanks for helping us improve PocketLLM Lite. Do not include secrets or private documents.
+      value: Thanks for helping us improve Blorple. Do not include secrets or private documents.
   - type: input
     id: version
     attributes:

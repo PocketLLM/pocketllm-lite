@@ -5,7 +5,7 @@
  *
  * Design cues from the reference set: time-of-day greeting, a centered
  * pill composer, suggestion chips, and recent-chat cards — executed
- * in PocketLLM's own minimal brand (sandy accent, neutral surfaces).
+ * in Blorple's own minimal brand (sandy accent, neutral surfaces).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -170,10 +170,10 @@ export function HomeView() {
                 placeholder={
                   connection.blocked
                     ? 'Connect a model to start chatting'
-                    : 'Message PocketLLM…'
+                    : 'Message Blorple…'
                 }
                 disabled={connection.blocked}
-                aria-label="Message PocketLLM"
+                aria-label="Message Blorple"
                 rows={1}
                 className="max-h-[200px] w-full resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none placeholder:text-muted-foreground/70"
               />
@@ -301,7 +301,7 @@ export function HomeView() {
           <FeatureCard
             icon={Brain}
             title="Memory"
-            description="What PocketLLM remembers about you, fully editable."
+            description="What Blorple remembers about you, fully editable."
             onClick={() => router.navigate('/app/memories')}
           />
           <FeatureCard

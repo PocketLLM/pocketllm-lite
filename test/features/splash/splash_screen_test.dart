@@ -62,11 +62,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('exposes PocketLLM semantic label and omits old copy',
+    testWidgets('exposes Blorple semantic label and omits old copy',
         (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(_host(const BotanicalMatrixSplash()));
-      expect(find.bySemanticsLabel('PocketLLM'), findsOneWidget);
+      expect(find.bySemanticsLabel('Blorple'), findsOneWidget);
       expect(find.textContaining('No account'), findsNothing);
       expect(find.textContaining('No cloud'), findsNothing);
       expect(find.text('Your private AI companion'), findsNothing);

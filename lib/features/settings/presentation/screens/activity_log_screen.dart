@@ -116,12 +116,12 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
 
       if (format == 'csv') {
         final csvString = storage.exportActivityLogsToCsv();
-        file = File('${directory.path}/pocketllm_logs_$timestamp.csv');
+        file = File('${directory.path}/blorple_logs_$timestamp.csv');
         await file.writeAsString(csvString);
         subject = 'Activity Logs (CSV)';
       } else {
         final jsonString = storage.exportActivityLogsToJson();
-        file = File('${directory.path}/pocketllm_logs_$timestamp.json');
+        file = File('${directory.path}/blorple_logs_$timestamp.json');
         await file.writeAsString(jsonString);
         subject = 'Activity Logs (JSON)';
       }
@@ -130,7 +130,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path)],
-            text: 'PocketLLM Lite Activity Logs',
+            text: 'Blorple Activity Logs',
             subject: subject,
           ),
         );

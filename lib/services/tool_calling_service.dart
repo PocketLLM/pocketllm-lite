@@ -449,7 +449,7 @@ class ToolCallingService {
         requiresConfirmation: true,
         riskLevel: ToolRiskLevel.high,
         networkScope: 'user-confirmed-http-navigation',
-        dataSent: 'Nothing is sent by PocketLLM; your browser opens the '
+        dataSent: 'Nothing is sent by Blorple; your browser opens the '
             'address shown below.',
         deviceScope: 'external-browser',
         handler: (args) async {
@@ -729,7 +729,7 @@ class ToolCallingService {
       ToolDefinition(
         name: 'read_clipboard',
         description:
-            'Read current text from the system clipboard while PocketLLM is in the foreground. Input: {}',
+            'Read current text from the system clipboard while Blorple is in the foreground. Input: {}',
         parameters: {'type': 'object', 'properties': {}},
         requiresConfirmation: true,
         riskLevel: ToolRiskLevel.medium,

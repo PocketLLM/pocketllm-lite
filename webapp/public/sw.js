@@ -1,5 +1,5 @@
 /**
- * PocketLLM service worker — network-first passthrough.
+ * Blorple service worker — network-first passthrough.
  *
  * Purpose: satisfies PWA installability without ever serving stale
  * application code in development. Static app shell assets get a
@@ -13,7 +13,7 @@
  * reload until manually purged.
  */
 const CACHE = 'pocketllm-shell-v2';
-const SHELL = ['/', '/logo.png', '/manifest.json'];
+const SHELL = ['/', '/blorple-logo.png', '/manifest.json'];
 
 /** True when running under a local dev server. */
 const IS_DEV =

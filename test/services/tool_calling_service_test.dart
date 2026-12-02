@@ -129,7 +129,7 @@ void main() {
     final output = await tool.handler(const {});
     expect(output, contains('cpuArchitecture'));
     expect(output, contains('cpuCores'));
-    expect(output, isNot(contains('PocketLLM Native Core')));
+    expect(output, isNot(contains('Blorple Native Core')));
   });
 
   test('side-effect tools require confirmation and execute real adapters',

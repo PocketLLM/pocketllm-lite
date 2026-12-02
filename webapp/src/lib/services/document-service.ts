@@ -255,7 +255,7 @@ class DocumentService {
         await documentRepo.delete(id);
         bus.emit('documents:changed', {});
         throw new Error(
-          `Already imported as “${duplicate.name}”. PocketLLM keeps a single content-addressed copy.`
+          `Already imported as “${duplicate.name}”. Blorple keeps a single content-addressed copy.`
         );
       }
 
@@ -267,7 +267,7 @@ class DocumentService {
         );
         if (!extracted.text.replace(/\s/g, '')) {
           throw new Error(
-            'No extractable text found. This PDF is image-only (scanned). PocketLLM does not fake OCR — copy the text or use a text-based PDF.'
+            'No extractable text found. This PDF is image-only (scanned). Blorple does not fake OCR — copy the text or use a text-based PDF.'
           );
         }
       } else {

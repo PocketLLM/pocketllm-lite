@@ -1,5 +1,5 @@
 /**
- * Typed repositories for every PocketLLM entity.
+ * Typed repositories for every Blorple entity.
  * Singleton instances shared across the app.
  */
 import { Repository } from './repository';

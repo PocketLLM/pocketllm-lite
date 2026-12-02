@@ -307,7 +307,7 @@ void main() {
           fontWeight: FontWeight.w700,
         ),
       )
-      ..addText('POCKETLLM OCR 2026');
+      ..addText('BLORPLE OCR 2026');
     final paragraph = paragraphBuilder.build()
       ..layout(const ParagraphConstraints(width: 900));
     canvas.drawParagraph(paragraph, const Offset(30, 60));
@@ -323,7 +323,7 @@ void main() {
     );
     final normalized = result.rawText.toUpperCase();
 
-    expect(normalized, contains('POCKETLLM'));
+    expect(normalized, contains('BLORPLE'));
     expect(normalized, contains('2026'));
   });
 }

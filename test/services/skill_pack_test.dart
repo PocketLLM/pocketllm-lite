@@ -46,7 +46,7 @@ void main() {
   test('bad files are refused with a plain message', () {
     expect(SkillPack.decode('not json').error, contains('not a valid'));
     expect(SkillPack.decode('{"format":"other","skills":[]}').error,
-        contains('not a PocketLLM'));
+        contains('not a Blorple'));
     expect(SkillPack.decode(_pack([], version: 99)).error,
         contains('newer version'));
     expect(SkillPack.decode('x' * (SkillPack.maxPackBytes + 1)).error,

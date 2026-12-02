@@ -81,7 +81,7 @@ class PocketGlassSidebarHeader extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Image.asset(
-                      'assets/logo.png',
+                      'assets/branding/app/blorple-logo-256.png',
                       width: 32,
                       height: 32,
                       fit: BoxFit.cover,
@@ -100,7 +100,7 @@ class PocketGlassSidebarHeader extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'PocketLLM',
+                      'Blorple',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

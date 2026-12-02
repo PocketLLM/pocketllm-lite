@@ -127,12 +127,12 @@ export function Sidebar() {
         <button
           className="flex min-w-0 items-center gap-2"
           onClick={() => router.navigate('/app')}
-          aria-label="PocketLLM home"
+          aria-label="Blorple home"
         >
           { }
-          <img src="/logo.png" alt="" className="h-7 w-7 rounded-lg" />
+          <img src="/blorple-logo.png" alt="" className="h-7 w-7 rounded-lg" />
           <span className="font-display text-[15px] font-semibold tracking-tight">
-            PocketLLM
+            Blorple
           </span>
         </button>
         <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-foreground">

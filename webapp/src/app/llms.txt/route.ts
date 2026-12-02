@@ -1,4 +1,13 @@
-import { APP_RELEASED_AT, APP_VERSION, GITHUB_REPO, LICENSE_URL, SITE_NAME, SITE_URL } from '@/features/site/config';
+import {
+  APP_RELEASED_AT,
+  APP_VERSION,
+  FORMER_NAME,
+  GITHUB_REPO,
+  LICENSE_URL,
+  RENAMED_ON,
+  SITE_NAME,
+  SITE_URL,
+} from '@/features/site/config';
 import { SITE_PAGES } from '@/features/site/routes';
 
 export const dynamic = 'force-static';
@@ -24,6 +33,7 @@ export function GET() {
     '',
     '> Offline AI chat for Android. GGUF models run on the phone through llama.cpp, with optional Ollama and OpenAI-compatible endpoints. Chats, documents and memories stay on the device. No account, no analytics SDKs, MIT licensed.',
     '',
+    `Formerly: ${FORMER_NAME} (renamed ${RENAMED_ON}; same app, same code)`,
     `Canonical: ${SITE_URL}`,
     `Source: ${GITHUB_REPO}`,
     `Licence: ${LICENSE_URL}`,

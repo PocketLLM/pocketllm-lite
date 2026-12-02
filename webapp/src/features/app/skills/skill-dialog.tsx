@@ -100,7 +100,7 @@ export function SkillDialog({
         <DialogHeader>
           <DialogTitle>{skill ? 'Edit skill' : 'New skill'}</DialogTitle>
           <DialogDescription>
-            A named bundle of instructions PocketLLM can inject into its
+            A named bundle of instructions Blorple can inject into its
             system prompt.
           </DialogDescription>
         </DialogHeader>

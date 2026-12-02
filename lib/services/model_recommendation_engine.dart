@@ -35,7 +35,7 @@ class ModelRecommendationResult {
   });
 }
 
-/// Produces conservative compatibility labels from facts PocketLLM actually
+/// Produces conservative compatibility labels from facts Blorple actually
 /// knows. A GGUF file size is a lower bound, not a RAM estimate, and no speed,
 /// accelerator, or quality score is invented here.
 class ModelRecommendationEngine {

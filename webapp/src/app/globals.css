@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 /* ============================================================
-   PocketLLM Lite Web — Design System
+   Blorple Web — Design System
    Brand: Sandy Yellow (#FFEF4D) + Ebony Clay (#192230)
    Philosophy: minimal, power-user dense, one brand accent,
    neutral surfaces, subtle borders, excellent dark mode.
@@ -342,7 +342,7 @@
   }
 
   /* Search-result marks — shared by history message search + retrieval
-     tester. Brand-tinted so hits read as "found by PocketLLM". */
+     tester. Brand-tinted so hits read as "found by Blorple". */
   mark {
     background: color-mix(in srgb, var(--brand) 55%, transparent);
     color: inherit;
