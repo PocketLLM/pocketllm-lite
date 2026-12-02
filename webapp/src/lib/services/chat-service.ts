@@ -1,5 +1,5 @@
 /**
- * ChatService — chats, messages and branch management.
+ * ChatService: chats, messages and branch management.
  *
  * Deleting a chat deletes its messages, branches, tool-event
  * references and drafts (data deletion semantics from the plan).
@@ -255,7 +255,7 @@ class ChatService {
     return [...byTitle, ...contentMatches];
   }
 
-  /** Draft autosave — debouncing happens at the UI layer. */
+  /** Draft autosave (debouncing happens at the UI layer). */
   async saveDraft(chatId: UUID, draft: string): Promise<void> {
     const chat = await chatRepo.get(chatId);
     if (!chat || chat.draft === draft) return;

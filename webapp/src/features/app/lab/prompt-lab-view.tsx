@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PromptLabView — split-view prompt experimentation.
+ * PromptLabView: split-view prompt experimentation.
  *
  * Left: prompt + optional system prompt + generation parameters.
  * Right: response with metrics and the composed-system layer breakdown
@@ -294,7 +294,7 @@ export function PromptLabView() {
                       {l.layer}
                     </span>
                     <span className="font-mono text-[11px] text-muted-foreground">
-                      {l.present ? `${l.chars} chars` : '—'}
+                      {l.present ? `${l.chars} chars` : '-'}
                     </span>
                   </li>
                 ))}
@@ -315,7 +315,7 @@ export function PromptLabView() {
                     </MetaPill>
                     <MetaPill>
                       <Gauge className="h-3 w-3" />
-                      {metrics.durationMs != null ? formatDuration(metrics.durationMs) : '—'}
+                      {metrics.durationMs != null ? formatDuration(metrics.durationMs) : 'n/a'}
                     </MetaPill>
                     {metrics.tokensPerSecond != null && (
                       <MetaPill tone="accent">{metrics.tokensPerSecond} tok/s</MetaPill>
@@ -339,7 +339,7 @@ export function PromptLabView() {
               )}
             </Section>
 
-            <Section title="Run history" description="Saved locally — click to reopen a run.">
+            <Section title="Run history" description="Saved locally. Click to reopen a run.">
               {runs.length === 0 ? (
                 <EmptyState
                   icon={History}
@@ -357,7 +357,7 @@ export function PromptLabView() {
                       >
                         <span className="block truncate text-[13px]">{r.prompt}</span>
                         <span className="text-[11px] text-muted-foreground">
-                          {formatRelativeTime(r.createdAt)} · temp {r.parameters?.temperature?.toFixed(2) ?? '—'}
+                          {formatRelativeTime(r.createdAt)} · temp {r.parameters?.temperature?.toFixed(2) ?? 'n/a'}
                         </span>
                       </button>
                       <button

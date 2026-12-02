@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * useModelConnection — reports whether a real model runtime is configured.
+ * useModelConnection: reports whether a real model runtime is configured.
  *
  * "connected" means a provider record with a selected model exists. It does
  * not probe the network, so it is instant and works offline; the Providers

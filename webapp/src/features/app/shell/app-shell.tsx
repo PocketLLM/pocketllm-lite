@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * AppShell — the application frame.
+ * AppShell: the application frame.
  *
  * Layout (behavior-based, per the plan):
  *  - Expanded (≥1200px): persistent sidebar + main + inspector.
@@ -60,7 +60,7 @@ export function AppShell() {
     }
   }, []);
 
-  // Ctrl/Cmd+B — toggle focus mode (collapse the persistent sidebar).
+  // Ctrl/Cmd+B: toggle focus mode (collapse the persistent sidebar).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
@@ -128,7 +128,7 @@ export function AppShell() {
           id="main-content"
           className={cn('relative flex min-w-0 flex-1 flex-col')}
         >
-          {/* Fade/slide on route change — keyed by path so in-place updates
+          {/* Fade/slide on route change, keyed by path so in-place updates
               (streaming, typing) never remount the view. */}
           <div key={route.path} className="flex min-h-0 flex-1 flex-col animate-route-in">
             <RouteContent segments={route.appSegments} />

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ConnectModelCard — what the user sees when no AI model is connected.
+ * ConnectModelCard: what the user sees when no AI model is connected.
  * Replaces the old behaviour of silently answering with scripted text.
  */
 import { PlugZap, ExternalLink, Wand2 } from 'lucide-react';

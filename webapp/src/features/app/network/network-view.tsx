@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * NetworkView — the network audit centre.
+ * NetworkView: the network audit centre.
  * Shows Strict Offline state, every app-owned network attempt
  * (allowed and blocked), with filters by outcome and scope.
- * Never contains prompt bodies — only purpose + destination.
+ * Never contains prompt bodies: only purpose + destination.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -108,8 +108,8 @@ export function NetworkView() {
               <p className="text-sm font-semibold">Strict Offline</p>
               <p className="mt-0.5 text-[13px] text-muted-foreground">
                 {settings.privacy.strictOffline
-                  ? 'On — internet access is blocked; loopback Ollama still works when allowed.'
-                  : 'Off — app-owned features may use the network per their purpose.'}
+                  ? 'On. Internet access is blocked; loopback Ollama still works when allowed.'
+                  : 'Off. App-owned features may use the network per their purpose.'}
               </p>
               <button
                 className="mt-1.5 text-[12px] underline hover:text-foreground"

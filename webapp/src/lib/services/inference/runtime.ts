@@ -1,5 +1,5 @@
 /**
- * InferenceRuntime — the single interface the rest of Blorple uses
+ * InferenceRuntime: the single interface the rest of Blorple uses
  * to talk to any model backend. The app never knows whether a
  * response came from Ollama, an
  * OpenAI-compatible server or the offline mock.

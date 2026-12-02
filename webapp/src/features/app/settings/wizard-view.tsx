@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * WizardView — first-run setup. Three steps: welcome + privacy
+ * WizardView: first-run setup. Three steps: welcome + privacy
  * promise, runtime choice (Ollama / OpenAI-compatible / Offline
  * Sandbox / skip with honest connection tests), then persistence + finish.
  * Never a trap: Skip is available on every step.
@@ -70,14 +70,14 @@ const CHOICE_CARDS: Array<{
 ];
 
 const CHOICE_SUMMARY: Record<WizardChoice, string> = {
-  sandbox: 'Demo mode — scripted replies so you can explore every screen. They are not model output and are labelled as demo responses. Connect Ollama or an endpoint in Providers for real answers.',
-  ollama: 'Ollama — your local server on this machine. Keep Ollama running when you chat.',
-  openai: 'OpenAI-compatible — an endpoint you control. Its API key stays in memory for the session.',
-  skip: 'Nothing chosen yet — chat stays disabled, with a prompt to connect a model, until you add a provider.',
+  sandbox: 'Demo mode uses scripted replies so you can explore every screen. They are not model output and are labelled as demo responses. Connect Ollama or an endpoint in Providers for real answers.',
+  ollama: 'Ollama: your local server on this machine. Keep Ollama running when you chat.',
+  openai: 'OpenAI-compatible: an endpoint you control. Its API key stays in memory for the session.',
+  skip: 'Nothing chosen yet. Chat stays disabled, with a prompt to connect a model, until you add a provider.',
 };
 
 const WELCOME_BULLETS = [
-  'Chats, memories, documents and models live in this browser — IndexedDB and OPFS, not a cloud database.',
+  'Chats, memories, documents and models live in this browser (IndexedDB and OPFS, not a cloud database).',
   'No account, no signup, no email address.',
   'Strict Offline can block every internet request; the Network page shows what was allowed or blocked.',
   'Export an encrypted .pllm backup whenever you want.',
@@ -116,7 +116,7 @@ export function WizardView() {
 
   const [step, setStep] = useState(0);
 
-  /* step 2 — runtime choice + connection config */
+  /* step 2: runtime choice + connection config */
   const [choice, setChoice] = useState<WizardChoice>('ollama');
   const [ollamaUrl, setOllamaUrl] = useState('http://127.0.0.1:11434');
   const [ollamaModel, setOllamaModel] = useState('');
@@ -127,7 +127,7 @@ export function WizardView() {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
 
-  /* step 3 — persistence + finish */
+  /* step 3: persistence + finish */
   const [persistence, setPersistence] = useState<'idle' | 'granted' | 'denied'>('idle');
   const [finishing, setFinishing] = useState(false);
 
@@ -214,7 +214,7 @@ export function WizardView() {
       try {
         await saveProvider();
       } catch (err) {
-        // Never trap the user in the wizard — surface the failure honestly.
+        // Never trap the user in the wizard; surface the failure honestly.
         toast({
           title: 'Could not save the provider',
           description: `${err instanceof Error ? err.message : String(err)} You can add it again in Providers.`,
@@ -302,7 +302,7 @@ export function WizardView() {
                 Choose how AI should run
               </h1>
               <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                You can change this any time — nothing is permanent.
+                You can change this any time; nothing is permanent.
               </p>
 
               <div
@@ -401,7 +401,7 @@ export function WizardView() {
               {choice === 'openai' && (
                 <div className="mt-4 space-y-3 rounded-xl border border-border bg-background/50 p-4">
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    LM Studio, vLLM, llama.cpp server — or any OpenAI-style API
+                    LM Studio, vLLM, llama.cpp server, or any OpenAI-style API
                     you trust. The key is kept in memory for this session only.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -495,7 +495,7 @@ export function WizardView() {
                 Ready when you are
               </h1>
               <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                One last thing — ask the browser not to evict your data.
+                One last thing: ask the browser not to evict your data.
               </p>
 
               <div className="mt-4 rounded-xl border border-border bg-background/50 p-4">
@@ -536,13 +536,13 @@ export function WizardView() {
                   {persistence === 'granted' && (
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                      Granted — data won&apos;t be evicted lightly
+                      Granted (data won&apos;t be evicted lightly)
                     </span>
                   )}
                   {persistence === 'denied' && (
                     <span className="inline-flex items-center gap-1.5 text-xs text-warning">
                       <XCircle className="h-3.5 w-3.5" aria-hidden />
-                      Not granted — export backups if this data matters
+                      Not granted (export backups if this data matters)
                     </span>
                   )}
                 </div>

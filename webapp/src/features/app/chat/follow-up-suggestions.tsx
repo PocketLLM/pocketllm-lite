@@ -1,20 +1,20 @@
 'use client';
 
 /**
- * FollowUpSuggestions — small question chips offered after the latest
+ * FollowUpSuggestions: small question chips offered after the latest
  * assistant reply.
  *
  * Suggestions are generated contextually by the model the user connected
  * (a short, one-shot call). When no model is connected, the endpoint is
  * unreachable or Strict Offline blocks the call, honest local template questions are
  * used instead and quietly labelled. Clicking a chip drops it into the
- * composer for review — nothing is auto-sent.
+ * composer for review; nothing is auto-sent.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, RefreshCw, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/** Template fallbacks — conversation-agnostic but genuinely useful. */
+/** Template fallbacks, conversation-agnostic but genuinely useful. */
 const LOCAL_SUGGESTIONS = [
   'Summarize this in two sentences',
   'What are the main trade-offs?',
@@ -23,7 +23,7 @@ const LOCAL_SUGGESTIONS = [
 
 /**
  * Module-level memo: messageId → resolved suggestions. Navigating between
- * views remounts the chat (and its chips) — without this cache every
+ * views remounts the chat (and its chips). Without this cache every
  * remount would fire a fresh model call for the same reply.
  */
 const suggestionCache = new Map<string, { items: string[]; source: 'network' | 'local' }>();
@@ -54,7 +54,7 @@ export async function fetchSuggestions(
     const items = await utilityTasks.suggestFollowUps(user, assistant);
     result = { items, source: 'network' };
   } catch {
-    // Transient failures are NOT cached — the next mount retries the
+    // Transient failures are NOT cached, so the next mount retries the
     // network before falling back again.
     return { items: LOCAL_SUGGESTIONS, source: 'local' };
   }
@@ -98,7 +98,7 @@ export function FollowUpSuggestions({
     void load();
   }, [load]);
 
-  /** Regenerate — drop the memo for this reply and fetch fresh questions. */
+  /** Regenerate: drop the memo for this reply and fetch fresh questions. */
   const regenerate = useCallback(async () => {
     invalidateSuggestions(messageId);
     requestedFor.current = null;

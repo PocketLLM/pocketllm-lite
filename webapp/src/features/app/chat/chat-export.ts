@@ -1,12 +1,12 @@
 /**
- * ChatExport — honest print-to-PDF and Markdown exports.
+ * ChatExport: honest print-to-PDF and Markdown exports.
  *
  * print: opens a styled print window with the conversation rendered as
  * clean article HTML, then triggers the browser's print dialog (Save as
  * PDF works everywhere, zero dependencies, no server involved).
  *
  * markdown: renders the conversation as GitHub-flavoured Markdown and
- * downloads it as a .md file — portable, diffable, paste-able into any
+ * downloads it as a .md file (portable, diffable, paste-able into any
  * notes app. Also zero dependencies.
  */
 import type { Chat, Message, ToolEvent } from '@/lib/types/domain';
@@ -132,7 +132,7 @@ export function exportChatToPrint(
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>${escapeHtml(chat.title)} — Blorple export</title>
+<title>${escapeHtml(chat.title)}: Blorple export</title>
 <style>
   @page { margin: 18mm 16mm; }
   * { box-sizing: border-box; }
@@ -167,7 +167,7 @@ export function exportChatToPrint(
     <p>Blorple Web · exported ${date} · ${visible.length} messages · stays on this device</p>
   </div>
   ${body}
-  <div class="doc-footer">Exported locally from Blorple Web — no cloud involved in producing this file.</div>
+  <div class="doc-footer">Exported locally from Blorple Web; no cloud involved in producing this file.</div>
   <div class="print-hint">Use “Save as PDF” in the print dialog to keep a copy.</div>
   <script>window.addEventListener('load', () => setTimeout(() => window.print(), 350));</script>
 </body>
@@ -200,14 +200,14 @@ export function messageToMarkdown(
   const toolLines = m.toolEvents
     .map((id) => toolById.get(id))
     .filter(Boolean)
-    .map((t) => `> 🔧 \`${t!.tool}\` — ${t!.status}`)
+    .map((t) => `> 🔧 \`${t!.tool}\`: ${t!.status}`)
     .join('\n>\n');
 
   const citeLines = m.citations.length
     ? m.citations
         .map(
           (c, i) =>
-            `> 📄 [${i + 1}] ${c.documentName}${c.page ? ` (p.${c.page})` : ''} — score ${c.score.toFixed(2)}`
+            `> 📄 [${i + 1}] ${c.documentName}${c.page ? ` (p.${c.page})` : ''}, score ${c.score.toFixed(2)}`
         )
         .join('\n')
     : '';
@@ -237,7 +237,7 @@ export function exportChatToMarkdown(
 ): string {
   const visible = messages.filter((m) => m.role !== 'system');
   if (visible.length === 0) {
-    throw new Error('Nothing to export — this chat has no messages yet.');
+    throw new Error('Nothing to export. This chat has no messages yet.');
   }
   const toolById = new Map(toolEvents.map((t) => [t.id, t] as const));
   const exported = new Date().toLocaleString();

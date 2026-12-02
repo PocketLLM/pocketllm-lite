@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * useDeepLink — React bridge for the DeepLink hand-off.
+ * useDeepLink: React bridge for the DeepLink hand-off.
  *
  * Manager views use this to react to live (same-route) palette selections.
  * Cross-route requests are consumed on mount by the views themselves (via

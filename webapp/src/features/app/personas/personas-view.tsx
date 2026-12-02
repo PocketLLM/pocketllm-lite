@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PersonasView — custom AI persona manager.
+ * PersonasView: custom AI persona manager.
  *
  * Personas layer specialized instructions (plus optional temperature
  * and model overrides) into every generation where selected.
@@ -246,7 +246,7 @@ export function PersonasView() {
             description={
               search
                 ? 'Try a different search.'
-                : 'Personas layer custom instructions into every chat where they are selected — a terse code reviewer, a patient tutor, anything you define.'
+                : 'Personas layer custom instructions into every chat where they are selected (such as a terse code reviewer or a patient tutor).'
             }
             action={
               !search && (

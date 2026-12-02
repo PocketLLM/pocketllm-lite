@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * ModelDiscoverView — Hugging Face GGUF repository search.
+ * ModelDiscoverView: Hugging Face GGUF repository search.
  *
  * Queries the server-side proxy via the network gateway (so strict
- * offline / audit rules apply). Results are public metadata only —
+ * offline / audit rules apply). Results are public metadata only;
  * installing is limited to the curated catalog, stated honestly.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -170,7 +170,7 @@ export function ModelDiscoverView() {
           </Section>
         )}
 
-        {/* Initial state — before any search */}
+        {/* Initial state before any search */}
         {!strictOffline && results === null && !loading && !error && (
           <EmptyState
             icon={Search}
@@ -270,7 +270,7 @@ export function ModelDiscoverView() {
             />
             <p className="text-[13px] leading-relaxed text-muted-foreground">
               Installing from arbitrary repositories is limited to the curated
-              catalog — verify provenance and licensing yourself before using a
+              catalog. Verify provenance and licensing yourself before using a
               model. Blorple never installs or executes anything you did not
               explicitly choose.
             </p>

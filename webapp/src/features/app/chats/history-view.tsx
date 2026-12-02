@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * HistoryView — conversation manager (route #/app/chats).
+ * HistoryView: conversation manager (route #/app/chats).
  *
  * Search across titles + message bodies, filter chips (pinned /
  * archived / starred / tagged), sort options, date-bucketed groups,
@@ -99,7 +99,7 @@ const EMPTY_BY_FILTER: Record<FilterKey, { icon: typeof Pin; title: string; desc
   archived: {
     icon: Archive,
     title: 'Nothing archived',
-    description: 'Chats you archive move here and out of the sidebar — but stay searchable and easy to restore.',
+    description: 'Archived chats leave the sidebar, but stay searchable and easy to restore.',
   },
   starred: {
     icon: Star,
@@ -133,7 +133,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
   const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  /* Saved searches — persisted through settings (localStorage + event
+  /* Saved searches, persisted through settings (localStorage + event
      bus), so they survive reloads and stay in sync across open views. */
   const [savedQueries, setSavedQueries] = useState<string[]>(() => {
     try {
@@ -147,7 +147,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
       try {
         setSavedQueries(settingsService.get().search?.savedQueries ?? []);
       } catch {
-        /* unreadable settings — keep the in-memory list */
+        /* unreadable settings; keep the in-memory list */
       }
     };
     return bus.on('settings:changed', refresh);
@@ -198,7 +198,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
     void load();
   }, [load]);
 
-  // Refresh when the domain changes elsewhere in the app (throttled —
+  // Refresh when the domain changes elsewhere in the app (throttled, because
   // message events fire in bursts while streaming).
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -324,7 +324,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
   );
   const allSelected = visible.length > 0 && selectedChats.length === visible.length;
 
-  /* Message-level search hits across ALL chats (including archived —
+  /* Message-level search hits across ALL chats (including archived, as
      search is the one place archived content stays reachable). */
   const messageHits = useMemo(
     () =>
@@ -336,7 +336,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
     [debouncedQuery, messagesByChat, allChats]
   );
 
-  /* Distinct terms of the active query — offered as drill-down chips
+  /* Distinct terms of the active query, offered as drill-down chips
      (click to re-run the search on that single word). Counts are honest:
      messages containing the term anywhere, independent of the full query. */
   const termStats = useMemo(() => {
@@ -461,7 +461,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
       const filename = await exportChatsToMarkdown(selectedChats);
       toast({
         title: 'Markdown export ready',
-        description: `${selectedChats.length} ${selectedChats.length === 1 ? 'chat' : 'chats'} combined into one document — ${filename}.`,
+        description: `${selectedChats.length} ${selectedChats.length === 1 ? 'chat' : 'chats'} combined into one document (${filename}).`,
       });
     } catch (err) {
       toast({
@@ -495,7 +495,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
       const filename = await exportChatsToMarkdown([chat]);
       toast({
         title: 'Markdown export ready',
-        description: `“${chat.title}” saved as ${filename} — open it in any notes app.`,
+        description: `“${chat.title}” saved as ${filename}. Open it in any notes app.`,
       });
     } catch (err) {
       toast({
@@ -591,7 +591,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
       <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-6">
         <PageHeader
           title="Chats"
-          description="Every conversation on this device — searchable by title and message content."
+          description="Every conversation on this device, searchable by title and message."
           actions={
             <Button onClick={() => void startChat()}>
               <Plus className="h-4 w-4" /> New chat
@@ -599,7 +599,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
           }
         />
 
-        {/* Global activity strip — 14 days across every conversation. */}
+        {/* Global activity strip: 14 days across every conversation. */}
         {!initialLoading && (
           <ActivityStrip
             window={activityWindow}
@@ -689,7 +689,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
           </div>
         </ListToolbar>
 
-        {/* Saved searches — one-click re-run chips, persisted in settings */}
+        {/* Saved searches: one-click re-run chips, persisted in settings */}
         {(savedQueries.length > 0 || canSaveSearch) && !selectMode && (
           <div
             className="mb-5 mt-3 flex flex-wrap items-center gap-1.5"
@@ -894,7 +894,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
                   </span>
                 </>
               )}
-              {/* Term drill-down — click to narrow the search to one word */}
+              {/* Term drill-down: click to narrow the search to one word */}
               {termStats.length > 1 && (
                 <span className="flex flex-wrap items-center gap-1">
                   <span aria-hidden>·</span>
@@ -904,7 +904,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
                       key={t.term}
                       type="button"
                       onClick={() => setQuery(t.term)}
-                      title={`Search just “${t.term}” — ${t.messagesWithTerm} message${t.messagesWithTerm === 1 ? '' : 's'} across ${t.chatsWithTerm} chat${t.chatsWithTerm === 1 ? '' : 's'}`}
+                      title={`Search just “${t.term}” (${t.messagesWithTerm} message${t.messagesWithTerm === 1 ? '' : 's'} across ${t.chatsWithTerm} chat${t.chatsWithTerm === 1 ? '' : 's'})`}
                       className="inline-flex items-center gap-0.5 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-brand-strong/60 hover:text-foreground"
                     >
                       {t.term}
@@ -948,7 +948,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
               </section>
             ))}
 
-            {/* Individual matching messages — newest chats first. */}
+            {/* Individual matching messages, newest chats first. */}
             <MessageSearchResults query={debouncedQuery} hits={messageHits} />
           </div>
         )}
@@ -973,7 +973,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
                 {isSingleDelete ? (
                   <>
                     “{deleteTargetTitles[0]}” will be permanently deleted. This
-                    deletes messages, branches and tool events — there is no
+                    deletes messages, branches and tool events. There is no
                     undo.
                   </>
                 ) : (
@@ -989,7 +989,7 @@ export function HistoryView({ initialFilter }: { initialFilter?: FilterKey } = {
                         </li>
                       ))}
                     </ul>
-                    This deletes messages, branches and tool events — there is
+                    This deletes messages, branches and tool events. There is
                     no undo.
                   </>
                 )}

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Sidebar — Cortex-style navigation (compact, power-user dense).
+ * Sidebar: Cortex-style navigation (compact, power-user dense).
  *
  * Desktop ≥lg: persistent column.
  * Below lg: slides in as a drawer with a scrim.
@@ -212,7 +212,7 @@ export function Sidebar() {
                       aria-current={currentChatId === chat.id ? 'page' : undefined}
                     >
                       {currentChatId === chat.id && (
-                        // Brand accent bar — unmistakable active marker.
+                        // Brand accent bar (unmistakable active marker).
                         <span
                           aria-hidden="true"
                           className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand-strong"
@@ -278,7 +278,7 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop persistent sidebar (hidden in focus mode — Ctrl+B) */}
+      {/* Desktop persistent sidebar (hidden in focus mode with Ctrl+B) */}
       <aside
         className={cn(
           'hidden w-[264px] shrink-0 border-r border-sidebar-border lg:block',
@@ -328,7 +328,7 @@ function SidebarLink({
         active && 'bg-sidebar-accent text-sidebar-foreground'
       )}
     >
-      {/* Active indicator — a small brand bar pinned to the left edge */}
+      {/* Active indicator: a small brand bar pinned to the left edge */}
       {active && (
         <span
           aria-hidden

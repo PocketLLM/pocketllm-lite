@@ -71,5 +71,5 @@ class TypedEventBus {
   }
 }
 
-/** Global bus — imported by services and stores. */
+/** Global bus, imported by services and stores. */
 export const bus = new TypedEventBus();

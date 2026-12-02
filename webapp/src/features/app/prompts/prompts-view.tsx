@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PromptsView — the reusable prompt library.
+ * PromptsView: the reusable prompt library.
  *
  * Route: #/app/prompts
  * Search + category chips, a grid of prompt cards with "Use in chat"
@@ -161,7 +161,7 @@ export function PromptsView() {
             <EmptyState
               icon={MessageSquareText}
               title="No prompts yet"
-              description="Save the prompts you keep retyping — then load one into a new chat with a single click."
+              description="Save prompts you reuse and load one into a new chat in one click."
               action={
                 <Button onClick={openNew}>
                   <Plus aria-hidden />
@@ -268,7 +268,7 @@ export function PromptsView() {
             <AlertDialogTitle>Delete prompt?</AlertDialogTitle>
             <AlertDialogDescription>
               “{deleteTarget?.title}” will be removed from your library. Chats
-              you already sent it in keep their messages — only the reusable
+              you already sent it in keep their messages; only the reusable
               copy is deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>

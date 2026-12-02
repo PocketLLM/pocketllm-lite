@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * BenchmarkView — runs a fixed set of prompts against one runtime and
+ * BenchmarkView: runs a fixed set of prompts against one runtime and
  * reports measured averages (TTFT, throughput, total time). Metrics
  * are real measurements; nothing is estimated or invented.
  */
@@ -17,7 +17,7 @@ import { formatDuration } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import type { LabRun, RuntimeId } from '@/lib/types/domain';
 
-/** Standard benchmark prompts — fixed so runs are comparable. */
+/** Standard benchmark prompts, fixed so runs are comparable. */
 const BENCH_PROMPTS = [
   {
     id: 'recall',
@@ -123,7 +123,7 @@ export function BenchmarkView() {
       <div className="mx-auto w-full max-w-4xl px-4 py-6 pb-24 sm:px-6">
         <PageHeader
           title="Benchmark"
-          description="Three fixed prompts, measured on this device. Numbers come from actual runs — no estimates."
+          description="Three fixed prompts, measured on this device. Numbers come from actual runs, not estimates."
           actions={
             <>
               <Button variant="outline" onClick={() => void save()} disabled={!rows.some((r) => r.status === 'done') || running}>
@@ -192,15 +192,15 @@ export function BenchmarkView() {
                     <>
                       <span className="flex items-center gap-1 text-muted-foreground">
                         <Timer className="h-3.5 w-3.5" />
-                        TTFT {r.ttftMs != null ? `${Math.round(r.ttftMs)}ms` : '—'}
+                        TTFT {r.ttftMs != null ? `${Math.round(r.ttftMs)}ms` : 'n/a'}
                       </span>
                       <span className="flex items-center gap-1 text-muted-foreground">
                         <Gauge className="h-3.5 w-3.5" />
-                        {r.durationMs != null ? formatDuration(r.durationMs) : '—'}
+                        {r.durationMs != null ? formatDuration(r.durationMs) : 'n/a'}
                       </span>
                       <span className="flex items-center gap-1 text-muted-foreground">
                         <Zap className="h-3.5 w-3.5" />
-                        {r.tokensPerSecond != null ? `${r.tokensPerSecond} tok/s` : '—'}
+                        {r.tokensPerSecond != null ? `${r.tokensPerSecond} tok/s` : 'n/a'}
                       </span>
                     </>
                   )}
@@ -210,7 +210,7 @@ export function BenchmarkView() {
 
             {avg && (
               <div className="mt-4 grid grid-cols-3 gap-3">
-                <StatCard label="Avg TTFT" value={`${avg.tps >= 0 ? avg.ttft : '—'}ms`} hint="time to first token" />
+                <StatCard label="Avg TTFT" value={avg.tps >= 0 ? `${avg.ttft}ms` : 'n/a'} hint="time to first token" />
                 <StatCard label="Avg throughput" value={`${avg.tps} tok/s`} hint="measured" />
                 <StatCard label="Total wall time" value={formatDuration(avg.total)} hint="all prompts" />
               </div>
@@ -219,7 +219,7 @@ export function BenchmarkView() {
         )}
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          Benchmarks measure the full path (network + model) on this device and browser — treat them as
+          Benchmarks measure the full path (network + model) on this device and browser; treat them as
           your-machine numbers, not universal specs.
         </p>
       </div>

@@ -1,5 +1,5 @@
 /**
- * Blorple Web — Domain Types
+ * Blorple Web: Domain Types
  * ------------------------------------------------------------------
  * Platform-independent data contracts shared by every layer:
  * repositories, services, runtimes and UI. Modeled directly on the
@@ -48,7 +48,7 @@ export interface Attachment {
   name: string;
   mimeType: string;
   sizeBytes: number;
-  /** Object URL (session) — binary itself lives in OPFS when persisted. */
+  /** Object URL (session); binary itself lives in OPFS when persisted. */
   url?: string;
   /** OPFS path when the attachment is persisted locally. */
   storagePath?: string;
@@ -153,7 +153,7 @@ export interface Chat {
 
 /**
  * Branch point: when an earlier user message is edited, history is
- * not destructively rewritten — the edit creates a sibling branch.
+ * not destructively rewritten; the edit creates a sibling branch.
  */
 export interface ChatBranch {
   id: UUID;
@@ -286,7 +286,7 @@ export interface Provider {
   name: string;
   baseUrl: string;
   modelId: string;
-  /** API key — kept in memory only; persisted form is encrypted. */
+  /** API key (kept in memory only; persisted form is encrypted). */
   apiKey?: string;
   apiKeyStorage: 'session' | 'vault' | 'none';
   capabilities: ProviderCapabilities;
@@ -317,7 +317,7 @@ export interface ModelCatalogEntry {
   repoUrl: string;
   downloadUrl: string;
   sha256?: string;
-  /** Capabilities are only marked when verified — unknown stays unknown. */
+  /** Capabilities are only marked when verified; unknown stays unknown. */
   capabilities: {
     tools: 'verified' | 'unknown';
     vision: 'verified' | 'unknown';
@@ -528,7 +528,7 @@ export interface AppSettings {
   language: {
     locale: string;
   };
-  /** Search-related UI state — saved queries in the History view. */
+  /** Search-related UI state: saved queries in the History view. */
   search: {
     /** Queries the user bookmarked for one-click re-running (max 8, newest first). */
     savedQueries: string[];
@@ -582,7 +582,7 @@ export interface BackupPayload {
   transcripts: AudioTranscript[];
   settings?: AppSettings;
   labRuns: LabRun[];
-  /** Saved searches from History (optional — schema v4 archives from
+  /** Saved searches from History (optional; schema v4 archives from
    *  before round 7 lack it; restore merges when present). */
   savedSearches?: string[];
 }

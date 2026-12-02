@@ -1,5 +1,5 @@
 /**
- * React stores (zustand) — thin bridges between the OOP service layer
+ * React stores (zustand): thin bridges between the OOP service layer
  * and React. All heavy logic lives in services; stores subscribe to
  * the event bus and mirror state for rendering.
  */
@@ -77,7 +77,7 @@ function writeLayoutPref(key: string, value: boolean): void {
   try {
     localStorage.setItem(`pocketllm.${key}`, value ? '1' : '0');
   } catch {
-    /* storage unavailable — preference just won't persist */
+    /* storage unavailable, so preference won't persist */
   }
 }
 

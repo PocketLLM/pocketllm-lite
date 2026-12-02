@@ -1,15 +1,15 @@
 'use client';
 
 /**
- * SlashCommands — type "/" at the start of an empty composer to open a
+ * SlashCommands: type "/" at the start of an empty composer to open a
  * command menu directly above the input.
  *
  * Two layers:
- *   • `useSlashMenu` — the state machine. Watches the draft, lazily loads
+ *   • `useSlashMenu`: the state machine. Watches the draft, lazily loads
  *     saved prompts and personas from the local database the first time
  *     the menu opens, filters commands, owns the highlighted index and
  *     consumes the keyboard events that belong to the menu.
- *   • `SlashMenu` — the visual popover. Grouped list (Actions / Prompts /
+ *   • `SlashMenu`: the visual popover. Grouped list (Actions / Prompts /
  *     Personas), each row with icon, what-you-type label, description and
  *     a monospace command token. Fully keyboard accessible and announced
  *     to screen readers as a listbox.
@@ -76,7 +76,7 @@ interface UseSlashMenuOptions {
 /** True when a draft should open the slash menu. */
 export function slashQueryFor(draft: string): string | null {
   // Only the very first character position triggers the menu, and only
-  // while the draft is a single line — pasted multi-line text never opens.
+  // while the draft is a single line; pasted multi-line text never opens.
   if (!draft.startsWith('/')) return null;
   if (draft.includes('\n')) return null;
   const query = draft.slice(1).toLowerCase();
@@ -91,7 +91,7 @@ export function useSlashMenu({ draft, onPick, setDraft }: UseSlashMenuOptions) {
   const [index, setIndex] = useState(0);
   const loadedOnce = useRef(false);
   /**
-   * The menu only opens for drafts the user is actively typing — a slash
+   * The menu only opens for drafts the user is actively typing; a slash
    * draft restored from the database on remount stays quiet until the
    * first real keystroke arrives.
    */
@@ -222,7 +222,7 @@ export function useSlashMenu({ draft, onPick, setDraft }: UseSlashMenuOptions) {
           onPick({
             type: 'insert',
             label: 'Go deeper',
-            text: 'Go deeper on this — cover the details, caveats and edge cases.',
+            text: 'Go deeper on this: cover the details, caveats and edge cases.',
           }),
       },
       {
@@ -279,7 +279,7 @@ export function useSlashMenu({ draft, onPick, setDraft }: UseSlashMenuOptions) {
     return list;
   }, [prompts, personas, onPick]);
 
-  // Persona runs need the persona id — attached directly in the command
+  // Persona runs need the persona id, attached directly in the command
   // payload above; no lookup layer needed.
 
   const filtered = useMemo(() => {
@@ -308,7 +308,7 @@ export function useSlashMenu({ draft, onPick, setDraft }: UseSlashMenuOptions) {
    */
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>): boolean => {
-      // Any real keystroke arms the menu for this mount — restored slash
+      // Any real keystroke arms the menu for this mount; restored slash
       // drafts stay quiet until the user actually types.
       setArmed(true);
       if (!open) return false;
@@ -337,7 +337,7 @@ export function useSlashMenu({ draft, onPick, setDraft }: UseSlashMenuOptions) {
       }
       if (e.key === 'Escape') {
         e.preventDefault();
-        // Close the menu by removing just the slash prefix — the rest of
+        // Close the menu by removing just the slash prefix; the rest of
         // what the user typed stays in the composer as plain text.
         setArmed(false);
         setDraft(draft.replace(/^\/[^\n]*/, (m) => m.slice(1)));
@@ -477,7 +477,7 @@ export function SlashMenu({
           <kbd className="rounded border border-border bg-background px-1 font-mono">esc</kbd>
           dismiss
         </span>
-        <span className="ml-auto hidden sm:inline">Runs locally — never sent anywhere</span>
+        <span className="ml-auto hidden sm:inline">Runs locally, never sent anywhere</span>
       </div>
     </div>
   );

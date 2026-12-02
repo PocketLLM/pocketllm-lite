@@ -1,5 +1,5 @@
 /**
- * BackupCryptoService — Web Crypto implementation of the Blorple
+ * BackupCryptoService: Web Crypto implementation of the Blorple
  * backup envelope: PBKDF2-HMAC-SHA256 (600,000 iterations) key
  * derivation + AES-256-GCM authenticated encryption.
  *

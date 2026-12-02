@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Settings navigation — section registry, sticky desktop sidebar list
+ * Settings navigation: section registry, sticky desktop sidebar list
  * and a mobile scrollable tab row. Both navigate the hash route
  * `#/app/settings/<section>`.
  */

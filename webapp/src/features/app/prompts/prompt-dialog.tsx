@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PromptDialog — create or edit a reusable prompt.
+ * PromptDialog: create or edit a reusable prompt.
  *
  * Writes through promptRepo and emits 'prompts:changed' so every
  * list view refreshes.
@@ -137,7 +137,7 @@ export function PromptDialog({
               aria-describedby="prompt-body-hint"
             />
             <p id="prompt-body-hint" className="text-[11px] text-muted-foreground">
-              “Use in chat” opens a new chat with this text in the composer —
+              “Use in chat” opens a new chat with this text in the composer;
               you can edit it before sending.
             </p>
           </div>

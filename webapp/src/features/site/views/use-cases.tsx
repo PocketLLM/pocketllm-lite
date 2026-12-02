@@ -76,9 +76,9 @@ export function UseCasesIndexPage() {
       />
       <PageHero
         kicker="Use cases"
-        muted="Real workflows,"
-        title=" honest boundaries."
-        lede="Three practical guides showing what Blorple handles on-device, when it pairs with your own Ollama server, and where the boundary stops."
+        muted="Offline AI"
+        title=" for real jobs."
+        lede="Guides for travel, sensitive work and using Ollama from your phone."
         trail={[{ name: 'Use cases', path: '/use-cases' }]}
       >
         <div className="pill-row">
@@ -98,7 +98,7 @@ export function UseCasesIndexPage() {
                 matches your setup.
               </>
             }
-            body="Every guide lists prerequisites, exact endpoints, and what has not yet been tested on hardware."
+            body="Each guide lists what you need and the exact settings."
           />
           <RelatedGrid
             items={[
@@ -187,7 +187,7 @@ export function TravelPage() {
         kicker="Use case"
         muted="A phone that"
         title=" still answers."
-        lede="A small model, your own documents and on-device dictation can travel with you. No account, no server and no roaming bill. This page is the honest packing list: what works offline, what does not, and what to test before you leave."
+        lede="What works on a plane or a foreign SIM, and what to set up before you leave."
         trail={[
           { name: 'Use cases', path: '/use-cases' },
           {
@@ -224,7 +224,7 @@ export function TravelPage() {
                   <span className="display-muted">Seven steps</span> on Wi-Fi.
                 </>
               }
-              body="Do these at home, not at the gate. The app’s own download and install guidance applies; this is the travel-specific order."
+              body="Do these at home, before you travel."
             />
             <CheckList
               items={[
@@ -438,7 +438,7 @@ export function TravelPage() {
 
       <CtaBand
         title="Pack a model, not a data plan."
-        body="Download the APK and a small GGUF model before you leave. The source is MIT licensed and the limitations are written down."
+        body="Download the app and a small model before you leave."
         version={version}
       />
     </>
@@ -496,9 +496,9 @@ export function JournalistsPage() {
       />
       <PageHero
         kicker="Use case"
-        muted="Sensitive work needs"
-        title=" a smaller promise."
-        lede="“Private” is not a badge. It is a description of a boundary, and every boundary has an edge. This page says what Blorple keeps on the phone, what can leave it, and where the app stops being able to help."
+        muted="Private AI"
+        title=" for journalists."
+        lede="What Blorple keeps on the phone, what can leave it, and where its protection ends."
         trail={[
           { name: 'Use cases', path: '/use-cases' },
           {
@@ -837,9 +837,9 @@ export function OllamaGuidePage() {
       />
       <PageHero
         kicker="Use case"
-        muted="Ollama is the server."
-        title=" This is the phone."
-        lede="Blorple is an Android client that can run GGUF models itself or connect to Ollama on a computer, a homelab or the same phone. Here are the three setups, the exact endpoint, and the part most guides skip: what leaves the device and how to keep the port closed."
+        muted="Use Ollama"
+        title=" from your Android phone."
+        lede="Three setups, the exact address to enter, and how to keep the port closed."
         trail={[
           { name: 'Use cases', path: '/use-cases' },
           {

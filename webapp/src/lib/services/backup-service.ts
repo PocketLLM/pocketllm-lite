@@ -1,8 +1,8 @@
 /**
- * BackupService — encrypted `.pllm` export/import.
+ * BackupService: encrypted `.pllm` export/import.
  *
  * Envelope: PBKDF2-HMAC-SHA256 (600k) → AES-256-GCM, 16-byte salt,
- * 12-byte IV — the same crypto parameters as the mobile app family.
+ * 12-byte IV (the same crypto parameters as the mobile app family).
  * Restore is transactional: validate everything into memory first;
  * only then commit. A failed import leaves current data untouched.
  */
@@ -168,8 +168,8 @@ class BackupService {
 
   /**
    * Commits a validated payload. Entities merge by id (last-write-wins
-   * on collision, incoming wins) — never deletes existing data. Saved
-   * searches merge by value (case-insensitive, capped at 8 — the same
+   * on collision, incoming wins) and never deletes existing data. Saved
+   * searches merge by value (case-insensitive, capped at 8, the same
    * cap the History view enforces on manual saves).
    */
   async restore(payload: BackupPayload): Promise<void> {
@@ -211,7 +211,7 @@ class BackupService {
   /* ---------------------- destructive operations ---------------------- */
 
   /**
-   * Reset — granular deletion with explicit confirmation at the UI
+   * Reset: granular deletion with explicit confirmation at the UI
    * layer. Categories: chats, models, documents, memories, settings,
    * everything.
    */

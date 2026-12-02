@@ -35,7 +35,7 @@ export function PrivacyPage() {
         kicker="Legal"
         muted="Your data stays"
         title=" on your phone."
-        lede="Comprehensive Privacy Policy for Blorple (Android app, source builds, and website). Zero developer telemetry, zero user accounts, and clear disclosures for every optional network path. Last updated December 2, 2026."
+        lede="No developer telemetry and no accounts. Every optional network connection is listed here. Last updated December 2, 2026."
         trail={[{ name: 'Privacy policy', path: '/privacy' }]}
       />
       <section className="section-tight">
@@ -386,7 +386,7 @@ export function PrivacyPage() {
               <code>llama.cpp</code> inference never transmits prompts or
               completions. When you explicitly enable or trigger an optional
               network feature, requests go directly from your device to the
-              third-party host listed below—not through any server controlled by
+              third-party host listed below, not through any server controlled by
               the Developer:
             </p>
             <div className="table-wrap">
@@ -534,8 +534,8 @@ export function PrivacyPage() {
               undergone a third-party security audit. Local database storage is
               not separately encrypted at rest beyond Android&apos;s full-disk
               or file-based encryption and app sandbox. If your device is
-              unlocked, rooted, or compromised by malware—or if you forget your{' '}
-              <code>.pllm</code> backup password—the Developer cannot recover
+              unlocked, rooted, or compromised by malware, or if you forget your{' '}
+              <code>.pllm</code> backup password, the Developer cannot recover
               or protect your data.
             </p>
 
@@ -685,7 +685,7 @@ export function TermsPage() {
         kicker="Legal"
         muted="Clear terms,"
         title=" full user responsibility."
-        lede="Terms of Service and Risk Disclosures for Blorple. Free, MIT-licensed open-source software provided strictly AS IS, with zero warranties and zero liability for how you run models, tools, or local servers. Last updated November 30, 2026."
+        lede="Blorple is free, MIT-licensed software provided as is, without warranty. Last updated November 30, 2026."
         trail={[{ name: 'Terms of service', path: '/terms' }]}
       />
       <section className="section-tight">
@@ -768,8 +768,8 @@ export function TermsPage() {
 
             <h2>4. AI-generated output &amp; strict non-reliance</h2>
             <p>
-              Language models—whether run on-device via <code>llama.cpp</code>{' '}
-              or remotely via Ollama or OpenAI-compatible APIs—are probabilistic
+              Language models, whether run on-device via <code>llama.cpp</code>{' '}
+              or remotely via Ollama or OpenAI-compatible APIs, are probabilistic
               text generators. By using the App, you expressly acknowledge and
               agree that:
             </p>
@@ -778,8 +778,7 @@ export function TermsPage() {
                 <strong>Errors &amp; hallucinations:</strong> AI outputs may be
                 factually wrong, fabricated, incomplete, outdated, biased,
                 offensive, or unsafe. Even when Document RAG shows source
-                passage chips, those chips indicate passages retrieved as
-                context—not proof that the model quoted or reasoned over them
+                passage chips, those chips indicate passages retrieved as context, not proof that the model quoted or reasoned over them
                 accurately.
               </li>
               <li>
@@ -953,10 +952,10 @@ export function TermsPage() {
               TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT
               SHALL PRASHANT C OR ANY BLORPLE CONTRIBUTOR BE LIABLE FOR
               ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL,
-              EXEMPLARY, OR PUNITIVE DAMAGES WHATSOEVER—WHETHER BASED ON
+              EXEMPLARY, OR PUNITIVE DAMAGES WHATSOEVER, WHETHER BASED ON
               CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, PRODUCT
               LIABILITY, STATUTE, OR ANY OTHER LEGAL THEORY, EVEN IF ADVISED OF
-              THE POSSIBILITY OF SUCH DAMAGES—ARISING OUT OF OR RELATING TO:
+              THE POSSIBILITY OF SUCH DAMAGES, ARISING OUT OF OR RELATING TO:
             </p>
             <ul>
               <li>
@@ -984,7 +983,7 @@ export function TermsPage() {
               WITHOUT LIMITING THE FOREGOING, THE DEVELOPER&apos;S TOTAL
               AGGREGATE LIABILITY FOR ALL CLAIMS ARISING FROM OR RELATING TO THE
               APP OR THESE TERMS SHALL NOT EXCEED THE AMOUNT YOU ACTUALLY PAID
-              THE DEVELOPER FOR THE APP (WHICH IS ZERO — USD $0 / INR ₹0). SOME
+              THE DEVELOPER FOR THE APP (WHICH IS ZERO: USD $0 / INR ₹0). SOME
               JURISDICTIONS DO NOT ALLOW CERTAIN LIMITATIONS; WHERE PROHIBITED,
               LIABILITY IS LIMITED TO THE NARROWEST EXTENT PERMITTED BY LAW.
             </p>

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PersonaSelector — chat-header pill for switching the active persona
+ * PersonaSelector: chat-header pill for switching the active persona
  * (or none). Personas layer instructions + optional model overrides.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -85,7 +85,7 @@ export function PersonaSelector({ chat }: { chat: Chat }) {
             )}
           >
             <UserRound className="h-3.5 w-3.5 text-muted-foreground" />
-            No persona — base Blorple only
+            No persona (base Blorple only)
           </button>
           {personas.length > 0 && (
             <p className="border-y border-border bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">

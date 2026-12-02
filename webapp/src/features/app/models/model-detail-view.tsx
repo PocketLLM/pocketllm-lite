@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ModelDetailView — one installed model manifest.
+ * ModelDetailView: one installed model manifest.
  *
  * Honest status: what is verified, what stays unknown, and where the
  * model can actually be used in this build.
@@ -200,7 +200,7 @@ export function ModelDetailView({ modelId }: { modelId: string }) {
               <StatusRow label="State">
                 <span className="inline-flex items-center gap-1.5 font-medium text-success">
                   <CheckCircle2 className="h-4 w-4" aria-hidden />
-                  Ready — stored on this device
+                  Ready (stored on this device)
                 </span>
               </StatusRow>
               <StatusRow label="Runtime">
@@ -251,7 +251,7 @@ export function ModelDetailView({ modelId }: { modelId: string }) {
                   </span>
                 ) : (
                   <span className="text-muted-foreground">
-                    No pinned checksum for this model — verification used the
+                    No pinned checksum for this model; verification used the
                     GGUF header instead.
                   </span>
                 )}
@@ -297,7 +297,7 @@ export function ModelDetailView({ modelId }: { modelId: string }) {
                       </button>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-64 text-xs">
-                      Capability stays unknown until verified — Blorple never
+                      Capability stays unknown until verified. Blorple never
                       guesses from filenames.
                     </TooltipContent>
                   </Tooltip>
@@ -319,7 +319,7 @@ export function ModelDetailView({ modelId }: { modelId: string }) {
               <div className="space-y-2 text-[13px] leading-relaxed text-muted-foreground">
                 <p>
                   The model file lives in this browser&apos;s private storage
-                  (OPFS) — it never leaves your device and is never uploaded.
+                  (OPFS); it never leaves your device and is never uploaded.
                 </p>
                 <p>
                   Browser GGUF inference ships with the WebGPU runtime build:

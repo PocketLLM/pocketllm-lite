@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * StarredView — every starred message across all chats, with context.
+ * StarredView: every starred message across all chats, with context.
  * Click a card to jump straight into the conversation.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -71,7 +71,7 @@ export function StarredView() {
   };
 
   /**
-   * Continue in chat — jumps into the conversation right at this
+   * Continue in chat: jumps into the conversation right at this
    * message (scroll + brand flash, same treatment as search jumps) and
    * focuses the composer so typing can continue immediately.
    */

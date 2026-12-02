@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Tools — which built-in tools the assistant may call, and whether
+ * Tools: which built-in tools the assistant may call, and whether
  * risky ones ask first. All evaluation stays local.
  */
 import { useState } from 'react';
@@ -27,7 +27,7 @@ const TOOLS: ToolDef[] = [
   {
     key: 'webSearch',
     label: 'Web search',
-    description: "Search the web from your browser — Wikipedia by default, Tavily with your own key.",
+    description: "Search the web from your browser (Wikipedia by default, Tavily with your own key).",
   },
   { key: 'draftEmail', label: 'Draft email', description: 'Open mailto: drafts.' },
   { key: 'openUrl', label: 'Open URL', description: 'Open links after approval.' },
@@ -39,11 +39,11 @@ const TOOLS: ToolDef[] = [
   {
     key: 'webhook',
     label: 'Webhook',
-    description: 'Outbound HTTP after approval — advanced.',
+    description: 'Outbound HTTP after approval (advanced).',
   },
 ];
 
-/** Optional Tavily key for broader web search — kept out of backups and logs. */
+/** Optional Tavily key for broader web search (kept out of backups and logs). */
 function SearchKeyRow() {
   const [value, setValue] = useState('');
   const [remember, setRemember] = useState(false);
@@ -114,7 +114,7 @@ export function ToolsSettings() {
       <SettingRows>
         <SettingRow
           label="Require confirmation"
-          description="Master switch — when on, consequential tools (like web search or opening links) ask for your approval in chat before running."
+          description="Master switch. When on, consequential tools (like web search or opening links) ask for your approval in chat before running."
           control={
             <Switch
               checked={tools.requireConfirmation}
@@ -144,7 +144,7 @@ export function ToolsSettings() {
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
           Tool calls and their arguments are validated locally before anything
-          runs — the model can never invent a tool or widen its own permissions.
+          runs; the model can never invent a tool or widen its own permissions.
         </span>
       </Footnote>
     </Section>

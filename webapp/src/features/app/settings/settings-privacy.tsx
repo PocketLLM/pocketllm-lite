@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Privacy — the network policy switches. Strict Offline is the big
+ * Privacy: the network policy switches. Strict Offline is the big
  * one: it blocks every request that leaves your device (loopback excepted).
  */
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
@@ -19,7 +19,7 @@ export function PrivacySettings() {
     <div className="space-y-6">
       <Section
         title="Privacy"
-        description="Blorple has no account and no server-side profile. These switches control what leaves this browser — nothing else does."
+        description="Blorple has no account and no server-side profile. These switches control what leaves this browser."
       >
         <SettingRows>
           <SettingRow
@@ -35,7 +35,7 @@ export function PrivacySettings() {
           />
           <SettingRow
             label="Allow loopback (localhost)"
-            description="Connections to 127.0.0.1 and ::1 — required for Ollama running on this machine."
+            description="Connections to 127.0.0.1 and ::1 (required for Ollama on this machine)."
             control={
               <Switch
                 checked={privacy.allowLoopback}
@@ -46,7 +46,7 @@ export function PrivacySettings() {
           />
           <SettingRow
             label="Allow LAN connections"
-            description="Private-network hosts like 192.168.x.x, 10.x.x.x and *.local — an Ollama server on another computer, for example."
+            description="Private-network hosts like 192.168.x.x, 10.x.x.x and *.local (for an Ollama server on another computer)."
             control={
               <Switch
                 checked={privacy.allowLan}
@@ -57,7 +57,7 @@ export function PrivacySettings() {
           />
           <SettingRow
             label="Audit network requests"
-            description="Record every app-owned network request, allowed and blocked, in the Network page — never records prompt bodies."
+            description="Record every app-owned network request, allowed and blocked, in the Network page (never records prompt bodies)."
             control={
               <Switch
                 checked={privacy.auditNetwork}
@@ -98,7 +98,7 @@ export function PrivacySettings() {
       )}
 
       <Footnote>
-        The policy applies at request time, instantly — no reload needed. Every
+        The policy applies at request time, instantly, with no reload needed. Every
         blocked attempt is still audited when auditing is on, so you can verify
         the block on the Network page.
       </Footnote>

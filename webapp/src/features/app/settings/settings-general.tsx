@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * General — display name, send-on-enter, compact mode.
+ * General: display name, send-on-enter, compact mode.
  */
 import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';

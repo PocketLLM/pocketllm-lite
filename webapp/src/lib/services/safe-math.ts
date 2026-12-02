@@ -1,5 +1,5 @@
 /**
- * SafeArithmetic — a tokenizer + shunting-yard evaluator for
+ * SafeArithmetic: a tokenizer + shunting-yard evaluator for
  * arithmetic expressions. No `eval`, no Function constructor,
  * bounded input length, only numbers and + - * / % ( ) ** and a
  * small set of whitelisted functions.

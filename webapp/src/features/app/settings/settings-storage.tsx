@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Data & Storage — storage estimate, per-category usage, log
+ * Data & Storage: storage estimate, per-category usage, log
  * retention, log cleanup, and the reset danger zone (type-to-confirm).
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -243,7 +243,7 @@ export function StorageSettings() {
         title: granted ? 'Persistent storage granted' : 'Not granted',
         description: granted
           ? 'The browser will avoid evicting Blorple data under storage pressure.'
-          : 'This browser declined. Data stays best-effort — export backups if it matters.',
+          : 'This browser declined. Data stays best-effort; export backups if it matters.',
         variant: granted ? undefined : 'destructive',
       });
     } catch (err) {
@@ -334,7 +334,7 @@ export function StorageSettings() {
                   <StatusDot tone={caps.storagePersisted ? 'success' : 'warning'}>
                     {caps.storagePersisted
                       ? 'Persistent storage granted'
-                      : 'Best-effort storage — browser may evict'}
+                      : 'Best-effort storage (browser may evict)'}
                   </StatusDot>
                 </div>
               </>
@@ -414,7 +414,7 @@ export function StorageSettings() {
         <SettingRows>
           <SettingRow
             label="Log retention"
-            description="Usage statistics are kept regardless — they're a single row per day."
+            description="Usage statistics are kept regardless; they're a single row per day."
             htmlFor="setting-retention"
             control={
               <Select
@@ -459,7 +459,7 @@ export function StorageSettings() {
       <Section
         className="border-destructive/50"
         title="Danger zone"
-        description="Resets delete data in this browser permanently. Export a backup first — there is no undo and no recycle bin."
+        description="Resets delete data in this browser permanently. Export a backup first; there is no undo."
       >
         <SettingRows>
           <SettingRow
@@ -529,7 +529,7 @@ export function StorageSettings() {
             aria-hidden
           />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Model downloads can be large — resetting Models frees their bytes
+            Model downloads can be large; resetting Models frees their bytes
             immediately. Settings reset keeps your data and only restores
             defaults.
           </p>

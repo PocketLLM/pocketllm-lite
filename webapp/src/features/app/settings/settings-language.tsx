@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Language — locale picker. Honest about what it does today.
+ * Language: locale picker. Honest about what it does today.
  */
 import { Section } from '@/features/app/shared/ui';
 import { Footnote, SettingRow, SettingRows, SettingsSelect } from './setting-row';

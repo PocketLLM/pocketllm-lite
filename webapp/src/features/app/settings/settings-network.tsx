@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Network — read-only map of the purposes this app may issue network
+ * Network: read-only map of the purposes this app may issue network
  * requests for, plus a pointer to the Network audit page.
  */
 import { ArrowRight, Globe } from 'lucide-react';
@@ -32,7 +32,7 @@ export function NetworkSettings() {
     <div className="space-y-6">
       <Section
         title="Network"
-        description="Everything this app may contact, and why. The list is managed by the app — you steer it with the Privacy switches."
+        description="Everything this app may contact, and why. The list is managed by the app; you steer it with the Privacy switches."
       >
         <ul className="space-y-3">
           {purposes.map((purpose) => (
@@ -48,7 +48,7 @@ export function NetworkSettings() {
         </ul>
         <Footnote>
           Strict Offline, loopback and LAN switches (Privacy) decide at request
-          time whether a purpose may actually connect — and every attempt,
+          time whether a purpose may actually connect, and every attempt,
           allowed or blocked, lands in the audit log when auditing is on.
         </Footnote>
       </Section>
@@ -60,7 +60,7 @@ export function NetworkSettings() {
             <div>
               <h2 className="text-[15px] font-semibold">Network audit page</h2>
               <p className="mt-1 max-w-lg text-[13px] leading-relaxed text-muted-foreground">
-                A chronological record of every app-owned request — purpose,
+                A chronological record of every app-owned request: purpose,
                 destination, allowed or blocked, and the reason. Never includes
                 prompt bodies.
               </p>

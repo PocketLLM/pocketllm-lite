@@ -1,5 +1,5 @@
 /**
- * AudioService — recording (MediaRecorder), on-device transcription
+ * AudioService: recording (MediaRecorder), on-device transcription
  * (Whisper in a Web Worker) and speech synthesis (browser
  * SpeechSynthesis, always local).
  */
@@ -34,7 +34,7 @@ function setWhisperCached(): void {
   try {
     localStorage.setItem(WHISPER_READY_KEY, '1');
   } catch {
-    /* storage blocked — the model simply re-checks the cache next time */
+    /* storage blocked, so the model simply re-checks the cache next time */
   }
 }
 
@@ -102,7 +102,7 @@ class AudioService {
   /**
    * Transcribes audio on this device with Whisper (Transformers.js in a
    * Web Worker). Audio never leaves the browser. The ~40 MB speech model
-   * is downloaded once from Hugging Face — that single download goes
+   * is downloaded once from Hugging Face. That single download goes
    * through the NetworkGateway, so Strict Offline blocks it until the
    * model is cached; afterwards transcription works fully offline.
    */
@@ -177,7 +177,7 @@ class AudioService {
       };
       const onError = (event: ErrorEvent) => {
         cleanup();
-        // A crashed worker is unusable — drop it so the next call restarts.
+        // A crashed worker is unusable; drop it so the next call restarts.
         worker.terminate();
         this.worker = null;
         reject(new Error(event.message || 'The transcription worker crashed.'));

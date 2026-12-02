@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ModelSelector — the chat header pill for switching runtimes/models.
+ * ModelSelector: the chat header pill for switching runtimes/models.
  * Shows availability honestly (Ollama unreachable = empty + hint).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -98,7 +98,7 @@ export function ModelSelector({ chat }: { chat: Chat }) {
                         window.location.hash = '/app/providers';
                       }}
                     >
-                      Not configured — open Providers →
+                      Not configured. Open Providers →
                     </button>
                   ) : (
                     runtimeModels.map((m) => (

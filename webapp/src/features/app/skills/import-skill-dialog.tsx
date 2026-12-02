@@ -1,13 +1,13 @@
 'use client';
 
 /**
- * ImportSkillDialog — import a skill from a URL.
+ * ImportSkillDialog: import a skill from a URL.
  *
  * Fetches through the network gateway (purpose 'github-skill') so the
  * request is policy-checked and audited, parses the markdown with a
  * simple, honest heuristic (first # heading = name, first paragraph =
  * description, rest = instructions) and stores it as a GitHub-sourced
- * skill. Failures are surfaced verbatim — blocked, HTML page, empty
+ * skill. Failures are surfaced verbatim (blocked, HTML page, empty
  * file, network error.
  */
 import { useEffect, useState } from 'react';
@@ -73,7 +73,7 @@ export function parseSkillMarkdown(
   let paragraph: { text: string; end: number };
 
   if (headingIdx === -1) {
-    // Parsing failed — default the name to the file name.
+    // Parsing failed, so default the name to the file name.
     name = filenameFromUrl(url);
     paragraph = firstParagraphAfter(0);
   } else {
@@ -175,7 +175,7 @@ export function ImportSkillDialog({
         description:
           err instanceof Error
             ? err.message
-            : 'The request failed — check the URL and your network policy.',
+            : 'The request failed. Check the URL and your network policy.',
         variant: 'destructive',
       });
     } finally {
@@ -208,7 +208,7 @@ export function ImportSkillDialog({
             spellCheck={false}
           />
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            The fetch goes through the network gateway — it is blocked in
+            The fetch goes through the network gateway; it is blocked in
             Strict Offline mode and recorded in the network audit log.
           </p>
         </div>

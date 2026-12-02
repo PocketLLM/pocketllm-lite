@@ -1,18 +1,18 @@
 'use client';
 
 /**
- * InspectorPanel — the third column (xl+ screens), per plan §15.
+ * InspectorPanel: the third column (xl+ screens), per plan §15.
  *
  * A live, at-a-glance context surface for the open conversation:
- *   1. Conversation — meta stats + in-chat message search (jump-to-message)
- *   2. Model       — active runtime/model card with capabilities
- *   3. Persona     — active persona summary (instructions excerpt)
- *   4. Memory      — enabled state + the memories injected into context
- *   5. Context     — honest token estimate of the visible conversation
- *   6. Knowledge   — retrieval scope + per-chat retrieval-mode pin
- *   7. Tools       — tool calls that ran in this chat, with outcomes
- *   8. Activity    — 14-day message sparkline + you-vs-Blorple split
- *   9. Tags        — tags applied to this chat
+ *   1. Conversation: meta stats + in-chat message search (jump-to-message)
+ *   2. Model:        active runtime/model card with capabilities
+ *   3. Persona:      active persona summary (instructions excerpt)
+ *   4. Memory:       enabled state + the memories injected into context
+ *   5. Context:      honest token estimate of the visible conversation
+ *   6. Knowledge:    retrieval scope + per-chat retrieval-mode pin
+ *   7. Tools:        tool calls that ran in this chat, with outcomes
+ *   8. Activity:     14-day message sparkline + you-vs-Blorple split
+ *   9. Tags:         tags applied to this chat
  *
  * Everything is read-only context + navigation; edits stay in their own
  * views. Hidden below xl (the layout degrades to two columns).
@@ -284,7 +284,7 @@ export function InspectorPanel({
           <Stat label="Started" value={relTime(chat.createdAt)} />
           <Stat
             label="Avg speed"
-            value={stats.avgSpeed ? `${stats.avgSpeed} tok/s` : '—'}
+            value={stats.avgSpeed ? `${stats.avgSpeed} tok/s` : '-'}
           />
         </dl>
 
@@ -339,7 +339,7 @@ export function InspectorPanel({
       <InspectorSection icon={ActivityIcon} title="Activity">
         {messages.length === 0 ? (
           <EmptyHint>
-            No messages yet — the chart fills in as the conversation grows.
+            No messages yet. The chart fills in as the conversation grows.
           </EmptyHint>
         ) : (
           <>
@@ -353,7 +353,7 @@ export function InspectorPanel({
                   {activity.inWindow === 1 ? '' : 's'}
                 </span>
               </div>
-              {/* Sparkline — shared component (also used by History). */}
+              {/* Sparkline: shared component (also used by History). */}
               <ActivitySparkline
                 window={activity}
                 ariaContext="in this conversation"
@@ -417,7 +417,7 @@ export function InspectorPanel({
                 value={
                   messages.length
                     ? `${Math.round(activity.totalWords / messages.length)} words`
-                    : '—'
+                    : '-'
                 }
               />
             </dl>
@@ -560,7 +560,7 @@ export function InspectorPanel({
           </div>
         ) : (
           <EmptyHint>
-            No persona — the default composed system prompt is used.
+            No persona. The default composed system prompt is used.
           </EmptyHint>
         )}
       </InspectorSection>
@@ -674,7 +674,7 @@ export function InspectorPanel({
       >
         {scopeDocs.length === 0 ? (
           <EmptyHint>
-            Global scope — retrieval searches all{' '}
+            Global scope: retrieval searches all{' '}
             {readyDocs.length === 0
               ? 'documents'
               : `${readyDocs.length} ready document${readyDocs.length > 1 ? 's' : ''}`}
@@ -729,7 +729,7 @@ export function InspectorPanel({
           </>
         )}
 
-        {/* Retrieval mode — pinned per chat, mirrors the composer picker (footer). */}
+        {/* Retrieval mode, pinned per chat; mirrors the composer picker (footer). */}
         <div className="mt-2.5 border-t border-border/60 pt-2.5">
           <div className="mb-1.5 flex items-center justify-between">
             <span className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -752,7 +752,7 @@ export function InspectorPanel({
               void chatService.updateChat(chat.id, { retrievalMode: mode }).then(() => {
                 onChatChanged?.();
                 toast({
-                  title: mode ? `Retrieval mode pinned — ${mode}` : 'Retrieval mode reset',
+                  title: mode ? `Retrieval mode pinned: ${mode}` : 'Retrieval mode reset',
                   description: mode
                     ? 'This chat keeps its ranking strategy even if Settings change.'
                     : 'This chat follows the Settings default again.',
@@ -851,8 +851,8 @@ export function InspectorPanel({
       </InspectorSection>
 
       <p className="mt-auto px-4 pb-4 pt-2 text-[10px] leading-relaxed text-muted-foreground/60">
-        The inspector shows live context for this conversation. It never sends
-        anything anywhere — it reads the same local database the chat uses.
+        The inspector reads live context from your local database and never sends
+        anything anywhere.
       </p>
     </div>
   );

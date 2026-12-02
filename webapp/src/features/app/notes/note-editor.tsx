@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * NoteEditor — presentational editor for a single note.
+ * NoteEditor: presentational editor for a single note.
  *
  * Title input + content textarea filling the available height, a
  * header with pin / export / delete actions and a live autosave
@@ -102,7 +102,7 @@ export function NoteEditor({
       <Textarea
         value={content}
         onChange={(e) => onContentChange(e.target.value)}
-        placeholder="Start writing — notes autosave as you type and never leave this device."
+        placeholder="Start writing. Notes autosave as you type and never leave this device."
         aria-label="Note content"
         className="min-h-0 flex-1 resize-none rounded-none border-0 bg-transparent p-4 text-[14px] leading-relaxed shadow-none focus-visible:ring-0 scrollbar-slim"
       />

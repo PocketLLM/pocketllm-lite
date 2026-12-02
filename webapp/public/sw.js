@@ -1,5 +1,5 @@
 /**
- * Blorple service worker — network-first passthrough.
+ * Blorple service worker: network-first passthrough.
  *
  * Purpose: satisfies PWA installability without ever serving stale
  * application code in development. Static app shell assets get a
@@ -8,7 +8,7 @@
  * and OPFS, never in this cache).
  *
  * Dev safety: when served from a local dev server (localhost/127.0.0.1),
- * the worker stays a pure passthrough — no caching at all. Dev chunks
+ * the worker stays a pure passthrough (no caching at all). Dev chunks
  * change on every edit and a cached broken chunk would poison every
  * reload until manually purged.
  */

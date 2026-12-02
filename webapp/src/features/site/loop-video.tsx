@@ -7,7 +7,16 @@ import { useEffect, useRef, useState } from 'react';
  * motion. Kept as a tiny client island so the pages around it stay server
  * rendered.
  */
-export function LoopVideo({ name, label }: { name: string; label: string }) {
+export function LoopVideo({
+  name,
+  label,
+  controls = false,
+}: {
+  name: string;
+  label: string;
+  /** Show player controls even when motion is allowed. */
+  controls?: boolean;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [reduced, setReduced] = useState(false);
 
@@ -33,7 +42,7 @@ export function LoopVideo({ name, label }: { name: string; label: string }) {
       loop
       playsInline
       preload="none"
-      controls={reduced}
+      controls={controls || reduced}
       aria-label={label}
     />
   );

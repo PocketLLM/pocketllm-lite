@@ -1,13 +1,13 @@
 'use client';
 
 /**
- * RetrievalTester — live RAG search preview.
+ * RetrievalTester: live RAG search preview.
  *
  * Runs `retrievalService.retrieve` exactly like the chat pipeline does
  * (same mode + topK defaults from settings) and renders the ranked
  * chunks with document, page, score and a highlighted snippet.
  * When `documentId` is provided the search is scoped to that single
- * document — the RAG debugging view.
+ * document (the RAG debugging view).
  */
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Search, SearchX } from 'lucide-react';
@@ -85,8 +85,8 @@ export function RetrievalTester({
   }, [trimmed, mode, documentId, topK]);
 
   const fallbackDescription = documentId
-    ? 'Ranked exactly like chat retrieval, scoped to this document — your RAG debugging view.'
-    : 'Test how chat retrieves from your documents — runs entirely in this browser.';
+    ? 'Ranked like chat retrieval, scoped to this document.'
+    : 'Test how chat retrieves from your documents locally.';
 
   return (
     <section aria-label={title}>

@@ -1,6 +1,7 @@
 import snapshot from '../marketing/releases.snapshot.json';
 import {
   latestApkRelease,
+  tidyRelease,
   universalAPK,
   type ReleaseAsset,
   type ReleaseInfo,
@@ -16,6 +17,7 @@ export function getReleases(): ReleaseInfo[] {
   if (!Array.isArray(releases)) return [];
   return releases
     .filter((release) => !release.draft)
+    .map(tidyRelease)
     .sort(
       (a, b) =>
         new Date(b.published_at).valueOf() - new Date(a.published_at).valueOf()

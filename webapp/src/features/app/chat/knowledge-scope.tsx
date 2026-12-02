@@ -1,24 +1,24 @@
 'use client';
 
 /**
- * Knowledge scope — the per-chat retrieval controls (plan §41 follow-up).
+ * Knowledge scope: the per-chat retrieval controls (plan §41 follow-up).
  *
  * A chat can restrict document retrieval to a specific set of Knowledge
  * documents (`Chat.knowledgeDocIds`). Empty list = global scope (search
- * all ready documents — the default, unchanged behavior). Non-empty =
+ * all ready documents, the default, unchanged behavior). Non-empty =
  * retrieval only searches the listed documents.
  *
  * A chat can also pin its retrieval ranking mode (`Chat.retrievalMode`)
- * independently of the global Settings default — null = inherit.
+ * independently of the global Settings default (null = inherit).
  *
  * Exported pieces:
- *  - `KnowledgeScopePicker` — composer button + popover checklist with a
+ *  - `KnowledgeScopePicker`: composer button + popover checklist with a
  *    retrieval-mode segmented control in its footer and full keyboard
  *    navigation (arrows / Home / End / Enter).
- *  - `KnowledgeScopeChips` — the chip strip above the composer: one chip
+ *  - `KnowledgeScopeChips`: the chip strip above the composer: one chip
  *    per scoped document (click opens the document, X detaches) plus a
  *    pinned-mode chip with reset.
- *  - `RetrievalModeControl` — the shared segmented control used by the
+ *  - `RetrievalModeControl`: the shared segmented control used by the
  *    picker footer and the inspector's Knowledge section.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -78,7 +78,7 @@ export function RetrievalModeControl({
   onChange,
   size = 'sm',
 }: {
-  /** Current override — null means "inherit the global default". */
+  /** Current override; null means "inherit the global default". */
   mode: RetrievalMode | null;
   onChange: (mode: RetrievalMode | null) => void;
   /** `sm` for popover/inspector rows, `xs` for tighter layouts. */
@@ -89,9 +89,9 @@ export function RetrievalModeControl({
     {
       value: null,
       label: 'Auto',
-      hint: `Follow Settings — currently ${inherited}`,
+      hint: `Follow Settings (currently ${inherited})`,
     },
-    { value: 'lexical', label: 'Lexical', hint: 'BM25 keyword matching — exact terms' },
+    { value: 'lexical', label: 'Lexical', hint: 'BM25 keyword matching: exact terms' },
     { value: 'semantic', label: 'Semantic', hint: 'Local TF-IDF similarity' },
     { value: 'hybrid', label: 'Hybrid', hint: 'Fusion of lexical + vectors' },
   ];
@@ -140,7 +140,7 @@ export function RetrievalModeControl({
  * gets the brand accent while a scope is active so the state is visible
  * at a glance without opening the popover.
  *
- * `open`/`onOpenChange` make the popover controlled — ChatView drives it
+ * `open`/`onOpenChange` make the popover controlled: ChatView drives it
  * so the `/scope` slash command can open it from the keyboard.
  */
 export function KnowledgeScopePicker({
@@ -166,7 +166,7 @@ export function KnowledgeScopePicker({
   const pinnedMode = chat.retrievalMode ?? null;
 
   const byId = useMemo(() => new Map(docs.map((d) => [d.id, d] as const)), [docs]);
-  /** Docs in scope that are no longer ready/deleted — still listed honestly. */
+  /** Docs in scope that are no longer ready/deleted, still listed honestly. */
   const missing = useMemo(
     () => scope.filter((id) => !byId.has(id)),
     [scope, byId]
@@ -214,14 +214,14 @@ export function KnowledgeScopePicker({
           )}
           title={
             scoped
-              ? `Knowledge scope: ${scope.length} document${scope.length > 1 ? 's' : ''} — retrieval only searches them`
-              : 'Scope Knowledge retrieval — currently searching all documents'
+              ? `Knowledge scope: ${scope.length} document${scope.length > 1 ? 's' : ''}. Retrieval only searches them.`
+              : 'Scope Knowledge retrieval (currently searching all documents)'
           }
           aria-label="Set knowledge retrieval scope"
           aria-haspopup="dialog"
         >
           <BookOpenText className="h-4 w-4" />
-          {/* Count badge — the scope state at a glance, even mid-conversation. */}
+          {/* Count badge: the scope state at a glance, even mid-conversation. */}
           {scoped && (
             <span
               className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-brand-foreground tabular-nums ring-1 ring-card"
@@ -257,7 +257,7 @@ export function KnowledgeScopePicker({
           aria-label="Documents"
           onKeyDown={handleListKeyDown}
         >
-          {/* Global scope row — the default. */}
+          {/* Global scope row (default). */}
           <button
             type="button"
             role="option"
@@ -275,7 +275,7 @@ export function KnowledgeScopePicker({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12.5px] font-medium">All documents</span>
               <span className="block text-[10.5px] text-muted-foreground">
-                Search every ready document — default
+                Search every ready document (default)
               </span>
             </span>
           </button>
@@ -317,7 +317,7 @@ export function KnowledgeScopePicker({
             );
           })}
 
-          {/* Scoped ids that vanished (deleted / failed) — honest ghost rows. */}
+          {/* Scoped ids that vanished (deleted / failed): honest ghost rows. */}
           {missing.map((id) => (
             <button
               key={id}
@@ -326,7 +326,7 @@ export function KnowledgeScopePicker({
               aria-selected={scope.includes(id)}
               onClick={() => toggle(id)}
               className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left opacity-60 transition-colors hover:bg-muted/70"
-              title="This document is no longer available — click to remove it from the scope"
+              title="This document is no longer available. Click to remove it from the scope."
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-brand-strong bg-brand text-brand-foreground">
                 <Check className="h-3 w-3" />
@@ -346,7 +346,7 @@ export function KnowledgeScopePicker({
           )}
         </div>
 
-        {/* Retrieval mode — pinned per chat, independent of the scope. */}
+        {/* Retrieval mode, pinned per chat, independent of the scope. */}
         <div className="border-t border-border/60 px-3 py-2.5">
           <div className="mb-1.5 flex items-center gap-1.5">
             <SlidersHorizontal className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
@@ -359,7 +359,7 @@ export function KnowledgeScopePicker({
           </div>
           <RetrievalModeControl mode={pinnedMode} onChange={onModeChange} />
           <p className="mt-1 text-[10px] leading-snug text-muted-foreground/80">
-            Applies to this chat only — Settings keeps the global default.
+            Applies to this chat only. Settings keeps the global default.
           </p>
         </div>
 
@@ -383,8 +383,8 @@ export function KnowledgeScopePicker({
 
 /**
  * Chip strip above the composer mirroring the attachment chips: one chip
- * per scoped document — clicking it opens the document in Knowledge, X
- * detaches it from the scope — plus a pinned-mode chip with reset.
+ * per scoped document (clicking it opens the document in Knowledge, X
+ * detaches it from the scope) plus a pinned-mode chip with reset.
  * Hidden entirely when the scope is global AND the mode is inherited.
  */
 export function KnowledgeScopeChips({
@@ -419,7 +419,7 @@ export function KnowledgeScopeChips({
             key={id}
             title={
               doc
-                ? `${doc.name} — click to open in Knowledge`
+                ? `${doc.name} (click to open in Knowledge)`
                 : 'This document is no longer available'
             }
             className="group/scope relative inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-card px-2 py-1 text-[11px] text-foreground transition-colors hover:border-brand-strong/50 dark:border-brand/40"

@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * HomeView — the app's welcome screen.
+ * HomeView: the app's welcome screen.
  *
  * Design cues from the reference set: time-of-day greeting, a centered
- * pill composer, suggestion chips, and recent-chat cards — executed
+ * pill composer, suggestion chips, and recent-chat cards, executed
  * in Blorple's own minimal brand (sandy accent, neutral surfaces).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -113,7 +113,7 @@ export function HomeView() {
   }, [value]);
 
   // Marketing command-bar hand-off: the website's "try it" bar
-  // deposits a prompt and navigates to #/app — land it in the home
+  // deposits a prompt and navigates to #/app. Land it in the home
   // composer so the demo funnels into the real product. Never
   // auto-sends; the user reviews the draft first.
   useEffect(() => {
@@ -130,7 +130,7 @@ export function HomeView() {
     });
     toast({
       title: 'Prompt ready',
-      description: 'Carried over from the website — edit it or hit send.',
+      description: 'Carried over from the website. Edit it or hit send.',
     });
   }, []);
 
@@ -295,7 +295,7 @@ export function HomeView() {
           <FeatureCard
             icon={BookOpen}
             title="Knowledge"
-            description="Import PDFs, markdown and CSV — search them in chat."
+            description="Import PDFs, markdown and CSV to search them in chat."
             onClick={() => router.navigate('/app/knowledge')}
           />
           <FeatureCard

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SkillCard — one skill bundle.
+ * SkillCard: one skill bundle.
  *
  * The enable switch persists immediately (optimistic UI + repo write +
  * 'skills:changed'), edit and delete sit next to it. The source badge

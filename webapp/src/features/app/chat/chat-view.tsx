@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ChatView — the core conversation screen.
+ * ChatView: the core conversation screen.
  *
  * Header: runtime/model selector, persona, privacy state, chat actions.
  * Body: message list with streaming overlays + tool confirmation banner.
@@ -81,11 +81,11 @@ export function ChatView({ chatId }: { chatId: string | null }) {
   const [showJumpToBottom, setShowJumpToBottom] = useState(false);
   /** Whether the message list is scrolled at all (drives the top fade). */
   const [scrolledDown, setScrolledDown] = useState(false);
-  /** j/k keyboard navigation cursor — index into `messages`, null = off. */
+  /** j/k keyboard navigation cursor (index into `messages`, null = off). */
   const [navIndex, setNavIndex] = useState<number | null>(null);
   /** Active search jump-context: the query + how many marks were placed. */
   const [jumpMatch, setJumpMatch] = useState<{ query: string; count: number } | null>(null);
-  /** Knowledge-scope popover open state — controlled so /scope can open it. */
+  /** Knowledge-scope popover open state, controlled so /scope can open it. */
   const [scopePickerOpen, setScopePickerOpen] = useState(false);
   const connection = useModelConnection();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -93,7 +93,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   /**
-   * Highest seq present when this chat opened — new messages animate in.
+   * Highest seq present when this chat opened; new messages animate in.
    * Held in state (keyed by chat) so render never reads a ref, and switching
    * chats naturally invalidates the baseline.
    */
@@ -137,7 +137,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
         });
         toast({
           title: 'Draft ready',
-          description: 'Send it as-is or edit first — this chat is scoped to that document, so retrieval searches only it.',
+          description: 'Send it as-is or edit first. This chat is scoped to that document, so retrieval searches only it.',
         });
       }
       void chatService.getChat(chatId).then((c) => {
@@ -149,7 +149,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
     } else {
       setChat(null);
       // Marketing command-bar hand-off: the website's "try it" bar
-      // deposits a prompt and jumps into the app — land it in the
+      // deposits a prompt and jumps into the app. Land it in the
       // fresh-chat composer so the demo funnels into the product.
       const marketingHandoff = marketingDraft.text !== '';
       const text = marketingHandoff ? marketingDraft.text : '';
@@ -165,7 +165,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
         });
         toast({
           title: 'Prompt ready',
-          description: 'Carried over from the website — edit it or hit send.',
+          description: 'Carried over from the website. Edit it or hit send.',
         });
       }
       setBranches([]);
@@ -192,7 +192,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
           });
         } else {
           toast({
-            title: `Scope set — ${docIds.length} document${docIds.length > 1 ? 's' : ''}`,
+            title: `Scope set: ${docIds.length} document${docIds.length > 1 ? 's' : ''}`,
             description: 'Retrieval now searches only the scoped documents.',
           });
         }
@@ -213,7 +213,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
         if (!next) return;
         setChat(next);
         toast({
-          title: mode ? `Retrieval mode pinned — ${mode}` : 'Retrieval mode reset',
+          title: mode ? `Retrieval mode pinned: ${mode}` : 'Retrieval mode reset',
           description: mode
             ? `This chat always ranks Knowledge results with ${mode}, regardless of Settings.`
             : 'This chat follows the Settings default again.',
@@ -265,7 +265,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
       if (jumpClearTimer.current != null) {
         window.clearTimeout(jumpClearTimer.current);
       }
-      // Highlights are temporary — cleared by Escape, the chip's X, or
+      // Highlights are temporary: cleared by Escape, the chip's X, or
       // this generous timeout (a re-render of the bubble self-heals too).
       jumpClearTimer.current = window.setTimeout(() => {
         clearMatchHighlights();
@@ -309,9 +309,9 @@ export function ChatView({ chatId }: { chatId: string | null }) {
   }, [chatId]);
 
   /* -------------------- j/k message navigation ----------------------- */
-  // (Effect moved below the slash declaration — it depends on slash.open.)
+  // (Effect moved below the slash declaration, as it depends on slash.open.)
 
-  // "Continue in chat" hand-off (starred view) — after the deep-link jump
+  // "Continue in chat" hand-off (starred view): after the deep-link jump
   // lands, put the caret in the composer so typing can resume immediately.
   // The caret is placed at the END of any prefilled draft (Knowledge → Chat
   // hand-off) so continued typing extends the intent naturally.
@@ -337,7 +337,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
   }, [chatId, messages.length]);
 
   // Draft autosave (debounced) with a subtle saved indicator. Empty drafts
-  // are still persisted — otherwise a sent message would resurrect as a
+  // are still persisted; otherwise a sent message would resurrect as a
   // draft after reload.
   useEffect(() => {
     if (!chatId) return;
@@ -385,7 +385,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
       });
       toast({
         title: 'Branch created',
-        description: 'The original message is preserved — switch variants from its branch menu.',
+        description: 'The original message is preserved; switch variants from its branch menu.',
       });
     };
     window.addEventListener('pocketllm:edit-branch', handler);
@@ -575,7 +575,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
   /* -------------------- generating tab title -------------------------- */
   // While a reply streams, flag it in the browser tab so a user parked on
   // another tab knows the exact moment the answer lands. The route title
-  // AppShell set is saved before the swap and restored afterwards — but
+  // AppShell set is saved before the swap and restored afterwards, but
   // only if the tab still shows OUR marker (if the user navigated to a
   // different route mid-generation, AppShell already replaced the title
   // and we must not clobber it with a stale one).
@@ -663,7 +663,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
             const filename = exportChatToMarkdown(chat, messages, toolEvents);
             toast({
               title: 'Markdown exported',
-              description: `${filename} downloaded — open it in any notes app.`,
+              description: `${filename} downloaded. Open it in any notes app.`,
             });
           } catch (err) {
             toast({
@@ -839,7 +839,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
         </button>
         <ModelSelector chat={chat} />
         <PersonaSelector chat={chat} />
-        {/* Conversation title — click to rename (sm+; the sidebar carries
+        {/* Conversation title: click to rename (sm+; the sidebar carries
             the title on xs screens). */}
         {titleEditing ? (
           <input
@@ -887,7 +887,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
             onClick={() => useAppStore.getState().setCommandPaletteOpen(true)}
             className={cn(
               'mr-1 hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[12px] text-muted-foreground transition-colors hover:border-brand-strong hover:text-foreground sm:flex',
-              // The inspector (xl+) carries its own conversation search —
+              // The inspector (xl+) carries its own conversation search;
               // reclaim the header space for the chat title there.
               inspectorOpen && 'xl:hidden'
             )}
@@ -931,7 +931,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
                 const filename = exportChatToMarkdown(chat, messages, toolEvents);
                 toast({
                   title: 'Markdown exported',
-                  description: `${filename} downloaded — open it in any notes app.`,
+                  description: `${filename} downloaded. Open it in any notes app.`,
                 });
               } catch (err) {
                 toast({
@@ -1001,9 +1001,9 @@ export function ChatView({ chatId }: { chatId: string | null }) {
         className="relative min-h-0 flex-1"
         data-scrolled={scrolledDown ? 'true' : 'false'}
       >
-        {/* Top scroll fade — appears once the list is scrolled. */}
+        {/* Top scroll fade, appears once the list is scrolled. */}
         <div className="scroll-fade-top" aria-hidden />
-        {/* Jump-context chip — shows why a search jump landed here. Sits
+        {/* Jump-context chip: shows why a search jump landed here. Sits
             bottom-LEFT (mirroring the j/k pill on the right) so it can never
             cover the jumped-to message, which scrolls to the center. */}
         {jumpMatch && (
@@ -1239,7 +1239,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
         >
           <p className="text-[13px] font-semibold">Blorple wants to run a tool</p>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
-            <span className="font-mono font-medium">{pipeline.pendingToolEvent.tool}</span> — review the exact
+            <span className="font-mono font-medium">{pipeline.pendingToolEvent.tool}</span>: review the exact
             arguments before approving. Authorization applies only to these values.
           </p>
           <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-background/70 p-2 font-mono text-[11px] scrollbar-slim">
@@ -1328,7 +1328,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
               void send();
             }}
           >
-            {/* Slash command menu — anchored above the composer input. */}
+            {/* Slash command menu, anchored above the composer input. */}
             {slash.open && (
               <SlashMenu
                 filtered={slash.filtered}
@@ -1361,7 +1361,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
                   onChange={(e) => e.target.files && addFiles(e.target.files)}
                 />
               </label>
-              {/* Knowledge scope picker — per-chat retrieval scoping. */}
+              {/* Knowledge scope picker: per-chat retrieval scoping. */}
               {chat && (
                 <KnowledgeScopePicker
                   chat={chat}
@@ -1452,7 +1452,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
           </form>
           {/* Composer meta line: context budget · privacy note · draft state. */}
           <div className="mt-1.5 hidden items-center justify-between gap-3 text-[10px] text-muted-foreground/60 sm:flex">
-            {/* Context budget — same honest chars/4 estimate as the
+            {/* Context budget: same honest chars/4 estimate as the
                 inspector, over the model's real window (or assumed 8k). */}
             <span
               className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2 py-0.5 font-medium tabular-nums"
@@ -1479,7 +1479,7 @@ export function ChatView({ chatId }: { chatId: string | null }) {
             </span>
             <span className="text-center">
               {settings.privacy.strictOffline
-                ? 'Strict Offline — only local runtimes can answer.'
+                ? 'Strict Offline: only local runtimes can answer.'
                 : 'Chats are stored only in this browser. Models can make mistakes.'}
             </span>
             <span className="inline-flex items-center gap-2">
@@ -1504,14 +1504,14 @@ export function ChatView({ chatId }: { chatId: string | null }) {
       </div>
       </div>
 
-      {/* Inspector — third column on xl+ (plan §15) */}
+      {/* Inspector: third column on xl+ (plan §15) */}
       {inspectorOpen && chat && (
         <div className="hidden h-full xl:block">
           <InspectorPanel
             chat={chat}
             branches={branches}
             onChatChanged={() => {
-              // Tags changed in the inspector — reload chat state so the
+              // Tags changed in the inspector; reload chat state so the
               // header/row chips stay in sync.
               void chatService.getChat(chat.id).then((c) => {
                 if (c) setChat(c);

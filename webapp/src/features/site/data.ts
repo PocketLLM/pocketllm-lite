@@ -43,7 +43,6 @@ export const SCREENS: { src: string; title: string; body: string }[] = [
   { src: 'v63-model-store-litertlm', title: 'LiteRT-LM in the Model Store', body: 'A LiteRT-LM tab next to GGUF, filled from Hugging Face and filtered for phones.' },
   { src: 'v63-mcp', title: 'MCP tool servers', body: 'Connect a remote MCP server from Connectors. Its tools join the same confirmed-tool list.' },
   { src: 'v63-translator', title: 'Offline translator', body: 'On-device ML Kit text and camera translation. 59 languages, about 30 MB per pack, downloaded on demand.' },
-  { src: 'v63-about', title: 'About Blorple', body: 'Formerly PocketLLM Lite, with the website and source links.' },
   { src: 'v63-system-updates', title: 'Update checks you control', body: 'Auto-check for updates is on by default and one switch turns it off.' },
 ];
 
@@ -51,6 +50,7 @@ export const VIDEOS: { src: string; title: string }[] = [
   { src: 'live-thinking', title: 'Thinking, then answering' },
   { src: 'detailed-activity', title: 'Detailed activity view' },
   { src: 'dictation-dune', title: 'Dictation Dune' },
+  { src: 'code-run', title: 'Coding in Termux' },
 ];
 
 export const FEATURE_GRID: { title: string; body: string }[] = [

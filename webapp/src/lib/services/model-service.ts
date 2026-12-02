@@ -1,5 +1,5 @@
 /**
- * ModelService — curated browser-model catalogue, installed model
+ * ModelService: curated browser-model catalogue, installed model
  * manifests, and the resumable download manager (real bytes into
  * OPFS, SHA-256 verification, ETag/Last-Modified validators).
  *
@@ -26,7 +26,7 @@ import { formatBytes, uuid } from '@/lib/utils';
 
 /* ------------------------- curated catalogue ------------------------ */
 /**
- * Curated compatibility catalogue — small, split-file-friendly GGUF
+ * Curated compatibility catalogue: small, split-file-friendly GGUF
  * entries, honestly annotated. Sizes/quantization reflect upstream
  * releases; capabilities stay "unknown" until verified on-device.
  */
@@ -119,7 +119,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     capabilities: { tools: 'unknown', vision: 'unknown', embeddings: 'unknown' },
     runtimes: ['browser-gguf'],
     description:
-      'Capable desktop/WebGPU tier. Large download — only recommended with plenty of storage and a discrete GPU.',
+      'Capable desktop/WebGPU tier. Large download, only recommended with plenty of storage and a discrete GPU.',
   },
   {
     id: 'gemma-2-2b-it-q4-k-m',
@@ -173,7 +173,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     capabilities: { tools: 'unknown', vision: 'unknown', embeddings: 'unknown' },
     runtimes: ['browser-gguf'],
     description:
-      'Meta\u2019s 3B tier with a 128k context window. Noticeably stronger reasoning than the 1B — desktop WebGPU recommended.',
+      'Meta\u2019s 3B tier with a 128k context window. Noticeably stronger reasoning than the 1B; desktop WebGPU recommended.',
   },
   {
     id: 'qwen2.5-coder-1.5b-instruct-q4-k-m',
@@ -209,7 +209,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     capabilities: { tools: 'unknown', vision: 'unknown', embeddings: 'unknown' },
     runtimes: ['browser-gguf'],
     description:
-      'Compact 3.8B reasoning model, MIT-licensed. Large download — best on desktops with WebGPU and spare storage.',
+      'Compact 3.8B reasoning model, MIT-licensed. Large download, best on desktops with WebGPU and spare storage.',
   },
   {
     id: 'smollm2-1.7b-instruct-q8',
@@ -430,7 +430,7 @@ class ModelService {
       if (task.expectedSha256) {
         const sha = await backupCrypto.sha256Hex(file);
         if (sha !== task.expectedSha256) {
-          throw new Error('SHA-256 verification failed — the download is corrupt.');
+          throw new Error('SHA-256 verification failed: the download is corrupt.');
         }
       }
       // GGUF header check: bytes 0-3 must be "GGUF".

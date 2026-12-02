@@ -105,6 +105,23 @@ export function HomePage() {
         <LogoMarquee />
       </section>
 
+      <section className="section" aria-labelledby="film-title">
+        <div className="shell narrow center">
+          <h2 className="display-sm" id="film-title">
+            <span className="display-muted">Blorple in</span> 42 seconds.
+          </h2>
+          <video
+            className="launch-film"
+            src="/pocketllm-website/video/blorple-launch.mp4"
+            poster="/pocketllm-website/video/blorple-launch-poster.webp"
+            controls
+            playsInline
+            preload="none"
+            aria-label="Blorple launch video"
+          />
+        </div>
+      </section>
+
       <section className="principle section" aria-labelledby="principle-label">
         <div className="shell narrow center">
           <p className="eyebrow" id="principle-label">
@@ -222,7 +239,7 @@ export function HomePage() {
                 before switching.
               </>
             }
-            body="Comparisons, real measurements, the security model and practical guides. Every claim links back to the project or the app."
+            body="Comparisons, speed measurements, security and practical guides."
             action={{ label: 'Read the blog', href: '/blog' }}
           />
           <RelatedGrid
@@ -285,7 +302,7 @@ export function FeaturesPage() {
         kicker="Features"
         muted="Everything a private assistant needs,"
         title=" nothing it doesn't."
-        lede="A local model runtime, readable reasoning, documents, personas, tools and voice, in one calm Android app."
+        lede="Models, documents, voice and tools in one Android app that works offline."
         trail={[{ name: 'Features', path: '/features' }]}
       />
       <div className="feature-stack">
@@ -325,8 +342,7 @@ export function FeaturesPage() {
             you check the claims.
           </h2>
           <p className="lede">
-            No mystery runtime, no hidden cloud. These are the pieces the app
-            actually ships with.
+            These are the pieces the app ships with.
           </p>
           <KeyValueTable
             headers={['Layer', 'What Blorple does']}
@@ -459,7 +475,7 @@ export function DocsPage() {
         kicker="Documentation"
         muted="Local AI,"
         title=" without the mystery."
-        lede="The short path from install to your first private chat. The repository documents stay the source of truth for exact limits."
+        lede="Everything between installing the app and your first private chat."
         trail={[{ name: 'Docs', path: '/docs' }]}
       >
         <div className="hero-actions center-row">
@@ -690,7 +706,7 @@ export function QuickstartPage() {
         kicker="Quickstart"
         muted="From APK to first answer,"
         title=" without an account."
-        lede="A complete first install: choose the right build, verify it, pick a model that fits your phone, and start a chat that works in airplane mode."
+        lede="Pick the right APK, verify it, load a model and chat in airplane mode."
         trail={[
           { name: 'Docs', path: '/docs' },
           { name: 'Quickstart', path: '/docs/quickstart' },
@@ -795,19 +811,19 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
             </p>
             <ul>
               <li>
-                <strong>SmolLM2 360M</strong> — about 0.26 GB, for phones with
+                <strong>SmolLM2 360M</strong>: about 0.26 GB, for phones with
                 roughly 2 GB of RAM. The quickest way to see the app work.
               </li>
               <li>
-                <strong>Qwen3 0.6B</strong> — about 0.38 GB, small and
+                <strong>Qwen3 0.6B</strong>: about 0.38 GB, small and
                 multilingual. The measured Pixel 10 median was 18.8 tok/s.
               </li>
               <li>
-                <strong>Gemma 3 1B or Llama 3.2 1B</strong> — about 0.77 GB,
+                <strong>Gemma 3 1B or Llama 3.2 1B</strong>: about 0.77 GB,
                 better writing. The app suggests 4 GB of RAM or more.
               </li>
               <li>
-                <strong>Qwen3 1.7B</strong> — about 1.1 GB, a step up in
+                <strong>Qwen3 1.7B</strong>: about 1.1 GB, a step up in
                 reasoning. The app suggests 6 GB; the Pixel 10 median was 14.9
                 tok/s.
               </li>
@@ -893,7 +909,7 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
       </section>
       <CtaBand
         title="Free and open source."
-        body="The download page has every ABI, checksum and previous release."
+        body="Every build and its checksum are on the download page."
         version={getLatestVersion()}
       />
     </>
@@ -991,12 +1007,12 @@ export function DownloadPage() {
               <h2>Pick by architecture</h2>
               <ul>
                 <li>
-                  <strong>armeabi-v7a</strong> — older 32-bit phones. No native
+                  <strong>armeabi-v7a</strong>: older 32-bit phones. No native
                   model runtime: use Ollama or another server, documents and
                   OCR.
                 </li>
                 <li>
-                  <strong>x86_64</strong> — Android emulators and x86 devices.
+                  <strong>x86_64</strong>: Android emulators and x86 devices.
                   Includes llama.cpp; it was tested on an Android 14 emulator
                   at about 12 tok/s on a desktop CPU.
                 </li>
@@ -1031,7 +1047,7 @@ export function DownloadPage() {
                 ) : null}
               </div>
               <p className="muted-note" style={{ marginTop: 16 }}>
-                Published {latest ? formatDateUTC(latest.published_at) : '—'}.
+                Published {latest ? formatDateUTC(latest.published_at) : 'soon'}.
                 Every previous release is below. Track GitHub APKs in{' '}
                 <a
                   href={`${GITHUB_REPO}/blob/main/obtainium.json`}
@@ -1153,7 +1169,7 @@ export function DownloadPage() {
                   checksum.
                 </>
               }
-              body="Release notes come from GitHub. Engineering verification notes sometimes appear in them; they are part of the record."
+              body="Release notes come straight from GitHub."
             />
             <ReleaseBrowser releases={releases} />
             <p className="muted-note" style={{ marginTop: 24 }}>
@@ -1185,7 +1201,7 @@ export function ChangelogPage() {
         kicker="Changelog"
         muted="What changed,"
         title=" release by release."
-        lede="Notes from every published release, newest first. The same notes appear on GitHub, where the APKs live."
+        lede="Every published version, newest first."
         trail={[{ name: 'Changelog', path: '/changelog' }]}
       />
       <section className="section-tight">

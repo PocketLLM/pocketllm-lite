@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Appearance — theme (via next-themes + persisted setting), text scale,
+ * Appearance: theme (via next-themes + persisted setting), text scale,
  * accent (honest: only sandy ships) and a live preview card.
  */
 import { Monitor, Moon, Sun } from 'lucide-react';
@@ -73,7 +73,7 @@ export function AppearanceSettings() {
         />
         <SettingRow
           label="Font size"
-          description="Scales the entire app — 15, 16 or 17.5 px base."
+          description="Scales the entire app (15, 16 or 17.5 px base)."
           htmlFor="setting-font-size"
           control={
             <SettingsSelect
@@ -95,7 +95,7 @@ export function AppearanceSettings() {
         />
         <SettingRow
           label="Accent"
-          description="Sandy is the shipped brand accent — the other palettes are future work and can't be selected yet."
+          description="Sandy is the shipped brand accent; the other palettes are future work and can't be selected yet."
           htmlFor="setting-accent"
           control={
             <SettingsSelect
@@ -131,7 +131,7 @@ export function AppearanceSettings() {
           </div>
           <div className="mt-2 flex">
             <div className="max-w-[85%] rounded-2xl border border-border bg-card px-4 py-2 text-[15px] leading-relaxed">
-              Here&apos;s the short version — three findings, one caveat.
+              Here&apos;s the short version: three findings, one caveat.
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">

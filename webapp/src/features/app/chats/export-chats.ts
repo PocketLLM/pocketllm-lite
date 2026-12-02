@@ -1,5 +1,5 @@
 /**
- * Chat export — downloads selected chats (with their messages) as a
+ * Chat export: downloads selected chats (with their messages) as a
  * single JSON file, or as one combined Markdown document. Runs fully
  * client-side; nothing leaves the device.
  */

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * DocumentView — single document detail.
+ * DocumentView: single document detail.
  *
  * Route: #/app/knowledge/<documentId>
  * Stats, retrieval controls (mode + chunk size + re-index), a chunk
@@ -238,12 +238,12 @@ export function DocumentView({ documentId }: { documentId: string }) {
   const working = isWorkingStatus(doc.status);
 
   const stats = [
-    { label: 'Pages', value: doc.pageCount != null ? formatNumber(doc.pageCount) : '—' },
+    { label: 'Pages', value: doc.pageCount != null ? formatNumber(doc.pageCount) : '-' },
     { label: 'Chunks', value: formatNumber(doc.chunkCount) },
     { label: 'Source size', value: formatBytes(doc.sizeBytes) },
     { label: 'Index size', value: formatBytes(doc.indexSizeBytes) },
     { label: 'Imported', value: formatDate(doc.createdAt) },
-    { label: 'Indexed', value: doc.indexedAt ? formatDate(doc.indexedAt) : '—' },
+    { label: 'Indexed', value: doc.indexedAt ? formatDate(doc.indexedAt) : '-' },
   ];
 
   /* ----------------------------- view ----------------------------- */
@@ -410,13 +410,13 @@ export function DocumentView({ documentId }: { documentId: string }) {
           </div>
         </Section>
 
-        {/* Scoped retrieval search — the RAG debugging view */}
+        {/* Scoped retrieval search (the RAG debugging view) */}
         {doc.status === 'ready' && chunks.length > 0 && (
           <Section className="mt-6">
             <RetrievalTester
               documentId={documentId}
               title="Search this document"
-              description="Ranked retrieval scoped to this document — the same local pipeline chat uses. Your RAG debugging view."
+              description="Ranked retrieval scoped to this document, using the same local pipeline as chat."
             />
           </Section>
         )}
@@ -448,7 +448,7 @@ export function DocumentView({ documentId }: { documentId: string }) {
 
           {chunks.length === 0 ? (
             <p className="mt-3 rounded-xl border border-dashed border-border px-4 py-8 text-center text-[13px] text-muted-foreground">
-              No chunks yet — the document needs to finish indexing first.
+              No chunks yet. The document needs to finish indexing first.
             </p>
           ) : filteredChunks.length === 0 ? (
             <p className="mt-3 rounded-xl border border-dashed border-border px-4 py-8 text-center text-[13px] text-muted-foreground">
@@ -502,7 +502,7 @@ export function DocumentView({ documentId }: { documentId: string }) {
                     size="sm"
                     onClick={() => setVisibleCount((c) => c + CHUNKS_PER_PAGE)}
                   >
-                    Load more — {formatNumber(filteredChunks.length - visibleCount)} remaining
+                    Load more ({formatNumber(filteredChunks.length - visibleCount)} remaining)
                   </Button>
                 </div>
               )}
@@ -516,7 +516,7 @@ export function DocumentView({ documentId }: { documentId: string }) {
             <div>
               <p className="text-sm font-medium">Delete this document</p>
               <p className="mt-1 max-w-md text-[13px] leading-relaxed text-muted-foreground">
-                Deletes source + chunks + embeddings. Existing chat citations keep tombstone metadata —
+                Deletes source + chunks + embeddings. Existing chat citations keep tombstone metadata:
                 the name and excerpt stay visible, the text becomes unretrievable.
               </p>
             </div>

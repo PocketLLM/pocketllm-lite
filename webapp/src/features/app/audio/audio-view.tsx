@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * AudioView — recording, transcription and speech synthesis.
+ * AudioView: recording, transcription and speech synthesis.
  *
  * - Recording: MediaRecorder → on-device Whisper transcription.
  * - Uploads: audio files → same on-device path (nothing is uploaded).
@@ -130,7 +130,7 @@ export function AudioView() {
     }
     setBusy('upload');
     try {
-      // Estimate duration is unknown for uploads — 0 until playback.
+      // Estimate duration is unknown for uploads (0 until playback).
       const transcript = await audioService.transcribe(file, file.name, 0, setProgress);
       await loadTranscripts();
       setExpanded(transcript.id);
@@ -242,7 +242,7 @@ export function AudioView() {
         {/* Speech synthesis */}
         <Section
           title="Speak text"
-          description="Uses the browser's built-in speech engine — fully offline."
+          description="Uses the browser's built-in speech engine, fully offline."
           className="mb-6"
         >
           <textarea
@@ -295,13 +295,13 @@ export function AudioView() {
             )}
           </div>
           <p className="mt-3 text-[11px] text-muted-foreground">
-            Voices marked “local” run entirely on-device. Some browsers ship server-backed voices —
+            Voices marked “local” run entirely on-device. Some browsers ship server-backed voices;
             those are labelled and need the network.
           </p>
         </Section>
 
         {/* Transcripts */}
-        <Section title="Transcripts" description="Saved locally — click to expand the full text.">
+        <Section title="Transcripts" description="Saved locally. Click to expand the full text.">
           {transcripts.length === 0 ? (
             <EmptyState
               icon={AudioLines}
@@ -319,7 +319,7 @@ export function AudioView() {
                       <span className="min-w-0 flex-1 truncate font-medium">{t.name}</span>
                       <MetaPill>
                         <Clock className="h-3 w-3" />
-                        {t.durationMs ? formatDuration(t.durationMs) : '—'}
+                        {t.durationMs ? formatDuration(t.durationMs) : '-'}
                       </MetaPill>
                       <MetaPill tone="outline">{t.source}</MetaPill>
                       <span className="text-[11px] text-muted-foreground/70">{formatRelativeTime(t.createdAt)}</span>

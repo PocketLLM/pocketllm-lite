@@ -1,5 +1,5 @@
 /**
- * LogService — activity log, network audit, error log and usage
+ * LogService: activity log, network audit, error log and usage
  * statistics. All local. Log retention is applied on boot.
  *
  * Privacy rules (from the plan):
@@ -158,7 +158,7 @@ class LogService {
     ): Promise<number> => {
       const stale = rows.filter((r) => r.ts < cutoff).map((r) => r.id);
       if (stale.length) {
-        // Destructive pruning is opt-in via days < 0? No — retention means it.
+        // Destructive pruning is opt-in via days < 0? No, retention means it.
       }
       return stale.length;
     };

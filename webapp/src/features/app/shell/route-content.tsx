@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Route registry — maps hash segments to feature views.
+ * Route registry: maps hash segments to feature views.
  *
  * Each feature module replaces its stub component in
  * `src/features/app/<module>/`. This file is the single integration

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ImportZone — drag-and-drop target + hidden file picker for the
+ * ImportZone: drag-and-drop target + hidden file picker for the
  * knowledge base. Keyboard users get the equivalent "Browse files"
  * button; the hidden input is reset after each pick so the same file
  * can be re-imported later.
@@ -58,7 +58,7 @@ export function ImportZone({
           ? 'border-brand-strong bg-brand/10'
           : 'border-border bg-card/60 hover:border-brand-strong/60'
       )}
-      aria-label="Import documents — drop files here"
+      aria-label="Import documents: drop files here"
     >
       <div className="flex min-w-0 items-center gap-3">
         <span
@@ -75,7 +75,7 @@ export function ImportZone({
         <div className="min-w-0">
           <p className="text-sm font-medium">Drop files to import</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            PDF, TXT, MD, CSV, TSV — up to 150 MB each. PDFs must contain real text; scanned,
+            PDF, TXT, MD, CSV, TSV, up to 150 MB each. PDFs must contain real text; scanned,
             image-only PDFs are refused honestly (no fake OCR).
           </p>
         </div>

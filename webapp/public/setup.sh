@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Blorple Local Shell Bridge — One-Line Setup & Deep-Link Pairing
+# Blorple Local Shell Bridge: One-Line Setup & Deep-Link Pairing
 # Safe usage (downloads to file first; never pipe curl straight to sh):
 #   curl -fsSL https://www.blorple.app/setup.sh -o ~/blorple-setup.sh && bash ~/blorple-setup.sh
 #
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-BRIDGE_VERSION="1.0.65"
+BRIDGE_VERSION="1.0.66"
 PRIMARY_BASE="https://www.blorple.app/bridge"
 RELEASE_BASE="https://github.com/blorpleapp/blorple/releases/download/v${BRIDGE_VERSION}"
 INSTALL_DIR="${HOME}/.local/bin"

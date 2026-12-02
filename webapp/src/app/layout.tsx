@@ -80,11 +80,11 @@ const fontVariables = [
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Private, offline AI chat for Android`,
+    default: `${SITE_NAME}: Private, offline AI chat for Android`,
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "Blorple is a free, open-source offline AI workspace for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device, chat with local PDFs, translate 59 languages offline, generate images, run 20+ tools and MCP servers, or connect Ollama — with no account and no analytics of its own.",
+    "Blorple is a free, open-source offline AI workspace for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device, chat with local PDFs, translate 59 languages offline, generate images, run 20+ tools and MCP servers, or connect Ollama, with no account and no analytics of its own.",
   keywords: [
     "Blorple",
     "offline AI Android",
@@ -117,7 +117,7 @@ export const metadata: Metadata = {
   },
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    title: `${SITE_NAME} — Private, offline AI chat for Android`,
+    title: `${SITE_NAME}: Private, offline AI chat for Android`,
     description: SITE_TAGLINE,
     type: "website",
     url: SITE_URL,
@@ -128,13 +128,13 @@ export const metadata: Metadata = {
         url: "/blorple-og.png",
         width: 1200,
         height: 630,
-        alt: "blorple — Private AI that lives on your phone.",
+        alt: "blorple: Private AI that lives on your phone.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Private, offline AI chat for Android`,
+    title: `${SITE_NAME}: Private, offline AI chat for Android`,
     description: SITE_TAGLINE,
     images: ["/blorple-og.png"],
   },

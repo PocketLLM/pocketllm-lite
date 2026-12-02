@@ -136,9 +136,9 @@ export function BenchmarksPage() {
       />
       <PageHero
         kicker="Benchmarks"
-        muted="One phone. Five models."
-        title="Measured, not guessed."
-        lede="These are the only speed numbers this project has. They come from a Pixel 10 running llama.cpp on the CPU, and the caveats are part of the result."
+        muted="On-device speed,"
+        title=" measured on a Pixel 10."
+        lede="Tokens per second for five small models running on the CPU."
         trail={[{ name: 'Benchmarks', path: '/benchmarks' }]}
       >
         <div className="pill-row">
@@ -350,7 +350,7 @@ export function BenchmarksPage() {
       </section>
       <CtaBand
         title="Measure your own phone."
-        body="The APK is free. The in-app benchmark gives you tokens per second and time to first token for the model you actually load."
+        body="The built-in benchmark shows speed and first-token time for your model."
         version={version}
       />
     </>
@@ -411,7 +411,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Is it on Google Play, and will new APKs update in place?',
     answer:
-      'Releases are distributed directly from GitHub with published SHA256SUMS. Since v1.0.60, builds carry a production RSA 4096 signing key with APK Signature Scheme v3 lineage, so Android 9+ devices upgrade cleanly over older installs while keeping chats and models.',
+      'Releases are distributed from GitHub with published SHA256SUMS and signed with a production RSA 4096 key. From v1.0.66 the package is app.blorple.android, so it installs beside older builds: move chats with a backup export and import.',
   },
   {
     question: 'Can I use Ollama or another server?',
@@ -518,7 +518,7 @@ export function FaqPage() {
         kicker="FAQ"
         muted="The questions"
         title=" people actually ask."
-        lede="Clear answers on offline models, LiteRT-LM, GGUF verification, hybrid PDF RAG, voice, Image Studio, offline translation, MCP tools, the local API server and privacy controls."
+        lede="Short answers about models, documents, voice, tools and privacy."
         trail={[{ name: 'FAQ', path: '/faq' }]}
       />
       <section className="section-tight">
@@ -578,9 +578,9 @@ export function SecurityPage() {
       />
       <PageHero
         kicker="Security"
-        muted="A boundary"
-        title=" you can inspect."
-        lede="Blorple is local-first, not magic. This page explains what stays on the phone, what can leave it, how downloads and backups are checked, and where the guarantees stop."
+        muted="How Blorple"
+        title=" protects your data."
+        lede="What stays on the phone, what can leave it, and how downloads and backups are checked."
         trail={[{ name: 'Security', path: '/security' }]}
       >
         <div className="pill-row">

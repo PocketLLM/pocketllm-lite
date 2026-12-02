@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ActivityView — local usage statistics + recent activity feed.
+ * ActivityView: local usage statistics + recent activity feed.
  * Everything is computed from local usage/day records; nothing is
  * uploaded anywhere.
  */

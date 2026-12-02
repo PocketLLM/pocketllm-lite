@@ -1,9 +1,9 @@
 /**
- * MockRuntime — deterministic, fully offline local runtime.
+ * MockRuntime: deterministic, fully offline local runtime.
  *
  * Purpose (per the plan's Phase 2 exit condition): lets the entire
- * generation pipeline — state machine, streaming, cancellation,
- * tool-calling — be exercised with zero network and zero models.
+ * generation pipeline (state machine, streaming, cancellation,
+ * tool-calling) to be exercised with zero network and zero models.
  * It is honest: labelled "Offline sandbox" in the UI, never
  * pretending to be a real model.
  */
@@ -76,7 +76,7 @@ export class MockRuntime extends InferenceRuntime {
     const lines: string[] = [];
 
     lines.push(
-      `**Offline Sandbox** replied deterministically — no network was used and no model ran.`
+      `**Offline Sandbox** replied deterministically. No network was used and no model ran.`
     );
     lines.push('');
     lines.push(`You said: “${prompt.slice(0, 240)}${prompt.length > 240 ? '…' : ''}”`);

@@ -1,5 +1,5 @@
 /**
- * SearchService — web search for the `web_search` tool.
+ * SearchService: web search for the `web_search` tool.
  *
  * Runs entirely in the browser through the NetworkGateway (so Strict
  * Offline, auditing and the per-purpose policy apply):
@@ -56,7 +56,7 @@ export const searchKeyStore = {
     try {
       (persist ? localStorage : sessionStorage).setItem(KEY_NAME, trimmed);
     } catch {
-      /* storage blocked — key stays unset */
+      /* storage blocked, so key stays unset */
     }
   },
 

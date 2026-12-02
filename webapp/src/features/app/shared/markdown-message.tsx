@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MarkdownMessage — safe Markdown renderer for chat content.
+ * MarkdownMessage: safe Markdown renderer for chat content.
  *
  * react-markdown does not render raw HTML by default (XSS-safe).
  * Code blocks get syntax highlighting + a copy button.

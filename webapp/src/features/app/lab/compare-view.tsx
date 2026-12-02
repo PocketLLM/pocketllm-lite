@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * CompareView — one prompt through 2-4 runtime/model combos,
+ * CompareView: one prompt through 2-4 runtime/model combos,
  * side-by-side, with honest metrics (TTFT, duration, tok/s).
  */
 import { useMemo, useState } from 'react';

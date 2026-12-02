@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Accessibility — reduce motion, a pointer to text sizing, and the
+ * Accessibility: reduce motion, a pointer to text sizing, and the
  * keyboard reference card.
  */
 import { Keyboard, MoveRight, PersonStanding } from 'lucide-react';
@@ -45,7 +45,7 @@ export function AccessibilitySettings() {
 
       <Section
         title="Text size"
-        description="Three steps that scale the whole app — including this page."
+        description="Three steps that scale the whole app, including this page."
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-[13px] text-muted-foreground">

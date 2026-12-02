@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Chat — default runtime + model pickers fed by the inference router,
+ * Chat: default runtime + model pickers fed by the inference router,
  * plus message-behaviour switches.
  */
 import { useEffect, useState } from 'react';
@@ -103,7 +103,7 @@ export function ChatSettings() {
           description={
             runtimeModels.length
               ? 'Models the selected runtime currently lists.'
-              : 'No models listed for this runtime yet — it will fall back to its own default.'
+              : 'No models listed for this runtime yet; it will fall back to its own default.'
           }
           htmlFor="setting-model"
           control={
@@ -228,7 +228,7 @@ export function ChatSettings() {
       </SettingRows>
 
       <Footnote>
-        Token counts are estimates (~4 characters per token) — this build has no
+        Token counts are estimates (~4 characters per token); this build has no
         local tokenizer for every model.
       </Footnote>
     </Section>

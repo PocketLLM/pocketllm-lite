@@ -845,150 +845,50 @@ html { scroll-behavior: smooth; }
 /* The hero note sits over the animated hands: give it a soft backing so it stays readable. */
 .site .hero-copy .download-note { background: rgba(255,255,255,.82); padding: 6px 14px; border-radius: 16px; backdrop-filter: blur(4px); }
 
-/* ---------------- Code Mode scroll-scrubbed video showcase ---------------- */
-.site .code-scroll-showcase {
-  position: relative;
-  margin-top: 32px;
+/* ---------------- code page ---------------- */
+.site .run-steps { list-style: none; margin: 28px 0 20px; padding: 0; counter-reset: run; display: grid; gap: 18px; }
+.site .run-steps li { counter-increment: run; display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; }
+.site .run-steps li::before {
+  content: counter(run); grid-row: span 2; width: 32px; height: 32px; border-radius: 999px;
+  display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface);
+  font-size: 13px; font-weight: 600;
 }
-.site .code-scroll-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
+.site .run-steps strong { font-size: 16px; line-height: 32px; }
+.site .run-steps span { font-size: 15px; line-height: 1.55; color: var(--muted); }
+
+.site .term {
+  border-radius: 20px; overflow: hidden; background: #101218; color: #eef1f7;
+  border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 60px -34px rgba(17, 17, 19, .55);
 }
-.site .code-scroll-stage {
-  position: sticky;
-  top: 96px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.site .term-bar {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
 }
-.site .code-phone-shell {
-  width: 100%;
-  max-width: 332px;
-  border-radius: 38px;
-  overflow: hidden;
-  background: #111218;
-  border: 1px solid var(--line);
-  box-shadow: 0 28px 64px -20px rgba(15, 23, 42, 0.22);
-  position: relative;
+.site .term-dots { display: flex; gap: 6px; }
+.site .term-dots i { width: 10px; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); }
+.site .term-title { flex: 1; font-size: 13px; color: rgba(238, 241, 247, .62); }
+.site .term-copy {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; min-width: 96px; justify-content: center;
+  padding: 0 16px; border-radius: 999px; border: 0; background: #fff; color: #101218;
+  font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.site .code-phone-shell video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 2;
-  object-fit: cover;
+.site .term-copy:hover { background: #e7e9f0; }
+.site .term-copy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.site .term-copy svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.site .term-body { margin: 0; padding: 20px 22px 22px; }
+.site .term-body code {
+  display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.site .code-progress-track {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 10px;
-  height: 4px;
-  border-radius: 99px;
-  background: rgba(15, 23, 42, 0.14);
-  overflow: hidden;
-}
-.site .code-progress-fill {
-  height: 100%;
-  background: var(--ink, #111114);
-  border-radius: 99px;
-  transition: width 80ms linear;
-}
-.site .code-scroll-caption {
-  margin-top: 14px;
-  font-size: 13px;
-  color: var(--muted, #5c606c);
-  text-align: center;
-}
-.site .code-scroll-chapters {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding-bottom: 18vh;
-}
-.site .code-chapter-card {
-  text-align: left;
-  width: 100%;
-  padding: 26px 28px;
-  border-radius: 24px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(16px);
-  cursor: pointer;
-  transition: transform 220ms ease, border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
-}
-.site .code-chapter-card:hover {
-  border-color: rgba(17, 17, 20, 0.28);
-}
-.site .code-chapter-card.is-active {
-  background: #ffffff;
-  border-color: rgba(17, 17, 20, 0.42);
-  box-shadow: 0 18px 42px -18px rgba(15, 23, 42, 0.16);
-  transform: translateY(-2px);
-}
-.site .code-chapter-step {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted, #5c606c);
-  margin-bottom: 8px;
-}
-.site .code-chapter-card h3 {
-  font-size: 20px;
-  line-height: 1.25;
-  margin: 0 0 10px;
-}
-.site .code-chapter-card p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted, #5c606c);
-}
-.site .code-cmd-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 16px 18px;
-  border-radius: 18px;
-  border: 1px solid var(--line);
-  background: #14161c;
-  color: #eef1f7;
-  overflow-x: auto;
-}
-.site .code-cmd-box code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.site .code-copy-btn {
-  flex: none;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.site .code-copy-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-@media (max-width: 900px) {
-  .site .code-scroll-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .site .code-scroll-stage {
-    position: relative;
-    top: 0;
-  }
-  .site .code-scroll-chapters {
-    padding-bottom: 0;
-  }
+.site .term-line { display: block; position: relative; padding-left: 22px; }
+.site .term-line::before { content: "$"; position: absolute; left: 0; color: #6ee7a8; user-select: none; }
+.site .term-cont::before { content: ""; }
+
+.site .setup-notes { margin: 20px 0 0; padding-left: 20px; list-style: disc; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+/* ---------------- launch film ---------------- */
+.site .launch-film {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 32px;
+  border-radius: 24px; border: 1px solid var(--line); background: #05070c;
+  box-shadow: 0 40px 80px -40px rgba(17, 17, 19, .45);
 }

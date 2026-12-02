@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MessageBubble — a single chat message.
+ * MessageBubble: a single chat message.
  *
  * Renders markdown (sanitized by react-markdown), inline tool-call
  * cards, citations, attachments and the full action row:
@@ -54,7 +54,7 @@ interface MessageBubbleProps {
   isLastAssistant: boolean;
   /** Animate entrance (message appended after this chat was opened). */
   animate?: boolean;
-  /** First message in the chat — anchors the turn rhythm. */
+  /** First message in the chat; anchors the turn rhythm. */
   isFirst?: boolean;
   branch?: BranchInfo;
   /** j/k keyboard navigation cursor is on this message. */
@@ -104,7 +104,7 @@ export const MessageBubble = memo(function MessageBubble({
   };
 
   /**
-   * Saves this message as a Note — the cross-feature counterpart of the
+   * Saves this message as a Note: the cross-feature counterpart of the
    * Knowledge→Chat "Ask about this document" hand-off. The note keeps a
    * source attribution footer so its origin stays honest; the Notes view
    * refreshes live via the `notes:changed` event.
@@ -244,7 +244,7 @@ export const MessageBubble = memo(function MessageBubble({
               ? 'bg-primary text-primary-foreground shadow-sm [margin-bottom:2px]'
               : 'border border-border bg-card py-3 hover:border-brand-strong/40 hover:shadow-sm',
             isStreamingThis && 'streaming-caret',
-            // j/k navigation cursor — brand ring + slight lift.
+            // j/k navigation cursor: brand ring + slight lift.
             selected &&
               'ring-2 ring-brand/70 ring-offset-2 ring-offset-background shadow-md'
           )}
@@ -288,7 +288,7 @@ export const MessageBubble = memo(function MessageBubble({
         </div>
       )}
 
-      {/* Branch variant switcher — shown on the message ABOVE the variants */}
+      {/* Branch variant switcher, shown on the message ABOVE the variants */}
       {branch && !isStreamingThis && (
         <div className="flex w-full max-w-[92%] items-center gap-1 sm:max-w-[80%] xl:max-w-[75%]">
           <div className="inline-flex items-center gap-0.5 rounded-full border border-border bg-card py-0.5 pl-2 pr-0.5 text-[11px] text-muted-foreground shadow-sm">
@@ -366,7 +366,7 @@ export const MessageBubble = memo(function MessageBubble({
             isUser && 'flex-row-reverse'
           )}
         >
-          {/* Timestamp — always visible when the setting asks for it,
+          {/* Timestamp: always visible when the setting asks for it,
               otherwise it rides along with the hover-revealed actions. */}
           {alwaysTimestamps && (
             <time

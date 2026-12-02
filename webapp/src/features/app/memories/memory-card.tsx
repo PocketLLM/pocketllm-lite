@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MemoryCard — one remembered fact.
+ * MemoryCard: one remembered fact.
  *
  * Shows the fact, subject/type/confidence metadata, usage recency and
  * the per-card actions (pin, enable, edit, delete). Superseded

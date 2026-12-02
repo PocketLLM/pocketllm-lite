@@ -42,7 +42,7 @@ export function pageMetadata(input: {
 
   const socialTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
   const image = path === '/' ? HOME_OG_IMAGE : ogImageUrl(title, kicker);
-  const imageAlt = `${socialTitle} — ${description.slice(0, 120)}`;
+  const imageAlt = `${socialTitle}: ${description.slice(0, 120)}`;
 
   return {
     title: title.includes(SITE_NAME) ? { absolute: title } : title,

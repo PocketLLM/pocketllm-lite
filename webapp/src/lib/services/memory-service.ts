@@ -1,5 +1,5 @@
 /**
- * MemoryService — extraction, retrieval, dedupe and supersession.
+ * MemoryService: extraction, retrieval, dedupe and supersession.
  *
  * - Extraction runs after eligible chats (via the connected model, LLM-assisted,
  *   strictly JSON-validated) or from user-entered facts.
@@ -190,7 +190,7 @@ class MemoryService {
             })
           );
         } catch {
-          // Refused (sensitive) — skip.
+          // Refused (sensitive); skip.
         }
       }
       return created;

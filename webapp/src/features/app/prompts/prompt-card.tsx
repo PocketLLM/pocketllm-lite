@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PromptCard — one reusable prompt.
+ * PromptCard: one reusable prompt.
  *
  * Primary action "Use in chat" creates a new chat, prefills its
  * composer draft with the prompt body and navigates there. Copy,
@@ -47,7 +47,7 @@ export function PromptCard({
       await chatService.saveDraft(chat.id, prompt.body);
       toast({
         title: 'Prompt loaded into a new chat',
-        description: `“${truncate(prompt.title, 60)}” is in the composer — edit it or hit send.`,
+        description: `“${truncate(prompt.title, 60)}” is in the composer. Edit it or hit send.`,
       });
       router.navigate(`/app/chat/${chat.id}`);
     } catch (err) {

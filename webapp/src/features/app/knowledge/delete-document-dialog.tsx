@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * DeleteDocumentDialog — destructive confirm with the exact plan
+ * DeleteDocumentDialog: destructive confirm with the exact plan
  * semantics: source + chunks + embeddings are deleted; existing chat
  * citations keep tombstone metadata.
  */
@@ -42,7 +42,7 @@ export function DeleteDocumentDialog({
       await documentService.delete(doc.id);
       toast({
         title: 'Document deleted',
-        description: `“${doc.name}” — source, chunks and embeddings removed from this browser.`,
+        description: `“${doc.name}”: source, chunks and embeddings removed from this browser.`,
       });
       onOpenChange(false);
       onDeleted?.();
@@ -63,7 +63,7 @@ export function DeleteDocumentDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete “{doc?.name}”?</AlertDialogTitle>
           <AlertDialogDescription>
-            Deletes source + chunks + embeddings. Existing chat citations keep tombstone metadata — the
+            Deletes source + chunks + embeddings. Existing chat citations keep tombstone metadata: the
             document name and excerpt stay visible, but its text is no longer retrievable.
           </AlertDialogDescription>
         </AlertDialogHeader>

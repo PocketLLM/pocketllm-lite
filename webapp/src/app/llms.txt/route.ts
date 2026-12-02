@@ -31,7 +31,7 @@ export function GET() {
   const lines: string[] = [
     `# ${SITE_NAME}`,
     '',
-    '> Blorple is a free, MIT-licensed offline AI workspace for Android (7.0+). Run GGUF (llama.cpp) and LiteRT-LM models directly on your phone or connect Ollama / OpenAI-compatible endpoints, search private PDFs with source citations, translate 59 languages offline, generate images on-device, call confirmed Android tools and MCP servers, or expose a local OpenAI API with a browser chat UI (/ui) — with zero account and zero paid tier.',
+    '> Blorple is a free, MIT-licensed offline AI workspace for Android (7.0+). Run GGUF (llama.cpp) and LiteRT-LM models directly on your phone or connect Ollama / OpenAI-compatible endpoints, search private PDFs with source citations, translate 59 languages offline, generate images on-device, call confirmed Android tools and MCP servers, or expose a local OpenAI API with a browser chat UI (/ui), with zero account and zero paid tier.',
     '',
     `Canonical URL: ${SITE_URL}`,
     `Source Repository: ${GITHUB_REPO}`,

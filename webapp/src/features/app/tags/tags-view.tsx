@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * TagsView — tag manager (route #/app/tags).
+ * TagsView: tag manager (route #/app/tags).
  *
  * Create, rename, recolor and delete tags; inspect which chats use
  * each tag (expandable rows); search by name. Deleting a tag strips

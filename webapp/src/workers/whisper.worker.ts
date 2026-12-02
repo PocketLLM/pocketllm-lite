@@ -1,5 +1,5 @@
 /**
- * Whisper worker — on-device speech-to-text.
+ * Whisper worker: on-device speech-to-text.
  *
  * Runs Whisper (tiny, multilingual) through Transformers.js + ONNX
  * Runtime Web in a dedicated worker so transcription never blocks the

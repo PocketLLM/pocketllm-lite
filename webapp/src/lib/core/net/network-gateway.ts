@@ -1,5 +1,5 @@
 /**
- * NetworkGateway — the single point of policy control for every
+ * NetworkGateway: the single point of policy control for every
  * app-owned network request (mirrors the mobile architecture).
  *
  * Rules:

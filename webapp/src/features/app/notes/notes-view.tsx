@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * NotesView — notes manager (route #/app/notes).
+ * NotesView: notes manager (route #/app/notes).
  *
- * Master–detail on md+: list on the left, editor on the right with
+ * Master-detail on md+: list on the left, editor on the right with
  * debounced autosave (600ms). On small screens the editor opens as a
  * dialog. Notes never leave the device; tool-created notes are
  * labelled with a “via tool” pill.
@@ -350,7 +350,7 @@ export function NotesView() {
         '',
         fresh.content,
         '',
-        '—',
+        '---',
         `Blorple · exported ${new Date().toLocaleString()}`,
       ].join('\n');
       const filename = `note-${slugify(title)}.txt`;
@@ -462,7 +462,7 @@ export function NotesView() {
         </div>
       </div>
 
-      {/* Master–detail card */}
+      {/* Master-detail card */}
       <div className="min-h-0 flex-1 px-4 pb-6 sm:px-6">
         <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card">
           {/* List pane */}
@@ -481,7 +481,7 @@ export function NotesView() {
                 <EmptyState
                   icon={StickyNote}
                   title="No notes yet"
-                  description="Jot down anything you want to keep — meeting minutes, ideas, context for chats. Tools like the notes tool can also create them for you."
+                  description="Jot down anything you want to keep: meeting minutes, ideas, or chat context. The notes tool can also create them for you."
                   action={
                     <Button onClick={() => void createNote()}>
                       <Plus className="h-4 w-4" /> Write your first note
@@ -603,7 +603,7 @@ export function NotesView() {
                 </div>
                 <h2 className="text-[15px] font-medium">No note selected</h2>
                 <p className="max-w-xs text-sm text-muted-foreground">
-                  Pick a note from the list to read or edit it — or create a
+                  Pick a note from the list to read or edit it, or create a
                   new one to capture a thought.
                 </p>
                 <Button variant="outline" onClick={() => void createNote()}>

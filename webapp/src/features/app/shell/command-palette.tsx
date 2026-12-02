@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * CommandPalette — global Cmd+K search.
+ * CommandPalette: global Cmd+K search.
  *
  * One fuzzy surface over everything the app can do: jump to any page,
  * open chats, personas, prompts, notes, documents and quick actions
@@ -326,7 +326,7 @@ export function CommandPalette() {
 
   return (
     <>
-      {/* Floating trigger pill — the discoverable hint for the shortcut.
+      {/* Floating trigger pill (discoverable hint for the shortcut).
           Only on non-chat pages: the chat composer occupies the bottom there
           (the chat header exposes its own search affordance). */}
       <button

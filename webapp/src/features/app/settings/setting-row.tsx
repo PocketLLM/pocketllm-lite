@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Shared settings primitives — dense, labeled rows used by every
+ * Shared settings primitives: dense, labeled rows used by every
  * settings section. Controls are plain shadcn pieces wired straight
  * to the live settings object, so every change saves immediately.
  */
@@ -165,7 +165,7 @@ export function SettingsSelect({
 
 /**
  * Subtle "Saved" indicator. Flashes for ~1.4s after every
- * `settings:changed` event — which patchSettings emits on each save.
+ * `settings:changed` event, which patchSettings emits on each save.
  */
 export function SavedFlash() {
   const [show, setShow] = useState(false);

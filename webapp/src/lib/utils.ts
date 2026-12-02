@@ -91,7 +91,7 @@ export function dateBucket(ts: number): string {
 
 /* ----------------------------- tokens ----------------------------- */
 
-/** Rough token estimate (~4 chars/token) — labelled as estimated in UI. */
+/** Rough token estimate (~4 chars/token), labelled as estimated in UI. */
 export function estimateTokens(text: string): number {
   return Math.ceil((text ?? '').length / 4);
 }

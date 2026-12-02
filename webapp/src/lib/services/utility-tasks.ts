@@ -1,5 +1,5 @@
 /**
- * UtilityTasks — one-shot helper completions (chat titles, prompt
+ * UtilityTasks: one-shot helper completions (chat titles, prompt
  * enhancement, follow-up questions, memory extraction).
  *
  * These run on a runtime the USER connected (Ollama or an
@@ -73,7 +73,7 @@ class UtilityTasks {
   async generateTitle(message: string, runtimeId?: RuntimeId, modelId?: string): Promise<string> {
     const raw = stripThinking(
       await complete(
-        'Generate a 2-5 word title for a chat that starts with the message below. Use the same language as the message. Title Case. Output ONLY the title — no quotes, no punctuation at the end.',
+        'Generate a 2-5 word title for a chat that starts with the message below. Use the same language as the message. Title Case. Output ONLY the title, with no quotes and no punctuation at the end.',
         message.slice(0, 600),
         { runtimeId, modelId, maxTokens: 24 }
       )
@@ -89,7 +89,7 @@ class UtilityTasks {
   async enhancePrompt(prompt: string, runtimeId?: RuntimeId, modelId?: string): Promise<string> {
     const out = stripThinking(
       await complete(
-        "You are a prompt-enhancement assistant. Rewrite the user's rough prompt into a single, clear, self-contained instruction for an AI assistant. Preserve the user's intent and language. Keep it under 120 words. Output ONLY the improved prompt — no preamble, no quotes, no explanation.",
+        "You are a prompt-enhancement assistant. Rewrite the user's rough prompt into a single, clear, self-contained instruction for an AI assistant. Preserve the user's intent and language. Keep it under 120 words. Output ONLY the improved prompt, with no preamble, no quotes, and no explanation.",
         prompt.slice(0, 4000),
         { runtimeId, modelId, maxTokens: 320 }
       )
@@ -138,7 +138,7 @@ class UtilityTasks {
       await complete(
         `You extract long-term memories about the USER from a conversation exchange. Rules:
 - Only durable facts worth remembering across future chats (name, preferences, projects, constraints, goals).
-- NEVER store secrets: API keys, passwords, tokens, card numbers, addresses — skip them entirely.
+- NEVER store secrets (API keys, passwords, tokens, card numbers, addresses): skip them entirely.
 - Each memory: fact (one sentence), subject (topic key like "name", "coffee preference"), type (fact|preference|instruction|context), confidence (0.0-1.0).
 - Max 3 memories. Skip trivial small talk.
 Respond with ONLY a JSON array: [{"fact": "...", "subject": "...", "type": "...", "confidence": 0.9}]. Empty array [] if nothing is worth remembering.`,

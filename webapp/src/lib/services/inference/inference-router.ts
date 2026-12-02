@@ -1,5 +1,5 @@
 /**
- * InferenceRouter — routes generation requests to the right runtime.
+ * InferenceRouter: routes generation requests to the right runtime.
  *
  * Maintains one instance of each runtime; re-configures the
  * user-controlled ones (Ollama / OpenAI-compatible) from persisted
@@ -33,7 +33,7 @@ class InferenceRouter {
 
   get(id: RuntimeId): InferenceRuntime {
     // Defensive: data restored from an older backup may still name the
-    // removed hosted runtime — resolve it to the offline sandbox.
+    // removed hosted runtime; resolve it to the offline sandbox.
     const runtime = this.runtimes.get(((id as string) === 'assist' ? 'mock' : id) as RuntimeId);
     if (!runtime) throw new Error(`Unknown runtime: ${id}`);
     return runtime;
@@ -106,7 +106,7 @@ class InferenceRouter {
    * Picks the runtime for one-shot helper tasks (titles, prompt
    * enhancement, follow-ups, memory extraction). Preference order: the
    * caller's runtime, the default runtime, then any configured provider.
-   * The offline sandbox is never used — it cannot do real work.
+   * The offline sandbox is never used, as it cannot do real work.
    * Returns null when the user has not connected a model yet.
    */
   async pickUtilityRuntime(preferred?: RuntimeId): Promise<RuntimeId | null> {

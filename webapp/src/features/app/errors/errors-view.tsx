@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ErrorsView — structured local error log.
+ * ErrorsView: structured local error log.
  * Safe messages only: never prompt bodies, documents, API keys or
  * memory facts. Bounded to keep storage sane.
  */
@@ -37,7 +37,7 @@ export function ErrorsView() {
       <div className="mx-auto w-full max-w-4xl px-4 py-6 pb-24 sm:px-6">
         <PageHeader
           title="Errors"
-          description="Structured error records — feature, code, safe message and version. Deleting logs never deletes chat data."
+          description="Structured error records (feature, code, safe message and version). Deleting logs never deletes chat data."
           actions={
             <Button variant="outline" onClick={() => void clear()}>
               <Trash2 className="h-4 w-4" /> Clear errors

@@ -1,9 +1,9 @@
 /**
- * ToolRegistry — canonical JSON tool architecture.
+ * ToolRegistry: canonical JSON tool architecture.
  *
  * Every tool declares a JSON schema; model output is parsed and
  * schema-validated BEFORE execution. Risky tools require explicit
- * user confirmation bound to the exact displayed arguments —
+ * user confirmation bound to the exact displayed arguments;
  * changing args invalidates the authorization. No eval, no dynamic
  * code, ever.
  */
@@ -84,7 +84,7 @@ function validateArgs(
       else return `Argument ${key} must be a boolean`;
     }
   }
-  // Reject unknown keys — no extra arguments ever.
+  // Reject unknown keys: no extra arguments ever.
   for (const key of Object.keys(args)) {
     if (!(key in def.parameters)) return `Unknown argument: ${key}`;
   }
@@ -158,7 +158,7 @@ class ToolRegistry {
       return event;
     }
 
-    // Confirmation gate — bound to exact arguments.
+    // Confirmation gate, bound to exact arguments.
     const needsConfirm =
       def.requiresConfirmation || settingsService.get().tools.requireConfirmation;
     if (needsConfirm && ctx.requestConfirmation) {
@@ -207,7 +207,7 @@ class ToolRegistry {
 {"tool": "<tool name>", "args": { ... }}
 \`\`\`
 
-After the block, stop and wait for the tool result — it will be provided to you in the next turn as a TOOL_RESULT message. Use at most one tool call per reply. Never invent results.
+After the block, stop and wait for the tool result; it will be provided to you in the next turn as a TOOL_RESULT message. Use at most one tool call per reply. Never invent results.
 
 Available tools:
 ${specs}`;

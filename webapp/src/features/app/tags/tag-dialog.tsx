@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * TagDialog — create / edit dialog for tags.
+ * TagDialog: create / edit dialog for tags.
  * Name + preset color swatch picker; writes via tagRepo and emits
  * the tags:changed domain event so every list refreshes.
  */
@@ -24,7 +24,7 @@ import type { Tag } from '@/lib/types/domain';
 import { cn, uuid } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 
-/** Preset palette — earthy tones that read on both light and dark. */
+/** Preset palette: earthy tones that read on both light and dark. */
 export const TAG_COLORS = [
   '#FFEF4D',
   '#F0DE20',

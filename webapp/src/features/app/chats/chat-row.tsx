@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ChatRow — a single conversation row for the History manager.
+ * ChatRow: a single conversation row for the History manager.
  *
  * Dense, power-user layout: title + meta + tag chips on the left,
  * runtime pill and hover quick actions on the right. On small screens
@@ -101,7 +101,7 @@ export function ChatRow({
       await chatService.updateChat(chat.id, { title });
       toast({
         title: 'Chat renamed',
-        description: `Now “${title}” — the sidebar updates in a moment.`,
+        description: `Now “${title}”. The sidebar updates in a moment.`,
       });
     } catch (err) {
       toast({
@@ -151,7 +151,7 @@ export function ChatRow({
           />
         )}
 
-        {/* Clickable body — opens the chat (or toggles selection). */}
+        {/* Clickable body, opening the chat (or toggling selection). */}
         <button
           type="button"
           className="flex min-w-0 flex-1 flex-col gap-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
@@ -307,14 +307,14 @@ export function ChatRow({
         </div>
       </div>
 
-      {/* Rename dialog — the same affordance as the inline header rename,
+      {/* Rename dialog (same affordance as the inline header rename,
           reachable from the row so it is discoverable without hover. */}
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Rename chat</DialogTitle>
             <DialogDescription>
-              Give “{chat.title}” a clearer name. Only the title changes —
+              Give “{chat.title}” a clearer name. Only the title changes;
               messages, tags and branches stay untouched.
             </DialogDescription>
           </DialogHeader>

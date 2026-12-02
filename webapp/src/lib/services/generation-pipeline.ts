@@ -1,5 +1,5 @@
 /**
- * GenerationPipeline — the explicit streaming state machine.
+ * GenerationPipeline: the explicit streaming state machine.
  *
  *   idle → preparing → retrievingMemory → retrievingDocuments →
  *   loadingModel → streaming → (waitingForToolConfirmation →
@@ -89,7 +89,7 @@ class GenerationPipeline {
     for (const fn of this.statusListeners) fn(this.status);
   }
 
-  /** Stop button — available from the moment generation starts. */
+  /** Stop button, available from the moment generation starts. */
   stop(): void {
     this.abortController?.abort();
     if (this.confirmationResolver) {
@@ -426,7 +426,7 @@ class GenerationPipeline {
       const title = await utilityTasks.generateTitle(firstMessage.slice(0, 500), chat?.runtimeId, chat?.modelId);
       if (title) await chatService.updateChat(chatId, { title: title.slice(0, 80) });
     } catch {
-      // No model connected, Strict Offline or unreachable — the title stays
+      // No model connected, Strict Offline or unreachable: the title stays
       // the default that was derived from the first message.
     }
   }

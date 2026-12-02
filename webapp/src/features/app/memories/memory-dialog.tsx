@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MemoryDialog — add or edit a memory.
+ * MemoryDialog: add or edit a memory.
  *
  * One form for both flows. Saving goes through memoryService, which
  * runs the same sensitive-content guard as automatic extraction and
@@ -179,7 +179,7 @@ export function MemoryDialog({
               onValueChange={([v]) => setConfidence(v)}
             />
             <p className="text-[11px] text-muted-foreground">
-              How sure Blorple should be of this fact — low-confidence
+              How sure Blorple should be of this fact. Low-confidence
               memories are less likely to be included in prompts.
             </p>
           </div>

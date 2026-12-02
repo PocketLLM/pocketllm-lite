@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MessageSearchResults — message-level search results for the History view.
+ * MessageSearchResults: message-level search results for the History view.
  *
  * While the chat-level list shows which conversations match, this section
  * shows the individual matching messages: role, snippet with the query
@@ -125,7 +125,7 @@ export function MessageSearchResults({
 
   const openAt = (hit: MessageHit) => {
     // Deposit the message deep link (with the query for jump-context
-    // highlighting), then navigate — ChatView consumes it on mount and
+    // highlighting), then navigate. ChatView consumes it on mount and
     // scrolls + flashes the exact message.
     deepLink.set({
       kind: 'message',

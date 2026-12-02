@@ -15,7 +15,7 @@ const to = join(root, 'public', 'ort');
 const files = ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
 
 if (!existsSync(from)) {
-  console.warn('[copy-ort] onnxruntime-web not installed — skipping.');
+  console.warn('[copy-ort] onnxruntime-web not installed; skipping.');
   process.exit(0);
 }
 mkdirSync(to, { recursive: true });

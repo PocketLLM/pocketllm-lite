@@ -192,9 +192,9 @@ export function CompareHubPage() {
       />
       <PageHero
         kicker="Compare"
-        muted="No scoreboards."
-        title=" Just the trade-offs."
-        lede="Compare every local AI project by what it actually ships: runtimes, document RAG, tools, voice, local servers, pricing and privacy controls."
+        muted="Local AI apps,"
+        title=" side by side."
+        lede="Runtimes, documents, voice, tools, price and privacy for each option."
         trail={[{ name: 'Compare', path: '/compare' }]}
       >
         <div className="pill-row">
@@ -215,7 +215,7 @@ export function CompareHubPage() {
                   are actually asking.
                 </>
               }
-              body="Going to a store, running a server, compiling a model and reading source code are different needs. Each page starts with the short answer."
+              body="Each page opens with the short answer."
             />
             <RelatedGrid items={HUB_LINKS} />
           </div>
@@ -316,7 +316,7 @@ export function CompareHubPage() {
 
       <CtaBand
         title="Read the code, not just the table."
-        body="Blorple is MIT licensed. The APK is free, the source is public, and the known limitations are written down."
+        body="The app is free, MIT licensed and open to read."
         version={getLatestVersion()}
       />
     </>
@@ -366,7 +366,7 @@ export function PocketPalComparison() {
         kicker="Comparison"
         muted="Blorple"
         title=" vs PocketPal AI."
-        lede="Both run GGUF models offline under the MIT licence. PocketPal covers iOS and store distribution; Blorple packs a full Android workspace—dual runtimes, hybrid PDF RAG, tools, MCP, Image Studio, offline translation and a free local server—with zero paywall."
+        lede="Both run GGUF models offline. They differ in platforms, features and where you get them."
         trail={[
           { name: 'Compare', path: '/compare' },
           {
@@ -386,11 +386,11 @@ export function PocketPalComparison() {
         <div className="shell">
           <Prose>
             <p>
-              If you want an all-in-one Android workspace—GGUF and LiteRT-LM
+              If you want an all-in-one Android workspace (GGUF and LiteRT-LM
               models with dynamic RAM fit checks, hybrid PDF/Markdown/CSV RAG
               with citations, 20+ confirmed Android tools, MCP servers, Image
               Studio, a 59-language offline translator, Strict Offline traffic
-              blocking and a free OpenAI-compatible server with `/ui` chat—Blorple
+              blocking and a free OpenAI-compatible server with `/ui` chat), Blorple
               ships all of it MIT-licensed with no Plus tier. If you need iOS
               support or Google Play auto-updates, PocketPal AI fits that slot.
             </p>
@@ -611,7 +611,7 @@ export function PocketPalComparison() {
 
       <CtaBand
         title="Run the complete offline workspace."
-        body="Blorple is MIT licensed and 100% free — GGUF + LiteRT-LM, hybrid PDF RAG, 20+ tools, MCP, Image Studio, offline translation and a local API server."
+        body="Free, MIT licensed, with no paid tier."
         version={version}
       />
     </>
@@ -626,7 +626,7 @@ const POCKET_LLM_FAQ: Faq[] = [
   {
     question: 'Are Blorple and Pocket LLM the same app?',
     answer:
-      'No. They are separate MIT-licensed projects. Pocket LLM is dineshsoudagar/local-llms-on-android (LiteRT and ONNX, with GGUF and media Pro tools on Google Play). Blorple is this project (Flutter + llama.cpp + LiteRT-LM), shipping all features—including GGUF, LiteRT-LM, hybrid RAG, Image Studio, 59-language translator, neural TTS, MCP servers and a browser /ui server—free in its GitHub APK.',
+      'No. They are separate MIT-licensed projects. Pocket LLM is dineshsoudagar/local-llms-on-android (LiteRT and ONNX, with GGUF and media Pro tools on Google Play). Blorple is this project (Flutter + llama.cpp + LiteRT-LM), shipping all features, including GGUF, LiteRT-LM, hybrid RAG, Image Studio, 59-language translator, neural TTS, MCP servers and a browser /ui server, free in its GitHub APK.',
   },
   {
     question: 'Which one gives you more without paying?',
@@ -659,9 +659,9 @@ export function PocketLlmComparison() {
       />
       <PageHero
         kicker="Comparison"
-        muted="Two MIT Android apps,"
-        title=" zero paywall on Blorple."
-        lede="Pocket LLM puts GGUF and media tools behind Google Play and a €2.99 Pro upgrade. Blorple ships GGUF, LiteRT-LM, Image Studio, a 59-language translator, browser /ui chat, hybrid RAG, MCP tools and Strict Offline free in one MIT build."
+        muted="Blorple"
+        title=" vs Pocket LLM."
+        lede="Two MIT-licensed Android apps. Here is what each one includes and what it charges for."
         trail={[
           { name: 'Compare', path: '/compare' },
           { name: 'vs Pocket LLM', path: '/compare/blorple-vs-pocket-llm' },
@@ -809,7 +809,7 @@ export function PocketLlmComparison() {
                 generation and U2-Net/ML Kit background removal in Image Studio,
                 a 59-language ML Kit text &amp; camera translator, on-device
                 neural TTS, multi-provider web search and a LAN browser chat UI
-                (`/ui`) alongside `/v1` — features Pocket LLM gates behind a
+                (`/ui`) alongside `/v1`. Pocket LLM keeps these behind a
                 €2.99 Pro tier.
               </p>
 
@@ -825,11 +825,9 @@ export function PocketLlmComparison() {
             <Verdict>
               <p>
                 Choose Pocket LLM only if you specifically require Google Play
-                Store delivery or ONNX Runtime. Choose Blorple for the full
-                MIT-licensed Android toolkit—GGUF + LiteRT-LM, hybrid RAG
+                Store delivery or ONNX Runtime. Choose Blorple for the full MIT-licensed Android toolkit (GGUF + LiteRT-LM, hybrid RAG
                 citations, Image Studio, 59-language offline translation, MCP
-                servers, `/ui` web chat, Strict Offline and encrypted backups—with
-                zero paywall.
+                servers, `/ui` web chat, Strict Offline and encrypted backups) with no paywall.
               </p>
             </Verdict>
           </div>
@@ -898,7 +896,7 @@ export function PocketLlmComparison() {
 
       <CtaBand
         title="Everything unlocked, MIT licensed."
-        body="GGUF + LiteRT-LM, hybrid RAG, Image Studio, 59-language translator, MCP tools and /ui browser chat — free with zero Pro tier."
+        body="Every feature is in the free APK."
         version={version}
       />
     </>
@@ -948,7 +946,7 @@ export function MlcComparison() {
         kicker="Comparison"
         muted="A runtime"
         title=" is not an app."
-        lede="MLC LLM is a compiler, runtime and SDK for running models on many devices. Blorple is an Android chat workspace for GGUF files. Comparing them feature by feature misses the point, so this page compares the jobs they do."
+        lede="MLC LLM is a toolkit for developers. Blorple is a finished chat app."
         trail={[
           { name: 'Compare', path: '/compare' },
           { name: 'vs MLC LLM', path: '/compare/blorple-vs-mlc-llm' },
@@ -1184,7 +1182,7 @@ export function MlcComparison() {
 
       <CtaBand
         title="Skip the toolchain."
-        body="Install the APK, pick a pinned model and start a chat. The source is still there when you want to go deeper."
+        body="Install the app, pick a model and start chatting."
         version={version}
       />
     </>
@@ -1232,9 +1230,9 @@ export function OllamaComparison() {
       />
       <PageHero
         kicker="Comparison"
-        muted="A server and a client"
-        title=" walk into a phone."
-        lede="Ollama runs models on a computer. Blorple runs them on your phone and can also use Ollama as a server. They are complementary, not interchangeable. Here is when to use which, including the network setup that makes it work."
+        muted="Ollama and Blorple,"
+        title=" and when to use both."
+        lede="Run models on the phone, or connect the phone to Ollama on your computer."
         trail={[
           { name: 'Compare', path: '/compare' },
           { name: 'vs Ollama', path: '/compare/blorple-vs-ollama' },
@@ -1476,7 +1474,7 @@ export function OllamaComparison() {
 
       <CtaBand
         title="Keep a model on the phone."
-        body="Blorple runs GGUF models with no server, and connects to Ollama when you have one."
+        body="Run models with no server, or connect to Ollama when you have one."
         version={version}
       />
     </>
@@ -1580,7 +1578,7 @@ export function BestOfflineAppsPage() {
         kicker="Roundup"
         muted="Best offline AI apps"
         title=" for Android in 2026."
-        lede="No affiliate links and no sponsored placements. Compare every local AI option by runtime, document RAG, tools, voice, local server, pricing and privacy boundary."
+        lede="Five options compared by what they run, what they cost and what stays on the phone."
         trail={[
           { name: 'Compare', path: '/compare' },
           {
@@ -1610,7 +1608,7 @@ export function BestOfflineAppsPage() {
             />
             <div className="compare-grid">
               <div className="compare-card">
-                <h2>Blorple — best all-in-one Android workspace</h2>
+                <h2>Blorple: best all-in-one Android workspace</h2>
                 <p className="muted-note">
                   Best when you want every offline AI capability free with zero
                   paywall.
@@ -1631,7 +1629,7 @@ export function BestOfflineAppsPage() {
                 </p>
               </div>
               <div className="compare-card">
-                <h2>PocketPal AI — best for iOS &amp; app stores</h2>
+                <h2>PocketPal AI: best for iOS &amp; app stores</h2>
                 <p className="muted-note">
                   Best for iPhone/iPad users or Google Play / App Store updates.
                 </p>
@@ -1647,7 +1645,7 @@ export function BestOfflineAppsPage() {
                 </p>
               </div>
               <div className="compare-card">
-                <h2>Pocket LLM — Play Store LiteRT/ONNX app</h2>
+                <h2>Pocket LLM: Play Store LiteRT/ONNX app</h2>
                 <p className="muted-note">
                   Best if you specifically need ONNX Runtime from Google Play.
                 </p>
@@ -1663,7 +1661,7 @@ export function BestOfflineAppsPage() {
                 </p>
               </div>
               <div className="compare-card">
-                <h2>MLC Chat — the runtime &amp; SDK reference</h2>
+                <h2>MLC Chat: the runtime &amp; SDK reference</h2>
                 <p className="muted-note">
                   Best for GPU kernel research and custom compiled apps.
                 </p>
@@ -1678,7 +1676,7 @@ export function BestOfflineAppsPage() {
                 </p>
               </div>
               <div className="compare-card">
-                <h2>Ollama — the desktop &amp; server host</h2>
+                <h2>Ollama: the desktop &amp; server host</h2>
                 <p className="muted-note">
                   Best when large models live on a workstation or homelab.
                 </p>
@@ -1799,7 +1797,7 @@ export function BestOfflineAppsPage() {
               <h2>&ldquo;I have a workstation GPU for huge models&rdquo;</h2>
               <p>
                 Run Ollama or LM Studio on your PC and connect Blorple over your
-                trusted LAN or VPN—keeping small on-device models ready whenever
+                trusted LAN or VPN, and keep small on-device models ready for when
                 you step offline.
               </p>
 
@@ -1816,7 +1814,7 @@ export function BestOfflineAppsPage() {
               <p>
                 For Android users seeking a capable, private offline AI app with
                 zero subscriptions or paywalls, Blorple delivers the broadest
-                MIT-licensed feature set—combining GGUF + LiteRT-LM execution,
+                MIT-licensed feature set, combining GGUF + LiteRT-LM execution,
                 hybrid PDF RAG, 20+ Android tools, MCP servers, Image Studio,
                 59-language translation, Whisper + neural TTS, a local API + `/ui`
                 browser chat and verifiable network controls. Pick PocketPal AI
@@ -1874,7 +1872,7 @@ export function BestOfflineAppsPage() {
 
       <CtaBand
         title="Run private AI on your own terms."
-        body="Free, MIT licensed, production-signed and verifiable — download Blorple or inspect the source on GitHub."
+        body="Free and open source. Download it or read the code on GitHub."
         version={version}
       />
     </>

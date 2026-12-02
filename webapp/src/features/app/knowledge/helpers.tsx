@@ -20,17 +20,17 @@ export const RETRIEVAL_MODES: ReadonlyArray<{
   {
     value: 'lexical',
     label: 'Lexical',
-    hint: 'BM25 keyword matching — exact terms, always available.',
+    hint: 'BM25 keyword matching: exact terms, always available.',
   },
   {
     value: 'semantic',
     label: 'Semantic',
-    hint: 'Local TF-IDF vectors — word-overlap similarity, not a neural embedding model.',
+    hint: 'Local TF-IDF vectors: word-overlap similarity, not a neural embedding model.',
   },
   {
     value: 'hybrid',
     label: 'Hybrid',
-    hint: 'Fusion of lexical + local vectors — the best default.',
+    hint: 'Fusion of lexical and local vectors (the best default).',
   },
 ];
 
@@ -178,11 +178,11 @@ export function formatDate(ts: number): string {
 
 /**
  * "Ask about this document": creates a fresh chat scoped to the document
- * (retrieval searches only it — see Chat.knowledgeDocIds), deposits a
+ * (retrieval searches only it; see Chat.knowledgeDocIds), deposits a
  * prefilled composer draft referencing the document and navigates there.
  * The chat view consumes the draft (see pendingDraft in
  * lib/core/deep-link.ts) and puts the caret in the composer. Nothing is
- * sent automatically — the user reviews the draft first.
+ * sent automatically; the user reviews the draft first.
  */
 export async function askAboutDocument(doc: { id: string; name: string }): Promise<void> {
   const { chatService } = await import('@/lib/services/chat-service');
@@ -190,7 +190,7 @@ export async function askAboutDocument(doc: { id: string; name: string }): Promi
   const { router } = await import('@/lib/core/router');
   const chat = await chatService.createChat({ knowledgeDocIds: [doc.id] });
   pendingDraft.chatId = chat.id;
-  pendingDraft.text = `About “${doc.name}” — `;
+  pendingDraft.text = `About “${doc.name}”: `;
   router.navigate(`/app/chat/${chat.id}`);
   // Composer focus lands after the chat view mounts (same proven pattern
   // as the starred view's "Continue in chat").

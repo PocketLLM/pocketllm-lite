@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Knowledge — retrieval defaults (mode, chunk size, top-k) applied to
+ * Knowledge: retrieval defaults (mode, chunk size, top-k) applied to
  * newly imported documents and retrieval previews.
  */
 import { useEffect, useState } from 'react';

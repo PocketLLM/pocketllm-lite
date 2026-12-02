@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ActivitySparkline — shared 14-day message-activity chart.
+ * ActivitySparkline: shared 14-day message-activity chart.
  *
  * Extracted from the chat inspector (round 6) so the History view can
  * render the same visual across ALL conversations. One bar per local
@@ -46,7 +46,7 @@ function midnight(ts: number): number {
 /**
  * Buckets timestamps into the last `windowDays` local-midnight-aligned
  * days. Anything older than the window is ignored (it still counts
- * toward nothing — the strip is honest about being a 14-day view).
+ * toward nothing; the strip is honest about being a 14-day view).
  */
 export function computeActivityWindow(
   timestamps: number[],
@@ -81,7 +81,7 @@ export function computeActivityWindow(
  *
  * `height` is the bar area height in viewBox units; the SVG viewBox is
  * computed so the last bar always keeps `padRight` units of breathing
- * room (a VLM round-6 fix — clipped edges read as a rendering bug).
+ * room (a VLM round-6 fix, as clipped edges read as a rendering bug).
  */
 export function ActivitySparkline({
   window: activity,
@@ -92,7 +92,7 @@ export function ActivitySparkline({
   window: ActivityWindow;
   /** Extra words appended to the aria-label describing scope, e.g. "in this conversation". */
   ariaContext?: string;
-  /** Compact variant — shorter bars for dense layouts like list headers. */
+  /** Compact variant: shorter bars for dense layouts like list headers. */
   compact?: boolean;
   className?: string;
 }) {
@@ -128,7 +128,7 @@ export function ActivitySparkline({
             )}
           >
             <title>
-              {d.weekday} {d.label} — {d.count} message{d.count === 1 ? '' : 's'}
+              {d.weekday} {d.label}: {d.count} message{d.count === 1 ? '' : 's'}
               {d.isToday ? ' (today)' : ''}
             </title>
           </rect>
@@ -139,7 +139,7 @@ export function ActivitySparkline({
 }
 
 /**
- * ActivityStrip — a compact "last 14 days" summary card: label, total,
+ * ActivityStrip: a compact "last 14 days" summary card: label, total,
  * sparkline and date-range footnote. Used under the History page header
  * to visualize ALL conversations at once.
  */

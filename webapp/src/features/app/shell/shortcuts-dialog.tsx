@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ShortcutsDialog — global keyboard cheatsheet, opened with "?".
+ * ShortcutsDialog: global keyboard cheatsheet, opened with "?".
  *
  * Lists every shortcut the app honors. The "?" key only triggers when the
  * user is not typing in an input/textarea/contenteditable host.
@@ -41,11 +41,11 @@ const GROUPS: Array<{ title: string; icon: React.ComponentType<{ className?: str
       { keys: ['Enter'], label: 'Send message' },
       { keys: ['Shift', 'Enter'], label: 'New line' },
       { keys: ['Ctrl', 'V'], label: 'Paste image as attachment' },
-      { keys: ['/'], label: 'Slash commands', hint: 'at the start of an empty message — prompts, personas, actions' },
+      { keys: ['/'], label: 'Slash commands', hint: 'at the start of an empty message (prompts, personas, actions)' },
       { keys: ['↑', '↓'], label: 'Navigate slash menu' },
       { keys: ['Tab'], label: 'Autocomplete slash command' },
       { keys: ['Esc'], label: 'Dismiss slash menu', hint: 'keeps what you typed' },
-      { keys: ['j', 'k'], label: 'Move the message cursor', hint: 'when the composer is not focused — k starts at the newest reply' },
+      { keys: ['j', 'k'], label: 'Move the message cursor', hint: 'when the composer is not focused (k starts at the newest reply)' },
       { keys: ['c'], label: 'Copy the selected message', hint: 'while the j/k cursor is active' },
       { keys: ['s'], label: 'Star the selected message', hint: 'while the j/k cursor is active' },
       { keys: ['Esc'], label: 'Leave message navigation', hint: 'also clears search jump highlights' },
@@ -56,7 +56,7 @@ const GROUPS: Array<{ title: string; icon: React.ComponentType<{ className?: str
     icon: PanelRight,
     rows: [
       { label: 'Toggle inspector', hint: 'PanelRight button in the chat header (wide screens)' },
-      { label: 'Search this conversation', hint: 'inspector search box — jump straight to a message' },
+      { label: 'Search this conversation', hint: 'inspector search box, jump straight to a message' },
     ],
   },
 ];
@@ -79,7 +79,7 @@ export function ShortcutsDialog() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // "?" is Shift+"/" on most layouts — match by key value.
+      // "?" is Shift+"/" on most layouts; match by key value.
       if (e.key === '?' && !isTyping(e.target)) {
         e.preventDefault();
         setOpen((v) => !v);
@@ -98,7 +98,7 @@ export function ShortcutsDialog() {
             Keyboard shortcuts
           </DialogTitle>
           <DialogDescription>
-            Blorple is built keyboard-first — every surface is reachable
+            Blorple is built keyboard-first: every surface is reachable
             without touching the mouse.
           </DialogDescription>
         </DialogHeader>

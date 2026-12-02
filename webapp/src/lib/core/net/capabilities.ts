@@ -1,5 +1,5 @@
 /**
- * CapabilityProbe — browser capability diagnostics.
+ * CapabilityProbe: browser capability diagnostics.
  *
  * Probes only what Blorple genuinely needs to make local runtime
  * decisions (no aggressive fingerprinting). Results power the

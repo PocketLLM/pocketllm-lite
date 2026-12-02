@@ -3,7 +3,7 @@
  *
  * Ported 1:1 from `pocketllm-website/site.js` (repository commit
  * 1863b49): same GitHub API endpoint, same embedded fallback list
- * (used when the API is unreachable — e.g. offline or rate-limited),
+ * (used when the API is unreachable, e.g. offline or rate-limited),
  * same formatting helpers and the same minimal markdown renderer for
  * release bodies. Everything is escaped before being rendered.
  */
@@ -36,7 +36,7 @@ export interface ReleaseInfo {
 export const FALLBACK_RELEASES: ReleaseInfo[] = [
   {
     tag_name: 'v1.0.38',
-    name: 'PocketLLM Lite v1.0.38 — Guided Model Setup',
+    name: 'PocketLLM Lite v1.0.38: Guided Model Setup',
     prerelease: true,
     draft: false,
     published_at: '2026-08-29T16:31:55Z',
@@ -52,12 +52,12 @@ export const FALLBACK_RELEASES: ReleaseInfo[] = [
   },
   {
     tag_name: 'v1.0.37',
-    name: 'PocketLLM Lite v1.0.37 — Durable Local Workspaces',
+    name: 'PocketLLM Lite v1.0.37: Durable Local Workspaces',
     prerelease: true,
     draft: false,
     published_at: '2026-08-25T22:28:32Z',
     html_url: 'https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.37',
-    body: '# PocketLLM Lite v1.0.37 — Durable Local Workspaces\n\n- New model store and live policy-gated catalog discovery.\n- Resumable model downloads with durable task records.\n- Rebuilt Knowledge Base with keyword, semantic and hybrid retrieval.\n- Real audio-file transcription workflow and model readiness.\n- Per-chat system prompts persist across restart and export.',
+    body: '# PocketLLM Lite v1.0.37: Durable Local Workspaces\n\n- New model store and live policy-gated catalog discovery.\n- Resumable model downloads with durable task records.\n- Rebuilt Knowledge Base with keyword, semantic and hybrid retrieval.\n- Real audio-file transcription workflow and model readiness.\n- Per-chat system prompts persist across restart and export.',
     assets: [
       { name: 'PocketLLM-Lite-v1.0.37-android.apk', size: 123312407, browser_download_url: 'https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-android.apk' },
       { name: 'PocketLLM-Lite-v1.0.37-arm64-v8a.apk', size: 58053076, browser_download_url: 'https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-arm64-v8a.apk' },
@@ -67,7 +67,7 @@ export const FALLBACK_RELEASES: ReleaseInfo[] = [
   },
   {
     tag_name: 'v1.0.35',
-    name: 'v1.0.35 — Typed Tools, Offline Voice Workspace, Prompt Lab & Local OpenAI API',
+    name: 'v1.0.35: Typed Tools, Offline Voice Workspace, Prompt Lab & Local OpenAI API',
     prerelease: false,
     draft: false,
     published_at: '2026-08-04T07:04:08Z',
@@ -82,6 +82,19 @@ export const FALLBACK_RELEASES: ReleaseInfo[] = [
 ];
 
 /**
+ * The site uses no em dashes. Release titles and notes arrive from GitHub, so
+ * they are tidied on the way in.
+ */
+export function tidyRelease(release: ReleaseInfo): ReleaseInfo {
+  const tidy = (text: string) => text.replace(/[ \t]*\u2014[ \t]*/g, ': ');
+  return {
+    ...release,
+    name: release.name && tidy(release.name),
+    body: tidy(release.body || ''),
+  };
+}
+
+/**
  * Releases for the Downloads / Changelog pages.
  *
  * Read from the build-time snapshot (scripts/fetch-releases.mjs), so visitors
@@ -91,7 +104,7 @@ export const FALLBACK_RELEASES: ReleaseInfo[] = [
 export async function fetchReleases(): Promise<ReleaseInfo[]> {
   const releases = (snapshot as { releases?: ReleaseInfo[] }).releases;
   const usable = Array.isArray(releases) ? releases.filter((r) => !r.draft) : [];
-  return usable.length ? usable : FALLBACK_RELEASES;
+  return (usable.length ? usable : FALLBACK_RELEASES).map(tidyRelease);
 }
 
 /** "Aug 29, 2026" style date (same Intl format as site.js). */
@@ -105,9 +118,9 @@ export function formatDate(input: string): string {
   }).format(date);
 }
 
-/** Human file size ("123.4 MB"); em-dash for missing sizes. */
+/** Human file size ("123.4 MB"); "n/a" for missing sizes. */
 export function formatBytes(bytes = 0): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  if (!Number.isFinite(bytes) || bytes <= 0) return 'n/a';
   const units = ['B', 'KB', 'MB', 'GB'];
   const index = Math.min(
     Math.floor(Math.log(bytes) / Math.log(1024)),

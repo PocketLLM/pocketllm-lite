@@ -1,5 +1,5 @@
 /**
- * GET /api/hf?q=<query> — Hugging Face GGUF repository search proxy.
+ * GET /api/hf?q=<query>: Hugging Face GGUF repository search proxy.
  * Runs server-side to avoid CORS entirely; only public metadata is
  * fetched (no tokens involved).
  */

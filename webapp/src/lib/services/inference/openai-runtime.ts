@@ -1,5 +1,5 @@
 /**
- * OpenAICompatibleRuntime — connects to any user-controlled
+ * OpenAICompatibleRuntime: connects to any user-controlled
  * OpenAI-compatible endpoint (LM Studio, vLLM, llama.cpp server,
  * OpenRouter, …) using the standard `/v1/chat/completions` API with
  * SSE streaming.

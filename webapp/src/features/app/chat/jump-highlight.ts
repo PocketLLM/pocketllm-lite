@@ -1,5 +1,5 @@
 /**
- * Jump-highlight — temporary in-chat match highlighting for search
+ * Jump-highlight: temporary in-chat match highlighting for search
  * jumps ("why it matched").
  *
  * When the History message-search hands off to a chat, the target

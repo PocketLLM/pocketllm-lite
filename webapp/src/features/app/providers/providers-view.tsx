@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ProvidersView — connect runtimes you control.
+ * ProvidersView: connect runtimes you control.
  *
  * Two provider families: Ollama (local server) and OpenAI-compatible
  * endpoints. Every action is explicit: Blorple never shares anything
@@ -289,7 +289,7 @@ export function ProvidersView() {
               aria-hidden
             />
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              API keys are kept for this session in memory only — the browser
+              API keys are kept for this session in memory only; the browser
               has no secure keychain. Everything else (names, URLs, model
               choices) is stored locally in this browser. Delete a provider any
               time; Blorple keeps working without any.
@@ -685,7 +685,7 @@ function OpenAISection({
         toast({
           title: 'No models returned',
           description:
-            'Check the base URL, API key, and that the server is reachable — then retry.',
+            'Check the base URL, API key, and that the server is reachable, then retry.',
           variant: 'destructive',
         });
       } else {
@@ -818,7 +818,7 @@ function OpenAISection({
                 autoComplete="new-password"
               />
               <p className="text-xs text-muted-foreground">
-                Kept for this session in memory only — the browser has no
+                Kept for this session in memory only; the browser has no
                 secure keychain. Never paste production keys you can&apos;t
                 rotate.
               </p>

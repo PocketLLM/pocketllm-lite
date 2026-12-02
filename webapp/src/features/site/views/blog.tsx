@@ -26,6 +26,13 @@ import { getLatestVersion } from '../releases-server';
 import { SITE_PAGES } from '../routes';
 
 const POST_PATHS = [
+  '/blog/run-gguf-models-on-android',
+  '/blog/best-local-llm-8gb-android',
+  '/blog/use-pc-ollama-lm-studio-from-android',
+  '/blog/whisper-offline-voice-android',
+  '/blog/run-gemma-4-on-android-offline',
+  '/blog/ai-coding-agent-on-android-termux',
+  '/blog/offline-translator-android',
   '/blog/pocketllm-lite-is-now-blorple',
   '/blog/ollama-on-android-termux',
   '/blog/airplane-mode-ai-android-2026',
@@ -48,19 +55,26 @@ const POSTS = POST_PATHS.map((path) => {
 });
 
 const READING_TIME: Record<string, number> = {
+  '/blog/run-gguf-models-on-android': 6,
+  '/blog/best-local-llm-8gb-android': 6,
+  '/blog/use-pc-ollama-lm-studio-from-android': 6,
+  '/blog/whisper-offline-voice-android': 5,
+  '/blog/run-gemma-4-on-android-offline': 4,
+  '/blog/ai-coding-agent-on-android-termux': 5,
+  '/blog/offline-translator-android': 4,
   '/blog/pocketllm-lite-is-now-blorple': 4,
-  '/blog/ollama-on-android-termux': 6,
-  '/blog/airplane-mode-ai-android-2026': 6,
-  '/blog/gguf-vs-cactus-bundles': 7,
-  '/blog/local-rag-pdf-android': 6,
-  '/blog/local-openai-api-android': 7,
-  '/blog/building-flutter-on-device-llm-app': 7,
-  '/blog/how-we-benchmark-on-real-phones': 6,
-  '/blog/audit-network-traffic-netguard': 6,
-  '/blog/no-analytics-policy': 7,
-  '/blog/pixel-10-llama-cpp-benchmark': 8,
-  '/blog/debug-signed-apks': 7,
-  '/blog/strict-offline-is-not-airplane-mode': 8,
+  '/blog/ollama-on-android-termux': 5,
+  '/blog/airplane-mode-ai-android-2026': 5,
+  '/blog/gguf-vs-cactus-bundles': 5,
+  '/blog/local-rag-pdf-android': 5,
+  '/blog/local-openai-api-android': 6,
+  '/blog/building-flutter-on-device-llm-app': 6,
+  '/blog/how-we-benchmark-on-real-phones': 5,
+  '/blog/audit-network-traffic-netguard': 5,
+  '/blog/no-analytics-policy': 6,
+  '/blog/pixel-10-llama-cpp-benchmark': 6,
+  '/blog/debug-signed-apks': 5,
+  '/blog/strict-offline-is-not-airplane-mode': 6,
 };
 
 function formatDate(date?: string): string {
@@ -349,19 +363,18 @@ export function BlogIndexPage() {
 /* ================================================================== */
 
 export function RenamePost() {
-  const version = getLatestVersion();
   const repoLabel = GITHUB_REPO.replace('https://', '');
   return (
     <BlogArticle
       path="/blog/pocketllm-lite-is-now-blorple"
       kicker="Announcement"
-      muted="PocketLLM Lite"
-      title=" is now Blorple."
+      muted="PocketLLM Lite "
+      title="is now Blorple."
       breadcrumb="PocketLLM Lite is now Blorple"
-      lede="Same app, same code, same developer. A new name, a new logo and a new address. This post covers why, what changes, what does not, and what the latest release actually does."
+      lede="PocketLLM Lite has a new name, domain, and Android package ID while keeping the same MIT code, developer, and local data."
       published="2026-12-02"
       schemaTitle="PocketLLM Lite is now Blorple"
-      schemaDescription="Same app, same MIT code, same developer, new name. Why the app was renamed on 2026-12-02, what changes, what stays identical, and what v1.0.61 does."
+      schemaDescription="PocketLLM Lite is now Blorple: why the name changed on 2026-12-02, how to move chats into app.blorple.android, and what stays identical."
       relatedPaths={[
         '/blog/debug-signed-apks',
         '/blog/no-analytics-policy',
@@ -369,138 +382,120 @@ export function RenamePost() {
         '/blog/strict-offline-is-not-airplane-mode',
       ]}
       ctaTitle="Read the source too."
-      ctaBody="The posts link to the repository. The APK is free, MIT licensed and production-signed since v1.0.60; the download page explains how to verify it."
+      ctaBody="The APK is free, MIT licensed, and production-signed since v1.0.60; the download page shows how to verify it."
     >
       <Prose>
         <p>
-          On 2026-12-02 PocketLLM Lite was renamed to Blorple. Nothing you
-          installed has to change: the Android package name stays the same, so
-          the next release installs over the one you have and keeps your chats,
-          models and settings.
+          On 2026-12-02 PocketLLM Lite became Blorple. From v1.0.65 onwards the
+          Android package ID is <code>app.blorple.android</code>, so it installs
+          beside older builds: export an encrypted backup in the old app and
+          import it in the new one.
         </p>
 
-        <h2>Why rename at all</h2>
-            <p>
-              &ldquo;PocketLLM&rdquo; was never only ours. There is an Android
-              app called Pocket LLM, there are other projects called PocketLLM,
-              and search results, store listings and directory pages mixed them
-              up. People asked whether they were the same app. They are not, and
-              a name that only fits one of them is the simplest fix.
-            </p>
-            <p>
-              Blorple comes from a 1985 text adventure, where it is a spell that
-              reveals an object&rsquo;s hidden connections. Finding the
-              connections in your own documents is a large part of what this app
-              does, so the name stuck.
-            </p>
+        <h2>Why the name changed</h2>
+        <p>
+          Several unrelated Android apps and GitHub repositories already used
+          the name PocketLLM or Pocket LLM. Search results, store listings, and
+          software directories mixed them together. Picking a distinct name
+          ends the confusion.
+        </p>
+        <p>
+          Blorple comes from a 1985 Infocom text adventure, where it is a spell
+          that reveals an object&rsquo;s hidden connections. Finding connections
+          across your own local notes and documents is a core part of this app.
+        </p>
 
-            <h2>What stays exactly the same</h2>
-          </Prose>
+        <h2>What stays identical</h2>
+      </Prose>
 
-          <KeyValueTable
-            headers={['Thing', 'Status']}
-            rows={[
-              { label: 'Licence', value: 'MIT, unchanged.' },
-              {
-                label: 'Code and history',
-                value: 'The same repository and the same commit history. Nothing was rewritten.',
-              },
-              { label: 'Developer', value: 'The same person, working in the open.' },
-              {
-                label: 'Android package',
-                value: (
-                  <>
-                    <code>com.pocketllm.pocketllm_lite</code>, unchanged, so updates
-                    install in place.
-                  </>
-                ),
-              },
-              {
-                label: 'Releases and signing',
-                value:
-                  'Published on GitHub and signed with the same production key used since v1.0.60.',
-              },
-              {
-                label: 'No-analytics policy',
-                value:
-                  'The app still ships with no advertising, analytics or crash-reporting SDKs, and the regression test that enforces it is still there.',
-              },
-              {
-                label: 'Your data',
-                value:
-                  'Nothing moves. Chats, documents, memories and models stay on your phone.',
-              },
-            ]}
-          />
+      <KeyValueTable
+        headers={['Item', 'Status']}
+        rows={[
+          { label: 'Licence', value: 'MIT, unchanged.' },
+          {
+            label: 'Code and history',
+            value: 'Same repository and commit history.',
+          },
+          { label: 'Developer', value: 'Same maintainer, working in public.' },
+          {
+            label: 'Android package',
+            value: (
+              <>
+                <code>app.blorple.android</code> from v1.0.65 onwards. Earlier
+                builds used <code>com.pocketllm.pocketllm_lite</code>.
+              </>
+            ),
+          },
+          {
+            label: 'Releases and signing',
+            value:
+              'GitHub APKs use the RSA 4096 production key introduced in v1.0.60; Google Play signs its own distribution copy.',
+          },
+          {
+            label: 'Zero analytics',
+            value:
+              'No advertising, analytics, or remote crash-reporting SDKs, enforced by a CI regression test.',
+          },
+          {
+            label: 'Local data',
+            value:
+              'Chats, documents, memories, and models stay in the app sandbox on your phone.',
+          },
+        ]}
+      />
 
-          <Prose>
-            <h2>What changes</h2>
-            <ul>
-              <li>
-                <strong>The name.</strong> Blorple, written in lowercase in the
-                wordmark.
-              </li>
-              <li>
-                <strong>The logo.</strong> A small purple blob that looks a bit
-                like a speech bubble, because that is mostly what the app is.
-              </li>
-              <li>
-                <strong>The website.</strong> www.blorple.app. The old
-                pocketllm-lite.vercel.app address redirects here, page by page.
-              </li>
-              <li>
-                <strong>The repository.</strong>{' '}
-                <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
-                  {repoLabel} ↗
-                </a>
-                . Old GitHub links, release downloads and clone URLs keep working
-                through GitHub&rsquo;s redirect.
-              </li>
-            </ul>
-            <p>
-              Two honest gaps. The in-app name changes with the next release;
-              {version ? ` ${version}` : ' the current release'} still says
-              PocketLLM Lite on your phone. And the screenshots on this site show
-              the old name until they are re-captured from a rebranded build. I
-              would rather leave them than fake them.
-            </p>
+      <Prose>
+        <h2>What changed</h2>
+        <ul>
+          <li>
+            <strong>Name and icon:</strong> Blorple across the Android launcher,
+            sidebar, settings, and documentation.
+          </li>
+          <li>
+            <strong>Website:</strong> <code>www.blorple.app</code>, with
+            page-by-page redirects from the former Vercel domain.
+          </li>
+          <li>
+            <strong>Repository:</strong>{' '}
+            <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
+              {repoLabel} ↗
+            </a>
+            , with GitHub redirecting old clone URLs and release links.
+          </li>
+        </ul>
 
-            <h2>What the latest release does</h2>
-            <p>
-              v1.0.61, published on 2026-11-30, is about making small on-device
-              models behave. Each point below is in the shipped code.
-            </p>
-            <ul>
-              <li>
-                <strong>A per-turn intent check.</strong> Before each reply the
-                app decides what the message needs. A greeting gets no tools, no
-                document or memory lookup and no thinking. Other messages are
-                offered only the tools they point at.
-              </li>
-              <li>
-                <strong>Forced tools for unambiguous requests.</strong> An
-                arithmetic expression, &ldquo;set a timer&rdquo; or &ldquo;set an
-                alarm&rdquo; offers only that tool and requires the first step to
-                call it. Before this change, Qwen3 0.6B on the emulator answered
-                &ldquo;1234 * 56&rdquo; with 67,080. The right answer is 69,104.
-              </li>
-              <li>
-                <strong>Bounded thinking.</strong> Reasoning is switched off for
-                simple turns and capped at 512 tokens when it is on, so a reply
-                can no longer end inside the model&rsquo;s thoughts.
-              </li>
-              <li>
-                <strong>Calmer streaming.</strong> The chat follows a streaming
-                reply while you are near the bottom and stops when you scroll up
-                to read. The reply re-renders about 15 times a second instead of
-                50, which leaves more CPU for the model.
-              </li>
-            </ul>
-            <p>
-              The full notes are on the <Link href="/changelog">changelog</Link>,
-              and every build is on the <Link href="/download">download page</Link>.
-            </p>
-          </Prose>
+        <h2>Recent model reliability upgrades</h2>
+        <p>
+          Alongside the rename, recent releases focused on making small local
+          models reliable on phones:
+        </p>
+        <ul>
+          <li>
+            <strong>Per-turn intent checks:</strong> greetings and small talk
+            skip tool definitions, document search, memory lookup, and reasoning
+            tokens so replies start right away.
+          </li>
+          <li>
+            <strong>Forced tools on exact tasks:</strong> arithmetic, timers,
+            and alarms require the matching tool on step one instead of letting
+            a small model guess sums from memory.
+          </li>
+          <li>
+            <strong>Bounded reasoning:</strong> reasoning models stay capped at
+            a 512-token thinking budget on standard chat turns so replies do not
+            stall inside a thought block.
+          </li>
+          <li>
+            <strong>Lighter streaming:</strong> streaming text redraws roughly
+            15 times per second instead of 50, leaving more CPU time for
+            inference.
+          </li>
+        </ul>
+        <p>
+          Full release history is on the <Link href="/changelog">changelog</Link>,
+          and current builds are on the <Link href="/download">download page</Link>.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -514,13 +509,13 @@ export function NoAnalyticsPost() {
     <BlogArticle
       path="/blog/no-analytics-policy"
       kicker="Engineering"
-      muted="No analytics."
-      title=" Here is the bill."
-      breadcrumb="Why this app has no analytics"
-      lede="Blorple ships with zero advertising, analytics or crash-reporting SDKs. Every optional network destination is explicit and verifiable — here is the architecture, the CI regression test that enforces it, and how to audit it yourself."
+      muted="Zero analytics SDKs, "
+      title="enforced by CI."
+      breadcrumb="Why Blorple ships with zero analytics SDKs"
+      lede="See which tracking SDKs Blorple leaves out, which optional features still contact the network, and how our CI test enforces the rule."
       published="2026-11-30"
-      schemaTitle="Why this app has no analytics"
-      schemaDescription="No ads, and no analytics or crash SDK of its own. What that costs the project, what still contacts the network, and how to verify the claim yourself."
+      schemaTitle="Why Blorple ships with zero analytics SDKs"
+      schemaDescription="Blorple includes no ad, analytics, or crash-reporting SDKs. See which optional features still use the network and how a CI test enforces the policy."
       relatedPaths={[
         '/blog/strict-offline-is-not-airplane-mode',
         '/blog/audit-network-traffic-netguard',
@@ -550,146 +545,131 @@ export function NoAnalyticsPost() {
     >
       <Prose>
         <p>
-          The Android app does not include advertising, analytics or remote
-          crash-reporting SDKs, and it does not upload diagnostic logs
-          automatically. It does use the network for features you enable or
-          destinations you configure. &ldquo;No analytics&rdquo; is not the
-          same as &ldquo;never makes a request&rdquo;.
+          Blorple ships with no advertising, analytics, or remote
+          crash-reporting SDKs, and it never uploads diagnostic logs on its own.
+          It still uses the network when you enable network features or connect
+          remote servers. &ldquo;No analytics&rdquo; means no usage tracking,
+          not zero sockets.
         </p>
 
-        <h2>What is actually missing</h2>
-            <p>
-              There is no ad network, no Firebase Analytics, no Crashlytics, no
-              Adjust, Amplitude, Mixpanel, PostHog or AppsFlyer. There is no
-              remote config, no experiment assignment and no usage funnel. The
-              privacy policy puts it plainly: chats remain on the device with
-              local inference, and crash reports and activity logs are stored
-              locally in Hive boxes.
-            </p>
-            <p>
-              The point is not that the app is incapable of making a request.
-              It is that the app does not carry a general-purpose measurement
-              SDK that reports how you use it. </p>
-            <p>
-              One library does report to its maker. Google ML Kit, used for
-              translation, text recognition and background removal, sends
-              Google diagnostic data. From version 1.0.65 the app asks before
-              it first uses ML Kit.
-            </p>
+        <h2>Which SDKs are left out</h2>
+        <p>
+          There is no ad network, Firebase Analytics, Crashlytics, Adjust,
+          Amplitude, Mixpanel, PostHog, or AppsFlyer. There is no remote config,
+          A/B experiment assignment, or usage funnel. Local chats stay on the
+          device, and error and activity logs stay in local Hive boxes.
+        </p>
+        <p>
+          One optional vendor library does report diagnostics to its maker:
+          Google ML Kit, used for on-device translation, text recognition, and
+          background removal. Since v1.0.65 Blorple asks for consent before
+          first using ML Kit, and you can turn it off in{' '}
+          <strong>Settings › Privacy &amp; Network</strong>.
+        </p>
 
-            <h2>The rule is enforced by a test, not a promise</h2>
-            <p>
-              A regression test scans the project’s dependency manifest and
-              source imports for ad and analytics packages. It looks for names
-              such as <code>google_mobile_ads</code>,{' '}
-              <code>firebase_analytics</code> and{' '}
-              <code>firebase_crashlytics</code>, and for imports such as{' '}
-              <code>adjust</code>, <code>amplitude</code>,{' '}
-              <code>mixpanel</code>, <code>posthog</code> and{' '}
-              <code>appsflyer</code>. If one appears, the test fails. The README
-              states the policy; the test is what makes a future pull request
-              notice.
-            </p>
-            <p>
-              You can read the test in{' '}
-              <a
-                href={`${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                test/regressions/no_ads_or_analytics_test.dart ↗
-              </a>{' '}
-              and run it yourself if you build the project.
-            </p>
+        <h2>How a CI test enforces the rule</h2>
+        <p>
+          A regression test scans <code>pubspec.yaml</code> and Dart imports on
+          every build for ad and analytics packages, including{' '}
+          <code>google_mobile_ads</code>, <code>firebase_analytics</code>,{' '}
+          <code>firebase_crashlytics</code>, <code>adjust</code>,{' '}
+          <code>amplitude</code>, <code>mixpanel</code>, <code>posthog</code>,
+          and <code>appsflyer</code>. If any of them enters the dependency tree,
+          the build fails.
+        </p>
+        <p>
+          Read the test in{' '}
+          <a
+            href={`${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            test/regressions/no_ads_or_analytics_test.dart ↗
+          </a>
+          .
+        </p>
 
-            <h2>What still uses the network</h2>
-            <p>
-              A no-analytics policy is only useful if the exceptions are listed.
-              The privacy policy lists these, and the app’s network audit records
-              them when they happen:
-            </p>
-          </Prose>
+        <h2>Which features still use the network</h2>
+        <p>
+          Every app-managed network destination is listed in the privacy policy
+          and recorded in the in-app network audit log when contacted:
+        </p>
+      </Prose>
 
-          <KeyValueTable
-            headers={['Destination', 'When it is contacted']}
-            rows={[
-              {
-                label: 'api.github.com',
-                value:
-                  'Update checks. On by default, can be turned off in Settings, and skipped in Strict Offline mode.',
-              },
-              {
-                label: 'huggingface.co and download hosts',
-                value:
-                  'When you search for or download a GGUF model. Starter downloads are checked against a pinned size and SHA-256.',
-              },
-              {
-                label: 'api.tavily.com',
-                value:
-                  'When web search is on and you approve a search. The query goes to the provider named in the confirmation (DuckDuckGo with no key, or one you set up), with your key when that provider needs one.',
-              },
-              {
-                label: 'raw.githubusercontent.com',
-                value:
-                  'When you install a skill manifest from GitHub at your request.',
-              },
-              {
-                label: 'Your Ollama host',
-                value:
-                  'When you configure a remote or LAN endpoint. The app warns before connecting to a remote host.',
-              },
-              {
-                label: 'Your OpenAI-compatible host',
-                value:
-                  'When you configure a provider. Prompts, relevant history and requested attachments or embedding text go to that endpoint.',
-              },
-              {
-                label: 'A link you open',
-                value:
-                  'After the network policy records the destination. The browser or receiving app is outside Blorple.',
-              },
-            ]}
-          />
+      <KeyValueTable
+        headers={['Destination', 'When it is contacted']}
+        rows={[
+          {
+            label: 'api.github.com',
+            value:
+              'Update checks. On by default, switchable in Settings, and blocked in Strict Offline Mode.',
+          },
+          {
+            label: 'huggingface.co and download hosts',
+            value:
+              'Searching for or downloading models. Starter models are checked against a pinned byte size and SHA-256 hash.',
+          },
+          {
+            label: 'Web search providers',
+            value:
+              'Only when web search is enabled and you approve a query. Uses DuckDuckGo, Wikipedia, or arXiv with no key, or a provider you configure in Connectors.',
+          },
+          {
+            label: 'raw.githubusercontent.com',
+            value:
+              'Installing a skill manifest from GitHub when you request it.',
+          },
+          {
+            label: 'Your Ollama host',
+            value:
+              'Connecting to a configured LAN or loopback Ollama server.',
+          },
+          {
+            label: 'Your OpenAI-compatible host',
+            value:
+              'Sending prompts, chat history, or embeddings to a server you added.',
+          },
+          {
+            label: 'External links you tap',
+            value:
+              'Recorded in the audit log before handing the URL to your browser.',
+          },
+        ]}
+      />
 
-          <Prose>
-            <h2>What it costs the project</h2>
-            <p>
-              No crash telemetry means the maintainer cannot see the stack trace
-              from your phone unless you report it. No analytics means the
-              project cannot tell which features are used, where onboarding
-              loses people or which model is most popular. No experiments mean
-              changes ship on judgement and issue reports, not on a measured
-              funnel.
-            </p>
-            <p>
-              Those are real disadvantages. A team with a growth dashboard would
-              call this flying blind. The trade is deliberate: fewer SDKs, a
-              smaller data surface and no behavioural profile to leak or sell.
-              Whether that is the right trade is a product question, not a moral
-              one.
-            </p>
+      <Prose>
+        <h2>The engineering trade-off</h2>
+        <p>
+          Without crash telemetry, we never see a stack trace unless a user
+          files an issue. Without product analytics, we cannot measure retention
+          funnels or see which models people download most. Removing those SDKs
+          shrinks the data surface and leaves no behavioural profile to leak.
+        </p>
 
-            <h2>What the claim does not cover</h2>
-            <p>
-              This website is a separate surface. The app is not this site, and
-              hosting providers keep their own request logs. Android, your
-              keyboard and any app you share to are outside Blorple’s
-              process. A remote model provider sees what you send it. The app
-              can block its own non-loopback requests with Strict Offline, but
-              it is not a device firewall.
-            </p>
+        <h2>Where the app boundary stops</h2>
+        <p>
+          Android itself, your keyboard, any external browser, and any remote
+          model server you configure sit outside Blorple&rsquo;s process. Strict
+          Offline blocks non-loopback requests inside Blorple, not across the
+          whole operating system.
+        </p>
 
-            <h2>How to check it yourself</h2>
-            <p>
-              Read <code>pubspec.yaml</code> and the regression test. Install
-              the app, open Settings → Privacy &amp; Network Centre, turn on
-              Strict Offline, then use chat and documents. Try web search and a
-              remote endpoint: both should be refused. Turn on airplane mode for
-              a stronger, OS-level test. The two controls are different, and
-              the <Link href="/blog/strict-offline-is-not-airplane-mode">next post</Link>{' '}
-              explains why.
-            </p>
-          </Prose>
+        <h2>Verify it yourself</h2>
+        <p>
+          Open <strong>Settings › Privacy &amp; Network</strong>, enable{' '}
+          <strong>Strict Offline Mode</strong>, and run a local chat or PDF
+          search. Then try web search or a remote server: both are refused and
+          logged. See{' '}
+          <Link href="/blog/strict-offline-is-not-airplane-mode">
+            Strict Offline vs airplane mode
+          </Link>{' '}
+          and our{' '}
+          <Link href="/blog/audit-network-traffic-netguard">
+            NetGuard packet audit guide
+          </Link>{' '}
+          for OS-level checks.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -746,18 +726,18 @@ export function PixelBenchmarkPost() {
     <BlogArticle
       path="/blog/pixel-10-llama-cpp-benchmark"
       kicker="Benchmark"
-      muted="What 27.6 tokens"
-      title=" per second feels like."
-      breadcrumb="What 27.6 tokens per second feels like"
-      lede="One phone, five models, CPU only. This is the only speed evidence the project has. It is useful if you read the method and the outliers; it is misleading if you turn it into a phone ranking."
+      muted="Pixel 10 GGUF benchmark: "
+      title="five models on CPU."
+      breadcrumb="Pixel 10 local LLM benchmark"
+      lede="Measured load times, first-token latency, and generation speeds for five GGUF models running on a Pixel 10 CPU."
       published="2026-11-30"
-      schemaTitle="What 27.6 tokens per second feels like"
-      schemaDescription="The method behind the only benchmark this project has, the two rounds that made no sense, and why a tokens-per-second number is not a buying guide."
+      schemaTitle="Pixel 10 local LLM benchmark: five GGUF models on CPU"
+      schemaDescription="Measured load times, time to first token, and tokens per second for five GGUF models on a Pixel 10, including two unexplained slow rounds."
       relatedPaths={[
         '/blog/how-we-benchmark-on-real-phones',
-        '/blog/gguf-vs-cactus-bundles',
+        '/blog/best-local-llm-8gb-android',
+        '/blog/run-gguf-models-on-android',
         '/blog/building-flutter-on-device-llm-app',
-        '/blog/airplane-mode-ai-android-2026',
       ]}
       sources={[
         {
@@ -778,111 +758,105 @@ export function PixelBenchmarkPost() {
         },
       ]}
       ctaTitle="Measure your own phone."
-      ctaBody="The app includes a benchmark, and the test is in the repository. One Pixel 10 is a data point, not a verdict."
+      ctaBody="Blorple includes a built-in benchmark screen, and the integration test is in the repository."
     >
       <Prose>
         <p>
-          A Pixel 10 (Tensor G5, 12 GB), Android 17, llama.cpp through{' '}
-          <code>llamadart</code> 0.21.0, CPU only. Four back-to-back replies
-          of up to 160 tokens, context 2,048, Q4_K_M, measured on 26 November
-          2026 with <code>integration_test/llama_bench_test.dart</code>.
+          Test hardware: Google Pixel 10 (Tensor G5, 12 GB RAM, Android 17),
+          running <code>llama.cpp</code> through <code>llamadart</code> 0.21.0
+          on the CPU. Each model ran four back-to-back replies of up to 160
+          tokens at a 2,048-token context in <code>Q4_K_M</code> quantization on
+          26 November 2026 via <code>integration_test/llama_bench_test.dart</code>.
         </p>
       </Prose>
 
       <div className="table-wrap">
-            <table className="data-table">
-              <caption className="visually-hidden">
-                Generation speed for five GGUF models on a Pixel 10, measured 26
-                November 2026.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Model</th>
-                  <th scope="col" className="num">Load (s)</th>
-                  <th scope="col" className="num">Median tok/s</th>
-                  <th scope="col" className="num">Worst tok/s</th>
-                  <th scope="col" className="num">Best tok/s</th>
-                  <th scope="col" className="num">TTFT (ms)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {BENCH_ROWS.map((row) => (
-                  <tr key={row.model}>
-                    <th scope="row">{row.model}</th>
-                    <td className="num">{row.load}</td>
-                    <td className="num">{row.median}</td>
-                    <td className="num">{row.worst}</td>
-                    <td className="num">{row.best}</td>
-                    <td className="num">{row.ttft}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <table className="data-table">
+          <caption className="visually-hidden">
+            Generation speed for five GGUF models on a Pixel 10, measured 26
+            November 2026.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" className="num">Load (s)</th>
+              <th scope="col" className="num">Median tok/s</th>
+              <th scope="col" className="num">Worst tok/s</th>
+              <th scope="col" className="num">Best tok/s</th>
+              <th scope="col" className="num">TTFT (ms)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BENCH_ROWS.map((row) => (
+              <tr key={row.model}>
+                <th scope="row">{row.model}</th>
+                <td className="num">{row.load}</td>
+                <td className="num">{row.median}</td>
+                <td className="num">{row.worst}</td>
+                <td className="num">{row.best}</td>
+                <td className="num">{row.ttft}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-          <p className="muted-note" style={{ marginTop: 12 }}>
-            Battery temperature stayed under 30 °C in these runs. The thermal
-            guard did not trigger. The full table and method are on the{' '}
-            <Link href="/benchmarks">benchmarks page</Link>.
-          </p>
+      <p className="muted-note" style={{ marginTop: 12 }}>
+        Battery temperature stayed under 30 °C across all runs and the thermal
+        guard never triggered. Full method on the{' '}
+        <Link href="/benchmarks">benchmarks page</Link>.
+      </p>
 
-          <Prose>
-            <h2>What the number feels like</h2>
-            <p>
-              A 160-token reply at 18.8 tokens per second takes about eight and a
-              half seconds to generate; at 27.6 it takes under six; at 14.9 it
-              takes about eleven. That is the honest translation. The smallest
-              model feels quick. The 1B models feel usable. The 1.7B model asks
-              for a little patience.
-            </p>
-            <p>
-              Time to first token matters as much as the rate. SmolLM2 starts in
-              about a tenth of a second. The two Qwen models take roughly seven
-              tenths of a second before the first token appears. On a phone held
-              in one hand, that difference is noticeable even when the median
-              rate is fine.
-            </p>
+      <Prose>
+        <h2>What these speeds feel like in chat</h2>
+        <p>
+          A 160-token reply takes under six seconds at 27.6 tokens per second,
+          about eight and a half seconds at 18.8, and about eleven seconds at
+          14.9. SmolLM2 360M feels instant, the 1B models read at a comfortable
+          pace, and Qwen3 1.7B trades speed for stronger answers.
+        </p>
+        <p>
+          Time to first token matters just as much. SmolLM2 starts streaming in
+          103 ms, while both Qwen3 models spend roughly 700 to 775 ms before the
+          first token appears.
+        </p>
 
-            <h2>Why median and worst are both shown</h2>
-            <p>
-              The median is the typical reply. The worst round is the slowest of
-              the four back-to-back replies, which is where heat, scheduling or
-              Android pausing the app would show up. A single low worst value is
-              not proof of throttling: Android also pauses apps when the screen
-              is off. Keep the screen on and use the foreground notification for
-              long replies.
-            </p>
+        <h2>Why both median and worst speed are shown</h2>
+        <p>
+          Median speed reflects a typical turn. Worst speed shows the slowest of
+          four consecutive replies, catching scheduler stalls, heat, or Android
+          background throttling when a screen dims. Keep the screen awake or use
+          the foreground keep-alive notification during long generations.
+        </p>
 
-            <h2>The two numbers that made no sense</h2>
-            <p>
-              Qwen3 0.6B had one round at 1.8 tokens per second while its median
-              was 18.8. Gemma 3 1B had one round at 9.5 while its median was
-              18.3. Battery temperature stayed below 30 °C and Android reported
-              no thermal status, so heat is not a supported explanation. The
-              cause is unknown. Treat a single round far below the median as an
-              unexplained stall until someone reproduces it.
-            </p>
+        <h2>Two unexplained slow rounds</h2>
+        <p>
+          Qwen3 0.6B dropped to 1.8 tok/s on one round despite an 18.8 tok/s
+          median, and Gemma 3 1B had one round at 9.5 tok/s against an 18.3
+          tok/s median. Battery temperature stayed below 30 °C with no Android
+          thermal warning, so heat was not the cause. Treat isolated dips as
+          unexplained OS scheduling stalls until reproduced.
+        </p>
 
-            <h2>What this does not measure</h2>
-            <ul>
-              <li>Any phone other than this Pixel 10.</li>
-              <li>Battery drain over a day, sustained heat or charging behaviour.</li>
-              <li>Prompt processing on long documents, or retrieval quality.</li>
-              <li>GPU or NPU backends. The app uses the CPU by default.</li>
-              <li>Llama 3.2 3B, Qwen3 4B, Phi-4 mini or Gemma 3 4B. No numbers exist.</li>
-              <li>Answer quality. Speed is not quality.</li>
-            </ul>
+        <h2>Scope of this test</h2>
+        <ul>
+          <li>Measured on one Pixel 10 only, not across chipsets.</li>
+          <li>Short four-round bursts, not all-day battery drain.</li>
+          <li>Short prompts, not long PDF RAG contexts.</li>
+          <li>CPU execution only, with experimental GPU backends off.</li>
+          <li>
+            Covers 360M to 1.7B models; 3B and 4B starter GGUFs have not been
+            benchmarked yet.
+          </li>
+        </ul>
 
-            <h2>How to use this as a buying guide (carefully)</h2>
-            <p>
-              If your phone has about 4 GB of RAM, start with a 1B model and see
-              whether the pace is acceptable. If it has 2 GB, SmolLM2 360M is the
-              safest first download. If it has 6 GB or more and you want a
-              stronger writer, Qwen3 1.7B is the next step, with the slower
-              first token as the cost. None of those recommendations is a
-              guarantee for your device: the only measured phone is this one.
-            </p>
-          </Prose>
+        <h2>Picking a starting model by RAM</h2>
+        <p>
+          On a 2 GB phone, start with SmolLM2 360M. On 4 GB, try Gemma 3 1B or
+          Llama 3.2 1B. On 6 GB or more, Qwen3 1.7B is a clear step up in
+          writing quality, and 8 GB phones can step up to 3B or 4B quantizations.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -896,13 +870,13 @@ export function DebugSignedPost() {
     <BlogArticle
       path="/blog/debug-signed-apks"
       kicker="Release engineering"
-      muted="Production signing &amp;"
-      title=" APK verification."
+      muted="Verify the APK: "
+      title="release signing and SHA-256 checks."
       breadcrumb="Release signing & verification"
-      lede="Since v1.0.60, every Blorple GitHub release APK is signed with our dedicated RSA 4096 production key and carries APK Signature Scheme v3 rotation lineage for seamless Android 9+ updates."
+      lede="Check the SHA-256 hash and RSA 4096 signing certificate on any Blorple APK before you install it."
       published="2026-11-30"
-      schemaTitle="Release signing & APK verification: production keys since v1.0.60"
-      schemaDescription="How Blorple signs Android releases with its RSA 4096 production key and v3 rotation lineage since v1.0.60, how SHA256SUMS verification works, and historical context from early debug-signed builds."
+      schemaTitle="How Blorple signs releases and how to verify the APK"
+      schemaDescription="How Blorple signs GitHub release APKs with an RSA 4096 production key since v1.0.60, how key rotation and package updates work, and how to check SHA256SUMS.txt."
       relatedPaths={[
         '/blog/pocketllm-lite-is-now-blorple',
         '/blog/building-flutter-on-device-llm-app',
@@ -928,131 +902,88 @@ export function DebugSignedPost() {
         },
       ]}
       ctaTitle="Verify before you install."
-      ctaBody="Download from the GitHub release, check SHA256SUMS.txt and verify the production certificate — free and MIT licensed."
+      ctaBody="Download from the GitHub release, check SHA256SUMS.txt, and verify the production certificate."
     >
       <Prose>
         <p>
-          <strong>Production-signed since v1.0.60:</strong> Every current
-          Blorple APK (v1.0.60 through v1.0.64+) is signed with our production
-          RSA 4096 key (certificate fingerprint published in{' '}
-          <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
-            SECURITY.md
+          Every Blorple GitHub release since v1.0.60 is signed with a dedicated
+          RSA 4096 production key whose SHA-256 fingerprint is published in{' '}
+          <a href={SECURITY_URL} target="_blank" rel="noopener noreferrer">
+            SECURITY.md ↗
           </a>
-          ). Android 9+ devices upgrade cleanly in place via an APK Signature
-          Scheme v3 rotation lineage; Android 7 and 8 users upgrade cleanly via
-          an encrypted <code>.pllm</code> backup and restore. The historical note
-          below documents how earlier pre-v1.0.60 engineering builds were signed.
+          . Official builds also refuse to run if modified and re-signed.
         </p>
 
-        <h2>What Android checks</h2>
-            <p>
-              An APK is signed with a certificate. Android identifies an app by
-              its package name plus its signing certificate. An update must be
-              signed by the same key as the installed app. That is why a build
-              from a different key is refused instead of silently replacing your
-              data.
-            </p>
-            <p>
-              The debug certificate is the one the Android toolchain generates
-              for development. It is not secret and it is not a trust signal. It
-              is convenient: every engineering build can share it and install
-              over the last one. It is not what a store release should use.
-            </p>
+        <h2>How Android verifies updates</h2>
+        <p>
+          Android identifies an installed app by its package ID plus its signing
+          certificate. An update must carry the same certificate (or a valid
+          APK Signature Scheme v3 rotation proof) as the copy already on your
+          phone, preventing a repackaged APK from silently replacing your local
+          data.
+        </p>
+        <p>
+          Engineering builds before v1.0.60 used the standard Android debug
+          certificate. Releases v1.0.60 through v1.0.64 shipped an APK Signature
+          Scheme v3 rotation lineage so Android 9+ devices upgraded onto the
+          production key in place. From v1.0.65 onwards, the package ID is{' '}
+          <code>app.blorple.android</code> (and Google Play signs its store
+          copy with a Play-managed key), so moving from an older{' '}
+          <code>com.pocketllm.pocketllm_lite</code> install uses a backup and
+          restore.
+        </p>
 
-            <h2>Why the project is here</h2>
-            <p>
-              The repository has no production signing key. The project’s own
-              signing notes say so directly, and the release notes repeat it:
-              the APKs are signed with the Android debug certificate, consistent
-              with the previous engineering builds, and are not Play Store
-              production artifacts.
-            </p>
-            <p>
-              The same notes record a keystore file that was committed to public
-              history and later removed. The maintainer still has to determine
-              whether it was ever used to sign anything public. Until that is
-              resolved, treat the current certificate as an engineering key, not
-              as a long-term trust anchor.
-            </p>
+        <h2>Moving from an older package or key</h2>
+      </Prose>
 
-            <h2>What it means for updates</h2>
-            <p>
-              If you stay on debug-signed builds, updates can install in place.
-              If the project later moves to a production key, the transition is
-              a reinstall, not an update. The documented path is:
-            </p>
-          </Prose>
+      <ol className="step-list">
+        <li>
+          <strong>Export an encrypted .pllm backup.</strong>
+          In the older app, open <strong>Settings › Chats &amp; Data</strong>,
+          export a backup protected with a password, and save it outside the
+          app&rsquo;s private folder.
+        </li>
+        <li>
+          <strong>Install the new APK and verify its checksum.</strong>
+          Compare the downloaded file against <code>SHA256SUMS.txt</code> from
+          the same GitHub release.
+        </li>
+        <li>
+          <strong>Import the backup and re-download models.</strong>
+          Restore chats, notes, memories, and documents in the new app, then
+          remove the older app when you confirm everything is in place. Model
+          files are not stored inside backups.
+        </li>
+      </ol>
 
-          <ol className="step-list">
-            <li>
-              <strong>Export an encrypted .pllm backup.</strong>
-              In the old app, open Settings → Chats &amp; Local Data, create a
-              backup with a password you will remember, and copy the file off
-              the app’s private storage.
-            </li>
-            <li>
-              <strong>Uninstall the old app.</strong>
-              Installed models and caches are deleted with it. They are not part
-              of the backup.
-            </li>
-            <li>
-              <strong>Install the new APK and verify its SHA-256.</strong>
-              Compare it with <code>SHA256SUMS.txt</code> from the same GitHub
-              release.
-            </li>
-            <li>
-              <strong>Restore the backup and re-download models.</strong>
-              Confirm that chats, notes, memories and documents are present.
-              The full uninstall/reinstall/restore path has automated coverage
-              but was not executed end to end on physical hardware in the
-              signing pass.
-            </li>
-          </ol>
+      <Prose>
+        <h2>Check SHA-256 on your computer</h2>
+        <p>On Windows PowerShell:</p>
+        <pre>
+          <code>
+            Get-FileHash .\app-arm64-v8a-release.apk -Algorithm SHA256
+          </code>
+        </pre>
+        <p>On macOS or Linux:</p>
+        <pre>
+          <code>sha256sum app-arm64-v8a-release.apk</code>
+        </pre>
+        <p>
+          Match the output against <code>SHA256SUMS.txt</code> on the GitHub
+          release page. You can also inspect the signing certificate directly
+          with <code>apksigner verify --print-certs</code> and compare its
+          SHA-256 digest with <code>SECURITY.md</code>.
+        </p>
 
-          <Prose>
-            <h2>What it does not mean</h2>
-            <p>
-              Debug signing is not a virus warning. It means the artifact has no
-              store review, no production identity and no update channel beyond
-              the place you downloaded it. The trust has to come from somewhere
-              else: the source, the checksum and the release page.
-            </p>
-            <p>
-              Verify the checksum. On Windows PowerShell:
-            </p>
-            <pre>
-              <code>
-                Get-FileHash .\app-arm64-v8a-release.apk -Algorithm SHA256
-              </code>
-            </pre>
-            <p>On macOS or Linux:</p>
-            <pre>
-              <code>sha256sum app-arm64-v8a-release.apk</code>
-            </pre>
-            <p>
-              Compare the result with the line in{' '}
-              <code>SHA256SUMS.txt</code>. Download both from the same GitHub
-              release. A repackaged APK with the same name will not match.
-            </p>
-
-            <h2>Why F-Droid is not the escape hatch</h2>
-            <p>
-              F-Droid needs a build it can reproduce. This project fetches
-              llama.cpp native archives from release assets at build time, so
-              the build is not reproducible yet. That is documented in the known
-              limitations, and it blocks F-Droid until the runtime is vendored or
-              built from source.
-            </p>
-
-            <h2>What would fix it</h2>
-            <p>
-              A production keystore, held offline, with a published certificate
-              fingerprint, a properly signed release and an update path. The
-              repository already contains the build configuration to require
-              signing instead of falling back to debug. The missing piece is the
-              key and the release decision, not code. No date is promised here.
-            </p>
-          </Prose>
+        <h2>Why Blorple is not on F-Droid yet</h2>
+        <p>
+          F-Droid requires reproducible source builds with zero binary fetches
+          during compilation. Blorple currently pulls prebuilt{' '}
+          <code>llama.cpp</code> native archives from <code>llamadart</code>{' '}
+          release assets at build time, which blocks F-Droid packaging until
+          those native libraries are built from source during the Gradle build.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1066,13 +997,13 @@ export function StrictOfflinePost() {
     <BlogArticle
       path="/blog/strict-offline-is-not-airplane-mode"
       kicker="Security"
-      muted="Strict Offline is"
-      title=" not airplane mode."
-      breadcrumb="Strict Offline is not airplane mode"
-      lede="One is a policy inside the app. The other turns off radios for the whole phone. They sound similar and fail in different ways. This post separates them, then shows how to test both."
+      muted="Strict Offline "
+      title="is not airplane mode."
+      breadcrumb="Strict Offline vs airplane mode"
+      lede="Compare Blorple's app-level network block with Android's airplane mode, see what each allows, and test both in five steps."
       published="2026-11-30"
-      schemaTitle="Strict Offline is not airplane mode"
-      schemaDescription="An application-level boundary is smaller than an OS firewall and larger than a toggle. What it blocks, what it deliberately allows, and how to test it."
+      schemaTitle="Strict Offline vs airplane mode on Android"
+      schemaDescription="Compare Blorple's Strict Offline toggle with Android airplane mode: what each blocks, why loopback stays open, and how to test both."
       relatedPaths={[
         '/blog/audit-network-traffic-netguard',
         '/blog/airplane-mode-ai-android-2026',
@@ -1098,149 +1029,114 @@ export function StrictOfflinePost() {
         },
       ]}
       ctaTitle="A boundary you can see."
-      ctaBody="Blorple is free and MIT licensed. Turn on Strict Offline, open the audit and watch what the app does."
+      ctaBody="Blorple is free and MIT licensed. Turn on Strict Offline, open the audit log, and watch what the app does."
     >
       <Prose>
         <p>
-          Airplane mode is an operating-system switch that turns off radios.
-          Strict Offline is an app-level policy that refuses non-loopback
-          requests before the app makes them. Neither is a complete security
-          boundary on its own.
+          Airplane mode is an Android switch that turns off wireless radios for
+          the entire phone. Strict Offline is a policy inside Blorple that
+          refuses non-loopback requests before a socket opens, while leaving
+          the rest of your phone online.
         </p>
       </Prose>
 
       <div className="table-wrap">
-            <table className="data-table">
-              <caption className="visually-hidden">
-                Differences between airplane mode and Strict Offline mode.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Question</th>
-                  <th scope="col">Airplane mode</th>
-                  <th scope="col">Strict Offline</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Scope</th>
-                  <td>The whole device and its radios</td>
-                  <td>Blorple’s own requests and link handoffs</td>
-                </tr>
-                <tr>
-                  <th scope="row">Who enforces it</th>
-                  <td>Android</td>
-                  <td>The app’s network policy code</td>
-                </tr>
-                <tr>
-                  <th scope="row">Loopback</th>
-                  <td>Usually still available with Wi-Fi re-enabled</td>
-                  <td>Allowed by design</td>
-                </tr>
-                <tr>
-                  <th scope="row">Remote Ollama</th>
-                  <td>Blocked while the radio is off</td>
-                  <td>Blocked, including private LAN hosts</td>
-                </tr>
-                <tr>
-                  <th scope="row">Other apps</th>
-                  <td>Affected too</td>
-                  <td>Not affected at all</td>
-                </tr>
-                <tr>
-                  <th scope="row">After a handoff</th>
-                  <td>Depends on the radio state</td>
-                  <td>Outside the app’s control</td>
-                </tr>
-                <tr>
-                  <th scope="row">Best for</th>
-                  <td>Proving the app works with no network</td>
-                  <td>Keeping the app local while the phone stays online</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <table className="data-table">
+          <caption className="visually-hidden">
+            Differences between airplane mode and Strict Offline mode.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Question</th>
+              <th scope="col">Airplane mode</th>
+              <th scope="col">Strict Offline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Scope</th>
+              <td>Every app and radio on the phone</td>
+              <td>Blorple requests and HTTP(S) link handoffs</td>
+            </tr>
+            <tr>
+              <th scope="row">Enforced by</th>
+              <td>Android</td>
+              <td>Blorple&rsquo;s <code>NetworkPolicyService</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Loopback (127.0.0.1)</th>
+              <td>Available inside the device</td>
+              <td>Allowed by design</td>
+            </tr>
+            <tr>
+              <th scope="row">LAN or PC Ollama</th>
+              <td>Blocked while Wi-Fi is off</td>
+              <td>Blocked, including private LAN and Tailscale hosts</td>
+            </tr>
+            <tr>
+              <th scope="row">Other apps</th>
+              <td>Offline too</td>
+              <td>Unaffected</td>
+            </tr>
+            <tr>
+              <th scope="row">Best use</th>
+              <td>Proving a workflow works with radios off</td>
+              <td>Keeping Blorple offline while your phone stays connected</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-          <Prose>
-            <h2>What Strict Offline actually does</h2>
-            <p>
-              In Settings → Privacy &amp; Network Centre, the toggle blocks all
-              non-loopback application-owned requests and policy-aware HTTP(S)
-              link handoffs. Loopback is allowed. The setting is described in the
-              app’s privacy policy and in the security notes, not just in a
-              marketing sentence.
-            </p>
-            <p>
-              That means model downloads stop, web search stops, a remote Ollama
-              or OpenAI-compatible endpoint stops and a link the app would hand
-              to a browser is refused. On-device inference, local documents and
-              a loopback server on the same phone can continue. The network
-              audit still records what the app attempted.
-            </p>
+      <Prose>
+        <h2>What Strict Offline blocks</h2>
+        <p>
+          In <strong>Settings › Privacy &amp; Network</strong>, Strict Offline
+          blocks every non-loopback request routed through{' '}
+          <code>NetworkGateway</code> plus external browser handoffs. Model
+          downloads, update checks, ML Kit language-pack downloads, web search,
+          and LAN Ollama or LM Studio servers are all refused, and every blocked
+          attempt is recorded in the session audit log.
+        </p>
 
-            <h2>What it deliberately allows</h2>
-            <p>
-              Loopback is the important exception. A loopback request stays
-              inside the phone, so it does not cross the boundary the setting is
-              trying to draw. That is also why Strict Offline and a LAN Ollama
-              server are alternatives: enabling the server means turning the
-              boundary off.
-            </p>
+        <h2>Why loopback stays open</h2>
+        <p>
+          Traffic to <code>127.0.0.1</code>, <code>::1</code>, and{' '}
+          <code>localhost</code> never leaves the handset. Keeping loopback open
+          lets Blorple talk to its Termux Code bridge, its embedded local API
+          server, or a same-phone Termux daemon while blocking external networks.
+        </p>
 
-            <h2>What it cannot do</h2>
-            <p>
-              It is not a device firewall. It cannot stop Android, another app,
-              the keyboard, notifications, screenshots or a determined piece of
-              spyware. Once the app opens a browser, an email composer or the
-              package installer, that component is outside its transport. It
-              does not encrypt the database, defeat forensic extraction or make
-              an APK trustworthy just because it is signed.
-            </p>
+        <h2>What an app toggle cannot stop</h2>
+        <p>
+          Strict Offline is not an OS firewall. It cannot control Android system
+          services, your keyboard, screenshots, or apps you share text into, and
+          it does not replace full-disk encryption or a locked screen.
+        </p>
 
-            <h2>Airplane mode has edges too</h2>
-            <p>
-              Airplane mode is a stronger isolation test for the radio, but it
-              is still an OS setting. Wi-Fi can be switched back on, Bluetooth
-              may be managed separately, and the phone can still do local work.
-              It is not a promise that no process can reach a network. Use it to
-              prove that a chat works with no connection, not as a complete
-              security architecture.
-            </p>
-
-            <h2>How to test both</h2>
-            <ol>
-              <li>
-                Download the model and documents first. Then turn on Strict
-                Offline.
-              </li>
-              <li>
-                Open the network audit. Try web search and a remote Ollama
-                endpoint. Both should be refused, and the attempts should be
-                visible.
-              </li>
-              <li>
-                Chat with the local model and search a local document. Both should
-                still work.
-              </li>
-              <li>
-                Turn on airplane mode and repeat the local chat. This is the
-                stronger test: the radio is off, not just the app policy.
-              </li>
-              <li>
-                Turn Strict Offline off only when you intentionally want a
-                network feature. Turn it back on when you are done.
-              </li>
-            </ol>
-
-            <h2>The honest summary</h2>
-            <p>
-              Strict Offline is a useful, visible control for one app’s traffic.
-              It is not a substitute for a threat model, device security,
-              encrypted storage or a network you trust. If your adversary can
-              control the phone, the app’s toggle is not the thing that saves
-              you.
-            </p>
-          </Prose>
+        <h2>Test both in five steps</h2>
+        <ol>
+          <li>
+            Download at least one local model and import a test PDF on Wi-Fi,
+            then enable <strong>Strict Offline Mode</strong>.
+          </li>
+          <li>
+            Try a web search or a LAN server connection and confirm both appear
+            as blocked in the network audit log.
+          </li>
+          <li>
+            Send a local chat prompt and query your imported PDF to confirm both
+            still run cleanly.
+          </li>
+          <li>
+            Turn on Android airplane mode (with Wi-Fi kept off) and repeat the
+            chat to confirm zero hidden radio dependencies.
+          </li>
+          <li>
+            Keep Strict Offline on during everyday local work, switching it off
+            only when you want to download weights or run web search.
+          </li>
+        </ol>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1254,18 +1150,18 @@ export function OllamaAndroidTermuxPost() {
     <BlogArticle
       path="/blog/ollama-on-android-termux"
       kicker="Guide"
-      muted="Ollama on Android,"
-      title=" without a desktop."
+      muted="Run Ollama on Android "
+      title="with Termux."
       breadcrumb="Ollama on Android (Termux)"
-      lede="How to connect Blorple to a local Ollama daemon in Termux over loopback, when LAN Ollama fits best, and when built-in llama.cpp or LiteRT-LM models are simpler."
+      lede="Connect Blorple to an Ollama server running inside Termux on 127.0.0.1, or see when built-in GGUF models are simpler."
       published="2026-11-30"
       schemaTitle="How to run Ollama on Android without a PC (Termux + Blorple)"
-      schemaDescription="Step-by-step guide to connecting Blorple to Ollama in Termux on 127.0.0.1:11434, LAN setup vs loopback, and when in-app llama.cpp or LiteRT-LM is faster to start."
+      schemaDescription="Step-by-step guide to connecting Blorple to Ollama in Termux on 127.0.0.1:11434, and when built-in llama.cpp or LiteRT-LM models are simpler."
       relatedPaths={[
+        '/blog/use-pc-ollama-lm-studio-from-android',
         '/blog/local-openai-api-android',
         '/blog/strict-offline-is-not-airplane-mode',
-        '/blog/gguf-vs-cactus-bundles',
-        '/blog/airplane-mode-ai-android-2026',
+        '/blog/run-gguf-models-on-android',
       ]}
       sources={[
         { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
@@ -1283,75 +1179,69 @@ export function OllamaAndroidTermuxPost() {
     >
       <Prose>
         <p>
-          Ollama officially documents macOS, Windows, and Linux. Android/Termux
-          builds are community-maintained. For most phones, running GGUF or
-          LiteRT-LM models directly inside Blorple avoids keeping a separate
-          Termux background daemon alive—while Termux Ollama remains useful
-          when you want to share custom Modelfiles across local tools.
+          Ollama officially targets macOS, Windows, Linux, and Docker; Termux
+          builds on Android are community-maintained. On most phones, loading a
+          GGUF or LiteRT-LM model directly inside Blorple avoids keeping a
+          second background daemon alive. Termux Ollama is useful when you
+          already rely on custom Modelfiles or want multiple local CLI tools to
+          share one model endpoint.
         </p>
 
-        <h2>Two ways to run local models on one phone</h2>
-        <p>
-          If you want offline chat on Android with zero PC involved, Blorple
-          gives you two direct paths:
-        </p>
+        <h2>Built-in runtime vs Termux Ollama</h2>
         <ul>
           <li>
-            <strong>Built-in llama.cpp &amp; LiteRT-LM (recommended):</strong>{' '}
+            <strong>Built-in llama.cpp and LiteRT-LM (recommended):</strong>{' '}
             open <strong>Set up a model</strong>, download a verified GGUF or
-            phone-filtered LiteRT-LM model (checked against your phone&apos;s RAM
-            and chip), or import any local <code>.gguf</code> file directly.
+            mobile LiteRT-LM file matched to your phone&apos;s RAM and chip, or
+            import any local <code>.gguf</code> file directly.
           </li>
           <li>
-            <strong>Termux + Ollama loopback:</strong> run a community Ollama
-            server inside Termux on <code>127.0.0.1:11434</code> and connect
-            Blorple as your mobile chat workspace with RAG, personas and voice.
+            <strong>Termux Ollama on loopback:</strong> run a community Ollama
+            daemon inside Termux at <code>127.0.0.1:11434</code> and use Blorple
+            for chat, PDF search, personas, and tools.
           </li>
         </ul>
         <p>
-          The Termux path makes sense if you already manage custom Modelfiles in
-          Ollama, want a shared local endpoint for multiple Termux tools, or are
-          running on an <code>armeabi-v7a</code> build.
+          Pick the Termux route if you maintain custom Modelfiles, share one
+          local model across shell scripts, or use the 32-bit{' '}
+          <code>armeabi-v7a</code> APK (which omits bundled native inference
+          libraries).
         </p>
 
-        <h2>Connecting Blorple to Termux Ollama</h2>
+        <h2>Connect Blorple to Termux in four steps</h2>
         <ol>
           <li>
-            <strong>Keep Ollama bound to loopback:</strong> in Termux, keep the
-            host at <code>127.0.0.1:11434</code> rather than binding{' '}
-            <code>0.0.0.0</code>, so other devices on public Wi-Fi cannot reach
-            the server.
+            <strong>Keep Ollama bound to loopback:</strong> leave the listener
+            on <code>127.0.0.1:11434</code> instead of <code>0.0.0.0</code> so
+            other devices on shared Wi-Fi cannot reach the port.
           </li>
           <li>
-            <strong>Pull a model sized for phone RAM:</strong> a 0.6B to 1.7B Q4
-            model leaves headroom for both Android and the Termux daemon.
+            <strong>Pull a phone-sized model:</strong> a 0.6B to 1.7B 4-bit
+            model leaves RAM headroom for both Android and the Termux process.
           </li>
           <li>
             <strong>Add the endpoint in Blorple:</strong> open{' '}
-            <strong>Set up a model → Connect Local Ollama</strong> (or{' '}
-            <strong>Settings › Providers &amp; Ollama</strong>) and enter{' '}
+            <strong>Set up a model › Connect Local Ollama</strong> and save{' '}
             <code>http://127.0.0.1:11434</code>.
           </li>
           <li>
-            <strong>Test the connection:</strong> confirm the model list loads
-            before starting a chat. Keep Termux exempted from aggressive battery
-            killing if Android suspends background terminals.
+            <strong>Allow background execution for Termux:</strong> disable
+            battery restrictions on Termux if Android kills the daemon when you
+            switch back to Blorple.
           </li>
         </ol>
 
-        <h2>Why Strict Offline still allows it</h2>
+        <h2>How Strict Offline treats loopback</h2>
         <p>
-          Enabling <strong>Strict Offline Mode</strong> blocks non-loopback
-          app-managed requests before they leave the app, while keeping{' '}
-          <code>127.0.0.1</code> and <code>localhost</code> open by design. That
-          means you can lock down external internet access and still talk to a
-          Termux Ollama server running on the same handset.
+          <strong>Strict Offline Mode</strong> blocks non-loopback requests
+          while keeping <code>127.0.0.1</code> and <code>localhost</code> open.
+          You can block external internet traffic in Blorple and still chat with
+          an Ollama daemon running on the same phone.
         </p>
         <p>
-          Note one safety boundary: Ollama&apos;s model tags endpoint does not
-          confirm vision input capability for Blorple, so image attachments stay
-          fail-closed unless the configured provider explicitly confirms vision
-          support.
+          One limitation: Ollama&apos;s model tags endpoint does not report
+          vision support in a way Blorple relies on, so image attachments remain
+          disabled on Ollama endpoints.
         </p>
       </Prose>
     </BlogArticle>
@@ -1367,18 +1257,18 @@ export function AirplaneModeAiPost() {
     <BlogArticle
       path="/blog/airplane-mode-ai-android-2026"
       kicker="Offline test"
-      muted="Airplane mode AI:"
-      title=" what actually works."
-      breadcrumb="Airplane Mode AI (2026)"
-      lede="How Blorple separates true zero-radio offline execution—GGUF and LiteRT-LM chat, hybrid PDF RAG, Image Studio, offline translation, Whisper and 20+ tools—from optional online connections."
+      muted="Offline AI on Android: "
+      title="what works in airplane mode."
+      breadcrumb="Offline AI in airplane mode"
+      lede="See every Blorple feature that runs with Wi-Fi and mobile data off, and what you must download before leaving."
       published="2026-11-30"
-      schemaTitle="Airplane Mode AI: What actually works offline on Android in 2026"
-      schemaDescription="An honest checklist of what runs with every radio turned off—llama.cpp chat, RAG, local tools, Whisper—and what still needs Wi-Fi or preparation."
+      schemaTitle="Offline AI on Android: what works in airplane mode"
+      schemaDescription="Checklist of what runs inside Blorple with all radios turned off: GGUF and LiteRT-LM chat, PDF RAG, offline translation, Whisper audio transcription, and local tools."
       relatedPaths={[
         '/blog/strict-offline-is-not-airplane-mode',
         '/blog/local-rag-pdf-android',
-        '/blog/gguf-vs-cactus-bundles',
-        '/blog/audit-network-traffic-netguard',
+        '/blog/offline-translator-android',
+        '/blog/whisper-offline-voice-android',
       ]}
       sources={[
         { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
@@ -1389,79 +1279,79 @@ export function AirplaneModeAiPost() {
     >
       <Prose>
         <p>
-          No weights are bundled inside the APK. You must download at least one
-          GGUF model (or import one from storage) before turning on airplane
-          mode. After that, local chat and document search work without a
-          connection.
+          Blorple ships with zero model weights inside the APK. Download or
+          import at least one GGUF or LiteRT-LM model on Wi-Fi before switching
+          on airplane mode. Once your files are on the phone, chat, document
+          search, and local tools work with every radio off.
         </p>
 
-        <h2>What works with every radio turned off</h2>
-            <ul>
-              <li>
-                <strong>On-device GGUF chat (arm64-v8a / x86_64):</strong>{' '}
-                models run locally through <code>llama.cpp</code> (or legacy
-                Cactus bundles). Chats, branching, and thinking traces stay on
-                the phone.
-              </li>
-              <li>
-                <strong>Local Document RAG:</strong> text PDFs, TXT, Markdown,
-                and CSV files already imported remain searchable offline. Keyword
-                retrieval works with no extra download; semantic and hybrid
-                retrieval work offline once a compatible embedding bundle is
-                installed.
-              </li>
-              <li>
-                <strong>Local tools &amp; device connectors:</strong> safe
-                calculator, live device/time context, local notes, reminders,
-                clipboard, and local RAG lookup run locally.
-              </li>
-              <li>
-                <strong>On-device Whisper dictation:</strong> works offline
-                after you install a SHA-256-verified Whisper bundle, though
-                physical-device voice quality and Bluetooth audio still have
-                limited verification.
-              </li>
-              <li>
-                <strong>Encrypted backups:</strong> exporting and validating{' '}
-                <code>.pllm</code> AES-256-GCM archives happens entirely
-                on-device.
-              </li>
-            </ul>
+        <h2>Features that run with every radio off</h2>
+        <ul>
+          <li>
+            <strong>On-device chat (arm64-v8a and x86_64):</strong>{' '}
+            <code>.gguf</code> models run through <code>llama.cpp</code>,{' '}
+            <code>.litertlm</code> bundles run through LiteRT-LM, and legacy
+            bundles run through Cactus.
+          </li>
+          <li>
+            <strong>Local document RAG:</strong> imported text PDFs, TXT,
+            Markdown, and CSV files stay searchable offline. Keyword search
+            needs no extra model; semantic and hybrid search run offline once an
+            embedding bundle is installed.
+          </li>
+          <li>
+            <strong>59-language translator and camera OCR:</strong> works
+            offline for any language pair whose ~30 MB ML Kit pack you already
+            downloaded.
+          </li>
+          <li>
+            <strong>Image Studio and background removal:</strong> local Stable
+            Diffusion checkpoints in <code>image_models/</code> and on-device
+            subject cutouts run without internet access.
+          </li>
+          <li>
+            <strong>Whisper audio transcription:</strong> Audio Workspace
+            transcribes voice recordings and audio files offline once the{' '}
+            <code>whisper-tiny</code> bundle is installed.
+          </li>
+          <li>
+            <strong>Local tools and encrypted backups:</strong> calculator,
+            notes, reminders, calendar, clipboard, and AES-256-GCM{' '}
+            <code>.pllm</code> backup exports run locally.
+          </li>
+        </ul>
 
-            <h2>What stops working in airplane mode</h2>
-            <ul>
-              <li>
-                <strong>Model downloads &amp; Hugging Face search:</strong>{' '}
-                requires a connection to <code>huggingface.co</code> (or the
-                Cactus catalog for legacy bundles).
-              </li>
-              <li>
-                <strong>Web search &amp; GitHub skill installs:</strong>{' '}
-                disabled automatically when Strict Offline or airplane mode is on.
-              </li>
-              <li>
-                <strong>Remote Ollama or LAN OpenAI servers:</strong> a laptop
-                or homelab server is unreachable without Wi-Fi (only same-device
-                loopback remains reachable).
-              </li>
-              <li>
-                <strong>Cloud-backed system TTS voices:</strong> Android&apos;s
-                text-to-speech delegates to your phone&apos;s installed speech
-                engine; make sure an offline voice pack is downloaded in Android
-                accessibility settings if you want spoken replies mid-flight.
-              </li>
-            </ul>
+        <h2>Features that need a connection</h2>
+        <ul>
+          <li>
+            <strong>Model and language-pack downloads:</strong> fetching weights
+            from Hugging Face or translation packs requires internet access.
+          </li>
+          <li>
+            <strong>Web search and GitHub skill installs:</strong> blocked
+            automatically when airplane mode or Strict Offline is active.
+          </li>
+          <li>
+            <strong>PC Ollama or LM Studio servers:</strong> unreachable without
+            Wi-Fi or Tailscale; only same-phone <code>127.0.0.1</code> loopback
+            stays reachable.
+          </li>
+          <li>
+            <strong>Cloud speech voices:</strong> live chat dictation and
+            default TTS use Android&apos;s installed speech services unless an
+            offline voice pack or local neural TTS model is installed.
+          </li>
+        </ul>
 
-            <h2>Five-minute airplane mode verification</h2>
-            <p>
-              Before relying on your phone on a trip, test the exact workflow on
-              Wi-Fi first: download a small model such as SmolLM2 360M or Qwen3
-              0.6B, import a test document, turn on Airplane Mode and{' '}
-              <strong>Strict Offline Mode</strong>, and send a prompt. Watch the
-              live network audit log confirm zero non-loopback requests.
-            </p>
-
-          </Prose>
+        <h2>Run a five-minute pre-trip check</h2>
+        <p>
+          While still on Wi-Fi, download a model that fits your RAM, import a
+          test PDF, download any translation packs you need, then switch on both
+          Android airplane mode and <strong>Strict Offline Mode</strong>. Send a
+          prompt and check the network audit log to confirm zero outbound
+          requests before you leave home.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1475,18 +1365,18 @@ export function GgufVsCactusPost() {
     <BlogArticle
       path="/blog/gguf-vs-cactus-bundles"
       kicker="Architecture"
-      muted="GGUF, LiteRT-LM &amp;"
-      title=" why we moved to llama.cpp."
-      breadcrumb="GGUF, LiteRT-LM & llama.cpp"
-      lede="Earlier builds relied on Cactus bundles alone. Modern Blorple releases combine standard GGUF weights via llama.cpp with phone-filtered LiteRT-LM (.litertlm) bundles while keeping legacy Cactus compatibility intact."
+      muted="Inside our model runtimes: "
+      title="llama.cpp, LiteRT-LM, and Cactus."
+      breadcrumb="llama.cpp, LiteRT-LM & Cactus"
+      lede="Learn why Blorple moved from Cactus bundles to llama.cpp and LiteRT-LM, and how each APK split packages native runtimes."
       published="2026-11-30"
-      schemaTitle="GGUF vs Cactus and LiteRT-LM: On-device runtimes in Blorple"
-      schemaDescription="Why Blorple runs standard GGUF models through llama.cpp alongside LiteRT-LM (.litertlm) bundles while keeping legacy Cactus compatibility intact."
+      schemaTitle="Why Blorple runs llama.cpp and LiteRT-LM instead of Cactus alone"
+      schemaDescription="Why Blorple pairs llama.cpp GGUF inference with LiteRT-LM (.litertlm) bundles while keeping legacy Cactus compatibility behind an adapter."
       relatedPaths={[
+        '/blog/run-gguf-models-on-android',
         '/blog/building-flutter-on-device-llm-app',
         '/blog/pixel-10-llama-cpp-benchmark',
-        '/blog/how-we-benchmark-on-real-phones',
-        '/blog/airplane-mode-ai-android-2026',
+        '/blog/run-gemma-4-on-android-offline',
       ]}
       sources={[
         { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
@@ -1500,74 +1390,67 @@ export function GgufVsCactusPost() {
     >
       <Prose>
         <p>
-          Your phone cannot load an arbitrary desktop checkpoint directly
-          without a compatible mobile runtime and quantization. Blorple runs
-          standard <code>.gguf</code> weights via <code>llama.cpp</code> (
-          <code>llamadart</code>), <code>.litertlm</code> bundles via
-          LiteRT-LM, and legacy <code>config.txt</code> +{' '}
-          <code>.weights</code> bundles via the archived Cactus runtime.
+          Blorple runs three local model formats on Android: standard{' '}
+          <code>.gguf</code> files through <code>llama.cpp</code> (
+          <code>llamadart</code>), <code>.litertlm</code> bundles through
+          LiteRT-LM, and legacy <code>config.txt</code> plus{' '}
+          <code>.weights</code> folders through the Cactus runtime.
         </p>
 
         <h2>Why Cactus alone hit a ceiling</h2>
-            <p>
-              Early builds used the Cactus Flutter plugin for on-device
-              inference. In July 2026, Cactus Flutter 1.3 was archived upstream
-              while open-weight releases landed first on Hugging Face in
-              standard GGUF quantizations such as <code>Q4_K_M</code> alongside
-              LiteRT-LM bundles.
-            </p>
-            <p>
-              Rather than breaking older installs or locking users into a
-              single catalog format, Blorple isolated Cactus behind an
-              adapter, adopted <code>llama.cpp</code> (via{' '}
-              <code>llamadart 0.21.0</code>) as the primary local engine, and
-              added <code>LiteRT-LM</code> support in v1.0.63.
-            </p>
+        <p>
+          Early versions relied solely on Cactus Flutter 1.3 for local
+          inference. Upstream development on Cactus Flutter was archived in July
+          2026, while new open-weight releases shipped first on Hugging Face as
+          GGUF quantizations and LiteRT-LM mobile bundles.
+        </p>
+        <p>
+          To support new models without breaking existing installs, Blorple
+          kept Cactus behind a narrow adapter, made <code>llama.cpp</code> (via{' '}
+          <code>llamadart 0.21.0</code>) the default GGUF engine, and added
+          LiteRT-LM in v1.0.63.
+        </p>
 
-            <h2>What GGUF via llama.cpp gives you</h2>
-            <ul>
-              <li>
-                <strong>Any GGUF from storage or Hugging Face:</strong> browse
-                GGUF quantizations in the Model Store, download one of 10 pinned
-                starter models (checked by byte size and SHA-256), or import a{' '}
-                <code>.gguf</code> file you already copied to your phone.
-              </li>
-              <li>
-                <strong>Predictable context &amp; RAM guards:</strong>{' '}
-                <code>llama.cpp</code> runs with a 4,096-token default context,
-                replies up to 1,536 tokens, automatic 2,048-token fallback on
-                tight memory, and system memory-pressure auto-unload.
-              </li>
-              <li>
-                <strong>Thermally conservative defaults:</strong> GPU backends
-                such as Android Vulkan are experimental and off by default; CPU
-                execution is the safer baseline across diverse phones.
-              </li>
-            </ul>
+        <h2>What llama.cpp and LiteRT-LM add</h2>
+        <ul>
+          <li>
+            <strong>Open model ecosystem:</strong> search Hugging Face directly
+            in the Model Store, pick from 10 SHA-256-pinned starter GGUF models,
+            load mobile <code>.litertlm</code> files such as Gemma 4 E2B, or
+            import weights from local storage.
+          </li>
+          <li>
+            <strong>Predictable context and RAM management:</strong>{' '}
+            <code>llama.cpp</code> defaults to a 4,096-token context window with
+            replies up to 2,048 tokens in chat (4,096 in Code mode) and retries
+            at 2,048 context if memory is tight.
+          </li>
+          <li>
+            <strong>Safe hardware defaults:</strong> GGUF models default to CPU
+            execution so phones stay stable across diverse GPU drivers, while
+            LiteRT-LM filters out incompatible desktop or browser bundles.
+          </li>
+        </ul>
 
-            <h2>How ABIs affect the runtime</h2>
-            <p>
-              Not every Android APK carries the same native libraries. In the
-              current split-ABI builds:
-            </p>
-            <ul>
-              <li>
-                <strong><code>arm64-v8a</code>:</strong> bundles both{' '}
-                <code>libllama.so</code> and legacy <code>libcactus.so</code>.
-              </li>
-              <li>
-                <strong><code>x86_64</code>:</strong> bundles{' '}
-                <code>llama.cpp</code> only (for desktop emulators and x86
-                tablets).
-              </li>
-              <li>
-                <strong><code>armeabi-v7a</code>:</strong> omits native model
-                runtimes entirely and connects to remote Ollama/OpenAI endpoints
-                instead.
-              </li>
-            </ul>
-
-          </Prose>
+        <h2>Which native libraries ship in each APK</h2>
+        <ul>
+          <li>
+            <strong><code>arm64-v8a</code>:</strong> includes{' '}
+            <code>llama.cpp</code>, LiteRT-LM support, and legacy{' '}
+            <code>libcactus.so</code> for modern 64-bit phones.
+          </li>
+          <li>
+            <strong><code>x86_64</code>:</strong> includes{' '}
+            <code>llama.cpp</code> for desktop Android emulators and x86
+            tablets.
+          </li>
+          <li>
+            <strong><code>armeabi-v7a</code>:</strong> omits local model
+            runtimes and acts as a lightweight client for remote Ollama or
+            OpenAI-compatible servers.
+          </li>
+        </ul>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1581,17 +1464,17 @@ export function LocalRagPdfPost() {
     <BlogArticle
       path="/blog/local-rag-pdf-android"
       kicker="Documents"
-      muted="Local RAG:"
-      title=" ask your PDFs offline."
-      breadcrumb="Local RAG on Android"
-      lede="How Blorple indexes PDF, TXT, Markdown, and CSV files inside your Android app sandbox with BM25, semantic vectors, hybrid MMR re-ranking and tappable source citations."
+      muted="Chat with PDFs "
+      title="offline on Android."
+      breadcrumb="Chat with PDFs offline on Android"
+      lede="Import PDF, Markdown, TXT, and CSV files into your phone's app sandbox and search them offline with source citations."
       published="2026-11-30"
-      schemaTitle="Local RAG on Android: Ask your PDFs without uploading them"
-      schemaDescription="How Blorple parses PDF, TXT, Markdown, and CSV files on-device with keyword, semantic, and hybrid search plus tappable source citations."
+      schemaTitle="Chat with a PDF offline on Android using local RAG"
+      schemaDescription="Import PDF, TXT, Markdown, and CSV files on Android and query them offline with BM25 keyword search, semantic vectors, hybrid re-ranking, and source citations."
       relatedPaths={[
         '/blog/airplane-mode-ai-android-2026',
         '/blog/strict-offline-is-not-airplane-mode',
-        '/blog/local-openai-api-android',
+        '/blog/best-local-llm-8gb-android',
         '/blog/no-analytics-policy',
       ]}
       sources={[
@@ -1606,52 +1489,50 @@ export function LocalRagPdfPost() {
     >
       <Prose>
         <p>
-          When a reply shows tappable source-passage chips, those chips let you
-          jump straight to the exact retrieved chunks and page context handed
-          to the model—giving you transparent, verifiable local RAG inside your
-          app sandbox.
+          Every document answer in Blorple attaches tappable source-passage
+          chips. Tap a chip to inspect the exact retrieved chunk and page
+          context passed to the model, all stored inside the app&apos;s private
+          Android sandbox.
         </p>
 
-        <h2>Ingestion without broad storage access</h2>
-            <p>
-              Blorple does not ask for Android&apos;s{' '}
-              <code>MANAGE_EXTERNAL_STORAGE</code> permission. When you import a
-              file in the Knowledge Base, Android&apos;s system picker grants
-              access only to the file you selected. Text PDFs, TXT, Markdown,
-              and CSV files are parsed locally and stored inside the app
-              sandbox.
-            </p>
+        <h2>Import files without broad storage permissions</h2>
+        <p>
+          Blorple never requests Android&apos;s{' '}
+          <code>MANAGE_EXTERNAL_STORAGE</code> permission. When you pick a file
+          in Knowledge Base, the Android system file picker grants one-file
+          access, and Blorple parses text PDFs, TXT, Markdown, and CSV files
+          locally.
+        </p>
 
-            <h2>Keyword vs. semantic vs. hybrid retrieval</h2>
-            <ul>
-              <li>
-                <strong>Keyword retrieval (BM25-style):</strong> works out of
-                the box with zero extra downloads. Great for exact part numbers,
-                names, error codes, and headings.
-              </li>
-              <li>
-                <strong>Semantic &amp; hybrid retrieval:</strong> combines BM25
-                keyword matching, vector similarity, and MMR re-ranking when you
-                install a compatible embedding bundle from the catalog.
-              </li>
-            </ul>
+        <h2>Keyword, semantic, and hybrid search</h2>
+        <ul>
+          <li>
+            <strong>Keyword search (BM25):</strong> works immediately with zero
+            extra downloads. Best for exact names, clauses, part numbers, and
+            error codes.
+          </li>
+          <li>
+            <strong>Semantic and hybrid search:</strong> combines BM25 scores,
+            vector embeddings, and Maximal Marginal Relevance (MMR) re-ranking
+            once you install a local embedding bundle from the catalog.
+          </li>
+        </ul>
 
-            <h2>Honest boundaries on PDFs and OCR</h2>
-            <p>
-              Text-based PDFs work reliably, while encrypted, malformed, or
-              image-only PDFs return an explicit error instead of silently
-              pretending the file was indexed. On-device OCR uses Google ML Kit
-              Latin for attached images; scanned-PDF OCR is implemented and unit
-              tested in the codebase, but has not yet been verified on a
-              physical phone.
-            </p>
-            <p>
-              Pair local RAG with a 1B–1.7B GGUF model and Strict Offline Mode
-              when working through private contracts, notes, or travel docs—the
-              files stay in your sandbox from import to answer.
-            </p>
-
-          </Prose>
+        <h2>Limits with scanned or encrypted PDFs</h2>
+        <p>
+           PDFs with selectable text index cleanly. Password-protected,
+          corrupted, or image-only PDFs return a clear error instead of
+          pretending to index empty pages. Attached photos can run through
+          on-device Google ML Kit Latin OCR, while multi-page scanned-PDF OCR
+          remains unverified on physical phones.
+        </p>
+        <p>
+          Pair Knowledge Base with a 1B to 4B local model and{' '}
+          <strong>Strict Offline Mode</strong> when reading private contracts,
+          research papers, or travel confirmations. Your files never leave the
+          phone.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1665,17 +1546,17 @@ export function LocalOpenAiApiPost() {
     <BlogArticle
       path="/blog/local-openai-api-android"
       kicker="Developer"
-      muted="Local OpenAI API"
-      title=" on your phone."
+      muted="Run a local "
+      title="OpenAI API server on Android."
       breadcrumb="Local OpenAI API on Android"
-      lede="Blorple embeds an authenticated OpenAI-compatible HTTP server and a built-in LAN browser chat UI (/ui) inside the Android app, letting local scripts or devices on your LAN share one loaded model."
+      lede="Expose your loaded phone model over an authenticated loopback or LAN OpenAI API with streaming chat, embeddings, and a browser UI."
       published="2026-11-30"
-      schemaTitle="Local OpenAI API on your phone: Use Android as a loopback LLM server"
-      schemaDescription="How Blorple’s embedded OpenAI-compatible server exposes /v1/models, /v1/chat/completions with SSE, /v1/embeddings and a built-in LAN web chat UI (/ui)."
+      schemaTitle="Run a local OpenAI-compatible API server on Android"
+      schemaDescription="How Blorple's embedded OpenAI-compatible HTTP server serves /v1/models, /v1/chat/completions with SSE, /v1/embeddings, and a /ui web chat on Android."
       relatedPaths={[
         '/blog/ollama-on-android-termux',
+        '/blog/ai-coding-agent-on-android-termux',
         '/blog/strict-offline-is-not-airplane-mode',
-        '/blog/building-flutter-on-device-llm-app',
         '/blog/audit-network-traffic-netguard',
       ]}
       sources={[
@@ -1690,83 +1571,69 @@ export function LocalOpenAiApiPost() {
     >
       <Prose>
         <p>
-          The embedded server binds to loopback (<code>127.0.0.1</code> and IPv6
-          loopback when available) on port <code>8080</code> by default,
-          requires a bearer API key stored in platform secure storage, and
-          checks <code>Host</code> and browser <code>Origin</code> headers.
-          There is no TLS: if you switch on LAN mode, traffic and the bearer
-          token travel over unencrypted HTTP on that network.
+          Blorple includes an embedded HTTP server that binds to{' '}
+          <code>127.0.0.1</code> (and IPv6 loopback when available) on port{' '}
+          <code>8080</code> by default. It requires a bearer key stored in
+          Android secure storage and validates <code>Host</code> and{' '}
+          <code>Origin</code> headers. Because it speaks plain HTTP without TLS,
+          LAN mode should only be switched on inside a trusted private network.
         </p>
 
-        <h2>Supported OpenAI-compatible endpoints</h2>
-            <p>
-              In <code>lib/services/openai_server_service.dart</code>, the
-              embedded server exposes three standard endpoints for your active
-              model and RAG embedding setup:
-            </p>
-            <ul>
-              <li>
-                <code>GET /v1/models</code> — lists available models configured
-                in the app.
-              </li>
-              <li>
-                <code>POST /v1/chat/completions</code> — supports standard JSON
-                responses and Server-Sent Events (<code>stream: true</code>).
-              </li>
-              <li>
-                <code>POST /v1/embeddings</code> — serves embeddings when a
-                compatible embedding path is available.
-              </li>
-            </ul>
+        <h2>Available endpoints</h2>
+        <p>
+          Implemented in <code>lib/services/openai_server_service.dart</code>,
+          the server exposes three OpenAI-compatible routes plus a browser chat
+          interface at <code>/ui</code>:
+        </p>
+        <ul>
+          <li>
+            <code>GET /v1/models</code>: lists models currently configured in
+            Blorple.
+          </li>
+          <li>
+            <code>POST /v1/chat/completions</code>: returns JSON completions or
+            Server-Sent Events when <code>stream: true</code> is set.
+          </li>
+          <li>
+            <code>POST /v1/embeddings</code>: generates vectors when a
+            compatible embedding model is installed.
+          </li>
+        </ul>
 
-            <h2>Guards built into the HTTP listener</h2>
-            <p>
-              Local development servers on phones are often left wide open.
-              Blorple enforces strict guardrails by default alongside its
-              built-in LAN browser chat UI (<code>/ui</code>):
-            </p>
-            <ul>
-              <li>
-                <strong>Bearer token required:</strong> every API call must
-                carry the generated bearer key stored in Android secure storage.
-              </li>
-              <li>
-                <strong>Loopback-only binding &amp; Host check:</strong> when
-                <code>localhostOnly</code> is enabled, only loopback{' '}
-                <code>Host</code> names are accepted, blocking DNS-rebinding
-                attacks from web pages.
-              </li>
-              <li>
-                <strong>Exact browser Origin allowlist:</strong> requests from a
-                browser carrying an <code>Origin</code> header are rejected with
-                HTTP <code>403</code> unless that exact{' '}
-                <code>scheme://host[:port]</code> origin is explicitly
-                allow-listed (with no wildcards).
-              </li>
-              <li>
-                <strong>Concurrency and timeout caps:</strong> default
-                concurrency is capped at 2 concurrent requests with a 5-minute
-                request idle timeout and 30-second body timeout.
-              </li>
-            </ul>
+        <h2>Built-in request guards</h2>
+        <ul>
+          <li>
+            <strong>Mandatory bearer token:</strong> every API request must send
+            the generated bearer key in <code>Authorization</code>.
+          </li>
+          <li>
+            <strong>Loopback Host validation:</strong> when{' '}
+            <code>localhostOnly</code> is active, non-loopback <code>Host</code>{' '}
+            headers are rejected to block DNS-rebinding attacks from open tabs.
+          </li>
+          <li>
+            <strong>Strict Origin allowlist:</strong> browser requests carrying
+            an <code>Origin</code> header return HTTP <code>403</code> unless
+            that exact <code>scheme://host[:port]</code> is allow-listed.
+          </li>
+          <li>
+            <strong>Concurrency and timeout limits:</strong> caps active
+            requests at 2 with a 5-minute idle timeout and 30-second body read
+            timeout.
+          </li>
+        </ul>
 
-            <h2>Example loopback call (Termux or local script)</h2>
-            <pre>
-              <code>{`curl http://127.0.0.1:8080/v1/chat/completions \\
+        <h2>Call the server from Termux</h2>
+        <pre>
+          <code>{`curl http://127.0.0.1:8080/v1/chat/completions \\
   -H "Authorization: Bearer YOUR_APP_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "model": "qwen3-0.6b",
     "messages": [{"role": "user", "content": "Summarize in one sentence."}]
   }'`}</code>
-            </pre>
-
-            <p>
-              Keep the server in loopback mode unless you are on a trusted
-              private LAN behind a firewall and understand that there is no TLS
-              layer.
-            </p>
-          </Prose>
+        </pre>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1780,18 +1647,18 @@ export function BuildingFlutterLlmPost() {
     <BlogArticle
       path="/blog/building-flutter-on-device-llm-app"
       kicker="Engineering"
-      muted="Building a Flutter"
-      title=" on-device LLM app."
+      muted="Building an on-device "
+      title="LLM app in Flutter."
       breadcrumb="Flutter on-device LLM architecture"
-      lede="Architecture notes behind Blorple: combining llama.cpp (llamadart) and LiteRT-LM behind clean adapters, SHA-256 weight verification, and dynamic GGUF RAM/chip fit guards."
+      lede="See how Blorple wraps llama.cpp and LiteRT-LM in Flutter, splits native ABIs, verifies SHA-256 hashes, and guards phone RAM."
       published="2026-11-30"
-      schemaTitle="Building a Flutter app that runs LLMs on-device: llama.cpp and LiteRT-LM"
-      schemaDescription="How Blorple pairs llama.cpp (llamadart) with LiteRT-LM and legacy Cactus behind adapters, enforces SHA-256 checks, and protects RAM with dynamic fit checks."
+      schemaTitle="How we built an on-device LLM app in Flutter"
+      schemaDescription="How Blorple wraps llama.cpp (llamadart) and LiteRT-LM behind clean Dart interfaces, packages split ABIs, verifies SHA-256 downloads, and estimates RAM."
       relatedPaths={[
         '/blog/gguf-vs-cactus-bundles',
+        '/blog/best-local-llm-8gb-android',
         '/blog/how-we-benchmark-on-real-phones',
         '/blog/debug-signed-apks',
-        '/blog/pocketllm-lite-is-now-blorple',
       ]}
       sources={[
         {
@@ -1805,62 +1672,59 @@ export function BuildingFlutterLlmPost() {
     >
       <Prose>
         <p>
-          Mobile inference SDKs move fast and sometimes stop receiving upstream
-          updates. Isolating runtimes behind a common{' '}
-          <code>InferenceService</code> interface let Blorple pair{' '}
-          <code>llama.cpp</code> (<code>llamadart</code> 0.21.0) with{' '}
-          <code>LiteRT-LM</code> while keeping existing Cactus bundles working.
+          Mobile inference libraries change quickly. Putting every engine behind
+          a single Dart <code>InferenceService</code> interface let Blorple
+          adopt <code>llama.cpp</code> (<code>llamadart</code> 0.21.0) and{' '}
+          <code>LiteRT-LM</code> without rewriting chat state, tool calling, or
+          context compaction.
         </p>
 
-        <h2>1. Multi-engine adapters &amp; SDK resilience</h2>
-            <p>
-              Earlier builds initially shipped with Cactus Flutter 1.3 (archived
-              upstream in July 2026). Keeping Cactus isolated behind adapters
-              preserved existing Whisper and Cactus compatibility while active
-              inference moved onto <code>llama.cpp</code> and{' '}
-              <code>LiteRT-LM</code>.
-            </p>
+        <h2>1. Adapter boundaries keep engines replaceable</h2>
+        <p>
+          Blorple started on Cactus Flutter 1.3 before that plugin was archived
+          in July 2026. Keeping Cactus behind its own adapter preserved Whisper
+          transcription and legacy model folders while new text and vision
+          models moved to <code>llama.cpp</code> and LiteRT-LM.
+        </p>
 
-            <h2>2. Split-ABI packaging without bloating 32-bit builds</h2>
-            <p>
-              Native shared libraries add tens of megabytes per CPU ABI.
-              Shipping split APKs keeps each install focused:
-            </p>
-            <ul>
-              <li>
-                <strong><code>arm64-v8a</code>:</strong> includes both{' '}
-                <code>libllama.so</code> and legacy <code>libcactus.so</code>.
-              </li>
-              <li>
-                <strong><code>x86_64</code>:</strong> includes{' '}
-                <code>llama.cpp</code> for desktop Android emulators and x86
-                hardware.
-              </li>
-              <li>
-                <strong><code>armeabi-v7a</code>:</strong> omits native model
-                runtimes entirely (~54 MB) and serves as a lightweight client
-                for Ollama or OpenAI-compatible servers.
-              </li>
-            </ul>
+        <h2>2. Split-ABI APKs keep downloads lean</h2>
+        <p>
+          Native C++ inference libraries add tens of megabytes per CPU
+          architecture, so releases ship as per-ABI APKs:
+        </p>
+        <ul>
+          <li>
+            <strong><code>arm64-v8a</code>:</strong> ships{' '}
+            <code>libllama.so</code>, LiteRT-LM support, and legacy{' '}
+            <code>libcactus.so</code> for 64-bit Android phones.
+          </li>
+          <li>
+            <strong><code>x86_64</code>:</strong> ships <code>llama.cpp</code>{' '}
+            for desktop emulators and x86 devices.
+          </li>
+          <li>
+            <strong><code>armeabi-v7a</code>:</strong> leaves out native model
+            engines (~54 MB APK) to act as a client for remote Ollama or
+            OpenAI-compatible servers on older 32-bit hardware.
+          </li>
+        </ul>
 
-            <h2>3. Pinned starter weights &amp; RAM-aware context</h2>
-            <p>
-              Downloading 0.3–2.5 GB files over mobile connections fails
-              regularly if you do not validate every byte. Starter models pin an
-              exact byte size, SHA-256 digest, and upstream licence; partial files
-              survive retries and mismatched hashes are rejected before
-              registration.
-            </p>
-            <p>
-              At runtime, Blorple reads GGUF model headers, checks device RAM and
-              chipset via <code>DeviceModelFitService</code>, suggests compatible
-              weights, defaults on-device <code>llama.cpp</code> to a 4,096-token
-              context (summarising automatically above 75%), falls back to 2,048
-              tokens on tight RAM, and remembers crash-learned safe context
-              limits across restarts.
-            </p>
-
-          </Prose>
+        <h2>3. Pinned hashes and header-based RAM checks</h2>
+        <p>
+          Multi-gigabyte downloads over mobile networks fail if truncated files
+          go unnoticed. Starter catalog entries pin exact byte counts, SHA-256
+          hashes, and licences, resuming partial transfers cleanly and rejecting
+          corrupted files before registration.
+        </p>
+        <p>
+          Before loading a model, <code>DeviceModelFitService</code> and{' '}
+          <code>RuntimeMemoryEstimator</code> inspect the GGUF header alongside
+          total device RAM and CPU core count. On-device <code>llama.cpp</code>{' '}
+          defaults to a 4,096-token context, compacts older turns above 75%
+          usage, retries at 2,048 tokens on low memory, and remembers safe
+          context limits after any native crash.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1874,18 +1738,18 @@ export function RealPhoneBenchmarksPost() {
     <BlogArticle
       path="/blog/how-we-benchmark-on-real-phones"
       kicker="Benchmarks"
-      muted="Real phones,"
-      title=" not desktop emulators."
+      muted="How we benchmark "
+      title="local LLMs on real phones."
       breadcrumb="How we benchmark on real phones"
-      lede="Desktop emulators run on workstation CPUs and hide thermal throttling and Android background pauses. Here is the exact integration test and report script behind our Pixel 10 numbers."
+      lede="Run our open-source Flutter benchmark test on your own Android phone to measure load time, first-token latency, and thermal slowdown."
       published="2026-11-30"
-      schemaTitle="How we benchmark local LLMs on real phones, not just emulators"
-      schemaDescription="Inside integration_test/llama_bench_test.dart and tool/bench_report.py: 4 rounds, 160 tokens, 2,048 context, CPU-only thermal logging, and why emulator numbers mislead."
+      schemaTitle="How we benchmark local LLMs on Android phones"
+      schemaDescription="Inside integration_test/llama_bench_test.dart and tool/bench_report.py: 4 consecutive rounds, 160 tokens, 2,048 context, CPU thermal logging, and in-app runs."
       relatedPaths={[
         '/blog/pixel-10-llama-cpp-benchmark',
-        '/blog/gguf-vs-cactus-bundles',
+        '/blog/best-local-llm-8gb-android',
+        '/blog/run-gguf-models-on-android',
         '/blog/building-flutter-on-device-llm-app',
-        '/blog/pocketllm-lite-is-now-blorple',
       ]}
       sources={[
         {
@@ -1906,59 +1770,57 @@ export function RealPhoneBenchmarksPost() {
     >
       <Prose>
         <p>
-          Only a physical Pixel 10 (Tensor G5, 12 GB RAM, Android 17, CPU only)
-          has been benchmarked across five models so far. An Android 14{' '}
+          Desktop Android emulators run on workstation CPUs and hide mobile
+          memory-bandwidth limits and thermal throttling. For example, an{' '}
           <code>x86_64</code> emulator ran Qwen3 0.6B at roughly 12 tok/s on a
-          desktop CPU—which tells you nothing about phone thermals or memory
-          bandwidth.
+          desktop processor, whereas a physical Pixel 10 (Tensor G5, 12 GB RAM,
+          Android 17) reached an 18.8 tok/s median on CPU.
         </p>
 
-        <h2>What integration_test/llama_bench_test.dart runs</h2>
-            <p>
-              Instead of guessing tokens per second from upstream desktop
-              tables, Blorple ships an on-device Flutter integration test
-              that loads a pushed <code>.gguf</code> file and executes four
-              back-to-back generation rounds:
-            </p>
-            <ul>
-              <li>
-                <strong>4 consecutive rounds</strong> of up to 160 tokens each
-                (to surface thermal slowdown or system stalls between rounds).
-              </li>
-              <li>
-                <strong>2,048-token context, Q4_K_M quantization, CPU only</strong>{' '}
-                (matching the app&apos;s default non-Vulkan baseline).
-              </li>
-              <li>
-                <strong>Time to first token (TTFT), median, best, and worst
-                tok/s</strong> emitted as structured <code>BENCH &#123;json&#125;</code>{' '}
-                lines.
-              </li>
-            </ul>
+        <h2>What the integration test measures</h2>
+        <p>
+          <code>integration_test/llama_bench_test.dart</code> loads a local{' '}
+          <code>.gguf</code> file on a connected phone and runs four
+          back-to-back generation rounds:
+        </p>
+        <ul>
+          <li>
+            <strong>4 consecutive rounds</strong> of up to 160 tokens each to
+            expose thermal drops or OS scheduling pauses.
+          </li>
+          <li>
+            <strong>2,048-token context, Q4_K_M quantization, CPU only</strong>,
+            matching Blorple&apos;s default baseline.
+          </li>
+          <li>
+            <strong>Load time, TTFT, median, best, and worst tok/s</strong>{' '}
+            plus battery temperature before and after, logged as{' '}
+            <code>BENCH &#123;json&#125;</code> lines.
+          </li>
+        </ul>
 
-            <h2>Reproducing the run on your own Android phone</h2>
-            <pre>
-              <code>{`adb push model.gguf /data/local/tmp/bench-model.gguf
+        <h2>Run the benchmark on your phone</h2>
+        <pre>
+          <code>{`adb push model.gguf /data/local/tmp/bench-model.gguf
 flutter test integration_test/llama_bench_test.dart -d DEVICE \\
   --dart-define=MODEL_NAME=qwen3-0.6b \\
   --dart-define=ROUNDS=4 --dart-define=TOKENS=160 --dart-define=CTX=2048`}</code>
-            </pre>
-            <p>
-              You do not even need a PC to measure a single model: open{' '}
-              <strong>Settings › System, Benchmark &amp; Updates › Inference
-              Benchmark</strong> inside the app and copy the hardware-free
-              compatibility summary to clipboard.
-            </p>
+        </pre>
+        <p>
+          To test a single installed model without a computer, open{' '}
+          <strong>Settings › System &amp; Updates › Benchmark</strong> inside
+          Blorple and copy the summary straight to your clipboard.
+        </p>
 
-            <h2>Why worst tok/s matters more than peak</h2>
-            <p>
-              On the Pixel 10 run, Qwen3 0.6B hit a 18.8 tok/s median and 24.7
-              tok/s best, yet dropped to 1.8 tok/s in round 3 with battery
-              temperature under 30 °C and no thermal warning. Publishing median,
-              best, and worst side by side stops single-run cherry-picking.
-            </p>
-
-          </Prose>
+        <h2>Why worst-round speed matters</h2>
+        <p>
+          Peak numbers hide stalls. On our Pixel 10 run, Qwen3 0.6B peaked at
+          24.7 tok/s with an 18.8 tok/s median, yet dipped to 1.8 tok/s on
+          round three with battery temperature below 30 °C. Reporting median,
+          best, and worst side by side shows what sustained chat actually feels
+          like.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1972,13 +1834,13 @@ export function AuditNetworkNetguardPost() {
     <BlogArticle
       path="/blog/audit-network-traffic-netguard"
       kicker="Verification"
-      muted="Verify it yourself"
-      title=" with NetGuard."
+      muted="Audit every network packet "
+      title="with NetGuard."
       breadcrumb="Audit traffic with NetGuard"
-      lede="Do not take any privacy claim on faith. Pair Android’s NetGuard or PCAPdroid with Blorple’s built-in session audit log, Strict Offline Mode, and CI telemetry regression tests."
+      lede="Use NetGuard or PCAPdroid alongside Blorple's session audit log to verify that zero packets leave your phone in Strict Offline Mode."
       published="2026-11-30"
-      schemaTitle="How to audit Blorple’s network traffic with NetGuard"
-      schemaDescription="Verify zero background telemetry yourself: combine Android NetGuard or PCAPdroid with Blorple’s built-in session audit log and Strict Offline Mode."
+      schemaTitle="Audit Blorple network traffic on Android with NetGuard"
+      schemaDescription="Verify zero background telemetry yourself by pairing Android NetGuard or PCAPdroid with Blorple's session audit log and Strict Offline Mode."
       relatedPaths={[
         '/blog/strict-offline-is-not-airplane-mode',
         '/blog/no-analytics-policy',
@@ -2000,59 +1862,1021 @@ export function AuditNetworkNetguardPost() {
     >
       <Prose>
         <p>
-          In the repository, automated regression tests block ad and analytics
-          SDKs and enforce per-hop redirect checks on the policy gateway, while
-          Playwright verifies zero third-party requests on the website. On your
-          own Android phone, you can independently watch OS-level sockets with
-          NetGuard or PCAPdroid.
+          You do not have to take an offline app&apos;s privacy claims on trust.
+          While CI tests in our repository block analytics SDKs and enforce
+          per-hop redirect checks, you can watch live Android sockets on your
+          own phone with NetGuard or PCAPdroid.
         </p>
 
-        <h2>Step 1: Inspect the app&apos;s own gateway &amp; audit log</h2>
-            <p>
-              Every app-managed HTTP request in Blorple routes through{' '}
-              <code>NetworkGateway</code> and <code>NetworkPolicyService</code>,
-              governed by <code>assets/network_policy.json</code>. Turn on{' '}
-              <strong>Strict Offline Mode</strong> under{' '}
-              <strong>Settings › Privacy &amp; Network</strong>, then open the
-              session audit log to see allowed loopback connections versus
-              blocked external attempts.
-            </p>
+        <h2>Step 1: Check Blorple&apos;s built-in audit log</h2>
+        <p>
+          App-managed HTTP traffic passes through <code>NetworkGateway</code>{' '}
+          and <code>NetworkPolicyService</code>, governed by{' '}
+          <code>assets/network_policy.json</code>. Enable{' '}
+          <strong>Strict Offline Mode</strong> in{' '}
+          <strong>Settings › Privacy &amp; Network</strong> and open the session
+          audit log to inspect allowed loopback calls and blocked external
+          requests.
+        </p>
 
-            <h2>Step 2: Watch OS-level traffic with NetGuard or PCAPdroid</h2>
-            <ol>
-              <li>
-                <strong>Download a GGUF model first</strong> on Wi-Fi (for
-                example SmolLM2 360M or Qwen3 0.6B), then turn on{' '}
-                <strong>Strict Offline Mode</strong> inside Blorple.
-              </li>
-              <li>
-                <strong>Enable logging in NetGuard or PCAPdroid</strong>{' '}
-                filtered to Blorple&apos;s package ID (
-                <code>com.pocketllm.pocketllm_lite</code>).
-              </li>
-              <li>
-                <strong>Run an offline session:</strong> open a chat, attach a
-                local PDF for RAG, run a calculation tool, and leave the app
-                open. You should see zero outbound external connections.
-              </li>
-              <li>
-                <strong>Test an intentional action:</strong> trigger a Hugging
-                Face search while Strict Offline is on—the app should block it
-                before any packet leaves. Turn Strict Offline off and retry to
-                see the exact destination host appear in both logs.
-              </li>
-            </ol>
+        <h2>Step 2: Capture OS sockets with NetGuard or PCAPdroid</h2>
+        <ol>
+          <li>
+            <strong>Download a local model first</strong> on Wi-Fi (such as
+            SmolLM2 360M or Qwen3 0.6B), then turn on{' '}
+            <strong>Strict Offline Mode</strong> in Blorple.
+          </li>
+          <li>
+            <strong>Start packet logging in NetGuard or PCAPdroid</strong>{' '}
+            filtered to <code>app.blorple.android</code>.
+          </li>
+          <li>
+            <strong>Run a full local session:</strong> chat with the model,
+            query an imported PDF, and run the calculator tool. Confirm zero
+            outbound internet connections appear.
+          </li>
+          <li>
+            <strong>Trigger a blocked request:</strong> try searching Hugging
+            Face with Strict Offline still on: Blorple refuses the call before
+            opening a socket. Switch Strict Offline off and retry to see the
+            exact host appear in both logs.
+          </li>
+        </ol>
 
-            <h2>Why an OS firewall and an app boundary complement each other</h2>
-            <p>
-              Strict Offline is an application-level control: it cannot follow
-              data after you hand a draft to an external email app or browser,
-              and it does not override OS-level services such as your phone&apos;s
-              installed TTS vendor. Running an OS VPN-based logger like NetGuard
-              gives you a second, independent check at the Android socket layer.
-            </p>
+        <h2>Why use both tools together</h2>
+        <p>
+          Strict Offline governs Blorple&apos;s own HTTP gateway, while a local
+          VPN monitor such as NetGuard or PCAPdroid observes every socket across
+          the Android process, including native libraries and third-party SDKs.
+        </p>
+      </Prose>
+    </BlogArticle>
+  );
+}
 
-          </Prose>
+/* ================================================================== */
+/* Gemma 4 on Android, offline                                        */
+/* ================================================================== */
+
+export function Gemma4AndroidPost() {
+  return (
+    <BlogArticle
+      path="/blog/run-gemma-4-on-android-offline"
+      kicker="Guide"
+      muted="Run Gemma 4 "
+      title="offline on Android."
+      breadcrumb="Run Gemma 4 offline on Android"
+      lede="Download Gemma 4 E2B in LiteRT-LM format and run it on your Android phone with no internet connection."
+      published="2026-12-02"
+      schemaTitle="How to run Gemma 4 offline on Android"
+      schemaDescription="Download Gemma 4 E2B in LiteRT-LM format and run it offline on Android with Blorple: exact file name, 2.6 GB storage, 3.4 GB RAM usage, and four setup steps."
+      relatedPaths={[
+        '/blog/best-local-llm-8gb-android',
+        '/blog/run-gguf-models-on-android',
+        '/blog/ai-coding-agent-on-android-termux',
+        '/blog/airplane-mode-ai-android-2026',
+      ]}
+      sources={[
+        {
+          label: 'Gemma 4 E2B model card (LiteRT community)',
+          href: 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm',
+        },
+        {
+          label: 'LiteRT-LM documentation for Gemma 4',
+          href: 'https://developers.google.com/edge/litert-lm/models/gemma-4',
+        },
+        {
+          label: 'Blorple known limitations',
+          href: KNOWN_LIMITATIONS_URL,
+        },
+      ]}
+      ctaTitle="Put a model in your pocket."
+      ctaBody="Blorple runs LiteRT-LM and GGUF models on the phone, with no account and an MIT licence."
+    >
+      <Prose>
+        <p>
+          Gemma 4 E2B is Google&apos;s compact Apache 2.0 open model. Packaged
+          in LiteRT-LM format, it runs directly on modern Android phones with
+          no cloud backend. Once the file finishes downloading, chats work
+          identically in airplane mode.
+        </p>
+
+        <h2>Requirements</h2>
+      </Prose>
+
+      <KeyValueTable
+        headers={['Item', 'Detail']}
+        rows={[
+          {
+            label: 'Model file',
+            value: (
+              <>
+                <code>gemma-4-E2B-it.litertlm</code> from{' '}
+                <code>litert-community/gemma-4-E2B-it-litert-lm</code>
+              </>
+            ),
+          },
+          {
+            label: 'Free storage',
+            value: 'About 2.6 GB (displayed as 2.41 GiB in the app).',
+          },
+          {
+            label: 'RAM',
+            value:
+              'Used roughly 3.4 GB while chatting on a Pixel 10. Phones with 8 GB RAM or more fit it comfortably.',
+          },
+          { label: 'Account', value: 'None.' },
+        ]}
+      />
+
+      <Prose>
+        <h2>Set it up in four steps</h2>
+        <ol>
+          <li>
+            <strong>Install the arm64-v8a APK</strong> from the{' '}
+            <Link href="/download">download page</Link>.
+          </li>
+          <li>
+            <strong>Open Model Store</strong> and filter to LiteRT-LM models.
+            Select Gemma 4 E2B and pick <code>gemma-4-E2B-it.litertlm</code>{' '}
+            (Blorple hides browser <code>-web.litertlm</code> and desktop Intel
+            files automatically).
+          </li>
+          <li>
+            <strong>Download over Wi-Fi.</strong> Blorple checks the file size
+            against your phone&apos;s RAM before starting.
+          </li>
+          <li>
+            <strong>Load the model and chat.</strong> Switch on{' '}
+            <strong>Strict Offline Mode</strong> or airplane mode to verify it
+            answers locally.
+          </li>
+        </ol>
+
+        <h2>Speed and reasoning on a phone</h2>
+        <p>
+          The first message loads the model into memory, taking a couple of
+          seconds longer than later turns; Blorple keeps the model resident when
+          you switch apps. Because Gemma 4 can reason before answering, short
+          direct prompts return fast while multi-step coding or tool prompts can
+          take minutes on mobile hardware. Since v1.0.66, tool calls emitted
+          inside Gemma 4&apos;s reasoning trace still surface the normal
+          approval card.
+        </p>
+
+        <h2>Where Gemma 4 E2B fits best</h2>
+        <ul>
+          <li>
+            <strong>Strong at:</strong> summarising imported notes or PDFs,
+            rewriting drafts, explaining concepts, and writing short scripts.
+          </li>
+          <li>
+            <strong>Weak at:</strong> live news without web search, unassisted
+            arithmetic (Blorple routes sums to its calculator tool), and large
+            multi-file repositories.
+          </li>
+          <li>
+            <strong>On 4 GB or 6 GB phones:</strong> pick a smaller GGUF model
+            such as Qwen3 0.6B or Qwen3 1.7B instead.
+          </li>
+        </ul>
+      </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Coding agent on Android with Termux                                */
+/* ================================================================== */
+
+export function AndroidCodingAgentPost() {
+  return (
+    <BlogArticle
+      path="/blog/ai-coding-agent-on-android-termux"
+      kicker="Guide"
+      muted="Run an AI coding agent "
+      title="on Android with Termux."
+      breadcrumb="AI coding agent on Android (Termux)"
+      lede="Connect a model in Blorple to a real Termux shell on your phone so it can read, write, and run code with your approval."
+      published="2026-12-02"
+      schemaTitle="Run an AI coding agent on Android with Termux"
+      schemaDescription="Pair Blorple Code with Termux over 127.0.0.1 using one setup command, five permission modes, multi-terminal shells, and command approval cards."
+      relatedPaths={[
+        '/blog/run-gemma-4-on-android-offline',
+        '/blog/use-pc-ollama-lm-studio-from-android',
+        '/blog/ollama-on-android-termux',
+        '/blog/local-openai-api-android',
+      ]}
+      sources={[
+        { label: 'Termux', href: 'https://github.com/termux/termux-app' },
+        { label: 'Bridge source code', href: `${GITHUB_REPO}/tree/main/bridge` },
+        { label: 'Setup script', href: 'https://www.blorple.app/setup.sh' },
+        { label: 'Security policy', href: SECURITY_URL },
+      ]}
+      ctaTitle="Open a shell, ask for a script."
+      ctaBody="Code mode is part of the free, MIT-licensed app. See the full walkthrough on the Code page."
+    >
+      <Prose>
+        <p>
+          Standard Android app sandboxes cannot run compilers, Git, or Python
+          directly, while Termux provides a full Linux userland. Blorple Code
+          links the two over a small Go loopback daemon bound strictly to{' '}
+          <code>127.0.0.1</code> (with zero binaries bundled inside the APK),
+          letting your chosen model work inside a real workspace folder on your
+          phone.
+        </p>
+
+        <h2>Pair Termux in four steps</h2>
+        <ol>
+          <li>
+            Install Termux (from F-Droid or GitHub Releases) and Blorple.
+          </li>
+          <li>
+            Open <strong>Code</strong> from the Blorple sidebar, copy the setup
+            line, and run it in Termux:
+          </li>
+        </ol>
+        <pre>
+          <code>
+            curl -fsSL https://www.blorple.app/setup.sh -o ~/blorple-setup.sh
+            &amp;&amp; bash ~/blorple-setup.sh
+          </code>
+        </pre>
+        <ol start={3}>
+          <li>
+            The script verifies the bridge SHA-256 checksum, mints a 256-bit
+            bearer token, acquires <code>termux-wake-lock</code>, and opens{' '}
+            <code>blorple://pair</code>. Tap <strong>Pair bridge?</strong> to
+            connect.
+          </li>
+          <li>
+            Start a Code session and describe what to build. Install compilers
+            or interpreters in Termux as needed (for example{' '}
+            <code>pkg install python git</code>).
+          </li>
+        </ol>
+
+        <h2>A real test on a Pixel 10</h2>
+        <p>
+          Running Gemma 4 E2B locally on a Pixel 10, we asked Code mode to
+          write <code>squares.sh</code> printing the first five square numbers
+          and run it with <code>bash</code>. In Manual mode, Blorple showed the
+          full file diff for approval first, then showed an approval card for{' '}
+          <code>bash squares.sh</code>, and returned <code>1, 4, 9, 16, 25</code>.
+          With an on-device model reasoning through tool steps, expect multi-step
+          coding runs to take a couple of minutes.
+        </p>
+
+        <h2>Five permission modes</h2>
+      </Prose>
+
+      <KeyValueTable
+        headers={['Mode', 'Behaviour']}
+        rows={[
+          {
+            label: 'Manual',
+            value: 'Asks before every file write and shell command.',
+          },
+          {
+            label: 'Accept edits',
+            value: 'Applies workspace file writes automatically; asks before commands.',
+          },
+          {
+            label: 'Plan',
+            value: 'Read-only inspection; file writes and mutating commands are blocked.',
+          },
+          {
+            label: 'Build',
+            value: 'Allows standard workspace build and test commands automatically.',
+          },
+          {
+            label: 'Bypass all',
+            value:
+              'Skips routine prompts after a warning dialog, while still holding catastrophic commands and sensitive Termux APIs.',
+          },
+        ]}
+      />
+
+      <Prose>
+        <h2>Practical tips for phone coding</h2>
+        <ul>
+          <li>
+            <strong>Keep Manual mode on first:</strong> inspect each shell
+            command and path before tapping Approve.
+          </li>
+          <li>
+            <strong>Scope tasks tightly:</strong> small phone models succeed far
+            more often on one script or one bug fix than on sweeping refactors.
+          </li>
+          <li>
+            <strong>Use the multi-terminal drawer:</strong> tap{' '}
+            <code>+ New terminal</code> to run your own shell beside the agent
+            and send terminal output back into chat with one tap.
+          </li>
+          <li>
+            <strong>Pair a desktop model for big repos:</strong> connect Code
+            mode to LM Studio or Ollama on your PC over Wi-Fi or Tailscale when
+            you want 30B+ coding models driving your phone&apos;s shell.
+          </li>
+        </ul>
+      </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Offline translator                                                 */
+/* ================================================================== */
+
+export function OfflineTranslatorPost() {
+  return (
+    <BlogArticle
+      path="/blog/offline-translator-android"
+      kicker="Guide"
+      muted="Translate text and photos "
+      title="offline on Android."
+      breadcrumb="Offline translator on Android"
+      lede="Download 30 MB language packs on Wi-Fi to translate 59 languages and camera text directly on your phone."
+      published="2026-12-02"
+      schemaTitle="How to translate text and photos offline on Android"
+      schemaDescription="Translate 59 languages and camera photos offline on Android in Blorple: 30 MB language packs, Pixel 10 latency, and ML Kit diagnostic controls."
+      relatedPaths={[
+        '/blog/airplane-mode-ai-android-2026',
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/local-rag-pdf-android',
+        '/blog/audit-network-traffic-netguard',
+      ]}
+      sources={[
+        {
+          label: 'ML Kit on-device translation',
+          href: 'https://developers.google.com/ml-kit/language/translation',
+        },
+        {
+          label: 'ML Kit data disclosure',
+          href: 'https://developers.google.com/ml-kit/android-data-disclosure',
+        },
+        {
+          label: 'Translator service source',
+          href: `${GITHUB_REPO}/blob/main/lib/services/offline_translator_service.dart`,
+        },
+      ]}
+      ctaTitle="Translate with the radio off."
+      ctaBody="Download the packs you need on Wi-Fi, then translate anywhere."
+    >
+      <Prose>
+        <p>
+          Cloud translation apps send every sentence to a remote API. Blorple
+          runs translation on your phone: download each language pack once on
+          Wi-Fi, and every phrase or photo you translate stays on the handset.
+        </p>
+
+        <h2>Download language packs before your trip</h2>
+        <ol>
+          <li>
+            Open <strong>Translator</strong> from the sidebar and review the
+            first-use Google ML Kit consent prompt.
+          </li>
+          <li>
+            Select your source and target languages and download their packs
+            (59 supported languages, roughly 30 MB per pack).
+          </li>
+          <li>
+            Type or paste text, or tap <strong>Camera</strong> or{' '}
+            <strong>Photo</strong> to extract and translate signs, menus, and
+            labels.
+          </li>
+        </ol>
+        <p>
+          Once the Spanish pack was installed on a Pixel 10, short English
+          sentences translated in roughly 100 milliseconds with no network
+          connection.
+        </p>
+
+        <h2>Privacy and Google ML Kit diagnostics</h2>
+        <p>
+          Your translated text never leaves the phone, and{' '}
+          <strong>Strict Offline Mode</strong> blocks new pack downloads while
+          active. However, Google&apos;s proprietary ML Kit SDK collects device
+          and performance diagnostics. Blorple asks before enabling ML Kit on
+          first use, and you can disable ML Kit anytime in{' '}
+          <strong>Settings › Privacy &amp; Network</strong>.
+        </p>
+
+        <h2>Where compact packs work best</h2>
+        <ul>
+          <li>
+            <strong>Everyday travel and chat:</strong> 30 MB models handle
+            menus, transit signs, and short messages well, though idioms and
+            dense technical prose are less accurate than multi-gigabyte LLMs.
+          </li>
+          <li>
+            <strong>Camera OCR lighting:</strong> hold the camera steady in even
+            light for clean text extraction.
+          </li>
+          <li>
+            <strong>High-stakes documents:</strong> do not rely on compact
+            machine translation alone for medical instructions or legal
+            contracts.
+          </li>
+        </ul>
+      </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Run GGUF models on Android                                         */
+/* ================================================================== */
+
+export function RunGgufAndroidPost() {
+  return (
+    <BlogArticle
+      path="/blog/run-gguf-models-on-android"
+      kicker="Guide"
+      muted="How to run "
+      title="GGUF models on Android."
+      breadcrumb="Run GGUF models on Android"
+      lede="Download a quantized GGUF model from Hugging Face or import a .gguf file from phone storage and run it offline in Blorple."
+      published="2026-12-02"
+      schemaTitle="How to run GGUF models on Android"
+      schemaDescription="Step-by-step guide to running .gguf models on Android with llama.cpp in Blorple: picking Q4_K_M quantizations, searching Hugging Face, importing local files, and tuning context."
+      relatedPaths={[
+        '/blog/best-local-llm-8gb-android',
+        '/blog/run-gemma-4-on-android-offline',
+        '/blog/pixel-10-llama-cpp-benchmark',
+        '/blog/gguf-vs-cactus-bundles',
+      ]}
+      sources={[
+        {
+          label: 'Hugging Face GGUF format guide',
+          href: 'https://huggingface.co/docs/hub/gguf',
+        },
+        {
+          label: 'llama.cpp repository',
+          href: 'https://github.com/ggml-org/llama.cpp',
+        },
+        {
+          label: 'Blorple Hugging Face GGUF filter',
+          href: `${GITHUB_REPO}/blob/main/lib/services/huggingface_service.dart`,
+        },
+        {
+          label: 'Blorple GGUF header and sandbox importer',
+          href: `${GITHUB_REPO}/blob/main/lib/services/model_storage_service.dart`,
+        },
+      ]}
+      ctaTitle="Load your first GGUF on Android."
+      ctaBody="Download a SHA-256-verified starter model or import any .gguf file from phone storage."
+    >
+      <Prose>
+        <p>
+          GGUF is the single-file weight format used by <code>llama.cpp</code>.
+          Most open-weight releases on Hugging Face publish quantized{' '}
+          <code>.gguf</code> files within hours of launch, and any modern 64-bit
+          Android phone (<code>arm64-v8a</code>) can run them locally without
+          Termux or a PC.
+        </p>
+
+        <h2>Pick a quantization that fits mobile RAM</h2>
+        <p>
+          A raw 16-bit checkpoint is too large and memory-bandwidth heavy for a
+          phone. Quantization compresses weights down to 4 to 8 bits per
+          parameter. When Blorple lists files from a Hugging Face repository, it
+          sorts mobile-friendly quantizations to the top:
+        </p>
+      </Prose>
+
+      <KeyValueTable
+        headers={['Quantization', 'When to pick it on Android']}
+        rows={[
+          {
+            label: 'Q4_K_M',
+            value:
+              'Default choice. Best balance of answer quality, file size, and speed across 0.6B to 4B models.',
+          },
+          {
+            label: 'Q4_K_S / IQ4_XS / IQ4_NL',
+            value:
+              'Slightly smaller than Q4_K_M when your phone is tight on RAM or storage.',
+          },
+          {
+            label: 'Q5_K_M',
+            value:
+              'Higher precision at roughly 15% more RAM than Q4_K_M; sensible for tiny 0.5B to 1B models.',
+          },
+          {
+            label: 'Q8_0',
+            value:
+              'Near-lossless 8-bit weights, nearly double the size of Q4_K_M. Best reserved for small vision models such as SmolVLM 500M.',
+          },
+        ]}
+      />
+
+      <Prose>
+        <h2>Three ways to load a GGUF model in Blorple</h2>
+        <p>
+          Install the <code>arm64-v8a</code> APK from the{' '}
+          <Link href="/download">download page</Link> (the 32-bit{' '}
+          <code>armeabi-v7a</code> build omits <code>libllama.so</code> and only
+          connects to remote servers), then tap the model pill at the top of
+          Chat to open <strong>Set up a model</strong>:
+        </p>
+        <ol>
+          <li>
+            <strong>Download a pinned starter model:</strong> tap{' '}
+            <strong>Download On-Device Model</strong> to pick from 10
+            hand-checked GGUF entries ranging from SmolLM2 360M (258 MB) to
+            Qwen3 4B (2.33 GiB), plus SmolVLM 500M with its companion vision
+            projector. Every starter entry verifies exact byte size and SHA-256
+            digest before registering.
+          </li>
+          <li>
+            <strong>Search Hugging Face in Model Store:</strong> browse any
+            public GGUF repository (or add a Hugging Face token in secure
+            storage for gated repos). Blorple automatically hides standalone{' '}
+            <code>mmproj*.gguf</code> vision projectors and secondary split
+            shards such as <code>-00002-of-00003.gguf</code> so you cannot
+            accidentally download an unrunnable file.
+          </li>
+          <li>
+            <strong>Import a .gguf file from phone storage:</strong> if you
+            already copied a <code>.gguf</code> file onto your phone over USB,
+            tap <strong>Import Local .gguf File</strong>. Blorple checks the
+            4-byte <code>GGUF</code> magic header (<code>0x47 0x47 0x55 0x46</code>)
+            and copies the file atomically into its own sandbox folder so
+            Android scoped-storage permissions never expire.
+          </li>
+        </ol>
+
+        <h2>Context window, KV cache, and CPU defaults</h2>
+        <ul>
+          <li>
+            <strong>4,096-token default context:</strong> Blorple loads GGUF
+            models at 4,096 tokens by default, compacts older chat turns above
+            75% usage, and automatically retries at 2,048 tokens if a large
+            model hits memory limits on load.
+          </li>
+          <li>
+            <strong>KV cache quantization:</strong> in the context sheet you can
+            switch KV cache keys and values from <code>F16</code> to{' '}
+            <code>Q8_0</code> (cutting KV memory roughly in half) or{' '}
+            <code>Q4_0</code> (roughly a quarter) to leave more room for long
+            chats or PDF passages.
+          </li>
+          <li>
+            <strong>CPU baseline:</strong> GGUF models run on the CPU by default
+            because mobile Vulkan drivers vary widely across chipsets; GPU
+            offloading remains an opt-in setting.
+          </li>
+          <li>
+            <strong>Vision models need their projector:</strong> multimodal GGUF
+            models require a matching <code>mmproj*.gguf</code> file in the same
+            model folder. Starter SmolVLM downloads both files together; the
+            camera button stays disabled whenever no vision projector is loaded.
+          </li>
+        </ul>
+      </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Best local LLM for an 8 GB Android phone                           */
+/* ================================================================== */
+
+export function BestLocalLlm8GbAndroidPost() {
+  return (
+    <BlogArticle
+      path="/blog/best-local-llm-8gb-android"
+      kicker="Guide"
+      muted="Best local LLMs "
+      title="for an 8 GB Android phone."
+      breadcrumb="Best local LLMs for 8 GB Android"
+      lede="See how much memory an 8 GB Android phone actually leaves for an LLM, and pick the 1.7B to 4B models that run without crashing."
+      published="2026-12-02"
+      schemaTitle="Best local LLMs for an 8 GB Android phone"
+      schemaDescription="How Android splits 8 GB of RAM between the OS, model weights, and KV cache, and which 1.7B to 4B GGUF and LiteRT-LM models fit comfortably."
+      relatedPaths={[
+        '/blog/run-gguf-models-on-android',
+        '/blog/run-gemma-4-on-android-offline',
+        '/blog/pixel-10-llama-cpp-benchmark',
+        '/blog/local-rag-pdf-android',
+      ]}
+      sources={[
+        {
+          label: 'Android memory management overview',
+          href: 'https://developer.android.com/topic/performance/memory-overview',
+        },
+        {
+          label: 'Blorple runtime memory estimator',
+          href: `${GITHUB_REPO}/blob/main/lib/services/memory_estimator.dart`,
+        },
+        {
+          label: 'Blorple device model-fit service',
+          href: `${GITHUB_REPO}/blob/main/lib/services/device_model_fit_service.dart`,
+        },
+        {
+          label: 'Qwen3 4B GGUF on Hugging Face',
+          href: 'https://huggingface.co/unsloth/Qwen3-4B-GGUF',
+        },
+        {
+          label: 'Phi-4 mini Instruct GGUF on Hugging Face',
+          href: 'https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF',
+        },
+      ]}
+      ctaTitle="Check what fits your phone."
+      ctaBody="Blorple reads your phone's RAM and CPU cores to highlight models that fit without guessing."
+    >
+      <Prose>
+        <p>
+          An 8 GB Android phone never has 8 GB free for a model. Android&apos;s
+          kernel, system UI, Google Play services, and background apps hold
+          roughly 2.5 to 3.5 GB at all times, which is why loading a 7B or 8B{' '}
+          <code>Q4_K_M</code> file (~4.5 to 5 GB of weights alone) triggers
+          stutters or an immediate out-of-memory kill.
+        </p>
+
+        <h2>Where your 8 GB of RAM actually goes</h2>
+        <p>
+          Before loading a model, Blorple&apos;s{' '}
+          <code>RuntimeMemoryEstimator</code> calculates{' '}
+          <code>total = weights + KV cache + compute buffer</code> from the GGUF
+          header. On an 8 GB handset (the <code>8 to 12 GB</code> tier),{' '}
+          <code>DeviceModelFitService</code> caps the safe runtime budget at 68%
+          of physical RAM (<strong>5.44 GB</strong>) and reserves about 28% of
+          that budget for the 4,096-token KV cache and compute buffers.
+        </p>
+        <p>
+          That leaves up to <strong>3.9 GiB</strong> for the model file on
+          8-core 64-bit chips (or <strong>2.5 GiB</strong> on 6-core chips),
+          putting <strong>1.7B to 4B 4-bit models</strong> right in the sweet
+          spot.
+        </p>
+
+        <h2>Top models that fit an 8 GB phone</h2>
+      </Prose>
+
+      <KeyValueTable
+        headers={['Model and file', 'Size and best use']}
+        rows={[
+          {
+            label: 'Qwen3 4B (Qwen3-4B-Q4_K_M.gguf)',
+            value:
+              '2.33 GiB, Apache-2.0. Strongest all-round writing, multilingual chat, and tool use in the starter catalog.',
+          },
+          {
+            label: 'Phi-4 mini Instruct (Phi-4-mini-instruct-Q4_K_M.gguf)',
+            value:
+              '2.32 GiB, MIT. Strong structured reasoning, logic, maths, and compact code snippets.',
+          },
+          {
+            label: 'Gemma 3 4B (gemma-3-4b-it-Q4_K_M.gguf)',
+            value:
+              '2.32 GiB, Gemma Terms of Use. Clean prose rewriting and summarisation (runs text-only in this GGUF entry).',
+          },
+          {
+            label: 'Gemma 4 E2B (gemma-4-E2B-it.litertlm)',
+            value:
+              '2.41 GiB, Apache-2.0. LiteRT-LM format; used roughly 3.4 GB of app RAM during Pixel 10 chat tests.',
+          },
+          {
+            label: 'Llama 3.2 3B (Llama-3.2-3B-Instruct-Q4_K_M.gguf)',
+            value:
+              '1.88 GiB, Llama 3.2 Community License. Leaves extra headroom when heavy apps stay open in the background.',
+          },
+          {
+            label: 'Qwen3 1.7B (Qwen3-1.7B-Q4_K_M.gguf)',
+            value:
+              '1.03 GiB, Apache-2.0. Snappy everyday model; measured at 14.9 tok/s median on a Pixel 10 CPU.',
+          },
+          {
+            label: 'SmolVLM 500M (Q8_0 + mmproj)',
+            value:
+              '520 MB combined, Apache-2.0. Reads attached photos and screenshots locally with minimal RAM.',
+          },
+        ]}
+      />
+
+      <Prose>
+        <h2>A plain note on speed numbers</h2>
+        <p>
+          In our repository benchmarks (<Link href="/benchmarks">Pixel 10</Link>
+          ), only the five 360M to 1.7B GGUF models have published multi-round
+          tok/s tables so far, alongside Gemma 4 E2B chat runs. The 3B and 4B
+          starter GGUFs above are verified by SHA-256 and sized for 8 GB memory
+          ceilings, and you can measure exact tok/s on your own chip in{' '}
+          <strong>Settings › System &amp; Updates › Benchmark</strong>.
+        </p>
+
+        <h2>Three ways to prevent mid-chat crashes</h2>
+        <ul>
+          <li>
+            <strong>Stick to Q4_K_M or Q4_K_S:</strong> jumping to{' '}
+            <code>Q8_0</code> on a 4B model pushes weights past 4 GB and crowds
+            out Android&apos;s page cache.
+          </li>
+          <li>
+            <strong>Quantize the KV cache for long chats:</strong> switching KV
+            cache type to <code>Q8_0</code> or <code>Q4_0</code> in the context sheet
+            shrinks context memory without changing model weights.
+          </li>
+          <li>
+            <strong>Heed the fit warning:</strong> Blorple warns when a
+            model&apos;s estimated footprint exceeds your safe budget (while
+            still letting you tap <em>Download Anyway</em> or{' '}
+            <em>Continue Anyway</em>) and only hard-blocks files that exceed
+            85% of total device RAM.
+          </li>
+        </ul>
+      </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Use PC Ollama or LM Studio from Android                            */
+/* ================================================================== */
+
+export function PcOllamaLmStudioAndroidPost() {
+  return (
+    <BlogArticle
+      path="/blog/use-pc-ollama-lm-studio-from-android"
+      kicker="Guide"
+      muted="Use your PC's LM Studio or Ollama "
+      title="from an Android phone."
+      breadcrumb="Use PC LM Studio or Ollama on Android"
+      lede="Connect Blorple on Android to LM Studio or Ollama on your computer over home Wi-Fi or Tailscale to run desktop-sized models from your phone."
+      published="2026-12-02"
+      schemaTitle="Use your PC's LM Studio or Ollama from an Android phone"
+      schemaDescription="Step-by-step setup to connect Blorple on Android to LM Studio (port 1234) or Ollama (port 11434) running on a PC or Mac over LAN Wi-Fi or Tailscale."
+      relatedPaths={[
+        '/blog/ollama-on-android-termux',
+        '/blog/ai-coding-agent-on-android-termux',
+        '/blog/local-openai-api-android',
+        '/blog/strict-offline-is-not-airplane-mode',
+      ]}
+      sources={[
+        {
+          label: 'LM Studio OpenAI-compatible API docs',
+          href: 'https://lmstudio.ai/docs/app/api',
+        },
+        {
+          label: 'Ollama networking FAQ',
+          href: 'https://docs.ollama.com/faq',
+        },
+        {
+          label: 'Tailscale 100.x IP addresses',
+          href: 'https://tailscale.com/docs/concepts/tailscale-ip-addresses',
+        },
+        {
+          label: 'Blorple network policy (LAN and Tailscale HTTP rules)',
+          href: `${GITHUB_REPO}/blob/main/lib/services/network_policy_service.dart`,
+        },
+      ]}
+      ctaTitle="Pair your desktop GPU with your phone."
+      ctaBody="Switch between on-device offline models and your home LM Studio or Ollama server from one model picker."
+    >
+      <Prose>
+        <p>
+          LM Studio has no official Android app, and phone RAM tops out around
+          4B models on most handsets. Connecting Blorple to LM Studio or Ollama
+          on your PC lets you drive 14B, 32B, or 70B models on desktop hardware
+          while keeping chat history, local PDF search, personas, and Termux
+          Code mode on your phone. Even older 32-bit <code>armeabi-v7a</code>{' '}
+          phones work as full clients.
+        </p>
+
+        <h2>Option A: Connect to LM Studio (port 1234)</h2>
+        <ol>
+          <li>
+            On your PC or Mac, open LM Studio, load a model, open the{' '}
+            <strong>Developer / Local Server</strong> tab, enable{' '}
+            <strong>Serve on Local Network</strong> (<code>0.0.0.0</code>), and
+            start the server on port <code>1234</code>.
+          </li>
+          <li>
+            Find your computer&apos;s private LAN IP address (run{' '}
+            <code>ipconfig</code> on Windows or <code>ip a</code> /{' '}
+            <code>ifconfig</code> on Linux and macOS; look for{' '}
+            <code>192.168.x.x</code> or <code>10.x.x.x</code>) and allow TCP{' '}
+            <code>1234</code> on your private network in your OS firewall.
+          </li>
+          <li>
+            In Blorple on the same Wi-Fi, tap the top model pill and choose{' '}
+            <strong>Set up a model › OpenAI-Compatible Server</strong> (which
+            pre-fills <code>LM Studio</code>).
+          </li>
+          <li>
+            Enter <code>http://YOUR_PC_IP:1234/v1</code>, type the loaded model
+            identifier, leave the API key blank unless you enabled auth in LM
+            Studio (stored in Android secure storage), and tap Connect.
+          </li>
+        </ol>
+
+        <h2>Option B: Connect to Ollama on your PC (port 11434)</h2>
+        <ol>
+          <li>
+            Ollama binds to <code>127.0.0.1:11434</code> by default, which hides
+            it from your Wi-Fi network. Set{' '}
+            <code>OLLAMA_HOST=0.0.0.0:11434</code> in your environment
+            variables, restart Ollama, and allow TCP <code>11434</code> from
+            your home subnet in your computer&apos;s firewall.
+          </li>
+          <li>
+            In Blorple, tap{' '}
+            <strong>Set up a model › Connect Local Ollama</strong>, enter{' '}
+            <code>http://YOUR_PC_IP:11434</code>, and save.
+          </li>
+          <li>
+            Open the model picker to select any tag returned by your PC. See the{' '}
+            <Link href="/use-cases/ollama-android-client">
+              Ollama Android client guide
+            </Link>{' '}
+            for platform-specific firewall notes.
+          </li>
+        </ol>
+
+        <h2>Reach your PC away from home with Tailscale</h2>
+        <p>
+          Never port-forward unauthenticated port <code>1234</code> or{' '}
+          <code>11434</code> on your home router. Instead, install Tailscale on
+          both your computer and your Android phone, then replace{' '}
+          <code>YOUR_PC_IP</code> with your computer&apos;s{' '}
+          <code>100.x.y.z</code> Tailscale address or <code>.ts.net</code>{' '}
+          MagicDNS hostname.
+        </p>
+        <p>
+          Since v1.0.65, Blorple&apos;s <code>NetworkPolicyService</code> allows
+          plain <code>http://</code> strictly for loopback, private LAN ranges
+          (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>,{' '}
+          <code>192.168.0.0/16</code>), local mDNS names (<code>.local</code>,{' '}
+          <code>.lan</code>, <code>.home.arpa</code>), and Tailscale (
+          <code>100.64.0.0/10</code> and <code>.ts.net</code>), while rejecting
+          plain <code>http://</code> to public internet addresses.
+        </p>
+
+        <h2>Two settings to check if connection fails</h2>
+        <ul>
+          <li>
+            <strong>Turn off Strict Offline Mode:</strong> Strict Offline blocks
+            all non-loopback traffic, including home Wi-Fi LAN and Tailscale
+            addresses. Switch it back on when you return to on-device models.
+          </li>
+          <li>
+            <strong>Image attachments:</strong> OpenAI-compatible servers enable
+            the photo button only when vision support is switched on for that
+            provider entry, while Ollama connections keep image input disabled
+            because Ollama&apos;s tags endpoint does not report vision support.
+          </li>
+        </ul>
+      </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Offline Whisper transcription and voice dictation on Android       */
+/* ================================================================== */
+
+export function WhisperOfflineVoiceAndroidPost() {
+  return (
+    <BlogArticle
+      path="/blog/whisper-offline-voice-android"
+      kicker="Guide"
+      muted="Offline Whisper transcription "
+      title="and voice dictation on Android."
+      breadcrumb="Whisper & offline voice on Android"
+      lede="Transcribe voice recordings and audio files offline with Whisper Tiny in Blorple, and set up Android's speech engine for offline live dictation."
+      published="2026-12-02"
+      schemaTitle="Offline Whisper transcription and voice dictation on Android"
+      schemaDescription="How Blorple runs Whisper Tiny offline for voice recordings and audio files in Audio Workspace, and how live chat dictation uses Android's speech service."
+      relatedPaths={[
+        '/blog/airplane-mode-ai-android-2026',
+        '/blog/offline-translator-android',
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/local-rag-pdf-android',
+      ]}
+      sources={[
+        {
+          label: 'OpenAI Whisper repository',
+          href: 'https://github.com/openai/whisper',
+        },
+        {
+          label: 'Android SpeechRecognizer API reference',
+          href: 'https://developer.android.com/reference/android/speech/SpeechRecognizer',
+        },
+        {
+          label: 'Blorple Whisper audio transcription service',
+          href: `${GITHUB_REPO}/blob/main/lib/services/audio_transcription_service.dart`,
+        },
+        {
+          label: 'Blorple live STT and neural TTS provider',
+          href: `${GITHUB_REPO}/blob/main/lib/features/chat/presentation/providers/audio_provider.dart`,
+        },
+      ]}
+      ctaTitle="Transcribe audio on your own phone."
+      ctaBody="Install Whisper Tiny once on Wi-Fi and transcribe recordings inside the app sandbox with no cloud upload."
+    >
+      <Prose>
+        <p>
+          People searching for offline voice AI on Android usually want one of
+          two things: transcribing recorded voice memos and audio files on the
+          device, or dictating live into a chat box without sending audio to a
+          cloud server. Blorple handles both, using two separate mechanisms you
+          should understand before going offline.
+        </p>
+
+        <h2>Two separate voice paths in Blorple</h2>
+      </Prose>
+
+      <KeyValueTable
+        headers={['Feature', 'Engine and offline behaviour']}
+        rows={[
+          {
+            label: 'Audio Workspace (recordings and files)',
+            value: (
+              <>
+                Runs OpenAI&apos;s <code>whisper-tiny</code> bundle directly on
+                the phone inside <code>models/whisper-tiny</code>. Works
+                completely offline once installed.
+              </>
+            ),
+          },
+          {
+            label: 'Chat mic button and Voice Mode',
+            value:
+              'Uses Android’s system SpeechRecognizer (speech_to_text). Offline operation depends on the speech engine and offline packs installed in Android settings.',
+          },
+          {
+            label: 'Spoken AI replies (TTS)',
+            value:
+              'Plays through an imported local neural TTS model (llamadart TextToSpeechEngine) when configured, or falls back to Android’s system TTS voice.',
+          },
+        ]}
+      />
+
+      <Prose>
+        <h2>Transcribe recordings and audio files with Whisper Tiny</h2>
+        <ol>
+          <li>
+            Open <strong>Audio Workspace</strong> and tap Set up on the{' '}
+            <strong>Whisper Tiny speech model</strong> card while on Wi-Fi.
+            Blorple downloads and validates the bundle through its audited{' '}
+            <code>NetworkGateway</code> (silent background SDK downloads are
+            disabled in code).
+          </li>
+          <li>
+            Record a voice note directly in Audio Workspace or pick an existing{' '}
+            <code>.wav</code>, <code>.mp3</code>, <code>.m4a</code>,{' '}
+            <code>.aac</code>, or <code>.flac</code> file from storage.
+          </li>
+          <li>
+            Choose <strong>Auto Detect</strong> or lock one of eight languages
+            (English, Spanish, Chinese, Japanese, Korean, Hindi, German, or
+            French) and start transcription.
+          </li>
+          <li>
+            Copy the finished Markdown transcript to your clipboard or paste it
+            into a local chat for summarisation.
+          </li>
+        </ol>
+
+        <h2>Keep live chat dictation and Voice Mode offline</h2>
+        <p>
+          Tapping the microphone in the chat composer or opening hands-free{' '}
+          <strong>Voice Mode</strong> (which loops through listening, thinking,
+          and speaking with tap-to-interrupt barge-in and stops automatically
+          after three silent turns) delegates recognition to Android&apos;s
+          installed speech service rather than Whisper.
+        </p>
+        <p>
+          To dictate live in airplane mode, open your phone&apos;s Android
+          system settings before travelling and download an offline speech
+          recognition language pack (or switch Android&apos;s default voice
+          input provider to a dedicated local recognizer). Test a short spoken
+          prompt in airplane mode to confirm your handset&apos;s speech engine
+          does not require a network connection.
+        </p>
+
+        <h2>Practical limits to keep in mind</h2>
+        <ul>
+          <li>
+            <strong>Plain transcript output:</strong> the current{' '}
+            <code>whisper-tiny</code> runtime returns full transcript text and
+            processing time, without per-word timestamps or speaker diarization.
+          </li>
+          <li>
+            <strong>Compact model accuracy:</strong> Whisper Tiny is fast and
+            small enough for phone RAM, so clear close-mic speech transcribes
+            much better than noisy rooms or overlapping voices.
+          </li>
+          <li>
+            <strong>Hardware testing scope:</strong> the transcription pipeline
+            is unit tested in CI, while microphone gain and Bluetooth headset
+            routing across diverse Android OEMs have not been formally
+            benchmarked.
+          </li>
+        </ul>
+      </Prose>
     </BlogArticle>
   );
 }

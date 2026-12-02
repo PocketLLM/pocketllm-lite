@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Memory — the master switch plus extraction controls. When the master
+ * Memory: the master switch plus extraction controls. When the master
  * is off, nothing is remembered or extracted anywhere in the app.
  */
 import { Brain } from 'lucide-react';
@@ -25,7 +25,7 @@ export function MemorySettings() {
       <SettingRows>
         <SettingRow
           label="Memory"
-          description="Master switch — when off, no memory is used or extracted."
+          description="Master switch. When off, no memory is used or extracted."
           control={
             <Switch
               checked={memory.enabled}

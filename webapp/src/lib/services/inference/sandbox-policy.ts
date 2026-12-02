@@ -1,5 +1,5 @@
 /**
- * Sandbox policy — the single place that decides whether the deterministic
+ * Sandbox policy: the single place that decides whether the deterministic
  * "Offline Sandbox" demo runtime may answer.
  *
  * The sandbox produces scripted text, not model output. It must never be the

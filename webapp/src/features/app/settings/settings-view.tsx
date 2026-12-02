@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SettingsView — sectioned settings with a sticky desktop nav,
+ * SettingsView: sectioned settings with a sticky desktop nav,
  * scrollable mobile tabs, and one content pane. Every section saves
  * through the live settings object (localStorage + event bus).
  */
@@ -52,7 +52,7 @@ export function SettingsView({ section }: { section: string }) {
       <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-6 sm:px-6">
         <PageHeader
           title="Settings"
-          description="Stored in this browser only — no account, no sync. Changes save as you make them."
+          description="Stored in this browser only, with no account and no sync. Changes save as you make them."
           actions={<SavedFlash />}
         />
 

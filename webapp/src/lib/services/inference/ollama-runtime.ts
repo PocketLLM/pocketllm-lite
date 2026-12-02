@@ -1,5 +1,5 @@
 /**
- * OllamaRuntime — real client for a user-controlled Ollama server
+ * OllamaRuntime: real client for a user-controlled Ollama server
  * (same device loopback or LAN). Streaming uses Ollama's native
  * NDJSON `/api/chat` endpoint. The connection wizard in Providers
  * surfaces the detailed diagnostics produced here.
@@ -64,7 +64,7 @@ export class OllamaRuntime extends InferenceRuntime {
       // context window (model_info["<arch>.context_length"]). Knowing it
       // lets the composer/inspector context meters use the true window
       // instead of the honest 8k fallback. Failures just leave the field
-      // unset — never blocks the listing.
+      // unset; this never blocks the listing.
       const enriched = await Promise.all(
         base.map(async (m) => ({
           ...m,
@@ -87,7 +87,7 @@ export class OllamaRuntime extends InferenceRuntime {
    * Ollama nests it in model_info under an architecture-prefixed key
    * (e.g. "llama.context_length", "gemma2.context_length"), so any key
    * ending in .context_length is accepted. Returns null when the server
-   * is slow, the shape changed, or the field is absent — callers treat
+   * is slow, the shape changed, or the field is absent; callers treat
    * null as "assume 8k" (the honest fallback).
    */
   private async fetchContextLimit(model: string): Promise<number | null> {

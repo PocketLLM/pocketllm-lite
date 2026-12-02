@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * KnowledgeView — the document knowledge base.
+ * KnowledgeView: the document knowledge base.
  *
  * Route: #/app/knowledge
  * Import (drag-drop + picker, live pipeline progress), a live RAG
@@ -82,7 +82,7 @@ export function KnowledgeView() {
       if (!SUPPORTED_PATTERN.test(file.name)) {
         toast({
           title: 'Unsupported file type',
-          description: `“${file.name}” was skipped — supported formats are PDF, TXT, MD, CSV and TSV.`,
+          description: `“${file.name}” was skipped. Supported formats are PDF, TXT, MD, CSV and TSV.`,
           variant: 'destructive',
         });
         continue;
@@ -91,7 +91,7 @@ export function KnowledgeView() {
         const doc = await documentService.import(file);
         toast({
           title: 'Document ready',
-          description: `“${doc.name}” — ${doc.chunkCount} chunks indexed locally.`,
+          description: `“${doc.name}”: ${doc.chunkCount} chunks indexed locally.`,
         });
       } catch (err) {
         // The service throws honest, user-facing reasons (image-only PDF,
@@ -183,7 +183,7 @@ export function KnowledgeView() {
             <EmptyState
               icon={BookOpen}
               title="No documents yet"
-              description="Import PDFs, markdown, text or CSV files — everything is stored and searched in this browser. PDFs must contain real text; image-only scans can't be read without OCR."
+              description="Import PDFs, markdown, text or CSV files to store and search in this browser. PDFs must contain real text; scanned images are not supported."
               action={
                 <Button onClick={() => fileInputRef.current?.click()}>
                   <Upload className="h-4 w-4" />

@@ -1,12 +1,12 @@
 /**
- * RetrievalService — local RAG retrieval.
+ * RetrievalService: local RAG retrieval.
  *
  * - Lexical: BM25 over structure-aware chunks (always available).
  * - Semantic: local TF-IDF cosine vectors (no model download needed,
  *   honestly labelled "local vector" in the UI).
  * - Hybrid: score normalization + reciprocal rank fusion of both.
  *
- * Documents never leave the browser — retrieval runs entirely locally.
+ * Documents never leave the browser; retrieval runs entirely locally.
  */
 import { chunkRepo, documentRepo } from '@/lib/core/db/repositories';
 import type {

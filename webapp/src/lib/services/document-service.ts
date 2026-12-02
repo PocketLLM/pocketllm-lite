@@ -1,5 +1,5 @@
 /**
- * DocumentService — import pipeline for PDF / TXT / MD / CSV.
+ * DocumentService: import pipeline for PDF / TXT / MD / CSV.
  *
  *   File → validate → SHA-256 → extract text → structure-aware chunks
  *       → lexical index (always) → persist
@@ -245,7 +245,7 @@ class DocumentService {
       const sha256 = await backupCrypto.sha256Hex(file);
       record.sha256 = sha256;
 
-      // Duplicate detection — importing the same file three times
+      // Duplicate detection: importing the same file three times
       // should not create three physical copies.
       const existing = await documentRepo.getAll();
       const duplicate = existing.find(
@@ -267,7 +267,7 @@ class DocumentService {
         );
         if (!extracted.text.replace(/\s/g, '')) {
           throw new Error(
-            'No extractable text found. This PDF is image-only (scanned). Blorple does not fake OCR — copy the text or use a text-based PDF.'
+            'No extractable text found. This PDF is image-only (scanned). Blorple does not fake OCR; copy the text or use a text-based PDF.'
           );
         }
       } else {

@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * ModelsView — model manager.
+ * ModelsView: model manager.
  *
  * Shows honest browser capabilities, installed model manifests
  * (real bytes in OPFS) and the curated browser-model catalog with a
  * live, resumable download state machine. Capability claims are never
- * guessed — unknown stays unknown.
+ * guessed; unknown stays unknown.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -205,7 +205,7 @@ export function ModelsView() {
       await refreshDownloads();
       toast({
         title: 'Download started',
-        description: `${entry.name} · ${formatBytes(entry.sizeBytes)} — you can pause or leave this page.`,
+        description: `${entry.name} · ${formatBytes(entry.sizeBytes)}. You can pause or leave this page.`,
       });
     } catch (err) {
       toast({
@@ -446,8 +446,8 @@ export function ModelsView() {
 
         {/* --------------------------- catalog -------------------------- */}
         <Section
-          title="Catalog — browser models"
-          description="Curated small GGUF models. Downloads are real, resumable and checksum-verified on this device. Browser GGUF inference ships with the WebGPU runtime build — running these models in-chat requires the desktop WebGPU build."
+          title="Catalog: browser models"
+          description="Curated small GGUF models with resumable, checksum-verified downloads. Running these in-chat requires the desktop WebGPU build."
         >
           {caps?.opfs === false && (
             <p className="mb-4 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-foreground">
@@ -589,7 +589,7 @@ function CatalogCard({
             onClick={() => onOpenManifest(manifest.id)}
             aria-label={`Open installed ${entry.name}`}
           >
-            Installed — open
+            Installed (open)
           </Button>
         )}
       </div>
@@ -607,11 +607,11 @@ function CatalogCard({
       </div>
 
       <p className="text-[11px] text-muted-foreground">
-        Tools unknown · Vision unknown · Embeddings unknown — capabilities stay
+        Tools unknown · Vision unknown · Embeddings unknown. Capabilities stay
         unknown until verified on this device.
       </p>
 
-      {/* Download area — one of: idle | active | done | failed | cancelled */}
+      {/* Download area: one of idle | active | done | failed | cancelled */}
       {(!task || task.state === 'cancelled') && !manifest && (
         <div className="mt-auto pt-1">
           <Button

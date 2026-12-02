@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * MemoriesView — what Blorple remembers about you.
+ * MemoriesView: what Blorple remembers about you.
  *
  * Route: #/app/memories
  * A manager for the local memory store: stats, filters, search, and
@@ -247,7 +247,7 @@ export function MemoriesView() {
             <EmptyState
               icon={Brain}
               title="No memories yet"
-              description="Add a fact manually, or let Blorple extract memories from your chats — automatic extraction is opt-in in Settings → Memory. Everything stays on this device."
+              description="Add a fact manually, or enable automatic extraction in Settings → Memory. Everything stays on this device."
               action={
                 <Button onClick={openAdd}>
                   <Plus aria-hidden />
@@ -349,9 +349,9 @@ export function MemoriesView() {
         >
           <ul className="grid gap-3 sm:grid-cols-3">
             {[
-              'Automatic extraction is opt-in — enable or disable it in Settings → Memory.',
+              'Automatic extraction is opt-in. Enable or disable it in Settings → Memory.',
               'Each chat has its own memory toggle, so memories only apply where you allow them.',
-              'Nothing leaves this device — memories live in this browser and are composed into prompts locally.',
+              'Nothing leaves this device. Memories live in this browser and are composed into prompts locally.',
             ].map((text) => (
               <li
                 key={text}
@@ -385,7 +385,7 @@ export function MemoriesView() {
             <AlertDialogTitle>Delete memory?</AlertDialogTitle>
             <AlertDialogDescription>
               “{deleteTarget?.fact}” will be removed permanently. Chats that
-              already used it keep their messages — only future prompts lose
+              already used it keep their messages; only future prompts lose
               this fact.
             </AlertDialogDescription>
           </AlertDialogHeader>

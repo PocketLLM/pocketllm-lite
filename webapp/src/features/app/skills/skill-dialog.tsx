@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SkillDialog — create or edit a skill.
+ * SkillDialog: create or edit a skill.
  *
  * Writes through skillRepo and emits 'skills:changed' so every view
  * refreshes. The note reminds the user what enabling actually does.

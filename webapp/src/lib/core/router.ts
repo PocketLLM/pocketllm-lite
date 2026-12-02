@@ -1,5 +1,5 @@
 /**
- * HashRouter — client-side routing for the single-page app.
+ * HashRouter: client-side routing for the single-page app.
  *
  * Marketing lives at `#/` (or any non-/app hash); the application
  * lives under `#/app/...`. Using the hash keeps the whole product on
@@ -19,7 +19,7 @@ export interface Route {
 function parseHash(hash: string): Route {
   let path = hash.replace(/^#/, '');
   if (!path.startsWith('/')) {
-    // Marketing anchors like #features — not an app route.
+    // Marketing anchors like #features are not an app route.
     return { isMarketing: true, path: `/${path}`, appSegments: [] };
   }
   if (path === '/app' || path.startsWith('/app/')) {

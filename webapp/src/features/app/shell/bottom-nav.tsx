@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * BottomNav — compact-phone primary navigation (<768px).
+ * BottomNav: compact-phone primary navigation (<768px).
  * Hidden on md+ where the sidebar takes over. Rendered as a normal flex
  * child of the shell column (not fixed) so it can never overlap the
  * composer or page content.

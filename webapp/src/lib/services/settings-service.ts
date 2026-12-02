@@ -1,5 +1,5 @@
 /**
- * SettingsService — canonical application settings.
+ * SettingsService: canonical application settings.
  *
  * Settings live in localStorage for synchronous hydration at boot
  * (the app shell must render with correct theme/strict-offline state
@@ -95,7 +95,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 class SettingsService {
   private cache: AppSettings | null = null;
 
-  /** Hydrated settings — falls back to defaults when unreadable. */
+  /** Hydrated settings (falls back to defaults when unreadable). */
   get(): AppSettings {
     if (this.cache) return this.cache;
     let hydrated: AppSettings = structuredClone(DEFAULT_SETTINGS);
@@ -109,7 +109,7 @@ class SettingsService {
         ) as unknown as AppSettings;
       }
     } catch {
-      // Corrupt JSON — fall back to defaults.
+      // Corrupt JSON: fall back to defaults.
     }
     // Migration: the hosted "Assist" runtime was removed. Saved settings that
     // still point at it fall back to the offline sandbox until the user picks

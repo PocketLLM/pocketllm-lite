@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 /* ============================================================
-   Blorple Web — Design System
+   Blorple Web: Design System
    Brand: Sandy Yellow (#FFEF4D) + Ebony Clay (#192230)
    Philosophy: minimal, power-user dense, one brand accent,
    neutral surfaces, subtle borders, excellent dark mode.
@@ -248,7 +248,7 @@
       scroll-behavior: auto !important;
     }
   }
-  /* Route transition — the app main surface fades/slides in on navigation */
+  /* Route transition: the app main surface fades/slides in on navigation */
   .animate-route-in {
     animation: route-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -262,7 +262,7 @@
       transform: translateY(0);
     }
   }
-  /* Jump-to-message highlight — brief brand pulse on the target bubble */
+  /* Jump-to-message highlight: brief brand pulse on the target bubble */
   .message-flash {
     animation: message-flash 1.4s ease-out 1;
   }
@@ -277,7 +277,7 @@
       box-shadow: none;
     }
   }
-  /* Message entrance — newly appended bubbles settle subtly */
+  /* Message entrance: newly appended bubbles settle subtly */
   .animate-msg-in {
     animation: msg-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -291,7 +291,7 @@
       transform: translateY(0) scale(1);
     }
   }
-  /* Slash menu / popovers — grows up from the composer */
+  /* Slash menu / popovers: grows up from the composer */
   .animate-pop-in {
     animation: pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: bottom center;
@@ -306,7 +306,7 @@
       transform: translateY(0) scale(1);
     }
   }
-  /* Follow-up chips — gentle rise into place */
+  /* Follow-up chips: gentle rise into place */
   .animate-rise-in {
     animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -320,7 +320,7 @@
       transform: translateY(0);
     }
   }
-  /* Scroll fade — soft brand-neutral veil at the top of scrollable
+  /* Scroll fade: soft brand-neutral veil at the top of scrollable
      surfaces. Applied by toggling [data-scrolled="true"] on the parent. */
   .scroll-fade-top {
     position: absolute;
@@ -341,7 +341,7 @@
     opacity: 1;
   }
 
-  /* Search-result marks — shared by history message search + retrieval
+  /* Search-result marks: shared by history message search + retrieval
      tester. Brand-tinted so hits read as "found by Blorple". */
   mark {
     background: color-mix(in srgb, var(--brand) 55%, transparent);
@@ -352,7 +352,7 @@
     margin: 0 -1px;
   }
 
-  /* Jump-context marks (v2) — the temporary in-chat highlights placed when a
+  /* Jump-context marks (v2): the temporary in-chat highlights placed when a
      History search result jumps into this chat ("why it matched").
      Solid brand fill + dark ink + soft halo: measured 10:1 contrast
      against the ink on both light and dark bubbles. */

@@ -1,5 +1,5 @@
 /**
- * PromptComposer — assembles the final system prompt in the exact
+ * PromptComposer: assembles the final system prompt in the exact
  * layered order used by the mobile app:
  *
  *   base policy → persona → skills → memory → documents → tools
@@ -13,7 +13,7 @@ export interface ComposerContext {
   documentContext?: { name: string; excerpt: string }[];
 }
 
-const BASE_POLICY = `You are Blorple, a private local-first AI assistant. You are helpful, direct and concise by default. Format answers in Markdown. Use fenced code blocks with language tags for code. When you do not know something or a capability is unknown, say so plainly — never invent capabilities or results.`;
+const BASE_POLICY = `You are Blorple, a private local-first AI assistant. You are helpful, direct and concise by default. Format answers in Markdown. Use fenced code blocks with language tags for code. When you do not know something or a capability is unknown, say so plainly; never invent capabilities or results.`;
 
 export class PromptComposer {
   /** Composes the layered system prompt. */
@@ -55,11 +55,11 @@ export class PromptComposer {
   }
 
   /**
-   * Debug breakdown of the composition — shown in Prompt Lab.
+   * Debug breakdown of the composition, shown in Prompt Lab.
    */
   describeLayers(ctx: ComposerContext): Array<{ layer: string; present: boolean; chars: number }> {
     const persona = ctx.persona
-      ? `Persona: ${ctx.persona.name} — ${ctx.persona.instructions}`
+      ? `Persona: ${ctx.persona.name}: ${ctx.persona.instructions}`
       : '';
     const skills = (ctx.skills ?? [])
       .map((s) => `Skill ${s.name}: ${s.instructions}`)

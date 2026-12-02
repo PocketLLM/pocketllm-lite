@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Backup — encrypted .pllm export/import. AES-256-GCM with
+ * Backup: encrypted .pllm export/import. AES-256-GCM with
  * PBKDF2-HMAC-SHA256 (600,000 iterations), matching the app family.
  */
 import { useRef, useState } from 'react';
@@ -92,7 +92,7 @@ export function BackupSettings() {
       await backupService.export(pass);
       toast({
         title: 'Backup exported',
-        description: 'Encrypted .pllm file downloaded. Keep the password safe — it cannot be recovered.',
+        description: 'Encrypted .pllm file downloaded. Keep the password safe; it cannot be recovered.',
       });
       setPass('');
       setPassConfirm('');
@@ -120,7 +120,7 @@ export function BackupSettings() {
       if (err instanceof WrongPasswordError) {
         toast({
           title: 'Wrong password or the file was tampered with',
-          description: 'Decryption failed — nothing was changed.',
+          description: 'Decryption failed. Nothing was changed.',
           variant: 'destructive',
         });
       } else if (err instanceof CorruptBackupError) {
@@ -159,7 +159,7 @@ export function BackupSettings() {
       bus.emit('labRuns:changed');
       toast({
         title: 'Backup restored',
-        description: 'Merged by id — on collisions, the incoming copy wins. Nothing was deleted.',
+        description: 'Merged by id. On collisions, the incoming copy wins and nothing was deleted.',
       });
       pickFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -196,7 +196,7 @@ export function BackupSettings() {
       {/* ------------------------------ export ------------------------------ */}
       <Section
         title="Export"
-        description="Encrypt everything — chats, messages, personas, prompts, skills, tags, notes, memories, documents, transcripts, lab runs, saved searches — into one .pllm file."
+        description="Encrypt everything (chats, messages, personas, prompts, skills, tags, notes, memories, documents, transcripts, lab runs, saved searches) into one .pllm file."
       >
         <div className="space-y-3.5">
           <div>
@@ -247,7 +247,7 @@ export function BackupSettings() {
           <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             AES-256-GCM · PBKDF2 600,000 iterations · .pllm format. There is no
-            password recovery — a lost password means an unreadable file.
+            password recovery; a lost password means an unreadable file.
           </p>
         </div>
       </Section>
@@ -255,7 +255,7 @@ export function BackupSettings() {
       {/* ------------------------------ import ------------------------------ */}
       <Section
         title="Import"
-        description="Validate first — the archive is decrypted in memory and nothing touches your data until you confirm the restore."
+        description="Validate first: the archive is decrypted in memory and nothing touches your data until you confirm the restore."
       >
         <div className="space-y-3.5">
           <div>
@@ -327,7 +327,7 @@ export function BackupSettings() {
             <div className="rounded-xl border border-success/40 bg-success/10 p-4" role="status">
               <p className="flex items-center gap-2 text-[13px] font-medium">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden />
-                Decrypted successfully — here&apos;s what&apos;s inside:
+                Decrypted successfully. Here&apos;s what&apos;s inside:
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 sm:grid-cols-3">
                 {summaryEntries.map(([label, key, count]) => (
@@ -342,9 +342,9 @@ export function BackupSettings() {
 
           <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
             <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            Restore merges by id — on collision, the incoming copy wins; it never
+            Restore merges by id: on collision, the incoming copy wins, and it never
             deletes what you already have. Storage quotas and the .pllm archive
-            do not include model files — re-download those from Models.
+            do not include model files; re-download those from Models.
           </p>
         </div>
       </Section>

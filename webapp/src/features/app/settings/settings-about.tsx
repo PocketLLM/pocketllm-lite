@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * About — app identity, measured browser capabilities, honest limits
+ * About: app identity, measured browser capabilities, honest limits
  * of this web build, and tech credits.
  */
 import { useEffect, useState } from 'react';
@@ -17,10 +17,10 @@ import { capabilityProbe, type Capabilities } from '@/lib/core/net/capabilities'
 import { APP_VERSION, formatRelativeTime } from '@/lib/utils';
 
 const HONEST_LIMITS = [
-  'An embedded OpenAI-compatible server — connect your own endpoint instead.',
-  'Guaranteed reminders while the browser is closed — background scheduling is up to your OS notifications.',
-  'Hardware-backed key storage — this browser has no secure keychain; API keys live in memory for the session.',
-  'Full hardware telemetry — the app only measures what runtime decisions need (cores, memory, storage).',
+  'An embedded OpenAI-compatible server: connect your own endpoint instead.',
+  'Guaranteed reminders while the browser is closed: background scheduling is up to your OS notifications.',
+  'Hardware-backed key storage: this browser has no secure keychain, so API keys live in memory for the session.',
+  'Full hardware telemetry: the app only measures what runtime decisions need (cores, memory, storage).',
 ];
 
 const TECH_CREDITS = [
@@ -205,7 +205,7 @@ export function AboutSettings() {
       {/* ---------------------------- capabilities --------------------------- */}
       <Section
         title="Capabilities"
-        description="Measured on this browser just now — nothing is inferred from the user agent."
+        description="Measured on this browser just now. Nothing is inferred from the user agent."
       >
         {error ? (
           <p className="text-[13px] text-destructive" role="alert">

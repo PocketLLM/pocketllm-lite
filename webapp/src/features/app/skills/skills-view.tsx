@@ -1,13 +1,13 @@
 'use client';
 
 /**
- * SkillsView — standing instruction bundles.
+ * SkillsView: standing instruction bundles.
  *
  * Route: #/app/skills
  * Skills are injected into the system prompt of every generation while
  * enabled. Create locally, import from a raw markdown URL (through
  * the network gateway), toggle instantly, edit and delete. Deleting a
- * skill never breaks existing chats — it just stops injecting.
+ * skill never breaks existing chats; it just stops injecting.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Package, Plus } from 'lucide-react';
@@ -217,7 +217,7 @@ export function SkillsView() {
             <AlertDialogTitle>Delete skill?</AlertDialogTitle>
             <AlertDialogDescription>
               “{deleteTarget?.name}” will stop being injected into new
-              generations. Existing chats keep working — the skill just stops
+              generations. Existing chats keep working; the skill just stops
               injecting.
             </AlertDialogDescription>
           </AlertDialogHeader>
