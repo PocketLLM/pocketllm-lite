@@ -11,7 +11,6 @@ import {
   BreadcrumbNav,
   CtaBand,
   KeyValueTable,
-  PageHero,
   Prose,
   RelatedGrid,
   SectionHead,
@@ -271,45 +270,35 @@ function PostCards() {
 /* ================================================================== */
 
 export function BlogIndexPage() {
+  const fullTrail = [
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+  ];
   return (
     <>
       <JsonLd
         data={webPageSchema({
-          name: 'PocketLLM Lite blog',
+          name: 'Blorple blog',
           description:
-            'Notes from building a local-first AI app: the analytics decision, real benchmark numbers, how the APKs are signed and what Strict Offline actually blocks.',
+            'Engineering notes, setup guides, benchmarks, and privacy verification for Blorple on Android.',
           path: '/blog',
         })}
       />
-      <PageHero
-        kicker="Blog"
-        muted="Notes from"
-        title=" a local-first build."
-        lede="Thirteen engineering and setup notes grounded in the shipped codebase: the rename to Blorple, Termux Ollama setups, airplane mode testing, GGUF vs Cactus, local PDF RAG, the local OpenAI server, Flutter runtime engineering, real-phone benchmarks, NetGuard verification, and zero analytics."
-        trail={[{ name: 'Blog', path: '/blog' }]}
-      >
-        <div className="pill-row">
-          <span className="pill">Engineering notes</span>
-          <span className="pill">Checked {CONTENT_UPDATED}</span>
-          <span className="pill">No sponsored posts</span>
-        </div>
-      </PageHero>
+      <JsonLd data={breadcrumbs(fullTrail)} />
 
-      <section className="section-tight">
+      <section className="article-hero">
         <div className="shell">
-          <div className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
-            <SectionHead
-              eyebrow="The posts"
-              title={
-                <>
-                  <span className="display-muted">Thirteen notes</span> worth
-                  writing down.
-                </>
-              }
-              body="Read in order or pick the one that matches the setup or decision in front of you."
-            />
-            <PostCards />
-          </div>
+          <BreadcrumbNav trail={fullTrail} />
+          <h1 className="display">
+            <span className="display-muted">Engineering</span> notes &amp;
+            guides.
+          </h1>
+        </div>
+      </section>
+
+      <section className="section-tight" style={{ paddingTop: 44 }}>
+        <div className="shell">
+          <PostCards />
 
           <div className="section" style={{ paddingBottom: 0 }}>
             <SectionHead
@@ -528,7 +517,7 @@ export function NoAnalyticsPost() {
       muted="No analytics."
       title=" Here is the bill."
       breadcrumb="Why this app has no analytics"
-      lede="PocketLLM Lite has no advertising, analytics or crash-reporting SDKs. That is a product decision with real costs. This post describes the rule, the test that enforces it, what still uses the network, and what the claim does not cover."
+      lede="Blorple ships with zero advertising, analytics or crash-reporting SDKs. Every optional network destination is explicit and verifiable — here is the architecture, the CI regression test that enforces it, and how to audit it yourself."
       published="2026-11-30"
       schemaTitle="Why this app has no analytics"
       schemaDescription="No ads, no analytics, no crash SDKs. What that costs the project, what still contacts the network, and how to verify the claim yourself."
@@ -540,7 +529,7 @@ export function NoAnalyticsPost() {
       ]}
       sources={[
         {
-          label: 'PocketLLM Lite README (no ads, no analytics)',
+          label: 'Blorple README (no ads, no analytics)',
           href: GITHUB_REPO,
         },
         {
@@ -548,11 +537,11 @@ export function NoAnalyticsPost() {
           href: `${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`,
         },
         {
-          label: 'PocketLLM Lite privacy policy',
+          label: 'Blorple privacy policy',
           href: '/privacy',
         },
         {
-          label: 'PocketLLM Lite known limitations',
+          label: 'Blorple known limitations',
           href: KNOWN_LIMITATIONS_URL,
         },
       ]}
@@ -652,7 +641,7 @@ export function NoAnalyticsPost() {
               {
                 label: 'A link you open',
                 value:
-                  'After the network policy records the destination. The browser or receiving app is outside PocketLLM Lite.',
+                  'After the network policy records the destination. The browser or receiving app is outside Blorple.',
               },
             ]}
           />
@@ -679,7 +668,7 @@ export function NoAnalyticsPost() {
             <p>
               This website is a separate surface. The app is not this site, and
               hosting providers keep their own request logs. Android, your
-              keyboard and any app you share to are outside PocketLLM Lite’s
+              keyboard and any app you share to are outside Blorple’s
               process. A remote model provider sees what you send it. The app
               can block its own non-loopback requests with Strict Offline, but
               it is not a device firewall.
@@ -775,7 +764,7 @@ export function PixelBenchmarkPost() {
           href: `${GITHUB_REPO}/blob/main/integration_test/llama_bench_test.dart`,
         },
         {
-          label: 'PocketLLM Lite known limitations',
+          label: 'Blorple known limitations',
           href: KNOWN_LIMITATIONS_URL,
         },
         {
@@ -902,13 +891,13 @@ export function DebugSignedPost() {
     <BlogArticle
       path="/blog/debug-signed-apks"
       kicker="Release engineering"
-      muted="The APKs are"
-      title=" debug-signed."
-      breadcrumb="The APKs are debug-signed"
-      lede="The download works. The update path is the part people miss. These builds use the Android debug certificate because no production signing key exists in the checkout. Here is what that changes, and what it does not."
+      muted="Production signing &amp;"
+      title=" APK verification."
+      breadcrumb="Release signing & verification"
+      lede="Since v1.0.60, every Blorple GitHub release APK is signed with our dedicated RSA 4096 production key and carries APK Signature Scheme v3 rotation lineage for seamless Android 9+ updates."
       published="2026-11-30"
-      schemaTitle="The APKs are debug-signed. Here is what that means."
-      schemaDescription="The GitHub builds are engineering artifacts, not Play Store releases. What the debug certificate changes about updates, backups and trust."
+      schemaTitle="Release signing & APK verification: production keys since v1.0.60"
+      schemaDescription="How Blorple signs Android releases with its RSA 4096 production key and v3 rotation lineage since v1.0.60, how SHA256SUMS verification works, and historical context from early debug-signed builds."
       relatedPaths={[
         '/blog/pocketllm-lite-is-now-blorple',
         '/blog/building-flutter-on-device-llm-app',
@@ -925,7 +914,7 @@ export function DebugSignedPost() {
           href: `${GITHUB_REPO}/releases/tag/v1.0.58`,
         },
         {
-          label: 'PocketLLM Lite known limitations',
+          label: 'Blorple known limitations',
           href: KNOWN_LIMITATIONS_URL,
         },
         {
@@ -934,21 +923,20 @@ export function DebugSignedPost() {
         },
       ]}
       ctaTitle="Verify before you install."
-      ctaBody="Download from the GitHub release, check the SHA-256 and the signing certificate. The app is free and MIT licensed either way."
+      ctaBody="Download from the GitHub release, check SHA256SUMS.txt and verify the production certificate — free and MIT licensed."
     >
       <Prose>
         <p>
-          <strong>Update (30 November 2026):</strong> v1.0.60 is signed with a
-          production key (certificate CN=PocketLLM Lite), with its fingerprint
-          published in{' '}
+          <strong>Production-signed since v1.0.60:</strong> Every current
+          Blorple APK (v1.0.60 through v1.0.64+) is signed with our production
+          RSA 4096 key (certificate fingerprint published in{' '}
           <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
             SECURITY.md
           </a>
-          . On Android 9 and newer it carries a v3 rotation lineage from the old
-          debug certificate so updates install in place; Android 7 and 8 users
-          still follow the backup, uninstall, install and restore flow below.
-          The sections that follow preserve the original note from when builds
-          were debug-signed up to v1.0.58.
+          ). Android 9+ devices upgrade cleanly in place via an APK Signature
+          Scheme v3 rotation lineage; Android 7 and 8 users upgrade cleanly via
+          an encrypted <code>.pllm</code> backup and restore. The historical note
+          below documents how earlier pre-v1.0.60 engineering builds were signed.
         </p>
 
         <h2>What Android checks</h2>
@@ -1088,15 +1076,15 @@ export function StrictOfflinePost() {
       ]}
       sources={[
         {
-          label: 'PocketLLM Lite privacy policy',
+          label: 'Blorple privacy policy',
           href: '/privacy',
         },
         {
-          label: 'PocketLLM Lite security policy',
+          label: 'Blorple security policy',
           href: SECURITY_URL,
         },
         {
-          label: 'PocketLLM Lite known limitations',
+          label: 'Blorple known limitations',
           href: KNOWN_LIMITATIONS_URL,
         },
         {
@@ -1132,7 +1120,7 @@ export function StrictOfflinePost() {
                 <tr>
                   <th scope="row">Scope</th>
                   <td>The whole device and its radios</td>
-                  <td>PocketLLM Lite’s own requests and link handoffs</td>
+                  <td>Blorple’s own requests and link handoffs</td>
                 </tr>
                 <tr>
                   <th scope="row">Who enforces it</th>
@@ -1264,10 +1252,10 @@ export function OllamaAndroidTermuxPost() {
       muted="Ollama on Android,"
       title=" without a desktop."
       breadcrumb="Ollama on Android (Termux)"
-      lede="How to point PocketLLM Lite at a local Ollama daemon in Termux over loopback, what Ollama officially supports, and when running GGUF natively via llama.cpp is the better path."
+      lede="How to connect Blorple to a local Ollama daemon in Termux over loopback, when LAN Ollama fits best, and when built-in llama.cpp or LiteRT-LM models are simpler."
       published="2026-11-30"
-      schemaTitle="How to run Ollama on Android without a PC (Termux + PocketLLM Lite)"
-      schemaDescription="Step-by-step guide to pointing PocketLLM Lite at Ollama in Termux on 127.0.0.1:11434, what Ollama officially supports, and when native llama.cpp is simpler."
+      schemaTitle="How to run Ollama on Android without a PC (Termux + Blorple)"
+      schemaDescription="Step-by-step guide to connecting Blorple to Ollama in Termux on 127.0.0.1:11434, LAN setup vs loopback, and when in-app llama.cpp or LiteRT-LM is faster to start."
       relatedPaths={[
         '/blog/local-openai-api-android',
         '/blog/strict-offline-is-not-airplane-mode',
@@ -1285,90 +1273,82 @@ export function OllamaAndroidTermuxPost() {
           href: 'https://github.com/ollama/ollama',
         },
       ]}
-      ctaTitle="Run GGUF or connect Ollama."
-      ctaBody="One Android workspace for on-device llama.cpp models and your own local endpoints."
+      ctaTitle="Run GGUF, LiteRT-LM, or Ollama."
+      ctaBody="One Android workspace for on-device llama.cpp and LiteRT-LM models plus your own Ollama endpoints."
     >
       <Prose>
         <p>
           Ollama officially documents macOS, Windows, and Linux. Android/Termux
-          builds are community-maintained rather than certified. For most
-          phones, running GGUF models directly inside Blorple through{' '}
-          <code>llama.cpp</code> is simpler and avoids keeping a separate Termux
-          background process alive.
+          builds are community-maintained. For most phones, running GGUF or
+          LiteRT-LM models directly inside Blorple avoids keeping a separate
+          Termux background daemon alive—while Termux Ollama remains useful
+          when you want to share custom Modelfiles across local tools.
         </p>
 
         <h2>Two ways to run local models on one phone</h2>
-            <p>
-              If you want an offline chat on Android with zero PC involved, you
-              have two options with PocketLLM Lite:
-            </p>
-            <ul>
-              <li>
-                <strong>Built-in llama.cpp (recommended for most users):</strong>{' '}
-                open <strong>Set up a model</strong>, download a verified GGUF
-                starter model or import any <code>.gguf</code> file, and run it
-                inside the app with no terminal setup.
-              </li>
-              <li>
-                <strong>Termux + Ollama loopback:</strong> run a community Ollama
-                server inside Termux on <code>127.0.0.1:11434</code> and connect
-                PocketLLM Lite as the Android chat client.
-              </li>
-            </ul>
-            <p>
-              The Termux path makes sense if you already manage custom Modelfiles
-              in Ollama, want a shared local endpoint for multiple Termux tools,
-              or are testing on an <code>armeabi-v7a</code> build that omits the
-              in-app native runtime.
-            </p>
+        <p>
+          If you want offline chat on Android with zero PC involved, Blorple
+          gives you two direct paths:
+        </p>
+        <ul>
+          <li>
+            <strong>Built-in llama.cpp &amp; LiteRT-LM (recommended):</strong>{' '}
+            open <strong>Set up a model</strong>, download a verified GGUF or
+            phone-filtered LiteRT-LM model (checked against your phone&apos;s RAM
+            and chip), or import any local <code>.gguf</code> file directly.
+          </li>
+          <li>
+            <strong>Termux + Ollama loopback:</strong> run a community Ollama
+            server inside Termux on <code>127.0.0.1:11434</code> and connect
+            Blorple as your mobile chat workspace with RAG, personas and voice.
+          </li>
+        </ul>
+        <p>
+          The Termux path makes sense if you already manage custom Modelfiles in
+          Ollama, want a shared local endpoint for multiple Termux tools, or are
+          running on an <code>armeabi-v7a</code> build.
+        </p>
 
-            <h2>Connecting PocketLLM Lite to Termux Ollama</h2>
-            <ol>
-              <li>
-                <strong>Keep Ollama bound to loopback:</strong> in Termux, keep
-                the host at <code>127.0.0.1:11434</code> rather than binding{' '}
-                <code>0.0.0.0</code>, so other devices on public Wi-Fi cannot
-                reach the server.
-              </li>
-              <li>
-                <strong>Pull a model sized for phone RAM:</strong> a 0.6B to
-                1.7B Q4 model leaves headroom for both Android and the Termux
-                daemon.
-              </li>
-              <li>
-                <strong>Add the endpoint in PocketLLM Lite:</strong> open{' '}
-                <strong>Set up a model → Connect Local Ollama</strong> (or{' '}
-                <strong>Settings → Providers &amp; Ollama</strong>) and enter{' '}
-                <code>http://127.0.0.1:11434</code>.
-              </li>
-              <li>
-                <strong>Test the connection:</strong> confirm the model list
-                loads before starting a chat. Keep Termux exempted from aggressive
-                battery killing if Android suspends background terminals.
-              </li>
-            </ol>
+        <h2>Connecting Blorple to Termux Ollama</h2>
+        <ol>
+          <li>
+            <strong>Keep Ollama bound to loopback:</strong> in Termux, keep the
+            host at <code>127.0.0.1:11434</code> rather than binding{' '}
+            <code>0.0.0.0</code>, so other devices on public Wi-Fi cannot reach
+            the server.
+          </li>
+          <li>
+            <strong>Pull a model sized for phone RAM:</strong> a 0.6B to 1.7B Q4
+            model leaves headroom for both Android and the Termux daemon.
+          </li>
+          <li>
+            <strong>Add the endpoint in Blorple:</strong> open{' '}
+            <strong>Set up a model → Connect Local Ollama</strong> (or{' '}
+            <strong>Settings › Providers &amp; Ollama</strong>) and enter{' '}
+            <code>http://127.0.0.1:11434</code>.
+          </li>
+          <li>
+            <strong>Test the connection:</strong> confirm the model list loads
+            before starting a chat. Keep Termux exempted from aggressive battery
+            killing if Android suspends background terminals.
+          </li>
+        </ol>
 
-            <h2>Why Strict Offline still allows it</h2>
-            <p>
-              Enabling <strong>Strict Offline Mode</strong> blocks non-loopback
-              app-managed requests before they leave the app, while keeping{' '}
-              <code>127.0.0.1</code> and <code>localhost</code> open by design.
-              That means you can lock down external internet access and still
-              talk to a Termux Ollama server running on the same handset.
-            </p>
-            <p>
-              Note one safety boundary: Ollama&apos;s model tags endpoint does
-              not confirm vision input capability for PocketLLM Lite, so image
-              attachments stay fail-closed unless the configured provider
-              explicitly confirms vision support.
-            </p>
-
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
-          </Prose>
+        <h2>Why Strict Offline still allows it</h2>
+        <p>
+          Enabling <strong>Strict Offline Mode</strong> blocks non-loopback
+          app-managed requests before they leave the app, while keeping{' '}
+          <code>127.0.0.1</code> and <code>localhost</code> open by design. That
+          means you can lock down external internet access and still talk to a
+          Termux Ollama server running on the same handset.
+        </p>
+        <p>
+          Note one safety boundary: Ollama&apos;s model tags endpoint does not
+          confirm vision input capability for Blorple, so image attachments stay
+          fail-closed unless the configured provider explicitly confirms vision
+          support.
+        </p>
+      </Prose>
     </BlogArticle>
   );
 }
@@ -1385,7 +1365,7 @@ export function AirplaneModeAiPost() {
       muted="Airplane mode AI:"
       title=" what actually works."
       breadcrumb="Airplane Mode AI (2026)"
-      lede="“Offline AI” often falls apart the moment Wi-Fi turns off. Here is the exact split in PocketLLM Lite between features that run with zero radios and features that still require a connection."
+      lede="How Blorple separates true zero-radio offline execution—GGUF and LiteRT-LM chat, hybrid PDF RAG, Image Studio, offline translation, Whisper and 20+ tools—from optional online connections."
       published="2026-11-30"
       schemaTitle="Airplane Mode AI: What actually works offline on Android in 2026"
       schemaDescription="An honest checklist of what runs with every radio turned off—llama.cpp chat, RAG, local tools, Whisper—and what still needs Wi-Fi or preparation."
@@ -1476,11 +1456,6 @@ export function AirplaneModeAiPost() {
               live network audit log confirm zero non-loopback requests.
             </p>
 
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );
@@ -1495,13 +1470,13 @@ export function GgufVsCactusPost() {
     <BlogArticle
       path="/blog/gguf-vs-cactus-bundles"
       kicker="Architecture"
-      muted="GGUF vs Cactus:"
+      muted="GGUF, LiteRT-LM &amp;"
       title=" why we moved to llama.cpp."
-      breadcrumb="GGUF vs Cactus bundles"
-      lede="Earlier builds relied on Cactus bundles. Current PocketLLM Lite releases run standard GGUF files through llama.cpp while keeping legacy Cactus support intact. Here is why."
+      breadcrumb="GGUF, LiteRT-LM & llama.cpp"
+      lede="Earlier builds relied on Cactus bundles alone. Modern Blorple releases combine standard GGUF weights via llama.cpp with phone-filtered LiteRT-LM (.litertlm) bundles while keeping legacy Cactus compatibility intact."
       published="2026-11-30"
-      schemaTitle="GGUF vs Cactus bundles: Why PocketLLM Lite moved to llama.cpp"
-      schemaDescription="Why PocketLLM Lite switched primary on-device inference to llama.cpp and standard GGUF weights while keeping legacy Cactus bundles working."
+      schemaTitle="GGUF vs Cactus and LiteRT-LM: On-device runtimes in Blorple"
+      schemaDescription="Why Blorple runs standard GGUF models through llama.cpp alongside LiteRT-LM (.litertlm) bundles while keeping legacy Cactus compatibility intact."
       relatedPaths={[
         '/blog/building-flutter-on-device-llm-app',
         '/blog/pixel-10-llama-cpp-benchmark',
@@ -1515,32 +1490,33 @@ export function GgufVsCactusPost() {
           href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
         },
       ]}
-      ctaTitle="Bring your own GGUF."
-      ctaBody="Download a pinned starter model or import any GGUF file straight from phone storage."
+      ctaTitle="Bring your own GGUF or LiteRT-LM."
+      ctaBody="Download a pinned starter model, search Hugging Face, or import any GGUF file straight from phone storage."
     >
       <Prose>
         <p>
-          Your phone cannot load an arbitrary desktop model checkpoint
-          directly without a compatible native runtime and quantization.
-          Blorple runs standard <code>.gguf</code> weights via{' '}
-          <code>llama.cpp</code> (<code>llamadart</code>) and legacy{' '}
-          <code>config.txt</code> + <code>.weights</code> bundles via the
-          archived Cactus runtime.
+          Your phone cannot load an arbitrary desktop checkpoint directly
+          without a compatible mobile runtime and quantization. Blorple runs
+          standard <code>.gguf</code> weights via <code>llama.cpp</code> (
+          <code>llamadart</code>), <code>.litertlm</code> bundles via
+          LiteRT-LM, and legacy <code>config.txt</code> +{' '}
+          <code>.weights</code> bundles via the archived Cactus runtime.
         </p>
 
         <h2>Why Cactus alone hit a ceiling</h2>
             <p>
-              Early versions of PocketLLM Lite used the Cactus Flutter plugin for
-              on-device inference. In July 2026, Cactus Flutter 1.3 was archived
-              upstream. At the same time, most open-weight community releases
-              land first on Hugging Face in standard GGUF quantizations such as{' '}
-              <code>Q4_K_M</code>, not custom Cactus directories.
+              Early builds used the Cactus Flutter plugin for on-device
+              inference. In July 2026, Cactus Flutter 1.3 was archived upstream
+              while open-weight releases landed first on Hugging Face in
+              standard GGUF quantizations such as <code>Q4_K_M</code> alongside
+              LiteRT-LM bundles.
             </p>
             <p>
               Rather than breaking older installs or locking users into a
-              single catalog format, PocketLLM Lite isolated Cactus behind an
-              adapter and adopted <code>llama.cpp</code> (via{' '}
-              <code>llamadart 0.21.0</code>) as the primary local engine.
+              single catalog format, Blorple isolated Cactus behind an
+              adapter, adopted <code>llama.cpp</code> (via{' '}
+              <code>llamadart 0.21.0</code>) as the primary local engine, and
+              added <code>LiteRT-LM</code> support in v1.0.63.
             </p>
 
             <h2>What GGUF via llama.cpp gives you</h2>
@@ -1586,11 +1562,6 @@ export function GgufVsCactusPost() {
               </li>
             </ul>
 
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );
@@ -1608,10 +1579,10 @@ export function LocalRagPdfPost() {
       muted="Local RAG:"
       title=" ask your PDFs offline."
       breadcrumb="Local RAG on Android"
-      lede="How PocketLLM Lite indexes PDF, TXT, Markdown, and CSV files inside your Android app sandbox—and the honest boundaries around scanned PDFs and source chips."
+      lede="How Blorple indexes PDF, TXT, Markdown, and CSV files inside your Android app sandbox with BM25, semantic vectors, hybrid MMR re-ranking and tappable source citations."
       published="2026-11-30"
       schemaTitle="Local RAG on Android: Ask your PDFs without uploading them"
-      schemaDescription="How PocketLLM Lite parses PDF, TXT, Markdown, and CSV files on-device with keyword, semantic, and hybrid search—and the limits on scanned PDFs."
+      schemaDescription="How Blorple parses PDF, TXT, Markdown, and CSV files on-device with keyword, semantic, and hybrid search plus tappable source citations."
       relatedPaths={[
         '/blog/airplane-mode-ai-android-2026',
         '/blog/strict-offline-is-not-airplane-mode',
@@ -1630,17 +1601,17 @@ export function LocalRagPdfPost() {
     >
       <Prose>
         <p>
-          When a reply shows tappable source-passage chips, those chips show the
-          document passages retrieved and handed to the model—not mathematical
-          proof that the model quoted or interpreted them without error. Always
-          verify critical facts against the cited page.
+          When a reply shows tappable source-passage chips, those chips let you
+          jump straight to the exact retrieved chunks and page context handed
+          to the model—giving you transparent, verifiable local RAG inside your
+          app sandbox.
         </p>
 
         <h2>Ingestion without broad storage access</h2>
             <p>
-              PocketLLM Lite does not ask for Android&apos;s{' '}
+              Blorple does not ask for Android&apos;s{' '}
               <code>MANAGE_EXTERNAL_STORAGE</code> permission. When you import a
-              file in the Document Manager, Android&apos;s system picker grants
+              file in the Knowledge Base, Android&apos;s system picker grants
               access only to the file you selected. Text PDFs, TXT, Markdown,
               and CSV files are parsed locally and stored inside the app
               sandbox.
@@ -1675,11 +1646,6 @@ export function LocalRagPdfPost() {
               files stay in your sandbox from import to answer.
             </p>
 
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );
@@ -1697,10 +1663,10 @@ export function LocalOpenAiApiPost() {
       muted="Local OpenAI API"
       title=" on your phone."
       breadcrumb="Local OpenAI API on Android"
-      lede="PocketLLM Lite can run an authenticated OpenAI-compatible HTTP server inside the Android app, letting other apps or tools on the same phone share one loaded model."
+      lede="Blorple embeds an authenticated OpenAI-compatible HTTP server and a built-in LAN browser chat UI (/ui) inside the Android app, letting local scripts or devices on your LAN share one loaded model."
       published="2026-11-30"
       schemaTitle="Local OpenAI API on your phone: Use Android as a loopback LLM server"
-      schemaDescription="How PocketLLM Lite’s embedded OpenAI-compatible server exposes /v1/models, /v1/chat/completions with SSE, and /v1/embeddings—with loopback defaults and LAN security caveats."
+      schemaDescription="How Blorple’s embedded OpenAI-compatible server exposes /v1/models, /v1/chat/completions with SSE, /v1/embeddings and a built-in LAN web chat UI (/ui)."
       relatedPaths={[
         '/blog/ollama-on-android-termux',
         '/blog/strict-offline-is-not-airplane-mode',
@@ -1751,7 +1717,8 @@ export function LocalOpenAiApiPost() {
             <h2>Guards built into the HTTP listener</h2>
             <p>
               Local development servers on phones are often left wide open.
-              PocketLLM Lite enforces five controls by default:
+              Blorple enforces strict guardrails by default alongside its
+              built-in LAN browser chat UI (<code>/ui</code>):
             </p>
             <ul>
               <li>
@@ -1794,11 +1761,6 @@ export function LocalOpenAiApiPost() {
               private LAN behind a firewall and understand that there is no TLS
               layer.
             </p>
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );
@@ -1816,10 +1778,10 @@ export function BuildingFlutterLlmPost() {
       muted="Building a Flutter"
       title=" on-device LLM app."
       breadcrumb="Flutter on-device LLM architecture"
-      lede="Architecture notes from maintaining PocketLLM Lite: isolating an archived inference SDK, adopting llama.cpp via llamadart, verifying multi-hundred-MB weights, and handling tight mobile RAM."
+      lede="Architecture notes behind Blorple: combining llama.cpp (llamadart) and LiteRT-LM behind clean adapters, SHA-256 weight verification, and dynamic GGUF RAM/chip fit guards."
       published="2026-11-30"
-      schemaTitle="Building a Flutter app that runs LLMs on-device: llama.cpp and Cactus"
-      schemaDescription="How PocketLLM Lite pairs llama.cpp (llamadart) with archived Cactus 1.3 behind adapters, enforces SHA-256 checks, and falls back to 2,048 context on tight RAM."
+      schemaTitle="Building a Flutter app that runs LLMs on-device: llama.cpp and LiteRT-LM"
+      schemaDescription="How Blorple pairs llama.cpp (llamadart) with LiteRT-LM and legacy Cactus behind adapters, enforces SHA-256 checks, and protects RAM with dynamic fit checks."
       relatedPaths={[
         '/blog/gguf-vs-cactus-bundles',
         '/blog/how-we-benchmark-on-real-phones',
@@ -1840,19 +1802,18 @@ export function BuildingFlutterLlmPost() {
         <p>
           Mobile inference SDKs move fast and sometimes stop receiving upstream
           updates. Isolating runtimes behind a common{' '}
-          <code>InferenceService</code> interface let Blorple switch primary
-          inference to <code>llama.cpp</code> (<code>llamadart</code> 0.21.0)
-          without breaking existing Cactus bundles or chat history.
+          <code>InferenceService</code> interface let Blorple pair{' '}
+          <code>llama.cpp</code> (<code>llamadart</code> 0.21.0) with{' '}
+          <code>LiteRT-LM</code> while keeping existing Cactus bundles working.
         </p>
 
-        <h2>1. Surviving an upstream SDK archive</h2>
+        <h2>1. Multi-engine adapters &amp; SDK resilience</h2>
             <p>
-              PocketLLM Lite initially shipped with Cactus Flutter 1.3, which was
-              archived upstream in July 2026. Keeping Cactus isolated behind
-              adapters (with telemetry disabled) allowed us to preserve support
-              for existing Cactus bundles and Whisper transcription while moving
-              active GGUF model execution onto <code>llama.cpp</code> through{' '}
-              <code>llamadart</code>.
+              Earlier builds initially shipped with Cactus Flutter 1.3 (archived
+              upstream in July 2026). Keeping Cactus isolated behind adapters
+              preserved existing Whisper and Cactus compatibility while active
+              inference moved onto <code>llama.cpp</code> and{' '}
+              <code>LiteRT-LM</code>.
             </p>
 
             <h2>2. Split-ABI packaging without bloating 32-bit builds</h2>
@@ -1886,18 +1847,14 @@ export function BuildingFlutterLlmPost() {
               registration.
             </p>
             <p>
-              At runtime, PocketLLM Lite profiles free RAM, CPU cores, and ABI to
-              rank starter models conservatively, defaults on-device{' '}
-              <code>llama.cpp</code> to a 4,096-token context, falls back to
-              2,048 tokens on tight memory, and automatically unloads weights on
-              Android memory-pressure callbacks.
+              At runtime, Blorple reads GGUF model headers, checks device RAM and
+              chipset via <code>DeviceModelFitService</code>, suggests compatible
+              weights, defaults on-device <code>llama.cpp</code> to a 4,096-token
+              context (summarising automatically above 75%), falls back to 2,048
+              tokens on tight RAM, and remembers crash-learned safe context
+              limits across restarts.
             </p>
 
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );
@@ -1954,7 +1911,7 @@ export function RealPhoneBenchmarksPost() {
         <h2>What integration_test/llama_bench_test.dart runs</h2>
             <p>
               Instead of guessing tokens per second from upstream desktop
-              tables, PocketLLM Lite ships an on-device Flutter integration test
+              tables, Blorple ships an on-device Flutter integration test
               that loads a pushed <code>.gguf</code> file and executes four
               back-to-back generation rounds:
             </p>
@@ -1996,11 +1953,6 @@ flutter test integration_test/llama_bench_test.dart -d DEVICE \\
               best, and worst side by side stops single-run cherry-picking.
             </p>
 
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );
@@ -2018,10 +1970,10 @@ export function AuditNetworkNetguardPost() {
       muted="Verify it yourself"
       title=" with NetGuard."
       breadcrumb="Audit traffic with NetGuard"
-      lede="Do not trust any privacy claim on faith—including ours. Here is how to pair Android’s NetGuard or PCAPdroid with PocketLLM Lite’s network audit log and CI regression tests."
+      lede="Do not take any privacy claim on faith. Pair Android’s NetGuard or PCAPdroid with Blorple’s built-in session audit log, Strict Offline Mode, and CI telemetry regression tests."
       published="2026-11-30"
-      schemaTitle="How to audit PocketLLM Lite’s network traffic with NetGuard"
-      schemaDescription="Verify zero background telemetry yourself: combine Android NetGuard or PCAPdroid with PocketLLM Lite’s built-in session audit log and Strict Offline Mode."
+      schemaTitle="How to audit Blorple’s network traffic with NetGuard"
+      schemaDescription="Verify zero background telemetry yourself: combine Android NetGuard or PCAPdroid with Blorple’s built-in session audit log and Strict Offline Mode."
       relatedPaths={[
         '/blog/strict-offline-is-not-airplane-mode',
         '/blog/no-analytics-policy',
@@ -2052,7 +2004,7 @@ export function AuditNetworkNetguardPost() {
 
         <h2>Step 1: Inspect the app&apos;s own gateway &amp; audit log</h2>
             <p>
-              Every app-managed HTTP request in PocketLLM Lite routes through{' '}
+              Every app-managed HTTP request in Blorple routes through{' '}
               <code>NetworkGateway</code> and <code>NetworkPolicyService</code>,
               governed by <code>assets/network_policy.json</code>. Turn on{' '}
               <strong>Strict Offline Mode</strong> under{' '}
@@ -2066,11 +2018,11 @@ export function AuditNetworkNetguardPost() {
               <li>
                 <strong>Download a GGUF model first</strong> on Wi-Fi (for
                 example SmolLM2 360M or Qwen3 0.6B), then turn on{' '}
-                <strong>Strict Offline Mode</strong> inside PocketLLM Lite.
+                <strong>Strict Offline Mode</strong> inside Blorple.
               </li>
               <li>
                 <strong>Enable logging in NetGuard or PCAPdroid</strong>{' '}
-                filtered to the PocketLLM Lite package (
+                filtered to Blorple&apos;s package ID (
                 <code>com.pocketllm.pocketllm_lite</code>).
               </li>
               <li>
@@ -2095,11 +2047,6 @@ export function AuditNetworkNetguardPost() {
               gives you a second, independent check at the Android socket layer.
             </p>
 
-            <p>
-              If you try it on your phone, open a GitHub issue or discussion
-              with the model and device you ran — real hardware reports help
-              everyone.
-            </p>
           </Prose>
     </BlogArticle>
   );

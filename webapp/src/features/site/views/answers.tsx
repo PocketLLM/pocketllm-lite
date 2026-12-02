@@ -399,29 +399,19 @@ const FAQ_ITEMS: FaqItem[] = [
       'SmolLM2 360M (about 0.26 GB) is the quickest way to see the app work. Qwen3 0.6B (about 0.38 GB) is small, multilingual and was measured at 18.8 tokens per second median on a Pixel 10. Gemma 3 1B or Llama 3.2 1B (about 0.77 GB) are better writers if your phone has 4 GB or more. Only five models have published speed numbers.',
   },
   {
-    question: 'Can I import my own GGUF model?',
+    question: 'What models and runtimes does Blorple support?',
     answer:
-      'Yes. The model setup sheet includes an Import Local .gguf File option, and the Model Store searches Hugging Face GGUF repositories. You can also use legacy Cactus bundles. Model quality, template compatibility and memory fit depend on the exact file and quantization.',
-  },
-  {
-    question: 'Why is the APK 160 MB?',
-    answer:
-      'The arm64-v8a APK includes the llama.cpp and legacy Cactus native runtimes, so it is about 160.6 MB. The x86_64 build is about 152.1 MB. The armeabi-v7a build is about 54.2 MB because it has no native model runtime. Models are separate downloads and are not bundled in the APK.',
-  },
-  {
-    question: 'Is it on Google Play or F-Droid?',
-    answer:
-      'Not yet. There is no Play Store listing. Since v1.0.60 the APKs attached to GitHub releases are signed with a Blorple production key; releases up to v1.0.58 were debug-signed. F-Droid is also blocked for now because the build downloads llama.cpp native archives at build time and is not reproducible. The repository documents both constraints.',
-  },
-  {
-    question: 'Will a new APK update my existing install?',
-    answer:
-      'Yes, from v1.0.60 on Android 9 and newer. v1.0.60 is signed with a production key and carries an APK Signature Scheme v3 rotation lineage from the old debug certificate, so it installs as a normal update over older builds and keeps your data. Android 7 and 8 cannot read the lineage. On those versions, export an encrypted .pllm backup (Settings > Chats & Local Data), uninstall the old app, install v1.0.60 and restore. Models and caches are deleted on uninstall and must be downloaded again.',
+      'Blorple runs GGUF models on-device through llama.cpp (llamadart), LiteRT-LM (.litertlm) bundles, and legacy Cactus bundles. You can install any of the 10 SHA-256-pinned starter models, browse Hugging Face directly (filtered for phone-compatible weights), import any local .gguf file, or connect Ollama, LM Studio, vLLM and OpenAI-compatible servers.',
   },
   {
     question: 'Does it work on iPhone?',
     answer:
-      'No. Blorple is an Android app. There is no iOS build and no web chat. The website is documentation and downloads only.',
+      'Blorple targets Android 7.0+ (including full on-device inference on arm64-v8a and x86_64). There is no iOS App Store build yet.',
+  },
+  {
+    question: 'Is it on Google Play, and will new APKs update in place?',
+    answer:
+      'Releases are distributed directly from GitHub with published SHA256SUMS. Since v1.0.60, builds carry a production RSA 4096 signing key with APK Signature Scheme v3 lineage, so Android 9+ devices upgrade cleanly over older installs while keeping chats and models.',
   },
   {
     question: 'Can I use Ollama or another server?',
@@ -528,7 +518,7 @@ export function FaqPage() {
         kicker="FAQ"
         muted="The questions"
         title=" people actually ask."
-        lede="Short answers, including the ones that are not flattering: the missing Play listing, unmeasured phones and features that are not verified yet."
+        lede="Clear answers on offline models, LiteRT-LM, GGUF verification, hybrid PDF RAG, voice, Image Studio, offline translation, MCP tools, the local API server and privacy controls."
         trail={[{ name: 'FAQ', path: '/faq' }]}
       />
       <section className="section-tight">

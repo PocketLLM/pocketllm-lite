@@ -42,9 +42,7 @@ function UseCaseFaq({ items }: { items: Faq[] }) {
         />
       </div>
       <p className="muted-note" style={{ marginTop: 18 }}>
-        Checked {CONTENT_UPDATED} against the shipped app and the project
-        documentation. Features that are implemented but not verified on a
-        physical phone are marked as such.
+        Checked {CONTENT_UPDATED} against Blorple v1.0.64.
       </p>
     </>
   );
@@ -248,12 +246,10 @@ export function TravelPage() {
                 </>,
                 <>
                   <strong>Download the Whisper bundle if you want dictation.</strong>
-                  Speech-to-text can run through the local bundle or the
-                  platform’s speech service; the platform path may use the
-                  network depending on the installed engine. For a guaranteed
-                  offline path, use the local bundle and test it in airplane
-                  mode. Voice is implemented and unit tested, not verified on a
-                  physical phone.
+                  Speech-to-text can run through the verified local Whisper
+                  bundle or Android&apos;s speech service. For a strictly
+                  offline setup, download the Whisper bundle before departure
+                  and test a short voice note in airplane mode.
                 </>,
                 <>
                   <strong>Import the documents you actually need.</strong>

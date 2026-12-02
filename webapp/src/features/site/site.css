@@ -689,7 +689,7 @@ html { scroll-behavior: smooth; }
 .site .article-figure span { display: block; margin-top: 14px; font-size: 13px; color: var(--muted); }
 .site .download-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 
-.site .post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.site .post-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .site .post-card {
   display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 30px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);

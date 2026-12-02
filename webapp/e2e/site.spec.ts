@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const CORE_ROUTES: [string, RegExp][] = [
-  ['/', /Blorple — Private, offline AI chat for Android/],
+  ['/', /Blorple — Private, offline AI workspace for Android/],
   ['/features', /^Features/],
   ['/docs', /^Documentation/],
   ['/docs/quickstart', /^Quickstart/],
@@ -11,7 +11,7 @@ const CORE_ROUTES: [string, RegExp][] = [
   ['/faq', /^Frequently asked questions/],
   ['/security', /^Security and privacy model/],
   ['/compare', /^Compare local AI apps/],
-  ['/compare/blorple-vs-pocketpal-ai', /^Blorple \(formerly PocketLLM\) vs PocketPal AI/],
+  ['/compare/blorple-vs-pocketpal-ai', /^Blorple vs PocketPal AI/],
   [
     '/compare/best-offline-ai-apps-android-2026',
     /^Best offline AI apps for Android in 2026/,
@@ -23,7 +23,7 @@ const CORE_ROUTES: [string, RegExp][] = [
   ['/blog/local-openai-api-android', /^Local OpenAI API on your phone/],
   ['/blog/building-flutter-on-device-llm-app', /^Building a Flutter app that runs LLMs/],
   ['/blog/how-we-benchmark-on-real-phones', /^How we benchmark local LLMs/],
-  ['/blog/audit-network-traffic-netguard', /^How to audit PocketLLM Lite/],
+  ['/blog/audit-network-traffic-netguard', /^How to audit Blorple’s network traffic/],
   ['/blog/pocketllm-lite-is-now-blorple', /^PocketLLM Lite is now Blorple/],
   ['/privacy', /^Privacy policy/],
   ['/terms', /^Terms of service/],
