@@ -8,9 +8,19 @@
 - **Liquid Glass everywhere & cleaner chat:** unified neutral Liquid Glass sheets, dialogs, and Settings pages with zero clutter or redundant subtitles; redesigned Liquid Glass Update bottom sheet with *Remind Me Later* / *Never Mind*; auto-update checks on by default with a confirmation guard when disabled.
 - **Better chat ergonomics:** bubble-less AI replies, avatars off by default, inline message editing straight in the chat composer, no intrusive long-press overlay, active blue Web Search indicator on all phone widths, and smooth keyboard-lift auto-scroll during streaming.
 
+- **Renamed to Blorple (formerly PocketLLM Lite, 2026-12-02):** same app, same MIT code, same package name and signing key, so it installs over earlier builds. About now shows the website and source links.
+
+### Media (Android 16 emulator, signed release build)
+
+`docs/screenshots/android/v1-0-63-whats-new.png`, `v1-0-63-settings.png`, `v1-0-63-model-store.png`, `v1-0-63-model-store-litertlm.png`, `v1-0-63-sidebar-translator-studio.png`, `v1-0-63-translator.png`, `v1-0-63-about-formerly.png`, `v1-0-63-system-updates.png`.
+
 ### Please read
 
-`dart analyze lib test` passes with zero issues and 695 unit and widget tests pass. Split release APKs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) are signed with the Blorple production key and verified with `SHA256SUMS.txt`.
+- **Behaviour change:** automatic update checks are now **on by default**. They ask `api.github.com` for the latest release and send only the app version and standard HTTP headers. Turn them off in Settings › System & Updates; Strict Offline also blocks them. Installing an update still needs your confirmation. The privacy text in the app, on the website and in the README says so.
+- **Verified:** `flutter analyze` reports no issues and the full Flutter test suite passes. The signed x86_64 release APK was installed on an Android 16 emulator and checked: it launches with the "What's New · v1.0.63" card, Settings, the Model Store (including the LiteRT-LM tab with Hugging Face results), the Translator screen (language pack list, 59 languages), the sidebar entries, About (the formerly note, website and source) and System & Updates (auto-check switch). All three APKs verify with apksigner against the production certificate.
+- **Not verified:** none of the following was exercised in this check: Image Studio generation (the x86_64 emulator has no Stable Diffusion runtime, so this needs an arm64 phone), background removal, camera translation and translating after a pack download, neural TTS, remote MCP servers, the tiny tool router, the browser chat UI, running a LiteRT-LM model, the model-fit warnings and the update bottom sheet. No physical phone was used for this check, and the in-place upgrade from v1.0.61 was not exercised.
+
+Production certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
 
 ---
 
