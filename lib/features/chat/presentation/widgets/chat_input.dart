@@ -346,9 +346,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
           await ref.read(autoConnectionStatusProvider.future);
       if (!connectionState) {
         if (mounted) {
-          await showDialog(
+          await showGlassDialog(
             context: context,
-            builder: (dialogContext) => AlertDialog(
+            builder: (dialogContext) => GlassDialog.alert(
               icon: AppIcon(
                 AppIcons.cloudOffRounded,
                 color: Theme.of(dialogContext).colorScheme.error,
@@ -1374,9 +1374,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: () {
-                        showDialog(
+                        showGlassDialog(
                           context: context,
-                          builder: (context) => AlertDialog(
+                          builder: (context) => GlassDialog.alert(
                             title: Text(AppLocalizations.of(context)
                                 .chatInputAiLimitationsTitle),
                             content: Text(

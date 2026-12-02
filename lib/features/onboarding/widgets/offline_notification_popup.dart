@@ -8,7 +8,7 @@ class OfflineNotificationPopup extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return AlertDialog(
+    return GlassDialog.alert(
       icon: AppIcon(
         AppIcons.wifiOffRounded,
         color: theme.colorScheme.primary,

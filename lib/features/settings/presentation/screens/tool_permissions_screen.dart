@@ -12,6 +12,8 @@ import '../../../../services/local_app_connector_service.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../../services/tool_permission_store.dart';
 import '../widgets/app_connector_sheet.dart';
+import '../widgets/mcp_connectors_section.dart';
+import '../widgets/tiny_tool_router_section.dart';
 import '../widgets/tool_detail_sheet.dart';
 import '../widgets/web_search_connectors.dart';
 
@@ -199,6 +201,8 @@ class _ToolsTab extends ConsumerWidget {
                 entryTile(ToolCatalog.byId[id]!),
           ],
         ),
+        McpToolServersSection(onChanged: onChanged),
+        TinyToolRouterSection(onChanged: onChanged),
         const M3SectionHeader(
           title: 'Context & Device',
           icon: LucideIcons.cpu,

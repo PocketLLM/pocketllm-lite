@@ -6,8 +6,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:llamadart/llamadart.dart' show ComputeDevice, KvCacheType;
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/context_budget_manager.dart';
+import '../../../../services/device_model_fit_service.dart';
+import '../../../../services/llama_cpp_inference_service.dart';
+import '../../../../services/memory_estimator.dart';
+import '../../../../services/prompt_template_engine.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../../services/turn_intent.dart';
 import '../../../../services/search/search_module.dart'
@@ -27,6 +33,7 @@ import '../../../../services/interrupted_reply_store.dart';
 import '../../../../services/keep_alive_service.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../../services/thermal_guard.dart';
+import '../../../../services/tiny_tool_router_service.dart';
 import '../../../../services/tool_calling_service.dart';
 import '../../../../services/tool_permission_store.dart';
 import 'thermal_provider.dart';
@@ -146,6 +153,14 @@ class ChatState {
   final bool useWebSearch;
   final bool isSearchingWeb;
   final List<ToolCallRecord> activeToolCalls;
+  final bool isCompactingContext;
+  final String? lastCompactionNotice;
+  final bool contextFullPrompt;
+  final String? contextFullReason;
+  final int activeContextLength;
+  final String activeKvCacheType;
+  final String activeComputeDevice;
+  final ModelFitAssessment? modelFitAlert;
 
   ChatState({
     required this.messages,
@@ -168,6 +183,14 @@ class ChatState {
     this.useWebSearch = false,
     this.isSearchingWeb = false,
     this.activeToolCalls = const [],
+    this.isCompactingContext = false,
+    this.lastCompactionNotice,
+    this.contextFullPrompt = false,
+    this.contextFullReason,
+    this.activeContextLength = 4096,
+    this.activeKvCacheType = 'f16',
+    this.activeComputeDevice = 'auto',
+    this.modelFitAlert,
   });
 
   ChatState copyWith({
@@ -191,6 +214,14 @@ class ChatState {
     bool? useWebSearch,
     bool? isSearchingWeb,
     List<ToolCallRecord>? activeToolCalls,
+    bool? isCompactingContext,
+    Object? lastCompactionNotice = _chatStateUnset,
+    bool? contextFullPrompt,
+    Object? contextFullReason = _chatStateUnset,
+    int? activeContextLength,
+    String? activeKvCacheType,
+    String? activeComputeDevice,
+    Object? modelFitAlert = _chatStateUnset,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
@@ -218,6 +249,20 @@ class ChatState {
       useWebSearch: useWebSearch ?? this.useWebSearch,
       isSearchingWeb: isSearchingWeb ?? this.isSearchingWeb,
       activeToolCalls: activeToolCalls ?? this.activeToolCalls,
+      isCompactingContext: isCompactingContext ?? this.isCompactingContext,
+      lastCompactionNotice: identical(lastCompactionNotice, _chatStateUnset)
+          ? this.lastCompactionNotice
+          : lastCompactionNotice as String?,
+      contextFullPrompt: contextFullPrompt ?? this.contextFullPrompt,
+      contextFullReason: identical(contextFullReason, _chatStateUnset)
+          ? this.contextFullReason
+          : contextFullReason as String?,
+      activeContextLength: activeContextLength ?? this.activeContextLength,
+      activeKvCacheType: activeKvCacheType ?? this.activeKvCacheType,
+      activeComputeDevice: activeComputeDevice ?? this.activeComputeDevice,
+      modelFitAlert: identical(modelFitAlert, _chatStateUnset)
+          ? this.modelFitAlert
+          : modelFitAlert as ModelFitAssessment?,
     );
   }
 }
@@ -232,6 +277,28 @@ class ChatNotifier extends Notifier<ChatState> {
 
   @override
   ChatState build() {
+    var savedCtx = 4096;
+    var savedKv = 'f16';
+    var savedDevice = 'auto';
+    try {
+      final storage = ref.read(storageServiceProvider);
+      final rawCtx = storage.getSetting(AppConstants.localContextLengthKey);
+      if (rawCtx is int && rawCtx >= 512) savedCtx = rawCtx;
+      final rawKv = storage.getSetting(AppConstants.localKvCacheTypeKey);
+      if (rawKv is String && rawKv.isNotEmpty) savedKv = rawKv;
+      final rawDev = storage.getSetting(AppConstants.localComputeDeviceKey);
+      if (rawDev is String && rawDev.isNotEmpty) savedDevice = rawDev;
+      final kvType = RuntimeMemoryEstimator.parseKvType(savedKv);
+      final devType = LlamaCppInferenceService.parseComputeDevice(savedDevice);
+      ref.read(inferenceServiceFactoryProvider).llamaCpp().configureRuntime(
+            contextSize: savedCtx,
+            cacheTypeK: kvType,
+            cacheTypeV: kvType,
+            computeDevice: devType,
+          );
+    } catch (_) {
+      // Tests without initialized storage fall back to defaults.
+    }
     return ChatState(
       messages: [],
       isGenerating: false,
@@ -243,6 +310,75 @@ class ChatNotifier extends Notifier<ChatState> {
       useTools: true,
       useWebSearch: false,
       isSearchingWeb: false,
+      activeContextLength: savedCtx,
+      activeKvCacheType: savedKv,
+      activeComputeDevice: savedDevice,
+    );
+  }
+
+  void dismissContextFullBanner() {
+    state = state.copyWith(
+      contextFullPrompt: false,
+      contextFullReason: null,
+    );
+  }
+
+  void clearCompactionNotice() {
+    state = state.copyWith(lastCompactionNotice: null);
+  }
+
+  /// Persists the chosen context window, KV cache precision & compute device
+  /// and reloads the active local model with the new parameters.
+  Future<void> raiseContextAndReload({
+    required int newContextLength,
+    required KvCacheType kvCacheType,
+    ComputeDevice? computeDevice,
+  }) async {
+    final effectiveDevice = computeDevice ??
+        LlamaCppInferenceService.parseComputeDevice(state.activeComputeDevice);
+    final storage = ref.read(storageServiceProvider);
+    await storage.saveSetting(
+      AppConstants.localContextLengthKey,
+      newContextLength,
+    );
+    await storage.saveSetting(
+      AppConstants.localKvCacheTypeKey,
+      kvCacheType.name,
+    );
+    await storage.saveSetting(
+      AppConstants.localComputeDeviceKey,
+      effectiveDevice.name,
+    );
+
+    final llama = ref.read(inferenceServiceFactoryProvider).llamaCpp();
+    final localState = ref.read(modelManagerProvider);
+    final isLocalModel = localState.models.containsKey(state.selectedModel) &&
+        localState.models[state.selectedModel]?.status ==
+            DownloadStatus.downloaded;
+
+    if (isLocalModel) {
+      await llama.reloadWithRuntimeConfig(
+        modelId: state.selectedModel,
+        contextSize: newContextLength,
+        cacheTypeK: kvCacheType,
+        cacheTypeV: kvCacheType,
+        computeDevice: effectiveDevice,
+      );
+    } else {
+      llama.configureRuntime(
+        contextSize: newContextLength,
+        cacheTypeK: kvCacheType,
+        cacheTypeV: kvCacheType,
+        computeDevice: effectiveDevice,
+      );
+    }
+
+    state = state.copyWith(
+      activeContextLength: newContextLength,
+      activeKvCacheType: kvCacheType.name,
+      activeComputeDevice: effectiveDevice.name,
+      contextFullPrompt: false,
+      contextFullReason: null,
     );
   }
 
@@ -499,12 +635,59 @@ class ChatNotifier extends Notifier<ChatState> {
         },
       )..start();
     }
+    if (isLocalModel) {
+      // Pre-flight dynamic hardware & bundle compatibility guard: stop before
+      // running a model that is oversized for this device's RAM/CPU or is an
+      // incompatible bundle (e.g. a browser -web.litertlm file).
+      try {
+        final factory = ref.read(inferenceServiceFactoryProvider);
+        final location = await factory.llamaCpp().findLocation(
+          state.selectedModel,
+        );
+        if (location != null) {
+          final profile = await ref
+              .read(deviceSpecServiceProvider)
+              .getHardwareProfile(refresh: true);
+          final installed = await factory.localRouter().listModels();
+          final kv = RuntimeMemoryEstimator.parseKvType(
+            state.activeKvCacheType,
+          );
+          final assessment = const DeviceModelFitService().evaluate(
+            profile: profile,
+            modelName: state.selectedModel,
+            modelId: location.id,
+            filePath: location.file.path,
+            modelBytes: location.totalBytes,
+            contextSize: state.activeContextLength,
+            cacheTypeK: kv,
+            cacheTypeV: kv,
+            installedModels: installed,
+          );
+          if (assessment.isBlocked) {
+            state = state.copyWith(
+              messages: baseMessages,
+              currentSessionId: conversationId,
+              modelFitAlert: assessment,
+            );
+            await _saveSession();
+            return;
+          }
+        }
+      } catch (_) {
+        // Never block inference if hardware probing itself fails.
+      }
+    }
+
     final replyStore = InterruptedReplyStore(ref.read(storageServiceProvider));
     state = state.copyWith(
       messages: baseMessages,
       currentSessionId: conversationId,
       isGenerating: true,
       isModelLoading: isLocalModel,
+      isCompactingContext: false,
+      contextFullPrompt: false,
+      contextFullReason: null,
+      modelFitAlert: null,
       streamingContent: '',
       streamingThinkingContent: '',
       activeToolCalls: const [],
@@ -608,10 +791,21 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
+      final rawSystemPrompt = state.systemPrompt;
+      final profileName = ref
+          .read(storageServiceProvider)
+          .getSetting(AppConstants.profileNameKey) as String?;
+      final resolvedSystemPrompt = rawSystemPrompt == null
+          ? null
+          : const PromptTemplateEngine().render(
+              rawSystemPrompt,
+              userName: profileName,
+            );
+
       final request = ChatRequest(
         modelId: state.selectedModel,
         messages: messages,
-        systemPrompt: state.systemPrompt,
+        systemPrompt: resolvedSystemPrompt,
         temperature: state.temperature,
         topP: state.topP,
         topK: state.topK,
@@ -647,20 +841,31 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
+      final mcpToolIds = ref.read(mcpToolRegistryProvider).enabledToolIds();
       final permittedTools = permissionStore.allowedToolsForTurn(
         personaId: state.activePersonaId,
         toolsEnabled: state.useTools,
         webSearchEnabled: state.useWebSearch,
         strictOffline: strictOffline,
+        dynamicNetworkToolIds: mcpToolIds,
       );
       // Offer only what the message asks for. Web search, when the person
-      // switched it on, joins any factual or current question.
+      // switched it on, joins any factual or current question. When enabled
+      // SKILL.md skills exist, expose `load_skill` for progressive disclosure.
+      // Connected MCP server tools are also available on non-chitchat turns
+      // (always gated by ToolPermissionStore & Strict Offline).
+      final hasEnabledSkills = allSkills.any((skill) => skill.isEnabled);
       final allowedTools = <String>{
         for (final id in permittedTools)
           if (intent.tools.contains(id) ||
               (state.useWebSearch &&
                   intent.wantsWeb &&
-                  ToolPermissionStore.webSearchToolIds.contains(id)))
+                  ToolPermissionStore.webSearchToolIds.contains(id)) ||
+              (id == 'load_skill' &&
+                  hasEnabledSkills &&
+                  !intent.chitChat &&
+                  state.useTools) ||
+              (id.startsWith('mcp__') && !intent.chitChat && state.useTools))
             id,
       };
       // A request that clearly needs one tool (a sum, a timer) gets only that
@@ -676,6 +881,11 @@ class ChatNotifier extends Notifier<ChatState> {
 
       final Map<String, ParsedToolCall> activeParsedCalls = {};
 
+      final searchBudget = ref
+          .read(searchConfigSourceProvider)
+          .readSettings()
+          .searchBudgetPerTurn;
+      final buffer = StringBuffer();
       final stream = ref.read(generationPipelineProvider).stream(
             request.withToolRequirement(forceTool && turnUsesTools),
             options: GenerationOptions(
@@ -687,13 +897,28 @@ class ChatNotifier extends Notifier<ChatState> {
                   ) ==
                   true,
               allowedTools: allowedTools,
+              contextLength: isLocalModel ? state.activeContextLength : null,
               conversationId: conversationId,
               documentContext: documentContext,
               runtimeContext: runtimeContext,
+              maxSearchCallsPerTurn: searchBudget,
+              toolRouterModelId:
+                  ref.read(tinyToolRouterServiceProvider).configuredModelId,
+              skillIndexEntries: allSkills
+                  .where((skill) => skill.isEnabled)
+                  .map((skill) => '- ${skill.id}: ${skill.description}'),
               skillInstructions: activeSkills.map(
                 (skill) => '${skill.title} (/${skill.id})\n${skill.body}',
               ),
               cancellationToken: _activeCancellation,
+              onCompactionEvent: (event) {
+                state = state.copyWith(
+                  isCompactingContext: event.isRunning,
+                  lastCompactionNotice: event.isRunning
+                      ? state.lastCompactionNotice
+                      : event.notice,
+                );
+              },
               toolPolicyResolver: (tool) =>
                   permissionStore.policyFor(tool.name),
               confirmTool: (tool, call) async {
@@ -825,7 +1050,6 @@ class ChatNotifier extends Notifier<ChatState> {
           .read(storageServiceProvider)
           .getSetting(AppConstants.hapticFeedbackKey, defaultValue: true);
 
-      final buffer = StringBuffer();
       DateTime? lastHapticTime;
       DateTime? lastUiUpdateTime;
       DateTime? lastDiskSaveTime;
@@ -949,15 +1173,77 @@ class ChatNotifier extends Notifier<ChatState> {
           ),
         ]);
       }
+    } on ContextExhaustedError catch (e) {
+      // Preserve any partial reply that already streamed (PocketPal pattern)
+      // and surface the actionable Raise Context banner.
+      final streamedPartial = state.streamingContent.trim().isNotEmpty
+          ? state.streamingContent
+          : parseThinking(e.partialOutput).mainContent;
+      final streamedThinking = state.streamingThinkingContent.trim();
+      final nextMessages = [...state.messages];
+      if (streamedPartial.isNotEmpty) {
+        nextMessages.add(
+          ChatMessage(
+            role: 'assistant',
+            content: streamedPartial,
+            timestamp: DateTime.now(),
+            thinkingContent:
+                streamedThinking.isNotEmpty ? streamedThinking : null,
+            avatarSeed: activeAvatarSeed,
+            toolCalls: state.activeToolCalls.isEmpty
+                ? null
+                : [for (final r in state.activeToolCalls) r.encode()],
+          ),
+        );
+      }
+      state = state.copyWith(
+        messages: nextMessages,
+        contextFullPrompt: true,
+        contextFullReason: e.message,
+      );
+    } on ContextWindowError catch (e) {
+      state = state.copyWith(
+        contextFullPrompt: true,
+        contextFullReason: e.message,
+      );
     } catch (e) {
       // Handle potential errors, e.g., show a message to the user
       debugPrint('Inference Error: $e');
+      ModelFitAssessment? fitAlert;
+      if (isLocalModel &&
+          (e is InsufficientMemoryError ||
+              e is ModelFormatUnsupportedError ||
+              e is InferenceException)) {
+        try {
+          final factory = ref.read(inferenceServiceFactoryProvider);
+          final profile = await ref
+              .read(deviceSpecServiceProvider)
+              .getHardwareProfile(refresh: true);
+          final location = await factory.llamaCpp().findLocation(
+            state.selectedModel,
+          );
+          final installed = await factory.localRouter().listModels();
+          fitAlert = const DeviceModelFitService().fromRuntimeError(
+            profile: profile,
+            modelName: state.selectedModel,
+            modelId: location?.id ?? state.selectedModel,
+            modelBytes: location?.totalBytes,
+            error: e,
+            installedModels: installed,
+          );
+        } catch (_) {
+          // Best-effort hardware recommendation popup.
+        }
+      }
       final errorMessage = ChatMessage(
         role: 'assistant',
         content: '⚠️ ${friendlyInferenceError(e)}',
         timestamp: DateTime.now(),
       );
-      state = state.copyWith(messages: [...state.messages, errorMessage]);
+      state = state.copyWith(
+        messages: [...state.messages, errorMessage],
+        modelFitAlert: fitAlert,
+      );
     } finally {
       for (final entry in _pendingConfirmations.values) {
         if (!entry.completer.isCompleted) entry.completer.complete(false);
@@ -966,6 +1252,7 @@ class ChatNotifier extends Notifier<ChatState> {
       state = state.copyWith(
         isGenerating: false,
         isModelLoading: false,
+        isCompactingContext: false,
         streamingContent: '',
         streamingThinkingContent: '',
         activeToolCalls: const [],
@@ -976,6 +1263,12 @@ class ChatNotifier extends Notifier<ChatState> {
       _thermalWatcher?.stop();
       _thermalWatcher = null;
       _saveSession();
+    }
+  }
+
+  void clearModelFitAlert() {
+    if (state.modelFitAlert != null) {
+      state = state.copyWith(modelFitAlert: null);
     }
   }
 

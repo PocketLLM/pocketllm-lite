@@ -46,6 +46,13 @@ class AppConstants {
 
   // Model Settings
   static const String modelSettingsPrefixKey = 'model_settings_';
+  static const String localContextLengthKey = 'local_context_length_v1';
+  static const String localKvCacheTypeKey = 'local_kv_cache_type_v1';
+  static const String localComputeDeviceKey = 'local_compute_device_v1';
+  static const String mcpToolServersKey = 'mcp_tool_servers_v1';
+  static const String neuralTtsModelIdKey = 'neural_tts_model_id_v1';
+  static const String neuralTtsVoiceKey = 'neural_tts_voice_v1';
+  static const String toolRouterModelIdKey = 'tool_router_model_id_v1';
 
   // Tavily API Key
   static const String tavilyApiKeyKey = 'tavily_api_key';

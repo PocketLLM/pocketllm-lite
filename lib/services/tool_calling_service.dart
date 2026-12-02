@@ -123,6 +123,7 @@ class ToolCallingService {
   final NetworkPolicyService _policy;
   final Future<String> Function(String query)? _ragSearchHandler;
   final Future<String> Function(String personaId, String task)? _handoffHandler;
+  final Future<String> Function(String skillId)? _skillLoaderHandler;
 
   /// Routes `web_search`, `fetch_url`, `wikipedia_search` and
   /// `arxiv_search` across the configured providers with fallback.
@@ -139,6 +140,7 @@ class ToolCallingService {
     NetworkPolicyService? networkPolicy,
     Future<String> Function(String query)? ragSearchHandler,
     Future<String> Function(String personaId, String task)? handoffHandler,
+    Future<String> Function(String skillId)? skillLoaderHandler,
     SearchRouter? searchRouter,
   })  : _intents = intents ?? PlatformIntentActionService(),
         _network = network ?? NetworkGateway(),
@@ -149,7 +151,8 @@ class ToolCallingService {
         _secrets = secrets ?? const AppSecretService(),
         _deviceActions = deviceActions ?? PlatformDeviceToolActionService(),
         _ragSearchHandler = ragSearchHandler,
-        _handoffHandler = handoffHandler {
+        _handoffHandler = handoffHandler,
+        _skillLoaderHandler = skillLoaderHandler {
     this.searchRouter = searchRouter ??
         buildSearchRouter(
           gateway: _network,
@@ -993,10 +996,42 @@ class ToolCallingService {
         },
       ),
     );
+
+    registerTool(
+      ToolDefinition(
+        name: 'load_skill',
+        description:
+            'Load the full instructions of an enabled SKILL.md skill on demand by its skill_id. Input: {"skill_id": "webdesign"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'skill_id': {'type': 'string', 'minLength': 1, 'maxLength': 80},
+          },
+          'required': ['skill_id'],
+        },
+        deviceScope: 'local-skill-read',
+        handler: (args) async {
+          final skillId = (args['skill_id'] as String).trim();
+          if (_skillLoaderHandler != null) {
+            return _skillLoaderHandler(skillId);
+          }
+          return jsonEncode({
+            'loaded': false,
+            'skill_id': skillId,
+            'error': 'No local skills are registered.',
+          });
+        },
+      ),
+    );
   }
 
   void registerTool(ToolDefinition tool) {
     _tools[tool.name] = tool;
+  }
+
+  /// Removes all dynamically registered tools matching [prefix] (e.g. `mcp__`).
+  void unregisterToolsByPrefix(String prefix) {
+    _tools.removeWhere((name, _) => name.startsWith(prefix));
   }
 
   List<ToolDefinition> getAvailableTools() {
@@ -1021,34 +1056,42 @@ class ToolCallingService {
       '',
     );
     text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (text.length > 80) {
-      text = '${text.substring(0, 77)}...';
+    if (text.length > 64) {
+      text = '${text.substring(0, 61)}...';
     }
     return text;
   }
 
-  /// The allowed tools as plain schemas, for runtimes that take structured
-  /// tool definitions (llama.cpp grammar-constrained tool calling).
-  List<ToolSchema> toolSchemas({Set<String>? allowedTools}) => [
-        for (final tool in _tools.values)
-          if (allowedTools == null || allowedTools.contains(tool.name))
-            ToolSchema(
-              name: tool.name,
-              description: _compactDescription(tool.description),
-              parameters: tool.parameters,
-            ),
-      ];
+  /// The allowed tools as plain schemas, sorted deterministically by name so
+  /// prompt/KV prefix caches stay warm across turns.
+  List<ToolSchema> toolSchemas({Set<String>? allowedTools}) {
+    final matching = _tools.values
+        .where(
+            (tool) => allowedTools == null || allowedTools.contains(tool.name))
+        .toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    return [
+      for (final tool in matching)
+        ToolSchema(
+          name: tool.name,
+          description: _compactDescription(tool.description),
+          parameters: tool.parameters,
+        ),
+    ];
+  }
 
   double _evaluateBasicExpression(String expression) {
     return SafeMathExpression().evaluate(expression);
   }
 
   /// System instruction block to give models capability to call registered tools.
+  /// Sorted deterministically by tool name for prompt-prefix stability.
   String getToolSystemInstructions({Set<String>? allowedTools}) {
     final exposed = _tools.values
         .where(
             (tool) => allowedTools == null || allowedTools.contains(tool.name))
-        .toList(growable: false);
+        .toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
     final buffer = StringBuffer();
     buffer.writeln('### TOOLS');
     buffer.writeln(
@@ -1079,7 +1122,7 @@ class ToolCallingService {
     }
     if (includesWebSearch) {
       buffer.writeln(
-        'Cite web_search sources as markdown links [Name](URL).',
+        'Cite ONLY returned tool URLs as [Title](URL); say if unanswered.',
       );
     }
     buffer.writeln('### END TOOLS');

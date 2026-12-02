@@ -185,7 +185,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
   }
 
   void _showImageViewer(Uint8List bytes) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
@@ -201,12 +201,12 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
 
   void _showAttachmentViewer(String title, String content) {
     final theme = Theme.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         icon: AppIcon(
           AppIcons.descriptionOutlined,
-          color: theme.colorScheme.primary,
+          color: theme.colorScheme.onSurface,
         ),
         title: Text(title),
         content: SingleChildScrollView(
@@ -268,7 +268,6 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
       appearanceProvider.select(
         (state) => (
           userMsgColor: state.userMsgColor,
-          aiMsgColor: state.aiMsgColor,
           msgOpacity: state.msgOpacity,
           bubbleRadius: state.bubbleRadius,
           fontSize: state.fontSize,
@@ -527,7 +526,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Optional author orb (Settings › Appearance & Themes).
-                    // Matches the active persona's orb shown in the app bar.
+                    // Off by default; when enabled, always matches the active
+                    // persona's orb shown in the chat app bar.
                     if (appearance.showAvatars)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -537,13 +537,9 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                   chatProvider.select((s) => s.activePersonaId),
                                 ) ??
                                 'general_assistant';
-                            final hasMsgSeed =
-                                PixelOrbSeedGenerator.isValidSeed(
-                              message.avatarSeed,
-                            );
-                            String? resolvedSeed =
-                                hasMsgSeed ? message.avatarSeed : null;
-                            if (resolvedSeed == null) {
+
+                            Widget buildOrb() {
+                              String? resolvedSeed;
                               final persona = storage
                                   .getPersonas()
                                   .where((p) => p.id == personaId)
@@ -552,20 +548,33 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                 resolvedSeed = const AvatarIdentityService()
                                     .ensureSeed(persona)
                                     .avatarSeed;
+                              } else if (PixelOrbSeedGenerator.isValidSeed(
+                                message.avatarSeed,
+                              )) {
+                                resolvedSeed = message.avatarSeed;
                               }
+                              return PixelOrbAvatar(
+                                seed: resolvedSeed,
+                                fallbackKey: personaId,
+                                size: 24,
+                                ringWidth: 0,
+                                pulseOnTap: false,
+                                motion: !widget.isStreaming
+                                    ? PixelOrbMotion.staticFrame
+                                    : (message.content.isEmpty
+                                        ? PixelOrbMotion.thinking
+                                        : PixelOrbMotion.streaming),
+                              );
                             }
-                            return PixelOrbAvatar(
-                              seed: resolvedSeed,
-                              fallbackKey: personaId,
-                              size: 24,
-                              ringWidth: 0,
-                              pulseOnTap: false,
-                              motion: !widget.isStreaming
-                                  ? PixelOrbMotion.staticFrame
-                                  : (message.content.isEmpty
-                                      ? PixelOrbMotion.thinking
-                                      : PixelOrbMotion.streaming),
-                            );
+
+                            try {
+                              return ValueListenableBuilder(
+                                valueListenable: storage.personaBoxListenable,
+                                builder: (_, __, ___) => buildOrb(),
+                              );
+                            } catch (_) {
+                              return buildOrb();
+                            }
                           },
                         ),
                       ),
@@ -1135,20 +1144,17 @@ class _FocusedMenuOverlay extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final appearance = ref.read(appearanceProvider);
 
-    final bubbleColor = (isUser
-            ? resolveBubbleColor(
-                appearance.userMsgColor,
-                colorScheme.primaryContainer,
-              )
-            : resolveBubbleColor(
-                appearance.aiMsgColor,
-                colorScheme.surfaceContainerHigh,
-              ))
-        .withValues(alpha: appearance.msgOpacity);
+    final bubbleColor = isUser
+        ? resolveBubbleColor(
+            appearance.userMsgColor,
+            colorScheme.primaryContainer,
+          ).withValues(alpha: appearance.msgOpacity)
+        : colorScheme.surface;
     final radius = appearance.bubbleRadius;
     final fontSize = appearance.fontSize;
     final padding = appearance.chatPadding;
-    final textColor = readableOn(bubbleColor, colorScheme);
+    final textColor =
+        isUser ? readableOn(bubbleColor, colorScheme) : colorScheme.onSurface;
 
     final screenHeight = MediaQuery.of(context).size.height;
     final showAbove = bubbleOffset.dy > screenHeight * 0.6;
@@ -1207,8 +1213,8 @@ class _FocusedMenuOverlay extends ConsumerWidget {
                     bottomRight: Radius.circular(isUser ? 4 : radius),
                   ),
                   border: Border.all(
-                    color: colorScheme.primary.withValues(alpha: 0.4),
-                    width: 1.5,
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                    width: 1.0,
                   ),
                 ),
                 child: Column(
@@ -1217,10 +1223,13 @@ class _FocusedMenuOverlay extends ConsumerWidget {
                   children: [
                     if (message.images != null)
                       ...message.images!.map(
-                        (str) => const SizedBox(
+                        (str) => SizedBox(
                           height: 100,
                           child: Center(
-                            child: AppIcon(AppIcons.image, color: Colors.white),
+                            child: AppIcon(
+                              AppIcons.image,
+                              color: textColor,
+                            ),
                           ),
                         ),
                       ),
@@ -1516,9 +1525,9 @@ class _FocusedMenuOverlay extends ConsumerWidget {
   void _confirmDelete(BuildContext context) {
     Navigator.pop(context);
 
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         icon: AppIcon(
           AppIcons.deleteOutlineRounded,
           color: Theme.of(context).colorScheme.error,

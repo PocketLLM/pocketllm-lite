@@ -218,9 +218,9 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
     // Simple delete is fine for "Archived".
 
     final theme = Theme.of(context);
-    final confirm = await showDialog<bool>(
+    final confirm = await showGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Delete Chat?'),
         content: const Text('This will permanently delete this chat.'),
         actions: [

@@ -42,6 +42,7 @@ class PocketStatusModal {
         final tokens = PocketDesignTokens.of(ctx);
         final curve = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
 
+        final colors = Theme.of(ctx).colorScheme;
         final Color washColor;
         final Color iconColor;
         final IconData iconData;
@@ -52,13 +53,13 @@ class PocketStatusModal {
             iconData = Icons.check_rounded;
             break;
           case PocketStatusTone.pending:
-            washColor = const Color(0xFF818CF8);
-            iconColor = const Color(0xFF818CF8);
+            washColor = colors.onSurfaceVariant;
+            iconColor = colors.onSurface;
             iconData = Icons.schedule_rounded;
             break;
           case PocketStatusTone.error:
-            washColor = tokens.danger;
-            iconColor = tokens.danger;
+            washColor = colors.error;
+            iconColor = colors.error;
             iconData = Icons.close_rounded;
             break;
           case PocketStatusTone.warning:
@@ -76,152 +77,140 @@ class PocketStatusModal {
               constraints: const BoxConstraints(maxWidth: 360),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Material(
-                  color: Colors.transparent,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: tokens.modalBg,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: tokens.modalBorder),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x66000000),
-                            blurRadius: 50,
-                            offset: Offset(0, 22),
-                          ),
-                        ],
-                      ),
-                      child: Stack(
-                        children: [
-                          // Soft atmospheric top wash (no harsh borders or neon)
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: 120,
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: RadialGradient(
-                                    center: const Alignment(0, -1.1),
-                                    radius: 1.25,
-                                    colors: [
-                                      washColor.withValues(alpha: 0.24),
-                                      washColor.withValues(alpha: 0.05),
-                                      Colors.transparent,
-                                    ],
-                                  ),
+                child: GlassPanel(
+                  radius: 28,
+                  density: GlassDensity.regular,
+                  shadow: true,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Stack(
+                      children: [
+                        // Soft atmospheric top wash (no harsh borders or neon)
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: 120,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: const Alignment(0, -1.1),
+                                  radius: 1.25,
+                                  colors: [
+                                    washColor.withValues(alpha: 0.22),
+                                    washColor.withValues(alpha: 0.04),
+                                    Colors.transparent,
+                                  ],
                                 ),
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: tokens.iconCircleBg,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: tokens.hairline),
-                                  ),
-                                  child: tone == PocketStatusTone.pending
-                                      ? Padding(
-                                          padding: const EdgeInsets.all(13),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: iconColor,
-                                          ),
-                                        )
-                                      : Icon(iconData,
-                                          size: 22, color: iconColor),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: tokens.iconCircleBg,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: tokens.hairline),
                                 ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  title,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 17.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.25,
-                                    color: tokens.textStrong,
-                                  ),
+                                child: tone == PocketStatusTone.pending
+                                    ? Padding(
+                                        padding: const EdgeInsets.all(13),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: iconColor,
+                                        ),
+                                      )
+                                    : Icon(iconData,
+                                        size: 22, color: iconColor),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                title,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 17.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.25,
+                                  color: tokens.textStrong,
                                 ),
-                                if (sourceBadge != null &&
-                                    targetBadge != null) ...[
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    spacing: 7,
-                                    children: [
-                                      _EntityChip(label: sourceBadge),
-                                      Text(
-                                        'to',
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          color: tokens.textMuted,
+                              ),
+                              if (sourceBadge != null &&
+                                  targetBadge != null) ...[
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  crossAxisAlignment:
+                                      WrapCrossAlignment.center,
+                                  spacing: 7,
+                                  children: [
+                                    _EntityChip(label: sourceBadge),
+                                    Text(
+                                      'to',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: tokens.textMuted,
+                                      ),
+                                    ),
+                                    _EntityChip(label: targetBadge),
+                                  ],
+                                ),
+                              ],
+                              const SizedBox(height: 8),
+                              Text(
+                                description,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13.2,
+                                  height: 1.48,
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                              if (primaryLabel != null ||
+                                  secondaryLabel != null) ...[
+                                const SizedBox(height: 22),
+                                Row(
+                                  children: [
+                                    if (secondaryLabel != null)
+                                      Expanded(
+                                        child: PocketActionButton(
+                                          label: secondaryLabel,
+                                          variant:
+                                              PocketButtonVariant.secondary,
+                                          onPressed: () {
+                                            Navigator.of(ctx).pop();
+                                            onSecondary?.call();
+                                          },
                                         ),
                                       ),
-                                      _EntityChip(label: targetBadge),
-                                    ],
-                                  ),
-                                ],
-                                const SizedBox(height: 8),
-                                Text(
-                                  description,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13.2,
-                                    height: 1.48,
-                                    color: tokens.textSecondary,
-                                  ),
+                                    if (secondaryLabel != null &&
+                                        primaryLabel != null)
+                                      const SizedBox(width: 10),
+                                    if (primaryLabel != null)
+                                      Expanded(
+                                        child: PocketActionButton(
+                                          label: primaryLabel,
+                                          variant:
+                                              PocketButtonVariant.primary,
+                                          onPressed: () {
+                                            Navigator.of(ctx).pop();
+                                            onPrimary?.call();
+                                          },
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                                if (primaryLabel != null ||
-                                    secondaryLabel != null) ...[
-                                  const SizedBox(height: 22),
-                                  Row(
-                                    children: [
-                                      if (secondaryLabel != null)
-                                        Expanded(
-                                          child: PocketActionButton(
-                                            label: secondaryLabel,
-                                            variant:
-                                                PocketButtonVariant.secondary,
-                                            onPressed: () {
-                                              Navigator.of(ctx).pop();
-                                              onSecondary?.call();
-                                            },
-                                          ),
-                                        ),
-                                      if (secondaryLabel != null &&
-                                          primaryLabel != null)
-                                        const SizedBox(width: 10),
-                                      if (primaryLabel != null)
-                                        Expanded(
-                                          child: PocketActionButton(
-                                            label: primaryLabel,
-                                            variant:
-                                                PocketButtonVariant.primary,
-                                            onPressed: () {
-                                              Navigator.of(ctx).pop();
-                                              onPrimary?.call();
-                                            },
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ],
                               ],
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -699,81 +688,64 @@ class PocketGlassFormDialog {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 400),
-                child: Material(
-                  color: Colors.transparent,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-                        decoration: BoxDecoration(
-                          color: tokens.modalBg.withValues(alpha: 0.94),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(color: tokens.modalBorder),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x66000000),
-                              blurRadius: 50,
-                              offset: Offset(0, 22),
+                child: GlassPanel(
+                  radius: 28,
+                  density: GlassDensity.regular,
+                  shadow: true,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  title,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.25,
+                                    color: tokens.textStrong,
+                                  ),
+                                ),
+                                GlassCloseCircleButton(
+                                  size: 34,
+                                  onTap: () => Navigator.of(ctx).pop(),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            bodyBuilder(ctx),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: PocketActionButton(
+                                    label: cancelLabel,
+                                    variant: PocketButtonVariant.secondary,
+                                    onPressed: () => Navigator.of(ctx).pop(),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: PocketActionButton(
+                                    label: confirmLabel,
+                                    variant: PocketButtonVariant.primary,
+                                    onPressed: () {
+                                      onConfirm();
+                                      Navigator.of(ctx).pop();
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
-                        ),
-                        child: SingleChildScrollView(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.25,
-                                      color: tokens.textStrong,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    onPressed: () => Navigator.of(ctx).pop(),
-                                    icon: Icon(
-                                      Icons.close_rounded,
-                                      size: 20,
-                                      color: tokens.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              bodyBuilder(ctx),
-                              const SizedBox(height: 20),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: PocketActionButton(
-                                      label: cancelLabel,
-                                      variant: PocketButtonVariant.secondary,
-                                      onPressed: () => Navigator.of(ctx).pop(),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: PocketActionButton(
-                                      label: confirmLabel,
-                                      variant: PocketButtonVariant.primary,
-                                      onPressed: () {
-                                        onConfirm();
-                                        Navigator.of(ctx).pop();
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     ),

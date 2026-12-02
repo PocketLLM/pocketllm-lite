@@ -1,3 +1,4 @@
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,9 +83,9 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
     final storage = ref.read(storageServiceProvider);
     final presets = storage.getSystemPrompts();
 
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Select System Prompt'),
         content: SizedBox(
           width: double.maxFinite,
@@ -128,7 +129,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const AlertDialog(
+      return const GlassDialog.alert(
         content: SizedBox(
           height: 100,
           child: Center(child: CircularProgressIndicator()),
@@ -136,7 +137,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
       );
     }
 
-    return AlertDialog(
+    return GlassDialog.alert(
       title: Text('Settings: ${widget.modelName}'),
       content: SingleChildScrollView(
         child: Column(

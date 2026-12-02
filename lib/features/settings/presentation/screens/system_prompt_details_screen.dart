@@ -85,9 +85,9 @@ class _SystemPromptDetailsScreenState
   Future<void> _deletePrompt() async {
     if (_existingPrompt == null) return;
 
-    final confirm = await showDialog<bool>(
+    final confirm = await showGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Delete Prompt?'),
         content: Text(
           'Are you sure you want to delete "${_existingPrompt!.title}"?',

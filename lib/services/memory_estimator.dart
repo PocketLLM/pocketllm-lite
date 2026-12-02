@@ -174,13 +174,13 @@ class RuntimeMemoryEstimator {
     KvCacheType cacheTypeV = KvCacheType.f16,
     int microBatchSize = 512,
   }) {
-    final int safeCtx = math.max<int>(256, contextSize);
-    final int safeUbatch = math.max<int>(64, microBatchSize);
-    final int weightsBytes =
+    final safeCtx = math.max<int>(256, contextSize);
+    final weightsBytes =
         math.max<int>(0, modelBytes) + math.max<int>(0, projectorBytes);
+    final safeMicroBatch = math.max<int>(64, microBatchSize);
 
     final sliding = header?.slidingWindow;
-    final int effectiveKvCtx = (sliding != null && sliding > 0)
+    final effectiveKvCtx = (sliding != null && sliding > 0)
         ? math.min<int>(safeCtx, sliding)
         : safeCtx;
 
@@ -201,7 +201,7 @@ class RuntimeMemoryEstimator {
 
       final vocab = header.vocabSize ?? 64000;
       final embd = header.embeddingLength ?? 2048;
-      computeBufferBytes = (vocab + embd) * safeUbatch * 4;
+      computeBufferBytes = (vocab + embd) * safeMicroBatch * 4;
     } else {
       // Conservative heuristic scaled by file size when header isn't readable
       // (e.g. remote catalog entries or .litertlm bundles).
@@ -217,7 +217,7 @@ class RuntimeMemoryEstimator {
               kvBytesPerTokenElem)
           .round();
       final approxEmbd = (1024 * math.sqrt(approxBillions)).round();
-      computeBufferBytes = (64000 + approxEmbd) * safeUbatch * 4;
+      computeBufferBytes = (64000 + approxEmbd) * safeMicroBatch * 4;
     }
 
     final totalRam = device?.totalRamGB;

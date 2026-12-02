@@ -153,7 +153,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return GlassDialog.alert(
       title: const Text('Import Data'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

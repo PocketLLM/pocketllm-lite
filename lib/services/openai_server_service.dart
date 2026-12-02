@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'generation_pipeline.dart';
 import 'inference_service.dart';
+import 'openai_server_web_ui.dart';
 
 /// Configuration for the embedded OpenAI-compatible server.
 ///
@@ -205,7 +206,8 @@ class OpenAiServerService {
       request.response.headers.contentType = ContentType.json;
 
       // 1. DNS-rebinding defence: the Host header must be one we expect.
-      if (!_isAllowedHost(request.headers.value(HttpHeaders.hostHeader))) {
+      final hostHeader = request.headers.value(HttpHeaders.hostHeader);
+      if (!_isAllowedHost(hostHeader)) {
         status = HttpStatus.forbidden;
         await _json(request.response, status, {
           'error': {'message': 'Host not allowed'}
@@ -214,10 +216,16 @@ class OpenAiServerService {
       }
 
       // 2. Cross-origin browser requests need an allow-listed origin.
+      // Same-origin requests coming from this server's own `/ui` chat page
+      // match the already-validated Host header and are allowed without
+      // opening cross-origin access.
       final origin = request.headers.value('origin');
+      final isSameOrigin = origin != null &&
+          hostHeader != null &&
+          origin.toLowerCase() == 'http://${hostHeader.trim().toLowerCase()}';
       final originAllowed =
           origin != null && _config.allowedOrigins.contains(origin);
-      if (origin != null && !originAllowed) {
+      if (origin != null && !originAllowed && !isSameOrigin) {
         status = HttpStatus.forbidden;
         await _json(request.response, status, {
           'error': {'message': 'Origin not allowed'}
@@ -257,6 +265,33 @@ class OpenAiServerService {
         await _json(request.response, status, {
           'error': {'message': 'Rate limit exceeded. Try again shortly.'}
         });
+        return;
+      }
+
+      // 3b. Built-in browser chat UI shell (`/ui` and `/` redirect).
+      // Contains zero secrets or user data; every API call from the page still
+      // requires the Bearer API key in step 4.
+      if (request.method == 'GET' &&
+          (request.uri.path == '/' || request.uri.path == '/ui')) {
+        if (request.uri.path == '/') {
+          status = HttpStatus.found;
+          request.response.statusCode = status;
+          request.response.headers.set(HttpHeaders.locationHeader, '/ui');
+          await request.response.close();
+          return;
+        }
+        status = HttpStatus.ok;
+        request.response.statusCode = status;
+        request.response.headers.contentType = ContentType.html;
+        request.response.headers.set(
+          'Content-Security-Policy',
+          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'",
+        );
+        request.response.headers.set('X-Frame-Options', 'DENY');
+        request.response.headers.set('X-Content-Type-Options', 'nosniff');
+        request.response.headers.set('Cache-Control', 'no-store');
+        request.response.write(openAiServerWebUiHtml);
+        await request.response.close();
         return;
       }
 

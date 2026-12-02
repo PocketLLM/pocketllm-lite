@@ -619,7 +619,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
   }
 
   void _showFilterDialog(dynamic storage) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) {
         // Temp state for dialog
@@ -631,7 +631,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 
         return StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
+            return GlassDialog.alert(
               title: Text(AppLocalizations.of(context).historyFilterTitle),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -848,7 +848,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
               title: Text(AppLocalizations.of(context).historyManageTags),
               onTap: () {
                 Navigator.pop(sheetContext);
-                showDialog(
+                showGlassDialog(
                   context: context,
                   builder: (context) =>
                       TagEditorDialog(chatId: session.id, storage: storage),
@@ -997,9 +997,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 
   void _showRenameDialog(ChatSession session) {
     final controller = TextEditingController(text: session.title);
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: Text(AppLocalizations.of(context).historyRenameChat),
         content: TextField(
           controller: controller,
@@ -1033,9 +1033,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 
   Future<void> _deleteSession(String id) async {
     final theme = Theme.of(context);
-    final confirm = await showDialog<bool>(
+    final confirm = await showGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: Text(AppLocalizations.of(context).historyDeleteChatTitle),
         content: Text(AppLocalizations.of(context).historyDeleteChatBody),
         actions: [
@@ -1072,7 +1072,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
   Future<void> _exportSelected() async {
     if (_selectedIds.isEmpty) return;
 
-    await showDialog(
+    await showGlassDialog(
       context: context,
       builder: (context) => ExportDialog(selectedChatIds: _selectedIds),
     );
@@ -1088,9 +1088,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     if (_selectedIds.isEmpty) return;
 
     final theme = Theme.of(context);
-    final confirm = await showDialog<bool>(
+    final confirm = await showGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: Text(AppLocalizations.of(context).historyDeleteSelectedTitle),
         content: Text(
           AppLocalizations.of(context)
@@ -1155,9 +1155,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     final tags = storage.getAllTags().toList()..sort();
     final controller = TextEditingController();
 
-    final action = await showDialog<String>(
+    final action = await showGlassDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: Text(AppLocalizations.of(context).historyTagSelectedTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,

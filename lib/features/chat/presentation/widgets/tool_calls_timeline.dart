@@ -1,3 +1,4 @@
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -1029,9 +1030,9 @@ class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
       for (final entry in args.entries)
         entry.key: TextEditingController(text: entry.value?.toString() ?? ''),
     };
-    final result = await showDialog<Map<String, dynamic>>(
+    final result = await showGlassDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog.alert(
         title: const Text('Edit parameters'),
         content: SingleChildScrollView(
           child: Column(

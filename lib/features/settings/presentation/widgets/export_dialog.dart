@@ -155,7 +155,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
     final theme = Theme.of(context);
     final isJson = _selectedFormat == ExportFormat.json;
 
-    return AlertDialog(
+    return GlassDialog.alert(
       title: Text(
         widget.selectedChatIds != null ? 'Export Selected' : 'Export Data',
       ),

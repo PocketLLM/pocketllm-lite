@@ -33,7 +33,7 @@ class UpdateDialog extends StatefulWidget {
     VoidCallback? onDismissed,
     UpdateService? updateService,
   }) async {
-    return showDialog<void>(
+    return showGlassDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => UpdateDialog(
@@ -437,99 +437,94 @@ class _UpdateDialogState extends State<UpdateDialog>
         ? _status
         : _formatDownloadingLabel(_downloadedBytes, _totalBytes, null);
 
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      insetPadding: const EdgeInsets.all(20),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 620),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colors.primary,
-                    colors.primary.withValues(alpha: 0.8),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                ),
-              ),
-              child: Row(
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400, maxHeight: 620),
+          child: GlassPanel(
+            radius: 28,
+            density: GlassDensity.regular,
+            shadow: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedBuilder(
-                    animation: _pulseController,
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: 1.0 + (_pulseController.value * 0.1),
-                        child: child,
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colors.onPrimary.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: AppIcon(
-                        AppIcons.systemUpdate,
-                        color: colors.onPrimary,
-                        size: 28,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  // Neutral Liquid Glass Header
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 16, 12),
+                    child: Row(
                       children: [
-                        Text(
-                          'Update Available!',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: colors.onPrimary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.onPrimary.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            'v${widget.release.version}',
-                            style: TextStyle(
-                              color: colors.onPrimary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
+                        AnimatedBuilder(
+                          animation: _pulseController,
+                          builder: (context, child) {
+                            return Transform.scale(
+                              scale: 1.0 + (_pulseController.value * 0.06),
+                              child: child,
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: colors.onSurface.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: colors.outlineVariant
+                                    .withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: AppIcon(
+                              AppIcons.systemUpdate,
+                              color: colors.onSurface,
+                              size: 24,
                             ),
                           ),
                         ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Update Available!',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: colors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      colors.onSurface.withValues(alpha: 0.09),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  'v${widget.release.version}',
+                                  style: TextStyle(
+                                    color: colors.onSurface,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!busy)
+                          GlassCloseCircleButton(
+                            size: 34,
+                            onTap: _dismissUpdate,
+                          ),
                       ],
                     ),
                   ),
-                  if (!busy)
-                    IconButton(
-                      onPressed: _dismissUpdate,
-                      icon: AppIcon(
-                        AppIcons.close,
-                        color: colors.onPrimary.withValues(alpha: 0.7),
-                      ),
-                    ),
-                ],
-              ),
-            ),
 
             // Content
             Flexible(
@@ -571,11 +566,10 @@ class _UpdateDialogState extends State<UpdateDialog>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color:
-                              colors.primaryContainer.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(12),
+                          color: colors.onSurface.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: colors.primary.withValues(alpha: 0.35),
+                            color: colors.outlineVariant.withValues(alpha: 0.35),
                           ),
                         ),
                         child: Column(
@@ -586,14 +580,14 @@ class _UpdateDialogState extends State<UpdateDialog>
                                 Icon(
                                   Icons.security_update_good_rounded,
                                   size: 20,
-                                  color: colors.onPrimaryContainer,
+                                  color: colors.onSurface,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Allow app install permission',
                                     style: theme.textTheme.labelLarge?.copyWith(
-                                      color: colors.onPrimaryContainer,
+                                      color: colors.onSurface,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -604,13 +598,14 @@ class _UpdateDialogState extends State<UpdateDialog>
                             Text(
                               'Enable "Allow from this source" for Blorple in Android Settings, then come back — the update will continue automatically.',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onPrimaryContainer,
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: _openInstallSettings,
                               style: TextButton.styleFrom(
+                                foregroundColor: colors.onSurface,
                                 visualDensity: VisualDensity.compact,
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 8),
@@ -724,14 +719,13 @@ class _UpdateDialogState extends State<UpdateDialog>
                             icon: const AppIcon(AppIcons.openInNew),
                             label: const Text('Open GitHub Releases'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onPrimary,
+                              backgroundColor: colors.onSurface,
+                              foregroundColor: colors.surface,
+                              elevation: 0,
                               padding: const EdgeInsets.symmetric(
                                 vertical: 12,
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                              shape: const StadiumBorder(),
                             ),
                           ),
                         ),
@@ -763,7 +757,10 @@ class _UpdateDialogState extends State<UpdateDialog>
           ],
         ),
       ),
-    );
+    ),
+  ),
+  ),
+  );
   }
 }
 

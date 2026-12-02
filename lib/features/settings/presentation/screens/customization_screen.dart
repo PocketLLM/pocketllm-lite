@@ -193,12 +193,12 @@ class _AppearanceThemesSettingsScreenState
                 _buildLivePreview(context),
                 const SizedBox(height: 26),
 
-                // 3. Bubble Colors (10 Liquid Glass preset pills)
+                // 3. User Bubble Color (10 Liquid Glass preset pills; AI replies stay on-page)
                 Row(
                   children: [
                     Expanded(
                       child: _SectionTitle(
-                        title: 'Bubble Colors',
+                        title: 'User Bubble Color',
                         colors: colors,
                       ),
                     ),

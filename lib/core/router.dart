@@ -37,7 +37,9 @@ import '../features/settings/presentation/screens/privacy_network_screen.dart';
 import '../features/chat/presentation/screens/model_comparison_screen.dart';
 import '../features/profile/presentation/screens/memory_inspector_screen.dart';
 import '../features/media/presentation/screens/audio_transcription_screen.dart';
+import '../features/media/presentation/screens/image_studio_screen.dart';
 import '../features/settings/presentation/screens/prompt_lab_screen.dart';
+import '../features/translator/presentation/screens/translator_screen.dart';
 import 'navigation.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -96,6 +98,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const VoiceModeScreen(),
       ),
       GoRoute(
+        path: '/translator',
+        builder: (context, state) => const TranslatorScreen(),
+      ),
+      GoRoute(
+        path: '/image-studio',
+        builder: (context, state) => const ImageStudioScreen(),
+      ),
+      GoRoute(
         path: '/share',
         builder: (context, state) => const ShareReceiverScreen(),
       ),
@@ -120,6 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'model-catalog',
             builder: (context, state) => ModelStoreScreen(
               initialQuery: state.uri.queryParameters['query'] ?? '',
+              initialCategory: state.uri.queryParameters['category'],
             ),
           ),
           GoRoute(

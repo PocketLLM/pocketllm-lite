@@ -62,7 +62,43 @@ class ModelStorageService {
     }
   }
 
-  /// Resolves selected file picker path, validates GGUF, and safely imports/registers it
+  /// Validates LiteRT-LM magic header ('LITERTLM' in ASCII).
+  Future<bool> isValidLiteRtLmFile(String filePath) async {
+    final file = File(filePath);
+    if (!await file.exists()) return false;
+    try {
+      final accessFile = await file.open(mode: FileMode.read);
+      final headerBytes = await accessFile.read(8);
+      await accessFile.close();
+      return _hasLiteRtLmMagic(headerBytes);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static bool _hasGgufMagic(List<int> bytes) =>
+      bytes.length >= 4 &&
+      bytes[0] == 0x47 &&
+      bytes[1] == 0x47 &&
+      bytes[2] == 0x55 &&
+      bytes[3] == 0x46;
+
+  static bool _hasLiteRtLmMagic(List<int> bytes) =>
+      bytes.length >= 8 &&
+      bytes[0] == 0x4C &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x54 &&
+      bytes[3] == 0x45 &&
+      bytes[4] == 0x52 &&
+      bytes[5] == 0x54 &&
+      bytes[6] == 0x4C &&
+      bytes[7] == 0x4D;
+
+  Future<bool> isValidLocalModelFile(String filePath) async =>
+      await isValidGGUFFile(filePath) || await isValidLiteRtLmFile(filePath);
+
+  /// Resolves selected file picker path, validates GGUF or LiteRT-LM, and
+  /// safely imports/registers it.
   Future<File?> importExternalGGUF(FilePickerResult result) async {
     if (result.files.isEmpty) return null;
 
@@ -73,13 +109,10 @@ class ModelStorageService {
       // Handle scoped URI fallback on Android/iOS if direct path is missing
       final bytes = pickedFile.bytes;
       if (bytes != null) {
-        // Validate in-memory GGUF bytes first
-        if (bytes.length < 4 ||
-            bytes[0] != 0x47 ||
-            bytes[1] != 0x47 ||
-            bytes[2] != 0x55 ||
-            bytes[3] != 0x46) {
-          throw Exception('Selected file is not a valid GGUF model.');
+        if (!_hasGgufMagic(bytes) && !_hasLiteRtLmMagic(bytes)) {
+          throw Exception(
+            'Selected file is not a valid GGUF or LiteRT-LM (.litertlm) model.',
+          );
         }
 
         final finalPath = await targetPathFor(pickedFile.name);
@@ -93,10 +126,12 @@ class ModelStorageService {
       throw Exception('Could not resolve physical file path.');
     }
 
-    // Validate the physical GGUF file
-    final isValid = await isValidGGUFFile(sourcePath);
+    // Validate the physical GGUF or LiteRT-LM file
+    final isValid = await isValidLocalModelFile(sourcePath);
     if (!isValid) {
-      throw Exception('Selected file is not a valid GGUF model.');
+      throw Exception(
+        'Selected file is not a valid GGUF or LiteRT-LM (.litertlm) model.',
+      );
     }
 
     final finalPath = await targetPathFor(pickedFile.name);

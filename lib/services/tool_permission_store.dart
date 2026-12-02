@@ -167,6 +167,16 @@ class ToolCatalog {
       defaultEnabled: true,
     ),
     ToolCatalogEntry(
+      id: 'load_skill',
+      title: 'On-Demand Skills (SKILL.md)',
+      description:
+          'Load full SKILL.md instructions only when a task matches a skill.',
+      category: ToolCategory.agentsAndAutomation,
+      networkBadge: ToolNetworkBadge.offline,
+      defaultPolicy: ToolExecutionPolicy.autoRun,
+      defaultEnabled: true,
+    ),
+    ToolCatalogEntry(
       id: IntentToolCatalog.setTimer,
       title: 'Set a timer',
       description: 'Open the clock app with a timer ready to start.',
@@ -400,6 +410,7 @@ class ToolPermissionStore {
     if (cfg is Map && cfg['enabled'] is bool) {
       return cfg['enabled'] as bool;
     }
+    if (toolId.startsWith('mcp__')) return true;
     return ToolCatalog.byId[toolId]?.defaultEnabled ?? false;
   }
 
@@ -532,6 +543,7 @@ class ToolPermissionStore {
     required bool toolsEnabled,
     required bool webSearchEnabled,
     required bool strictOffline,
+    Iterable<String> dynamicNetworkToolIds = const [],
   }) {
     final allowed = <String>{};
     if (webSearchEnabled && !strictOffline) {
@@ -553,6 +565,14 @@ class ToolPermissionStore {
       if (!isPersonaAllowed(entry.id, personaId)) continue;
       if (strictOffline && entry.requiresInternet) continue;
       allowed.add(entry.id);
+    }
+    if (!strictOffline) {
+      for (final id in dynamicNetworkToolIds) {
+        if (!isToolEnabled(id)) continue;
+        if (policyFor(id) == ToolExecutionPolicy.disabled) continue;
+        if (!isPersonaAllowed(id, personaId)) continue;
+        allowed.add(id);
+      }
     }
     return allowed;
   }

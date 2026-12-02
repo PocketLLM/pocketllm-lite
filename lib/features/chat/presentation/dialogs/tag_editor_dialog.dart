@@ -62,7 +62,7 @@ class _TagEditorDialogState extends State<TagEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
+    return GlassDialog.alert(
       title: const Text('Manage Tags'),
       content: SizedBox(
         width: double.maxFinite,

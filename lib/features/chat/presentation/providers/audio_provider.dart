@@ -1,13 +1,27 @@
 import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:waveform_flutter/waveform_flutter.dart';
 
+import '../../../../services/neural_tts_service.dart';
+
 class TtsNotifier extends Notifier<String?> {
   final FlutterTts _flutterTts = FlutterTts();
+  AudioPlayer? _neuralPlayer;
+  StreamSubscription<PlayerState>? _playerSub;
   Future<void>? _initFuture;
+  bool _usingNeuralVoice = false;
+
+  /// Whether the most recent utterance played through a local neural TTS model
+  /// (`llamadart` TextToSpeechEngine) rather than system `flutter_tts`.
+  bool get isUsingNeuralVoice => _usingNeuralVoice;
 
   @override
   String? build() {
@@ -17,6 +31,8 @@ class TtsNotifier extends Notifier<String?> {
     // visible skipped frames at startup.
     ref.onDispose(() {
       _flutterTts.stop();
+      _playerSub?.cancel();
+      _neuralPlayer?.dispose();
     });
     return null;
   }
@@ -46,6 +62,38 @@ class TtsNotifier extends Notifier<String?> {
     }
   }
 
+  Future<bool> _trySpeakNeural(String cleanText, String messageId) async {
+    try {
+      final neural = ref.read(neuralTtsServiceProvider);
+      final output = await neural.synthesize(cleanText);
+      if (output == null || output.wavBytes.isEmpty) return false;
+      if (state != messageId) return true; // Stopped while synthesizing.
+
+      final tmpDir = await getTemporaryDirectory();
+      final wavFile = File(
+        p.join(tmpDir.path,
+            'neural_tts_${DateTime.now().millisecondsSinceEpoch}.wav'),
+      );
+      await wavFile.writeAsBytes(output.wavBytes, flush: true);
+
+      final player = _neuralPlayer ??= AudioPlayer();
+      await _playerSub?.cancel();
+      _playerSub = player.playerStateStream.listen((playerState) {
+        if (playerState.processingState == ProcessingState.completed) {
+          if (state == messageId) state = null;
+          unawaited(wavFile.delete().catchError((_) => wavFile));
+        }
+      });
+      await player.setFilePath(wavFile.path);
+      _usingNeuralVoice = true;
+      await player.play();
+      return true;
+    } catch (e) {
+      debugPrint('Neural TTS unavailable, falling back to system voice: $e');
+      return false;
+    }
+  }
+
   Future<void> speak(String text, String messageId) async {
     if (state == messageId) {
       await stop();
@@ -54,15 +102,29 @@ class TtsNotifier extends Notifier<String?> {
 
     await stop();
     state = messageId;
-    await _ensureInitialized();
     // Strip markdown formatting if any to read it cleanly
-    final cleanText = text.replaceAll(RegExp(r'[\*\#\`\-\_\>\+]'), '');
+    final cleanText = text.replaceAll(RegExp(r'[\*\#\`\-\_\>\+]'), '').trim();
+    if (cleanText.isEmpty) {
+      state = null;
+      return;
+    }
+
+    if (await _trySpeakNeural(cleanText, messageId)) {
+      return;
+    }
+
+    _usingNeuralVoice = false;
+    await _ensureInitialized();
+    if (state != messageId) return;
     await _flutterTts.speak(cleanText);
   }
 
   Future<void> stop() async {
     try {
       await _flutterTts.stop();
+    } catch (_) {}
+    try {
+      await _neuralPlayer?.stop();
     } catch (_) {}
     state = null;
   }

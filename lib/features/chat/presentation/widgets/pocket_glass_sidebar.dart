@@ -370,6 +370,16 @@ class PocketGlassSidebarBody extends ConsumerWidget {
               onTap: () => _navigateAndClose(context, '/document-manager'),
             ),
             LiquidGlassSidebarTile(
+              leading: const Icon(LucideIcons.languages),
+              title: 'Translator',
+              onTap: () => _navigateAndClose(context, '/translator'),
+            ),
+            LiquidGlassSidebarTile(
+              leading: const Icon(LucideIcons.imagePlus),
+              title: 'Image Studio',
+              onTap: () => _navigateAndClose(context, '/image-studio'),
+            ),
+            LiquidGlassSidebarTile(
               leading: const Icon(LucideIcons.star),
               title: 'Starred Messages',
               onTap: () =>

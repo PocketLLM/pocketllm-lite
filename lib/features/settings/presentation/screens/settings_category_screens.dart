@@ -251,9 +251,9 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
     final controller =
         TextEditingController(text: AppConstants.promptEnhancerSystemPrompt);
 
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Enhancer System Prompt'),
         content: SingleChildScrollView(
           child: Column(
@@ -367,19 +367,6 @@ class _ModelsInferenceSettingsScreenState
           16,
         ),
         children: [
-          ListTile(
-            title: const Text('Model Store'),
-            subtitle: const Text(
-                'Discover, download, import, and inspect on-device models'),
-            leading: AppIcon(AppIcons.memoryRounded,
-                color: theme.colorScheme.primary),
-            trailing: const AppIcon(AppIcons.chevronRight),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              context.push('/settings/model-catalog');
-            },
-          ),
-          const Divider(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -387,7 +374,6 @@ class _ModelsInferenceSettingsScreenState
                 'Configured Ollama Models',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
                 ),
               ),
               Row(
@@ -508,7 +494,7 @@ class _ModelsInferenceSettingsScreenState
                             icon: const AppIcon(AppIcons.edit, size: 20),
                             onPressed: () {
                               HapticFeedback.lightImpact();
-                              showDialog(
+                              showGlassDialog(
                                 context: context,
                                 builder: (context) =>
                                     ModelSettingsDialog(modelName: model.name),
@@ -669,7 +655,7 @@ class _ChatsDataSettingsScreenState
             trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
-              showDialog(
+              showGlassDialog(
                 context: context,
                 builder: (context) => const ExportDialog(),
               );
@@ -684,7 +670,7 @@ class _ChatsDataSettingsScreenState
             trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () {
               HapticFeedback.lightImpact();
-              showDialog(
+              showGlassDialog(
                 context: context,
                 builder: (context) => const ImportDialog(),
               );
@@ -738,9 +724,9 @@ class _ChatsDataSettingsScreenState
             trailing: const AppIcon(AppIcons.chevronRight),
             onTap: () async {
               HapticFeedback.mediumImpact();
-              final confirm = await showDialog<bool>(
+              final confirm = await showGlassDialog<bool>(
                 context: context,
-                builder: (c) => AlertDialog(
+                builder: (c) => GlassDialog.alert(
                   title: const Text('Clear All History?'),
                   content: const Text(
                       'This will delete all chats permanently. This operation is irreversible.'),

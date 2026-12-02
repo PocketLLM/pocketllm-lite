@@ -408,9 +408,9 @@ class _SourceCard extends StatelessWidget {
       text: path.basenameWithoutExtension(state.filePath!),
     );
     try {
-      final name = await showDialog<String>(
+      final name = await showGlassDialog<String>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) => GlassDialog.alert(
           title: const Text('Rename recording'),
           content: TextField(
             controller: controller,

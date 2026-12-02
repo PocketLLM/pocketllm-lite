@@ -21,6 +21,7 @@ class LLMModel {
   final int? sizeBytes;
   final bool isDownloaded;
   final bool supportsVision;
+  final bool supportsAudio;
   final bool supportsToolCalling;
   final int? quantizationBits;
 
@@ -31,6 +32,7 @@ class LLMModel {
     this.sizeBytes,
     this.isDownloaded = false,
     this.supportsVision = false,
+    this.supportsAudio = false,
     this.supportsToolCalling = false,
     this.quantizationBits,
   });
@@ -40,11 +42,13 @@ class ChatRequestMessage {
   final String role;
   final String content;
   final List<String>? images;
+  final List<String>? audioPaths;
 
   const ChatRequestMessage({
     required this.role,
     required this.content,
     this.images,
+    this.audioPaths,
   });
 
   Map<String, dynamic> toOllamaJson() {
@@ -196,4 +200,24 @@ class ModelCorruptedError extends InferenceException {
 
 class InferenceError extends InferenceException {
   const InferenceError(super.message, [super.cause]);
+}
+
+/// Thrown when inference hits the active context window limit (including
+/// truncated tool-call JSON arguments). Preserves any [partialOutput] already
+/// generated so the UI can keep the partial reply and offer a one-tap
+/// "Raise context & reload" flow.
+class ContextExhaustedError extends InferenceException {
+  final String partialOutput;
+  final int? currentContextSize;
+  final bool truncatedToolCall;
+  final String? truncatedToolName;
+
+  const ContextExhaustedError(
+    String message, {
+    this.partialOutput = '',
+    this.currentContextSize,
+    this.truncatedToolCall = false,
+    this.truncatedToolName,
+    Object? cause,
+  }) : super(message, cause);
 }

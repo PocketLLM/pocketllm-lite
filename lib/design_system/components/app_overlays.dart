@@ -29,8 +29,9 @@ Future<T?> showAppSheet<T>({
   );
 }
 
-/// A yes/no question. Returns true when the person confirms. Mark
-/// [destructive] for actions that cannot be undone.
+/// A yes/no question rendered in the unified Liquid Glass dialog surface.
+/// Returns true when the person confirms. Mark [destructive] for actions that
+/// cannot be undone.
 Future<bool> showAppConfirm({
   required BuildContext context,
   required String title,
@@ -39,37 +40,35 @@ Future<bool> showAppConfirm({
   String cancelLabel = 'Cancel',
   bool destructive = false,
   AppIconSpec? icon,
-}) async {
+}) {
   final colors = Theme.of(context).colorScheme;
-  final result = await showDialog<bool>(
+  return showGlassConfirmDialog(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      icon: icon == null
-          ? null
-          : AppIcon(
-              icon,
-              size: 28,
-              color: destructive ? colors.error : colors.primary,
+    title: title,
+    message: message,
+    confirmLabel: confirmLabel,
+    cancelLabel: cancelLabel,
+    destructive: destructive,
+    iconWidget: icon == null
+        ? null
+        : Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: (destructive ? colors.error : colors.onSurface)
+                  .withValues(alpha: 0.12),
+              border: Border.all(
+                color: (destructive ? colors.error : colors.outlineVariant)
+                    .withValues(alpha: 0.30),
+              ),
             ),
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(cancelLabel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          style: destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: colors.error,
-                  foregroundColor: colors.onError,
-                )
-              : null,
-          child: Text(confirmLabel),
-        ),
-      ],
-    ),
+            alignment: Alignment.center,
+            child: AppIcon(
+              icon,
+              size: 22,
+              color: destructive ? colors.error : colors.onSurface,
+            ),
+          ),
   );
-  return result ?? false;
 }

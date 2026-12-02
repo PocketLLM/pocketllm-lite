@@ -3,15 +3,16 @@ import 'llama_cpp_inference_service.dart';
 import 'local_inference_service.dart';
 
 /// Which on-device runtime serves a model.
-enum LocalRuntime { llamaCpp, cactus }
+enum LocalRuntime { llamaCpp, liteRtLm, cactus }
 
-/// One local `InferenceService` over both on-device runtimes.
+/// One local `InferenceService` over all on-device runtimes.
 ///
-/// GGUF models run through llama.cpp. Cactus-format bundles (including the
-/// Whisper and embedding bundles from the Cactus catalog) keep using the
-/// Cactus runtime. Only one runtime holds a model in memory at a time:
-/// switching runtimes unloads the other first so a phone is never asked to
-/// keep two models resident.
+/// GGUF models run through llama.cpp and `.litertlm` bundles run through
+/// LiteRT-LM (with Android GPU/NPU delegates) via `llamadart`'s unified
+/// `NativeAutoBackend`. Cactus-format bundles keep using the Cactus runtime.
+/// Only one runtime holds a model in memory at a time: switching runtimes
+/// unloads the other first so a phone is never asked to keep two models
+/// resident.
 class LocalRuntimeRouter implements InferenceService {
   final LlamaCppInferenceService llama;
   final LocalInferenceService cactus;
@@ -37,6 +38,12 @@ class LocalRuntimeRouter implements InferenceService {
 
   /// Which runtime owns [modelId], or null when neither has it installed.
   Future<LocalRuntime?> runtimeFor(String modelId) async {
+    final location = await llama.findLocation(modelId);
+    if (location != null) {
+      return location.isLiteRtLm
+          ? LocalRuntime.liteRtLm
+          : LocalRuntime.llamaCpp;
+    }
     final lower = modelId.toLowerCase();
     final gguf = await llama.listModels();
     if (gguf.any(
@@ -58,6 +65,7 @@ class LocalRuntimeRouter implements InferenceService {
     _lastUsed = runtime;
     switch (runtime) {
       case LocalRuntime.llamaCpp:
+      case LocalRuntime.liteRtLm:
         if (cactus.hasLoadedModel) await cactus.unloadAll();
         return llama;
       case LocalRuntime.cactus:

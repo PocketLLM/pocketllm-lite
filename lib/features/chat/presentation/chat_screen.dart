@@ -12,9 +12,11 @@ import '../../../core/onboarding/release_tour_engine.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/ascii_art_engine/ascii_art_engine.dart';
 import '../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
+import '../../../core/widgets/model_fit_dialog.dart';
 import '../../../design_system/design_system.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/model_manager_provider.dart';
+import '../../../services/device_model_fit_service.dart';
 import '../../../services/storage_service.dart';
 import '../../media/presentation/screens/media_gallery_screen.dart';
 import 'dialogs/chat_settings_dialog.dart';
@@ -150,6 +152,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ModelFitAssessment?>(
+      chatProvider.select((s) => s.modelFitAlert),
+      (previous, next) {
+        if (next == null || identical(previous, next)) return;
+        ref.read(chatProvider.notifier).clearModelFitAlert();
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          final messenger = ScaffoldMessenger.of(context);
+          final router = GoRouter.of(context);
+          final action = await showModelFitDialog(
+            context: context,
+            assessment: next,
+          );
+          if (!mounted) return;
+          switch (action) {
+            case ModelFitPickSuggestion(:final suggestion):
+              if (suggestion.isInstalled) {
+                ref.read(chatProvider.notifier).setModel(suggestion.id);
+                ref.read(modelManagerProvider.notifier).unloadActiveModel();
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text('Switched to ${suggestion.name}.'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              } else {
+                router.push('/settings/model-catalog');
+              }
+            case ModelFitOpenStore():
+              router.push('/settings/model-catalog');
+            case ModelFitCancelled():
+            case ModelFitProceedAnyway():
+              break;
+          }
+        });
+      },
+    );
+
     final selectedModel = ref.watch(
       chatProvider.select((s) => s.selectedModel),
     );
@@ -358,10 +398,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   haptic();
                                   switch (action) {
                                     case ChatMenuAction.chatSettings:
-                                      showDialog<void>(
+                                      showGlassDialog<void>(
                                         context: context,
-                                        barrierColor: colorScheme.scrim
-                                            .withValues(alpha: 0.26),
                                         builder: (context) =>
                                             const ChatSettingsDialog(),
                                       );

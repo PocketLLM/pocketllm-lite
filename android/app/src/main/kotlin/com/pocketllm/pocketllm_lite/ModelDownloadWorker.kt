@@ -48,12 +48,35 @@ class ModelDownloadWorker(
         val hops = ArrayList<String>()
         try {
             var existing = if (file.exists()) file.length() else 0L
+            if (expected > 0 && existing == expected) {
+                // Already downloaded completely in an earlier attempt; let Dart
+                // verify checksum/header and finalize without hitting HTTP 416.
+                return Result.success(
+                    workDataOf(KEY_BYTES to existing, KEY_HOPS to hops.toTypedArray()),
+                )
+            }
             if (expected > 0 && existing > expected) {
                 file.delete()
                 existing = 0L
             }
-            val connection = open(url, existing, hops)
-            val code = connection.responseCode
+            var connection = open(url, existing, hops)
+            var code = connection.responseCode
+            if (existing > 0 && code == 416) {
+                // Range Not Satisfiable: either the partial file already holds
+                // the exact full remote length, or the remote file shrank/changed.
+                val contentRange = connection.getHeaderField("Content-Range")
+                val remoteTotal = parseContentRangeTotal(contentRange)
+                connection.disconnect()
+                if (remoteTotal != null && remoteTotal > 0 && existing == remoteTotal) {
+                    return Result.success(
+                        workDataOf(KEY_BYTES to existing, KEY_HOPS to hops.toTypedArray()),
+                    )
+                }
+                file.delete()
+                existing = 0L
+                connection = open(url, 0L, hops)
+                code = connection.responseCode
+            }
             val resumed = existing > 0 && code == HttpURLConnection.HTTP_PARTIAL
             if (!resumed) {
                 if (code != HttpURLConnection.HTTP_OK) {
@@ -112,6 +135,14 @@ class ModelDownloadWorker(
     }
 
     private fun fail(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
+
+    /** Extracts the total byte length from a `Content-Range: bytes */<total>` header. */
+    private fun parseContentRangeTotal(header: String?): Long? {
+        if (header.isNullOrBlank()) return null
+        val slash = header.lastIndexOf('/')
+        if (slash < 0 || slash + 1 >= header.length) return null
+        return header.substring(slash + 1).trim().toLongOrNull()
+    }
 
     /** Opens [start] and follows up to five HTTPS redirects, recording each host. */
     private fun open(start: String, existing: Long, hops: MutableList<String>): HttpURLConnection {

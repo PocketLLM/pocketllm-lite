@@ -45,6 +45,19 @@ const appPages = <AppPageInfo>[
     summary: 'Hands-free listen, think, speak loop.',
   ),
   AppPageInfo(
+    title: 'Offline Translator',
+    route: '/translator',
+    group: 'Chat',
+    summary: 'On-device ML Kit text & camera translation with offline packs.',
+  ),
+  AppPageInfo(
+    title: 'Image Studio',
+    route: '/image-studio',
+    group: 'Chat',
+    summary:
+        'On-device Stable Diffusion image generation and background removal.',
+  ),
+  AppPageInfo(
     title: 'Share to Blorple',
     route: '/share',
     group: 'Chat',

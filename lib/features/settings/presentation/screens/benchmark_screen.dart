@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -331,14 +333,37 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
         title: 'Performance Benchmark',
         onBack: () => context.pop(),
         actions: [
+          if ((state.latestResult != null || state.history.isNotEmpty) &&
+              !state.isRunning)
+            IconButton(
+              icon: const Icon(LucideIcons.share2, size: 20),
+              tooltip: 'Share Benchmark Result',
+              onPressed: () {
+                final run = state.latestResult ?? state.history.first;
+                final summary = 'Blorple On-Device Benchmark\n'
+                    'Model: ${run.modelName}\n'
+                    'Backend: ${run.backend}\n'
+                    'Decode speed: ${run.tokensPerSecond.toStringAsFixed(1)} tok/s\n'
+                    'Time to first token: ${run.timeToFirstTokenMs} ms\n'
+                    'Tokens: ${run.totalTokens} in ${(run.totalTimeMs / 1000).toStringAsFixed(2)}s\n'
+                    'Architecture: ${run.deviceArchitecture}'
+                    '${run.thermalState != null ? ' · Thermal: ${run.thermalState}' : ''}';
+                SharePlus.instance.share(
+                  ShareParams(
+                    text: summary,
+                    subject: 'Blorple Benchmark · ${run.modelName}',
+                  ),
+                );
+              },
+            ),
           if (state.history.isNotEmpty && !state.isRunning)
             IconButton(
               icon: const AppIcon(AppIcons.deleteSweepOutlined),
               tooltip: 'Clear History',
               onPressed: () async {
-                final confirm = await showDialog<bool>(
+                final confirm = await showGlassDialog<bool>(
                   context: context,
-                  builder: (ctx) => AlertDialog(
+                  builder: (ctx) => GlassDialog.alert(
                     title: const Text('Clear Benchmark History?'),
                     content: const Text(
                       'This will delete all past local performance logs.',

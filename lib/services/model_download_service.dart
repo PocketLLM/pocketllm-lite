@@ -1,3 +1,4 @@
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -548,14 +549,19 @@ class ModelDownloadService {
     /// Install into this model folder instead of one named after the file.
     /// Used for a companion file such as a vision projector.
     String? installFolder,
+
+    /// Optional custom target directory (e.g. `image_models` or `tts_models`).
+    Directory? targetDirectoryOverride,
   }) async {
-    final targetFilePath = installFolder == null
-        ? await _storage.targetPathFor(expectedFilename)
-        : p.join(
-            (await _storage.getModelDirectory()).path,
-            installFolder,
-            expectedFilename,
-          );
+    final targetFilePath = targetDirectoryOverride != null
+        ? p.join(targetDirectoryOverride.path, p.basename(expectedFilename))
+        : (installFolder == null
+            ? await _storage.targetPathFor(expectedFilename)
+            : p.join(
+                (await _storage.getModelDirectory()).path,
+                installFolder,
+                expectedFilename,
+              ));
     await File(targetFilePath).parent.create(recursive: true);
     final token = cancelToken ?? CancelToken();
 
@@ -714,9 +720,18 @@ class ModelDownloadService {
       }
       var existingBytes =
           await partialFile.exists() ? await partialFile.length() : 0;
+      if (expectedSizeBytes > 0 && existingBytes == expectedSizeBytes) {
+        return await _installVerifiedGguf(
+          partialFile: partialFile,
+          targetFilePath: targetFilePath,
+          expectedSizeBytes: expectedSizeBytes,
+          expectedSha256: expectedSha256,
+          task: task,
+        );
+      }
       if (existingBytes > 0 &&
           (!supportsResume ||
-              (expectedSizeBytes > 0 && existingBytes >= expectedSizeBytes))) {
+              (expectedSizeBytes > 0 && existingBytes > expectedSizeBytes))) {
         await partialFile.delete();
         existingBytes = 0;
       }
@@ -739,11 +754,27 @@ class ModelDownloadService {
           },
         );
       }
-      var response = await transfer(
-        requestHeaders: remoteHeaders,
-        offset: existingBytes,
-        phase: existingBytes > 0 ? 'Resuming download' : 'Downloading',
-      );
+      Response<dynamic> response;
+      try {
+        response = await transfer(
+          requestHeaders: remoteHeaders,
+          offset: existingBytes,
+          phase: existingBytes > 0 ? 'Resuming download' : 'Downloading',
+        );
+      } on DioException catch (error) {
+        if (existingBytes > 0 && error.response?.statusCode == 416) {
+          // Stale or already-complete range offset: restart cleanly from byte 0.
+          if (await partialFile.exists()) await partialFile.delete();
+          existingBytes = 0;
+          response = await transfer(
+            requestHeaders: headers,
+            offset: 0,
+            phase: 'Restarting download cleanly',
+          );
+        } else {
+          rethrow;
+        }
+      }
 
       if (existingBytes > 0 && response.statusCode != 206) {
         // If-Range may legitimately fall back to a full HTTP 200 response.
@@ -856,8 +887,22 @@ class ModelDownloadService {
         throw StateError('Downloaded file checksum verification failed.');
       }
     }
-    if (!await _storage.isValidGGUFFile(partialFile.path)) {
-      throw StateError('Downloaded file is not a valid GGUF model.');
+    final lowerTarget = targetFilePath.toLowerCase();
+    final bool validFormat;
+    if (lowerTarget.endsWith('.litertlm')) {
+      validFormat = await _storage.isValidLiteRtLmFile(partialFile.path);
+    } else if (lowerTarget.endsWith('.safetensors')) {
+      validFormat = await _isValidSafetensorsFile(partialFile);
+    } else if (lowerTarget.endsWith('.gguf')) {
+      validFormat = await _storage.isValidGGUFFile(partialFile.path);
+    } else {
+      validFormat = await _storage.isValidLocalModelFile(partialFile.path);
+    }
+    if (!validFormat) {
+      await partialFile.delete();
+      throw StateError(
+        'Downloaded file failed format verification (${p.extension(targetFilePath)}).',
+      );
     }
     final target = File(targetFilePath);
     if (await target.exists()) await target.delete();
@@ -870,6 +915,29 @@ class ModelDownloadService {
       );
     }
     return targetFilePath;
+  }
+
+  static Future<bool> _isValidSafetensorsFile(File file) async {
+    try {
+      final length = await file.length();
+      if (length < 16) return false;
+      final handle = await file.open();
+      try {
+        final headerLenBytes = await handle.read(8);
+        if (headerLenBytes.length < 8) return false;
+        var headerLen = 0;
+        for (var i = 7; i >= 0; i--) {
+          headerLen = (headerLen << 8) | headerLenBytes[i];
+        }
+        if (headerLen <= 0 || headerLen + 8 > length) return false;
+        final firstByte = await handle.read(1);
+        return firstByte.length == 1 && firstByte[0] == 0x7B; // '{'
+      } finally {
+        await handle.close();
+      }
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Starts (or re-attaches to) a background download and follows it until it
@@ -1069,10 +1137,10 @@ class ModelDownloadService {
     final targetFilePath = await _storage.targetPathFor(expectedFilename);
 
     if (!context.mounted) return null;
-    final consent = await showDialog<bool>(
+    final consent = await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialog.alert(
         title: const Text('Download Model'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1120,10 +1188,10 @@ class ModelDownloadService {
     );
 
     if (!context.mounted) return null;
-    showDialog(
+    showGlassDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialog.alert(
         title: Text('Downloading $modelName'),
         content: ValueListenableBuilder<ModelDownloadProgress>(
           valueListenable: progressNotifier,

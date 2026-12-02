@@ -105,3 +105,13 @@ flutter:
     - assets/branding/app/
     - assets/search_logos/
     - third_party/pulsoicon/LICENSE
+
+hooks:
+  user_defines:
+    llamadart:
+      llamadart_native_runtimes:
+        platforms:
+          android:
+            - llama_cpp
+            - litert_lm
+            - stable_diffusion

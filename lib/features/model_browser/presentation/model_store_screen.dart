@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:animations/animations.dart';
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -10,14 +12,20 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/design_system/pocket_design_system.dart';
 import '../../../core/domain/background_task.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/download_progress_button.dart';
+import '../../../core/widgets/model_fit_dialog.dart';
 import '../../../design_system/design_system.dart';
 import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
+import '../../../services/device_model_fit_service.dart';
+import '../../../services/image_studio_service.dart';
 import '../../../services/model_storage_service.dart';
+import '../../../services/neural_tts_service.dart';
+import '../../../services/offline_translator_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
 import '../domain/hf_model.dart';
@@ -27,16 +35,43 @@ import '../providers/model_browser_provider.dart';
 import '../providers/model_store_provider.dart';
 import 'widgets/company_logo_badge.dart';
 
-enum _StoreCategory { all, chat, embeddings, speech, huggingFace, installed }
+enum _StoreCategory {
+  all,
+  chat,
+  liteRtLm,
+  gguf,
+  speech,
+  translator,
+  image,
+  embeddings,
+  installed,
+}
 
-/// Unified Model Marketplace combining verified starter/catalog models and live
-/// Hugging Face Hub GGUF models in one seamless 2-column staggered catalog,
-/// with official brand logos (`CompanyLogoBadge`) and smooth `OpenContainer`
-/// full-view expansion (no cramped bottom sheets, no bottom cart bar).
+/// Removes leading YAML frontmatter (`---\n...\n---`) from Hugging Face README
+/// model cards so raw metadata never pollutes the readable Model Card view.
+String stripModelCardFrontmatter(String raw) {
+  final trimmed = raw.trimLeft();
+  if (!trimmed.startsWith('---')) return raw;
+  final match = RegExp(
+    r'^---\r?\n[\s\S]*?\r?\n---\r?\n?',
+  ).firstMatch(trimmed);
+  if (match == null) return raw;
+  return trimmed.substring(match.end).trimLeft();
+}
+
+/// Unified Model Store for every on-device model type (GGUF, LiteRT-LM,
+/// Cactus, Image Studio SD, Speech/Neural TTS, Translator packs, Embeddings)
+/// with search, format filters, direct local import, load/offload, and
+/// confirmation-protected delete.
 class ModelStoreScreen extends ConsumerStatefulWidget {
   final String initialQuery;
+  final String? initialCategory;
 
-  const ModelStoreScreen({super.key, this.initialQuery = ''});
+  const ModelStoreScreen({
+    super.key,
+    this.initialQuery = '',
+    this.initialCategory,
+  });
 
   @override
   ConsumerState<ModelStoreScreen> createState() => _ModelStoreScreenState();
@@ -48,12 +83,35 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
   _StoreCategory _category = _StoreCategory.all;
   bool _showSearch = false;
 
+  List<LocalImageModel> _installedImageModels = const [];
+  List<LocalNeuralTtsModel> _installedTtsModels = const [];
+  Set<String> _installedTranslatorPacks = const {};
+
+  static _StoreCategory _parseInitialCategory(String? raw) =>
+      switch (raw?.toLowerCase()) {
+        'litert' || 'litert-lm' || 'litertlm' => _StoreCategory.liteRtLm,
+        'gguf' => _StoreCategory.gguf,
+        'image' || 'sd' => _StoreCategory.image,
+        'speech' || 'tts' => _StoreCategory.speech,
+        'translator' || 'translate' => _StoreCategory.translator,
+        'embeddings' => _StoreCategory.embeddings,
+        'installed' => _StoreCategory.installed,
+        'chat' => _StoreCategory.chat,
+        _ => _StoreCategory.all,
+      };
+
   @override
   void initState() {
     super.initState();
     _search.text = widget.initialQuery;
     _showSearch = widget.initialQuery.trim().isNotEmpty;
-    if (widget.initialQuery.trim().isNotEmpty) {
+    _category = _parseInitialCategory(widget.initialCategory);
+    _refreshAuxiliaryInstalled();
+    if (_category != _StoreCategory.all) {
+      Future.microtask(() {
+        if (mounted) _selectCategory(_category);
+      });
+    } else if (widget.initialQuery.trim().isNotEmpty) {
       Future.microtask(
         () => ref
             .read(modelBrowserProvider.notifier)
@@ -69,6 +127,22 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     super.dispose();
   }
 
+  Future<void> _refreshAuxiliaryInstalled() async {
+    try {
+      final results = await Future.wait<Object?>([
+        ref.read(imageStudioServiceProvider).listImageModels(),
+        ref.read(neuralTtsServiceProvider).listModels(),
+        ref.read(offlineTranslatorServiceProvider).listDownloadedLanguages(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _installedImageModels = results[0] as List<LocalImageModel>;
+        _installedTtsModels = results[1] as List<LocalNeuralTtsModel>;
+        _installedTranslatorPacks = results[2] as Set<String>;
+      });
+    } catch (_) {}
+  }
+
   void _onQueryChanged(String value) {
     setState(() {});
     _hfDebounce?.cancel();
@@ -79,79 +153,251 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     });
   }
 
-  void _showSortAndSourceSheet() {
+  void _selectCategory(_StoreCategory next) {
+    setState(() => _category = next);
+    final browser = ref.read(modelBrowserProvider.notifier);
+    switch (next) {
+      case _StoreCategory.all:
+      case _StoreCategory.chat:
+      case _StoreCategory.embeddings:
+        browser.setFormatFilter(HfFormatFilter.all);
+      case _StoreCategory.liteRtLm:
+        browser.setFormatFilter(HfFormatFilter.liteRtLm);
+      case _StoreCategory.gguf:
+        browser.setFormatFilter(HfFormatFilter.gguf);
+      case _StoreCategory.image:
+        browser.setFormatFilter(HfFormatFilter.image);
+      case _StoreCategory.speech:
+        browser.setFormatFilter(HfFormatFilter.tts);
+      case _StoreCategory.translator:
+        browser.setFormatFilter(HfFormatFilter.translation);
+      case _StoreCategory.installed:
+        _refreshAuxiliaryInstalled();
+    }
+  }
+
+  Future<void> _importLocalFileDirectly() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(type: FileType.any);
+      if (result == null || result.files.isEmpty || !mounted) return;
+      final picked = result.files.first;
+      final lower = picked.name.toLowerCase();
+
+      if (lower.endsWith('.safetensors')) {
+        final path = picked.path;
+        if (path == null) return;
+        await ref.read(imageStudioServiceProvider).importImageModel(path);
+        await _refreshAuxiliaryInstalled();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Imported ${picked.name} into Image Studio.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      final importedFile =
+          await ModelStorageService.instance.importExternalGGUF(result);
+      if (importedFile == null || !mounted) return;
+      ref
+          .read(modelManagerProvider.notifier)
+          .addCustomImport(importedFile.path, picked.name);
+      ref.invalidate(installedStoreModelIdsProvider);
+      ref.invalidate(unifiedModelsProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Imported ${picked.name}.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Import failed: $error'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _confirmAndDeleteModel(String modelId, String name) async {
+    final confirmed = await showAppConfirm(
+      context: context,
+      title: 'Delete $name?',
+      message: 'Removes the model files from device storage.',
+      confirmLabel: 'Delete',
+      destructive: true,
+      icon: AppIcons.deleteOutlineRounded,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(modelManagerProvider.notifier).purgeModel(modelId);
+    ref.invalidate(installedStoreModelIdsProvider);
+    ref.invalidate(unifiedModelsProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$name deleted.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _confirmAndDeleteAll() async {
+    final confirmed = await showAppConfirm(
+      context: context,
+      title: 'Delete all models?',
+      message: 'Removes every downloaded local model from device storage.',
+      confirmLabel: 'Delete all',
+      destructive: true,
+      icon: AppIcons.deleteOutlineRounded,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(modelManagerProvider.notifier).purgeAllModels();
+    for (final img in _installedImageModels) {
+      try {
+        await File(img.filePath).delete();
+      } catch (_) {}
+    }
+    for (final tts in _installedTtsModels) {
+      try {
+        await File(tts.modelPath).delete();
+      } catch (_) {}
+    }
+    ref.invalidate(installedStoreModelIdsProvider);
+    ref.invalidate(unifiedModelsProvider);
+    await _refreshAuxiliaryInstalled();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('All local models deleted.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _showStoreOptionsSheet() {
     HapticFeedback.selectionClick();
-    final theme = Theme.of(context);
-    final currentSort = ref.read(modelBrowserProvider).sort;
+    final hfState = ref.read(modelBrowserProvider);
+    final managerState = ref.read(modelManagerProvider);
+    var selectedSort = hfState.sort;
+    var selectedFormat = hfState.formatFilter;
 
     showGlassSheet<void>(
       context: context,
-      showDragHandle: true,
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      isScrollControlled: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final theme = Theme.of(ctx);
+          final colors = theme.colorScheme;
+          return LiquidGlassSheetBody(
+            title: 'Store Options',
             children: [
-              Text(
-                'Sort Hugging Face & Local Files',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'FORMAT',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    letterSpacing: 0.7,
+                    fontWeight: FontWeight.w700,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Most Downloaded'),
-                    selected: currentSort == 'downloads',
-                    onSelected: (_) {
-                      ref
-                          .read(modelBrowserProvider.notifier)
-                          .setSort('downloads');
-                      Navigator.pop(sheetCtx);
-                    },
-                  ),
-                  ChoiceChip(
-                    label: const Text('Most Liked'),
-                    selected: currentSort == 'likes',
-                    onSelected: (_) {
-                      ref.read(modelBrowserProvider.notifier).setSort('likes');
-                      Navigator.pop(sheetCtx);
-                    },
-                  ),
-                  ChoiceChip(
-                    label: const Text('Recently Updated'),
-                    selected: currentSort == 'lastModified',
-                    onSelected: (_) {
-                      ref
-                          .read(modelBrowserProvider.notifier)
-                          .setSort('lastModified');
-                      Navigator.pop(sheetCtx);
-                    },
-                  ),
+              PocketGlassSegmentedControl<HfFormatFilter>(
+                selected: selectedFormat,
+                height: 42,
+                options: const [
+                  PocketSegmentOption(value: HfFormatFilter.all, label: 'All'),
+                  PocketSegmentOption(
+                      value: HfFormatFilter.gguf, label: 'GGUF'),
+                  PocketSegmentOption(
+                      value: HfFormatFilter.liteRtLm, label: 'LiteRT'),
+                  PocketSegmentOption(value: HfFormatFilter.image, label: 'SD'),
+                  PocketSegmentOption(value: HfFormatFilter.tts, label: 'TTS'),
                 ],
+                onChanged: (next) {
+                  HapticFeedback.selectionClick();
+                  setSheetState(() => selectedFormat = next);
+                  ref.read(modelBrowserProvider.notifier).setFormatFilter(next);
+                  setState(() {
+                    _category = switch (next) {
+                      HfFormatFilter.all => _StoreCategory.all,
+                      HfFormatFilter.gguf => _StoreCategory.gguf,
+                      HfFormatFilter.liteRtLm => _StoreCategory.liteRtLm,
+                      HfFormatFilter.image => _StoreCategory.image,
+                      HfFormatFilter.tts => _StoreCategory.speech,
+                      HfFormatFilter.translation => _StoreCategory.translator,
+                    };
+                  });
+                },
               ),
-              const SizedBox(height: 18),
-              const Divider(height: 1),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.folderOpen),
-                title: const Text('Import Local GGUF / Bundle'),
-                subtitle:
-                    const Text('Manage or import files from device storage'),
-                trailing: const Icon(LucideIcons.arrowRight, size: 18),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'SORT',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    letterSpacing: 0.7,
+                    fontWeight: FontWeight.w700,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              PocketGlassSegmentedControl<String>(
+                selected: selectedSort,
+                height: 42,
+                options: const [
+                  PocketSegmentOption(value: 'downloads', label: 'Popular'),
+                  PocketSegmentOption(value: 'likes', label: 'Likes'),
+                  PocketSegmentOption(value: 'lastModified', label: 'Recent'),
+                ],
+                onChanged: (next) {
+                  HapticFeedback.selectionClick();
+                  setSheetState(() => selectedSort = next);
+                  ref.read(modelBrowserProvider.notifier).setSort(next);
+                },
+              ),
+              const SizedBox(height: 16),
+              LiquidGlassSheetTile(
+                title: 'Import Local Model',
+                icon: LucideIcons.folderPlus,
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _importLocalFileDirectly();
+                },
+              ),
+              if (managerState.activeLoadedId != null)
+                LiquidGlassSheetTile(
+                  title: 'Unload Active Model',
+                  icon: LucideIcons.powerOff,
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    ref.read(modelManagerProvider.notifier).unloadActiveModel();
+                  },
+                ),
+              LiquidGlassSheetTile(
+                title: 'Manage Local Files',
+                icon: LucideIcons.hardDrive,
                 onTap: () {
                   Navigator.pop(sheetCtx);
                   context.push('/settings/local-models');
                 },
               ),
+              LiquidGlassSheetTile(
+                title: 'Delete All Models',
+                icon: LucideIcons.trash2,
+                iconTone: GlassIconTone.destructive,
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _confirmAndDeleteAll();
+                },
+              ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -174,8 +420,21 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
 
     final catalogAsync = ref.watch(modelStoreCatalogProvider);
     final hfState = ref.watch(modelBrowserProvider);
-    final installed =
+    final installedIds =
         ref.watch(installedStoreModelIdsProvider).asData?.value ?? <String>{};
+    final managerState = ref.watch(modelManagerProvider);
+    final localDownloadedCount = managerState.models.values
+        .where((m) => m.status == DownloadStatus.downloaded)
+        .length;
+    final totalInstalledCount = {
+          ...installedIds,
+          ...managerState.models.values
+              .where((m) => m.status == DownloadStatus.downloaded)
+              .map((m) => m.id),
+        }.length +
+        _installedImageModels.length +
+        _installedTtsModels.length +
+        _installedTranslatorPacks.length;
     final taskService = ref.watch(backgroundTaskServiceProvider);
 
     final pageBg = isDark ? colors.surface : colors.surfaceContainerLow;
@@ -209,12 +468,12 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               _showSearch ? LucideIcons.x : LucideIcons.search,
               size: 19,
             ),
-            tooltip: 'Search all models',
+            tooltip: 'Search models',
           ),
           IconButton(
-            onPressed: _showSortAndSourceSheet,
+            onPressed: _showStoreOptionsSheet,
             icon: const Icon(LucideIcons.slidersHorizontal, size: 19),
-            tooltip: 'Sort & local import',
+            tooltip: 'Options',
           ),
         ],
       ),
@@ -224,7 +483,6 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
           padding: EdgeInsets.only(top: topInset),
           child: Column(
             children: [
-              // ── Unified Search Field (queries both Catalog & Hugging Face) ──
               if (_showSearch)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -233,7 +491,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                     autofocus: true,
                     onChanged: _onQueryChanged,
                     decoration: InputDecoration(
-                      hintText: 'Search Qwen, Llama, Gemma, DeepSeek, Mistral…',
+                      hintText: 'Search GGUF, LiteRT-LM, Gemma, Qwen, SD, TTS…',
                       prefixIcon: const Icon(LucideIcons.search, size: 18),
                       suffixIcon: _search.text.isEmpty
                           ? null
@@ -253,65 +511,78 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                         vertical: 12,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(28),
                         borderSide: BorderSide.none,
                       ),
                     ),
                   ),
                 ),
 
-              // ── In-Page Category Filter Pills (Never leaves the screen!) ──
+              // Unified Category & Format Pills
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
                 child: Row(
                   children: [
                     _StoreFilterPill(
-                      label: 'All Models',
+                      label: 'All',
                       selected: _category == _StoreCategory.all,
-                      onTap: () =>
-                          setState(() => _category = _StoreCategory.all),
+                      onTap: () => _selectCategory(_StoreCategory.all),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label:
+                          'Installed (${totalInstalledCount > 0 ? totalInstalledCount : localDownloadedCount})',
+                      selected: _category == _StoreCategory.installed,
+                      onTap: () => _selectCategory(_StoreCategory.installed),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'LiteRT-LM',
+                      selected: _category == _StoreCategory.liteRtLm,
+                      onTap: () => _selectCategory(_StoreCategory.liteRtLm),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'GGUF',
+                      selected: _category == _StoreCategory.gguf,
+                      onTap: () => _selectCategory(_StoreCategory.gguf),
                     ),
                     const SizedBox(width: 8),
                     _StoreFilterPill(
                       label: 'Chat & Vision',
                       selected: _category == _StoreCategory.chat,
-                      onTap: () =>
-                          setState(() => _category = _StoreCategory.chat),
+                      onTap: () => _selectCategory(_StoreCategory.chat),
                     ),
                     const SizedBox(width: 8),
                     _StoreFilterPill(
-                      label: 'Hugging Face Hub',
-                      selected: _category == _StoreCategory.huggingFace,
-                      onTap: () => setState(
-                          () => _category = _StoreCategory.huggingFace),
+                      label: 'Speech & TTS',
+                      selected: _category == _StoreCategory.speech,
+                      onTap: () => _selectCategory(_StoreCategory.speech),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Translator',
+                      selected: _category == _StoreCategory.translator,
+                      onTap: () => _selectCategory(_StoreCategory.translator),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
+                      label: 'Image',
+                      selected: _category == _StoreCategory.image,
+                      onTap: () => _selectCategory(_StoreCategory.image),
                     ),
                     const SizedBox(width: 8),
                     _StoreFilterPill(
                       label: 'Embeddings',
                       selected: _category == _StoreCategory.embeddings,
-                      onTap: () =>
-                          setState(() => _category = _StoreCategory.embeddings),
-                    ),
-                    const SizedBox(width: 8),
-                    _StoreFilterPill(
-                      label: 'Speech',
-                      selected: _category == _StoreCategory.speech,
-                      onTap: () =>
-                          setState(() => _category = _StoreCategory.speech),
-                    ),
-                    const SizedBox(width: 8),
-                    _StoreFilterPill(
-                      label: 'Installed (${installed.length})',
-                      selected: _category == _StoreCategory.installed,
-                      onTap: () =>
-                          setState(() => _category = _StoreCategory.installed),
+                      onTap: () => _selectCategory(_StoreCategory.embeddings),
                     ),
                   ],
                 ),
               ),
 
-              // ── Active Download Progress Strip ──
+              // Active Download Progress Strip
               ValueListenableBuilder<List<BackgroundTask>>(
                 valueListenable: taskService.tasks,
                 builder: (context, tasks, _) {
@@ -332,7 +603,6 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 },
               ),
 
-              // ── Unified Staggered 2-Column Marketplace Grid ──
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {
@@ -343,15 +613,473 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                       ref
                           .read(modelBrowserProvider.notifier)
                           .searchModels(_search.text.trim()),
+                      ref.read(modelManagerProvider.notifier).scanLocalModels(),
+                      _refreshAuxiliaryInstalled(),
                     ]);
                   },
-                  child: _buildUnifiedCatalogBody(
-                    context: context,
-                    catalogAsync: catalogAsync,
-                    hfState: hfState,
-                    installed: installed,
+                  child: _category == _StoreCategory.installed
+                      ? _buildInstalledUnifiedBody(
+                          context: context,
+                          installedIds: installedIds,
+                          catalogModels: catalogAsync.asData?.value ?? const [],
+                        )
+                      : _buildUnifiedCatalogBody(
+                          context: context,
+                          catalogAsync: catalogAsync,
+                          hfState: hfState,
+                          installed: installedIds,
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Unified Installed view showing EVERY downloaded model across all
+  /// categories (Chat/GGUF/LiteRT-LM/Cactus, Image Studio SD, Neural TTS,
+  /// Offline Translator packs) with Load, Offload, Use, and Delete confirmation.
+  Widget _buildInstalledUnifiedBody({
+    required BuildContext context,
+    required Set<String> installedIds,
+    required List<ModelStoreModel> catalogModels,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final query = _search.text.trim().toLowerCase();
+    final managerState = ref.watch(modelManagerProvider);
+    final localModels = managerState.models.values
+        .where((m) => m.status == DownloadStatus.downloaded)
+        .where((m) =>
+            query.isEmpty ||
+            m.name.toLowerCase().contains(query) ||
+            m.id.toLowerCase().contains(query))
+        .toList();
+
+    final seenIds = localModels.map((m) => m.id).toSet();
+    final storeOnlyModels = catalogModels
+        .where((m) => installedIds.contains(m.id) && !seenIds.contains(m.id))
+        .where((m) =>
+            query.isEmpty ||
+            m.name.toLowerCase().contains(query) ||
+            m.id.toLowerCase().contains(query))
+        .toList();
+
+    final filteredImages = _installedImageModels
+        .where((m) => query.isEmpty || m.name.toLowerCase().contains(query))
+        .toList();
+    final filteredTts = _installedTtsModels
+        .where((m) => query.isEmpty || m.name.toLowerCase().contains(query))
+        .toList();
+    final filteredPacks = _installedTranslatorPacks
+        .where((code) =>
+            query.isEmpty ||
+            OfflineTranslatorService.displayNameFor(code)
+                .toLowerCase()
+                .contains(query))
+        .toList()
+      ..sort();
+
+    final isEmpty = localModels.isEmpty &&
+        storeOnlyModels.isEmpty &&
+        filteredImages.isEmpty &&
+        filteredTts.isEmpty &&
+        filteredPacks.isEmpty;
+
+    if (isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          SizedBox(height: 72),
+          M3EmptyState(
+            icon: LucideIcons.packageOpen,
+            title: 'No installed models',
+            description:
+                'Download a model from the store or import one from ⋮.',
+          ),
+        ],
+      );
+    }
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
+      children: [
+        if (localModels.isNotEmpty || storeOnlyModels.isNotEmpty) ...[
+          const M3SectionHeader(title: 'Chat & On-Device Models'),
+          for (final local in localModels)
+            _buildInstalledLocalRow(
+                context, theme, colors, local, managerState),
+          for (final storeModel in storeOnlyModels)
+            _buildInstalledStoreRow(
+              context,
+              theme,
+              colors,
+              storeModel,
+              managerState,
+            ),
+        ],
+        if (filteredImages.isNotEmpty) ...[
+          const M3SectionHeader(title: 'Image Models'),
+          for (final img in filteredImages)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GlassPanel(
+                radius: 22,
+                child: ListTile(
+                  leading: const LiquidGlassIconBadge(
+                    icon: LucideIcons.imagePlus,
+                    size: 36,
+                  ),
+                  title: Text(
+                    img.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text('${img.sizeGb.toStringAsFixed(2)} GB · SD'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () => context.push('/image-studio'),
+                        child: const Text('Open'),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete',
+                        icon: Icon(LucideIcons.trash2,
+                            size: 18, color: colors.error),
+                        onPressed: () async {
+                          final ok = await showAppConfirm(
+                            context: context,
+                            title: 'Delete ${img.name}?',
+                            message: 'Removes this image model from storage.',
+                            confirmLabel: 'Delete',
+                            destructive: true,
+                          );
+                          if (!ok || !mounted) return;
+                          await File(img.filePath).delete();
+                          await _refreshAuxiliaryInstalled();
+                        },
+                      ),
+                    ],
                   ),
                 ),
+              ),
+            ),
+        ],
+        if (filteredTts.isNotEmpty) ...[
+          const M3SectionHeader(title: 'Neural Voices (TTS)'),
+          for (final tts in filteredTts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GlassPanel(
+                radius: 22,
+                child: ListTile(
+                  leading: const LiquidGlassIconBadge(
+                    icon: LucideIcons.volume2,
+                    size: 36,
+                  ),
+                  title: Text(
+                    tts.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(tts.adapter.name),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () async {
+                          await ref
+                              .read(neuralTtsServiceProvider)
+                              .setSelectedModel(tts.id);
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${tts.name} set as active voice.'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                        child: const Text('Use'),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete',
+                        icon: Icon(LucideIcons.trash2,
+                            size: 18, color: colors.error),
+                        onPressed: () async {
+                          final ok = await showAppConfirm(
+                            context: context,
+                            title: 'Delete ${tts.name}?',
+                            message: 'Removes this voice model from storage.',
+                            confirmLabel: 'Delete',
+                            destructive: true,
+                          );
+                          if (!ok || !mounted) return;
+                          await File(tts.modelPath).delete();
+                          await _refreshAuxiliaryInstalled();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+        if (filteredPacks.isNotEmpty) ...[
+          const M3SectionHeader(title: 'Offline Translator Packs'),
+          for (final code in filteredPacks)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GlassPanel(
+                radius: 22,
+                child: ListTile(
+                  leading: const LiquidGlassIconBadge(
+                    icon: LucideIcons.languages,
+                    size: 36,
+                  ),
+                  title: Text(
+                    OfflineTranslatorService.displayNameFor(code),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () => context.push('/translator'),
+                        child: const Text('Open'),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete pack',
+                        icon: Icon(LucideIcons.trash2,
+                            size: 18, color: colors.error),
+                        onPressed: () async {
+                          final name =
+                              OfflineTranslatorService.displayNameFor(code);
+                          final ok = await showAppConfirm(
+                            context: context,
+                            title: 'Delete $name pack?',
+                            message: 'You can re-download it later.',
+                            confirmLabel: 'Delete',
+                            destructive: true,
+                          );
+                          if (!ok || !mounted) return;
+                          await ref
+                              .read(offlineTranslatorServiceProvider)
+                              .deleteLanguagePack(code);
+                          await _refreshAuxiliaryInstalled();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildInstalledLocalRow(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+    LocalModel local,
+    ModelManagerState managerState,
+  ) {
+    final isLoaded = managerState.activeLoadedId == local.id;
+    final lowerPath = local.localPath?.toLowerCase() ?? '';
+    final format = lowerPath.endsWith('.litertlm')
+        ? 'LiteRT-LM'
+        : (lowerPath.endsWith('.gguf') ? 'GGUF' : 'Cactus');
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassPanel(
+        radius: 22,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  CompanyLogoBadge(
+                    modelName: local.name,
+                    modelId: local.id,
+                    source: local.provider ?? format,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          local.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${local.formattedSize} · $format${isLoaded ? ' · Loaded' : ''}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Delete model',
+                    icon:
+                        Icon(LucideIcons.trash2, size: 18, color: colors.error),
+                    onPressed: () =>
+                        _confirmAndDeleteModel(local.id, local.name),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: LiquidGlassPrimaryButton(
+                      height: 40,
+                      secondary: true,
+                      label: isLoaded ? 'Offload' : 'Load',
+                      icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
+                      onPressed: () async {
+                        final notifier =
+                            ref.read(modelManagerProvider.notifier);
+                        if (isLoaded) {
+                          notifier.unloadActiveModel();
+                        } else {
+                          await notifier.loadModelToRAM(local.id);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: LiquidGlassPrimaryButton(
+                      height: 40,
+                      label: 'Use in Chat',
+                      icon: LucideIcons.messageSquare,
+                      onPressed: () {
+                        ref.invalidate(unifiedModelsProvider);
+                        ref.read(chatProvider.notifier).setModel(local.id);
+                        context.go('/chat');
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInstalledStoreRow(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+    ModelStoreModel model,
+    ModelManagerState managerState,
+  ) {
+    final isLoaded = managerState.activeLoadedId == model.id;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassPanel(
+        radius: 22,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  CompanyLogoBadge(
+                    modelName: model.name,
+                    modelId: model.id,
+                    source: model.source,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          model.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${model.sizeMb} MB · ${model.isGguf ? 'GGUF' : 'Cactus'}${isLoaded ? ' · Loaded' : ''}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Delete model',
+                    icon:
+                        Icon(LucideIcons.trash2, size: 18, color: colors.error),
+                    onPressed: () =>
+                        _confirmAndDeleteModel(model.id, model.name),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: LiquidGlassPrimaryButton(
+                      height: 40,
+                      secondary: true,
+                      label: isLoaded ? 'Offload' : 'Load',
+                      icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
+                      onPressed: () async {
+                        final notifier =
+                            ref.read(modelManagerProvider.notifier);
+                        if (isLoaded) {
+                          notifier.unloadActiveModel();
+                        } else {
+                          await notifier.scanLocalModels();
+                          await notifier.loadModelToRAM(model.id);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: LiquidGlassPrimaryButton(
+                      height: 40,
+                      label: 'Use in Chat',
+                      icon: LucideIcons.messageSquare,
+                      onPressed: () {
+                        ref.invalidate(unifiedModelsProvider);
+                        ref.read(chatProvider.notifier).setModel(model.id);
+                        context.go('/chat');
+                      },
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -370,7 +1098,6 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     final catalogModels =
         catalogAsync.asData?.value ?? const <ModelStoreModel>[];
 
-    // 1. Filter verified/catalog models for the active category
     final filteredCatalog = catalogModels.where((m) {
       final matchesQuery = query.isEmpty ||
           m.name.toLowerCase().contains(query) ||
@@ -384,99 +1111,49 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
           return true;
         case _StoreCategory.chat:
           return m.runtime == ModelStoreRuntime.onDevice && !m.isEmbedding;
+        case _StoreCategory.gguf:
+          return m.isGguf;
+        case _StoreCategory.liteRtLm:
+          return m.archiveFilename.toLowerCase().endsWith('.litertlm');
         case _StoreCategory.embeddings:
           return m.isEmbedding;
         case _StoreCategory.speech:
           return m.isSpeech;
-        case _StoreCategory.huggingFace:
+        case _StoreCategory.translator:
+        case _StoreCategory.image:
           return false;
         case _StoreCategory.installed:
           return installed.contains(m.id);
       }
     }).toList(growable: false);
 
-    // 2. Filter live Hugging Face Hub models for All / Chat / Embeddings / HF
-    final includeHf = _category == _StoreCategory.all ||
-        _category == _StoreCategory.chat ||
-        _category == _StoreCategory.embeddings ||
-        _category == _StoreCategory.huggingFace;
-
     final catalogRepoNames =
         catalogModels.map((m) => m.name.toLowerCase()).toSet();
 
-    final filteredHf = !includeHf
-        ? const <HFModel>[]
-        : hfState.models.where((hf) {
-            // Avoid duplicating identical name if already shown above in All
-            if (_category == _StoreCategory.all &&
-                catalogRepoNames.contains(hf.name.toLowerCase())) {
-              return false;
-            }
-            if (_category == _StoreCategory.embeddings) {
-              return hf.name.toLowerCase().contains('embed') ||
-                  hf.tags.any((t) => t.toLowerCase().contains('embed'));
-            }
-            if (_category == _StoreCategory.chat) {
-              return !hf.name.toLowerCase().contains('embed');
-            }
-            return true;
-          }).toList(growable: false);
-
-    final catalogIds = filteredCatalog.map((m) => m.id).toSet();
-    final extraInstalledEntries = <_UnifiedStoreEntry>[];
-    if (_category == _StoreCategory.installed) {
-      final localModels = ref.watch(modelManagerProvider).models.values;
-      for (final local in localModels) {
-        if (local.status != DownloadStatus.downloaded) continue;
-        if (catalogIds.contains(local.id)) continue;
-        final matchesQuery = query.isEmpty ||
-            local.name.toLowerCase().contains(query) ||
-            local.id.toLowerCase().contains(query) ||
-            (local.provider?.toLowerCase().contains(query) ?? false);
-        if (!matchesQuery) continue;
-        final sizeMb = local.fileSizeInBytes > 0
-            ? (local.fileSizeInBytes / (1024 * 1024)).ceil()
-            : 1;
-        final quantBits = RegExp(r'Q(\d)', caseSensitive: false)
-                .firstMatch(local.manifest?.quantization ?? local.name)
-                ?.group(1) ??
-            '4';
-        extraInstalledEntries.add(
-          _UnifiedStoreEntry.catalog(
-            ModelStoreModel(
-              id: local.id,
-              name: local.name,
-              runtime: ModelStoreRuntime.onDevice,
-              sizeMb: sizeMb,
-              downloadUrl: '',
-              archiveFilename: local.localPath != null
-                  ? p.basename(local.localPath!)
-                  : local.name,
-              quantizationBits: int.tryParse(quantBits) ?? 4,
-              capabilities: {
-                'Text',
-                if (local.manifest?.supportsVision == true) 'Vision',
-              },
-              source: local.manifest?.source ?? 'Installed GGUF',
-              license: local.manifest?.license,
-              licenseUrl: local.manifest?.licenseUrl,
-              isGguf: local.localPath?.toLowerCase().endsWith('.gguf') ?? true,
-              sha256: local.manifest?.sha256,
-              sizeBytes: local.fileSizeInBytes,
-            ),
-          ),
-        );
+    final filteredHf = hfState.models.where((hf) {
+      if (_category == _StoreCategory.all &&
+          catalogRepoNames.contains(hf.name.toLowerCase())) {
+        return false;
       }
-    }
+      if (_category == _StoreCategory.embeddings) {
+        return hf.name.toLowerCase().contains('embed') ||
+            hf.tags.any((t) => t.toLowerCase().contains('embed'));
+      }
+      if (_category == _StoreCategory.chat) {
+        return !hf.name.toLowerCase().contains('embed') &&
+            !hf.isImageGen &&
+            !hf.isSpeechOrTts;
+      }
+      return true;
+    }).toList(growable: false);
 
     final items = <_UnifiedStoreEntry>[
       for (final m in filteredCatalog) _UnifiedStoreEntry.catalog(m),
-      ...extraInstalledEntries,
       for (final hf in filteredHf) _UnifiedStoreEntry.hf(hf),
     ];
 
-    final isInitialLoading = items.isEmpty &&
-        (catalogAsync.isLoading || (includeHf && hfState.isLoading));
+    final isInitialLoading =
+        items.isEmpty && (catalogAsync.isLoading || hfState.isLoading);
 
     if (isInitialLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -489,24 +1166,15 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
           const SizedBox(height: 64),
           M3EmptyState(
             icon: LucideIcons.packageSearch,
-            title: _category == _StoreCategory.installed
-                ? 'No installed store models yet'
-                : 'No models found',
-            description: hfState.error != null &&
-                    _category == _StoreCategory.huggingFace
-                ? 'Hugging Face Hub could not be reached. Check Strict Offline Mode or your connection.'
-                : 'Try another category or search term, or import a local GGUF file.',
-            action: FilledButton.tonalIcon(
-              onPressed: () => context.push('/settings/local-models'),
-              icon: const Icon(LucideIcons.folderOpen, size: 18),
-              label: const Text('Manage Local Files'),
-            ),
+            title: 'No models found',
+            description: hfState.error != null
+                ? 'Could not reach Hugging Face Hub. Check Strict Offline Mode or your connection.'
+                : 'Try another filter or search term.',
           ),
         ],
       );
     }
 
-    // Split into 2 staggered columns matching the Pasta & Noodles editorial grid
     final leftItems = <_UnifiedStoreEntry>[];
     final rightItems = <_UnifiedStoreEntry>[];
     for (var i = 0; i < items.length; i++) {
@@ -529,6 +1197,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             ref.invalidate(installedStoreModelIdsProvider);
             await ref.read(modelManagerProvider.notifier).scanLocalModels();
             ref.invalidate(unifiedModelsProvider);
+            await _refreshAuxiliaryInstalled();
           },
         ),
       );
@@ -538,6 +1207,25 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
+        if (_category == _StoreCategory.translator)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: GlassPanel(
+              radius: 22,
+              child: ListTile(
+                leading: const LiquidGlassIconBadge(
+                  icon: LucideIcons.languages,
+                  size: 36,
+                ),
+                title: const Text(
+                  'ML Kit Offline Packs (59 Languages)',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => context.push('/translator'),
+              ),
+            ),
+          ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -549,8 +1237,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Padding(
-                // Subtle editorial stagger offset from Reference Image 3
-                padding: const EdgeInsets.only(top: 20),
+                padding: const EdgeInsets.only(top: 16),
                 child: Column(
                   children: rightItems.map(buildCard).toList(),
                 ),
@@ -558,7 +1245,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             ),
           ],
         ),
-        if (includeHf && hfState.isLoading)
+        if (hfState.isLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
             child: Center(
@@ -634,8 +1321,6 @@ class _StoreFilterPill extends StatelessWidget {
   }
 }
 
-/// Product card that smoothly expands via Material container transform
-/// (`OpenContainer`) into a full-screen Model Product Showcase (no bottom sheet).
 class _StoreProductTile extends StatelessWidget {
   const _StoreProductTile({
     required this.entry,
@@ -663,23 +1348,26 @@ class _StoreProductTile extends StatelessWidget {
 
     final String primaryMetric;
     final String footerText;
+    final String badgeText;
     if (entry.catalog != null) {
       final m = entry.catalog!;
       primaryMetric = m.sizeMb >= 1024
           ? '${(m.sizeMb / 1024).toStringAsFixed(1)} GB'
           : '${m.sizeMb} MB';
+      badgeText = m.isGguf ? 'GGUF' : 'Cactus';
       footerText =
           '$company · Q${m.quantizationBits} · ${m.capabilities.firstOrNull ?? 'Local'}';
     } else {
       final hf = entry.hf!;
       primaryMetric =
           '${_ModelStoreScreenState._formatCompactCount(hf.downloads)} ↓';
-      footerText = '${hf.author.isNotEmpty ? hf.author : company} · GGUF';
+      badgeText = hf.formatBadge;
+      footerText = '${hf.author.isNotEmpty ? hf.author : company} · $badgeText';
     }
 
     return OpenContainer<void>(
       transitionType: ContainerTransitionType.fadeThrough,
-      transitionDuration: const Duration(milliseconds: 380),
+      transitionDuration: const Duration(milliseconds: 360),
       closedElevation: 0,
       openElevation: 0,
       closedColor: cardColor,
@@ -700,11 +1388,10 @@ class _StoreProductTile extends StatelessWidget {
         },
         borderRadius: BorderRadius.circular(22),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top badge row (Installed or Verified / HF tag)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -714,19 +1401,15 @@ class _StoreProductTile extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: entry.catalog != null
-                          ? colors.primaryContainer.withValues(alpha: 0.55)
-                          : colors.surfaceContainerHighest,
+                      color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      entry.catalog != null ? 'Verified' : 'HF Hub',
+                      badgeText,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: entry.catalog != null
-                            ? colors.onPrimaryContainer
-                            : colors.onSurfaceVariant,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -734,12 +1417,11 @@ class _StoreProductTile extends StatelessWidget {
                     Icon(
                       Icons.check_circle_rounded,
                       size: 18,
-                      color: colors.primary,
+                      color: colors.onSurface,
                     ),
                 ],
               ),
               const SizedBox(height: 18),
-              // Official Company Brand Logo showcase
               Center(
                 child: CompanyLogoBadge(
                   modelName: entry.displayName,
@@ -749,7 +1431,6 @@ class _StoreProductTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // Bold primary metric (matching Reference Image 3 hierarchy)
               Text(
                 primaryMetric,
                 style: theme.textTheme.titleLarge?.copyWith(
@@ -758,7 +1439,6 @@ class _StoreProductTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              // Model name
               Text(
                 entry.displayName,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -769,7 +1449,6 @@ class _StoreProductTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
-              // Subtitle
               Text(
                 footerText,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -787,9 +1466,6 @@ class _StoreProductTile extends StatelessWidget {
   }
 }
 
-/// Full-screen expanded Model Product Showcase with official brand hero,
-/// specs, quantization variants (for Hugging Face), and direct Download / Use
-/// actions.
 class _ModelProductDetailPage extends ConsumerStatefulWidget {
   const _ModelProductDetailPage({
     required this.entry,
@@ -814,13 +1490,103 @@ class _ModelProductDetailPageState
   CancelToken? _cancelToken;
   String? _managedTaskId;
   int _selectedHfFileIndex = 0;
+  Map<String, String> _installedImagePaths = const {};
+  Map<String, LocalNeuralTtsModel> _installedTtsByFilename = const {};
 
   @override
-  void dispose() {
-    super.dispose();
+  void initState() {
+    super.initState();
+    _refreshAuxFiles();
+  }
+
+  Future<void> _refreshAuxFiles() async {
+    try {
+      final results = await Future.wait<Object?>([
+        ref.read(imageStudioServiceProvider).listImageModels(),
+        ref.read(neuralTtsServiceProvider).listModels(),
+      ]);
+      if (!mounted) return;
+      final imgs = results[0] as List<LocalImageModel>;
+      final tts = results[1] as List<LocalNeuralTtsModel>;
+      setState(() {
+        _installedImagePaths = {
+          for (final m in imgs)
+            p.basename(m.filePath).toLowerCase(): m.filePath,
+        };
+        _installedTtsByFilename = {
+          for (final m in tts) p.basename(m.modelPath).toLowerCase(): m,
+        };
+      });
+    } catch (_) {}
+  }
+
+  Future<bool> _guardDeviceFit({
+    required String modelName,
+    required int sizeBytes,
+    String? modelId,
+    String? filePath,
+    required bool forDownload,
+  }) async {
+    if (sizeBytes <= 0) return true;
+    try {
+      final profile = await ref
+          .read(deviceSpecServiceProvider)
+          .getHardwareProfile(refresh: true);
+      final installed = await ref
+          .read(inferenceServiceFactoryProvider)
+          .localRouter()
+          .listModels();
+      final assessment = const DeviceModelFitService().evaluate(
+        profile: profile,
+        modelName: modelName,
+        modelId: modelId,
+        filePath: filePath,
+        modelBytes: sizeBytes,
+        contextSize: ref.read(chatProvider).activeContextLength,
+        installedModels: installed,
+      );
+      if (!assessment.shouldWarnOrBlock) return true;
+      if (!mounted) return false;
+      final action = await showModelFitDialog(
+        context: context,
+        assessment: assessment,
+        allowProceedAnyway: forDownload && !assessment.isBlocked,
+        proceedLabel: 'Download Anyway',
+      );
+      if (!mounted) return false;
+      switch (action) {
+        case ModelFitProceedAnyway():
+          return true;
+        case ModelFitPickSuggestion(:final suggestion):
+          if (suggestion.isInstalled) {
+            ref.read(chatProvider.notifier).setModel(suggestion.id);
+            Navigator.of(context).pop();
+            context.go('/chat');
+          } else {
+            Navigator.of(context).pop();
+          }
+          return false;
+        case ModelFitOpenStore():
+          Navigator.of(context).pop();
+          return false;
+        case ModelFitCancelled():
+          return false;
+      }
+    } catch (_) {
+      return true;
+    }
   }
 
   Future<void> _downloadCatalogModel(ModelStoreModel model) async {
+    final sizeBytes = model.sizeBytes ?? model.sizeMb * 1024 * 1024;
+    final allowed = await _guardDeviceFit(
+      modelName: model.name,
+      modelId: model.id,
+      filePath: model.archiveFilename,
+      sizeBytes: sizeBytes,
+      forDownload: true,
+    );
+    if (!allowed || !mounted) return;
     final cancelToken = CancelToken();
     setState(() {
       _startingDownload = true;
@@ -876,7 +1642,7 @@ class _ModelProductDetailPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${model.name} installed and ready.'),
+            content: Text('${model.name} installed.'),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -907,6 +1673,17 @@ class _ModelProductDetailPageState
   }
 
   Future<void> _downloadHfFile(HFModel repo, HFModelFile file) async {
+    final isAuxTts = repo.isSpeechOrTts;
+    if (!isAuxTts) {
+      final allowed = await _guardDeviceFit(
+        modelName: '${repo.name} (${file.type})',
+        modelId: repo.id,
+        filePath: file.filename,
+        sizeBytes: file.sizeBytes,
+        forDownload: true,
+      );
+      if (!allowed || !mounted) return;
+    }
     final service = ref.read(modelDownloadServiceProvider);
     final token = await ref.read(huggingFaceServiceProvider).getToken();
     if (!mounted) return;
@@ -918,6 +1695,17 @@ class _ModelProductDetailPageState
       _cancelToken = cancelToken;
     });
     try {
+      Directory? targetDirOverride;
+      if (repo.isImageGen ||
+          file.filename.toLowerCase().endsWith('.safetensors')) {
+        targetDirOverride = await ref
+            .read(imageStudioServiceProvider)
+            .getImageModelsDirectory();
+      } else if (repo.isSpeechOrTts) {
+        targetDirOverride =
+            await ref.read(neuralTtsServiceProvider).getTtsModelsDirectory();
+      }
+
       final path = await service.downloadGguf(
         modelName: '${repo.name} (${file.type})',
         url: file.url,
@@ -928,7 +1716,8 @@ class _ModelProductDetailPageState
             ? {'Authorization': 'Bearer $token'}
             : null,
         cancelToken: cancelToken,
-        trigger: 'model_store_hf_gguf',
+        trigger: 'model_store_hf_download',
+        targetDirectoryOverride: targetDirOverride,
         onProgress: (p) {
           if (!mounted) return;
           final mbDone = (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
@@ -942,26 +1731,32 @@ class _ModelProductDetailPageState
           });
         },
       );
-      final id = p.basename(p.dirname(path));
-      final manifest = ModelManifest(
-        id: id,
-        displayName: file.filename.split('/').last,
-        source: 'huggingface:${repo.id}',
-        provider: repo.author,
-        quantization: file.type == 'Unknown' ? null : file.type,
-        fileSizeBytes: file.sizeBytes,
-        license: repo.license ?? 'See Hugging Face repository',
-        licenseUrl: repo.licenseUrl,
-        backendCompatibility: const ['llama.cpp (GGUF)'],
-        minimumBackendVersion: '0.21.0',
-        sha256: file.sha256,
-        status: ModelSupportStatus.installedUntested,
-        lastVerified: DateTime.now().toUtc(),
-      );
-      ref
-          .read(modelManagerProvider.notifier)
-          .addCustomImport(path, file.filename, manifest: manifest);
+      if (targetDirOverride == null) {
+        final id = p.basename(p.dirname(path));
+        final isLiteRt = file.filename.toLowerCase().endsWith('.litertlm');
+        final manifest = ModelManifest(
+          id: id,
+          displayName: file.filename.split('/').last,
+          source: 'huggingface:${repo.id}',
+          provider: repo.author,
+          quantization: file.type == 'Unknown' ? null : file.type,
+          fileSizeBytes: file.sizeBytes,
+          license: repo.license ?? 'See Hugging Face repository',
+          licenseUrl: repo.licenseUrl,
+          backendCompatibility: isLiteRt
+              ? const ['LiteRT-LM (.litertlm)']
+              : const ['llama.cpp (GGUF)'],
+          minimumBackendVersion: '0.21.0',
+          sha256: file.sha256,
+          status: ModelSupportStatus.installedUntested,
+          lastVerified: DateTime.now().toUtc(),
+        );
+        ref
+            .read(modelManagerProvider.notifier)
+            .addCustomImport(path, file.filename, manifest: manifest);
+      }
       widget.onInstalledChanged();
+      await _refreshAuxFiles();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -994,6 +1789,30 @@ class _ModelProductDetailPageState
     }
   }
 
+  Future<void> _confirmAndDeleteInstalled(
+    String modelId,
+    String displayName,
+  ) async {
+    final confirmed = await showAppConfirm(
+      context: context,
+      title: 'Delete $displayName?',
+      message: 'Removes this model from device storage.',
+      confirmLabel: 'Delete',
+      destructive: true,
+      icon: AppIcons.deleteOutlineRounded,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(modelManagerProvider.notifier).purgeModel(modelId);
+    widget.onInstalledChanged();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$displayName deleted.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   void _cancelCurrentDownload() {
     HapticFeedback.selectionClick();
     _cancelToken?.cancel('User cancelled model download');
@@ -1003,6 +1822,157 @@ class _ModelProductDetailPageState
     }
   }
 
+  Widget _buildInstalledActionBar({
+    required BuildContext context,
+    required String modelId,
+    required String displayName,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final isLoaded = ref.watch(modelManagerProvider).activeLoadedId == modelId;
+    return Row(
+      children: [
+        Expanded(
+          child: LiquidGlassPrimaryButton(
+            label: 'Use in Chat',
+            icon: LucideIcons.messageSquare,
+            onPressed: () async {
+              final nav = Navigator.of(context);
+              final router = GoRouter.of(context);
+              final manager = ref.read(modelManagerProvider.notifier);
+              if (!ref.read(modelManagerProvider).models.containsKey(modelId)) {
+                await manager.scanLocalModels();
+              }
+              final loc = await ref
+                  .read(inferenceServiceFactoryProvider)
+                  .llamaCpp()
+                  .findLocation(modelId);
+              if (loc != null) {
+                final allowed = await _guardDeviceFit(
+                  modelName: displayName,
+                  modelId: loc.id,
+                  filePath: loc.file.path,
+                  sizeBytes: loc.totalBytes,
+                  forDownload: false,
+                );
+                if (!allowed) return;
+              }
+              ref.invalidate(unifiedModelsProvider);
+              ref.read(chatProvider.notifier).setModel(modelId);
+              if (!mounted) return;
+              nav.pop();
+              router.go('/chat');
+            },
+          ),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          height: 50,
+          child: OutlinedButton(
+            onPressed: () async {
+              final notifier = ref.read(modelManagerProvider.notifier);
+              if (isLoaded) {
+                notifier.unloadActiveModel();
+              } else {
+                final loc = await ref
+                    .read(inferenceServiceFactoryProvider)
+                    .llamaCpp()
+                    .findLocation(modelId);
+                if (loc != null) {
+                  final allowed = await _guardDeviceFit(
+                    modelName: displayName,
+                    modelId: loc.id,
+                    filePath: loc.file.path,
+                    sizeBytes: loc.totalBytes,
+                    forDownload: false,
+                  );
+                  if (!allowed) return;
+                }
+                await notifier.loadModelToRAM(modelId);
+              }
+            },
+            style: OutlinedButton.styleFrom(
+              shape: const StadiumBorder(),
+              side: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.55),
+              ),
+              foregroundColor: colors.onSurface,
+            ),
+            child: Icon(
+              isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
+              size: 18,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          height: 50,
+          child: OutlinedButton(
+            onPressed: () => _confirmAndDeleteInstalled(modelId, displayName),
+            style: OutlinedButton.styleFrom(
+              shape: const StadiumBorder(),
+              side: BorderSide(color: colors.error.withValues(alpha: 0.45)),
+              foregroundColor: colors.error,
+            ),
+            child: const Icon(LucideIcons.trash2, size: 18),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAuxInstalledActionBar({
+    required BuildContext context,
+    required String primaryLabel,
+    required IconData primaryIcon,
+    required String displayName,
+    required VoidCallback onPrimary,
+    required Future<void> Function() onDeleteFile,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: LiquidGlassPrimaryButton(
+            label: primaryLabel,
+            icon: primaryIcon,
+            onPressed: onPrimary,
+          ),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          height: 50,
+          child: OutlinedButton(
+            onPressed: () async {
+              final ok = await showAppConfirm(
+                context: context,
+                title: 'Delete $displayName?',
+                message: 'Removes this model from device storage.',
+                confirmLabel: 'Delete',
+                destructive: true,
+                icon: AppIcons.deleteOutlineRounded,
+              );
+              if (!ok || !mounted) return;
+              await onDeleteFile();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('$displayName deleted.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            style: OutlinedButton.styleFrom(
+              shape: const StadiumBorder(),
+              side: BorderSide(color: colors.error.withValues(alpha: 0.45)),
+              foregroundColor: colors.error,
+            ),
+            child: const Icon(LucideIcons.trash2, size: 18),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1010,8 +1980,10 @@ class _ModelProductDetailPageState
     final entry = widget.entry;
     final installedSet =
         ref.watch(installedStoreModelIdsProvider).asData?.value ?? <String>{};
-    final isInstalled = widget.initialInstalled ||
-        (entry.catalog != null && installedSet.contains(entry.catalog!.id));
+    final localModels = ref.watch(modelManagerProvider).models;
+    final isInstalled = entry.catalog != null &&
+        (installedSet.contains(entry.catalog!.id) ||
+            localModels.containsKey(entry.catalog!.id));
 
     final company = CompanyLogoBadge.companyName(
       entry.displayName,
@@ -1094,7 +2066,7 @@ class _ModelProductDetailPageState
                   ),
                   _SpecPill(
                     icon: LucideIcons.layers,
-                    label: model.isGguf ? 'llama.cpp GGUF' : 'On-device bundle',
+                    label: model.isGguf ? 'GGUF' : 'Cactus',
                   ),
                   if (model.license != null)
                     _SpecPill(
@@ -1106,95 +2078,64 @@ class _ModelProductDetailPageState
               if (model.description != null &&
                   model.description!.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    model.description!,
-                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                GlassPanel(
+                  radius: 22,
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Text(
+                      model.description!,
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                    ),
                   ),
                 ),
               ],
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Capabilities & Verification',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+              const SizedBox(height: 16),
+              GlassPanel(
+                radius: 22,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Capabilities',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: model.capabilities
-                          .map(
-                            (cap) => Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: model.capabilities
+                            .map(
+                              (cap) => Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  cap,
+                                  style: theme.textTheme.labelMedium,
+                                ),
                               ),
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                cap,
-                                style: theme.textTheme.labelMedium,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    if (model.sha256 != null) ...[
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Icon(
-                            LucideIcons.shieldCheck,
-                            size: 16,
-                            color: colors.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'SHA-256 checksum & byte-length verified before install',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ],
+                            )
+                            .toList(),
                       ),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        // Bottom sticky action bar
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            border: Border(
-              top: BorderSide(
-                color: colors.outlineVariant.withValues(alpha: 0.35),
-              ),
-            ),
-          ),
+          color: colors.surface,
           child: ValueListenableBuilder<List<BackgroundTask>>(
             valueListenable: ref.watch(backgroundTaskServiceProvider).tasks,
             builder: (context, tasks, _) {
@@ -1221,34 +2162,17 @@ class _ModelProductDetailPageState
                   : _downloadLabel;
 
               if (isInstalled && !downloading) {
-                return SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: FilledButton.icon(
-                    onPressed: () async {
-                      final manager = ref.read(modelManagerProvider.notifier);
-                      if (!ref
-                          .read(modelManagerProvider)
-                          .models
-                          .containsKey(model.id)) {
-                        await manager.scanLocalModels();
-                      }
-                      ref.invalidate(unifiedModelsProvider);
-                      ref.read(chatProvider.notifier).setModel(model.id);
-                      if (!context.mounted) return;
-                      Navigator.of(context).pop();
-                      context.go('/chat');
-                    },
-                    icon: const Icon(LucideIcons.messageSquare, size: 18),
-                    label: const Text('Use in Chat'),
-                  ),
+                return _buildInstalledActionBar(
+                  context: context,
+                  modelId: model.id,
+                  displayName: model.name,
                 );
               }
 
               return DownloadProgressButton(
                 isDownloading: downloading,
                 progress: effectiveProgress,
-                idleLabel: 'Download Model (${model.sizeMb} MB)',
+                idleLabel: 'Download (${model.sizeMb} MB)',
                 downloadingLabel: effectiveLabel ?? 'Starting download…',
                 onPressed: () => _downloadCatalogModel(model),
                 onCancel: () {
@@ -1272,6 +2196,13 @@ class _ModelProductDetailPageState
     final detailsAsync = ref.watch(modelDetailsProvider(baseModel.id));
     final filesAsync = ref.watch(modelFilesProvider(baseModel.id));
     final model = detailsAsync.asData?.value ?? baseModel;
+    final installedSet =
+        ref.watch(installedStoreModelIdsProvider).asData?.value ?? <String>{};
+    final localModels = ref.watch(modelManagerProvider).models;
+
+    final cleanedReadme = model.description == null
+        ? ''
+        : stripModelCardFrontmatter(model.description!);
 
     return Column(
       children: [
@@ -1300,7 +2231,7 @@ class _ModelProductDetailPageState
                 'by ${model.author}',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.primary,
+                  color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1321,13 +2252,13 @@ class _ModelProductDetailPageState
                   ),
                   _SpecPill(
                     icon: LucideIcons.scale,
-                    label: model.license ?? 'HF Repository License',
+                    label: model.license ?? 'Repository License',
                   ),
                 ],
               ),
               const SizedBox(height: 24),
               Text(
-                'Select Quantization Variant (GGUF)',
+                'Select Variant',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1339,13 +2270,13 @@ class _ModelProductDetailPageState
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (e, _) => Text(
-                  'Could not load GGUF files: $e',
+                  'Could not load files: $e',
                   style: TextStyle(color: colors.error),
                 ),
                 data: (files) {
                   if (files.isEmpty) {
                     return Text(
-                      'No downloadable .gguf files found in this repository.',
+                      'No compatible model files found in this repository.',
                       style: TextStyle(color: colors.onSurfaceVariant),
                     );
                   }
@@ -1357,8 +2288,26 @@ class _ModelProductDetailPageState
                         _HfVariantTile(
                           file: files[i],
                           selected: i == safeIdx,
+                          installed: installedSet.contains(
+                                ModelStorageService.folderIdForFilename(
+                                  files[i].filename,
+                                ),
+                              ) ||
+                              localModels.containsKey(
+                                ModelStorageService.folderIdForFilename(
+                                  files[i].filename,
+                                ),
+                              ) ||
+                              _installedImagePaths.containsKey(
+                                p.basename(files[i].filename).toLowerCase(),
+                              ) ||
+                              _installedTtsByFilename.containsKey(
+                                p.basename(files[i].filename).toLowerCase(),
+                              ),
                           ollamaCommand:
-                              ollamaRunCommand(model.id, files[i].type),
+                              files[i].filename.toLowerCase().endsWith('.gguf')
+                                  ? ollamaRunCommand(model.id, files[i].type)
+                                  : null,
                           onTap: () => setState(() => _selectedHfFileIndex = i),
                         ),
                         const SizedBox(height: 8),
@@ -1367,8 +2316,7 @@ class _ModelProductDetailPageState
                   );
                 },
               ),
-              if (model.description != null &&
-                  model.description!.trim().isNotEmpty) ...[
+              if (cleanedReadme.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text(
                   'Model Card',
@@ -1377,22 +2325,20 @@ class _ModelProductDetailPageState
                   ),
                 ),
                 const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: MarkdownBody(
-                    data: model.description!,
-                    styleSheet: MarkdownStyleSheet.fromTheme(theme),
+                GlassPanel(
+                  radius: 22,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: MarkdownBody(
+                      data: cleanedReadme,
+                      styleSheet: MarkdownStyleSheet.fromTheme(theme),
+                    ),
                   ),
                 ),
               ],
             ],
           ),
         ),
-        // Sticky Download / Use in Chat bar for selected GGUF file
         filesAsync.maybeWhen(
           data: (files) {
             if (files.isEmpty) return const SizedBox.shrink();
@@ -1400,57 +2346,74 @@ class _ModelProductDetailPageState
                 files[_selectedHfFileIndex.clamp(0, files.length - 1)];
             final selectedFolderId =
                 ModelStorageService.folderIdForFilename(selectedFile.filename);
-            final installedSet =
-                ref.watch(installedStoreModelIdsProvider).asData?.value ??
-                    <String>{};
-            final isVariantInstalled =
+            final selectedBaseLower =
+                p.basename(selectedFile.filename).toLowerCase();
+            final installedImagePath = _installedImagePaths[selectedBaseLower];
+            final installedTtsModel =
+                _installedTtsByFilename[selectedBaseLower];
+            final isVariantInstalled = installedImagePath != null ||
+                installedTtsModel != null ||
                 installedSet.contains(selectedFolderId) ||
-                    ref
-                        .watch(modelManagerProvider)
-                        .models
-                        .containsKey(selectedFolderId);
+                localModels.containsKey(selectedFolderId);
             final gb = selectedFile.sizeBytes / (1024 * 1024 * 1024);
             final sizeLabel = gb >= 1.0
                 ? '${gb.toStringAsFixed(2)} GB'
                 : '${(selectedFile.sizeBytes / (1024 * 1024)).round()} MB';
             return Container(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(
-                  top: BorderSide(
-                    color: colors.outlineVariant.withValues(alpha: 0.35),
-                  ),
-                ),
-              ),
+              color: colors.surface,
               child: isVariantInstalled && !_startingDownload
-                  ? SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: FilledButton.icon(
-                        onPressed: () async {
-                          final nav = Navigator.of(context);
-                          final router = GoRouter.of(context);
-                          final manager =
-                              ref.read(modelManagerProvider.notifier);
-                          if (!ref
-                              .read(modelManagerProvider)
-                              .models
-                              .containsKey(selectedFolderId)) {
-                            await manager.scanLocalModels();
-                          }
-                          ref.invalidate(unifiedModelsProvider);
-                          ref
-                              .read(chatProvider.notifier)
-                              .setModel(selectedFolderId);
-                          if (!mounted) return;
-                          nav.pop();
-                          router.go('/chat');
-                        },
-                        icon: const Icon(LucideIcons.messageSquare, size: 18),
-                        label: const Text('Use in Chat'),
-                      ),
-                    )
+                  ? (installedImagePath != null
+                      ? _buildAuxInstalledActionBar(
+                          context: context,
+                          primaryLabel: 'Open in Image Studio',
+                          primaryIcon: LucideIcons.imagePlus,
+                          displayName: selectedFile.filename.split('/').last,
+                          onPrimary: () {
+                            Navigator.of(context).pop();
+                            context.push('/image-studio');
+                          },
+                          onDeleteFile: () async {
+                            await File(installedImagePath).delete();
+                            await _refreshAuxFiles();
+                            widget.onInstalledChanged();
+                          },
+                        )
+                      : installedTtsModel != null
+                          ? _buildAuxInstalledActionBar(
+                              context: context,
+                              primaryLabel: 'Use as Voice',
+                              primaryIcon: LucideIcons.volume2,
+                              displayName:
+                                  selectedFile.filename.split('/').last,
+                              onPrimary: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                await ref
+                                    .read(neuralTtsServiceProvider)
+                                    .setSelectedModel(installedTtsModel.id);
+                                if (!mounted) return;
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      '${installedTtsModel.name} set as active voice.',
+                                    ),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                              onDeleteFile: () async {
+                                await File(installedTtsModel.modelPath)
+                                    .delete();
+                                await _refreshAuxFiles();
+                                widget.onInstalledChanged();
+                              },
+                            )
+                          : _buildInstalledActionBar(
+                              context: context,
+                              modelId: selectedFolderId,
+                              displayName:
+                                  selectedFile.filename.split('/').last,
+                            ))
                   : DownloadProgressButton(
                       isDownloading: _startingDownload,
                       progress: _downloadProgress,
@@ -1508,12 +2471,14 @@ class _HfVariantTile extends StatelessWidget {
   const _HfVariantTile({
     required this.file,
     required this.selected,
+    required this.installed,
     required this.onTap,
     this.ollamaCommand,
   });
 
   final HFModelFile file;
   final bool selected;
+  final bool installed;
   final VoidCallback onTap;
   final String? ollamaCommand;
 
@@ -1528,7 +2493,7 @@ class _HfVariantTile extends StatelessWidget {
 
     return Material(
       color: selected
-          ? colors.primaryContainer.withValues(alpha: 0.40)
+          ? colors.surfaceContainerHighest.withValues(alpha: 0.72)
           : colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
@@ -1539,8 +2504,10 @@ class _HfVariantTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: selected ? colors.primary : Colors.transparent,
-              width: 1.6,
+              color: selected
+                  ? colors.onSurface.withValues(alpha: 0.55)
+                  : colors.outlineVariant.withValues(alpha: 0.25),
+              width: selected ? 1.4 : 1.0,
             ),
           ),
           child: Row(
@@ -1548,7 +2515,7 @@ class _HfVariantTile extends StatelessWidget {
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
                 size: 19,
-                color: selected ? colors.primary : colors.onSurfaceVariant,
+                color: selected ? colors.onSurface : colors.onSurfaceVariant,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1565,7 +2532,7 @@ class _HfVariantTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${file.type} · $sizeText',
+                      '${file.type} · $sizeText${installed ? ' · Installed' : ''}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -1573,6 +2540,15 @@ class _HfVariantTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (installed)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: colors.onSurface,
+                  ),
+                ),
               if (ollamaCommand != null)
                 IconButton(
                   tooltip: 'Copy Ollama command',

@@ -14,6 +14,10 @@ enum LocalModelFormat {
   /// are also usable through Ollama or any OpenAI-compatible server.
   gguf,
 
+  /// A Google LiteRT-LM `.litertlm` bundle (Gemma 4 / Gemma 3n / Qwen).
+  /// Runs through llamadart's native LiteRT-LM runtime (CPU / GPU / NPU).
+  liteRtLm,
+
   /// No model files at all.
   empty,
 
@@ -25,6 +29,7 @@ class ModelBundleInspection {
   final LocalModelFormat format;
   final int weightFileCount;
   final int ggufFileCount;
+  final int liteRtLmFileCount;
   final int totalBytes;
 
   /// Human-readable reason when [isRunnable] is false.
@@ -34,6 +39,7 @@ class ModelBundleInspection {
     required this.format,
     this.weightFileCount = 0,
     this.ggufFileCount = 0,
+    this.liteRtLmFileCount = 0,
     this.totalBytes = 0,
     this.problem,
   });
@@ -85,6 +91,7 @@ class ModelBundleValidator {
     var total = 0;
     final weights = <File>[];
     final gguf = <File>[];
+    final liteRtLm = <File>[];
     File? config;
     for (final file in files) {
       final name = p.basename(file.path).toLowerCase();
@@ -96,6 +103,8 @@ class ModelBundleValidator {
         weights.add(file);
       } else if (name.endsWith('.gguf')) {
         gguf.add(file);
+      } else if (name.endsWith('.litertlm')) {
+        liteRtLm.add(file);
       }
     }
 
@@ -123,6 +132,7 @@ class ModelBundleValidator {
         format: LocalModelFormat.cactusBundle,
         weightFileCount: weights.length,
         ggufFileCount: gguf.length,
+        liteRtLmFileCount: liteRtLm.length,
         totalBytes: total,
       );
     }
@@ -135,6 +145,16 @@ class ModelBundleValidator {
         problem: 'This is a GGUF model, not a Cactus-format bundle. It runs '
             'through the built-in llama.cpp engine rather than the Cactus '
             'runtime.',
+      );
+    }
+
+    if (liteRtLm.isNotEmpty) {
+      return ModelBundleInspection(
+        format: LocalModelFormat.liteRtLm,
+        liteRtLmFileCount: liteRtLm.length,
+        totalBytes: total,
+        problem: 'This is a LiteRT-LM bundle. It runs through the built-in '
+            'LiteRT-LM engine rather than the Cactus runtime.',
       );
     }
 

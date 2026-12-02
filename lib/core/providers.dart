@@ -18,6 +18,7 @@ import '../services/device_spec_service.dart';
 import '../services/device_telemetry_service.dart';
 import '../services/external_navigation_service.dart';
 import '../services/local_app_connector_service.dart';
+import '../services/mcp_client_service.dart';
 import '../services/rag_service.dart';
 import '../services/tool_permission_store.dart';
 import '../services/background_task_service.dart';
@@ -152,10 +153,18 @@ final huggingFaceServiceProvider = Provider<HuggingFaceService>((ref) {
   return HuggingFaceService();
 });
 
+final mcpToolRegistryProvider = Provider<McpToolRegistry>((ref) {
+  return McpToolRegistry(
+    storage: ref.watch(storageServiceProvider),
+    secrets: ref.watch(appSecretServiceProvider),
+  );
+});
+
 final toolCallingServiceProvider = Provider<ToolCallingService>((ref) {
   final storage = ref.watch(storageServiceProvider);
   final rag = ref.watch(ragServiceProvider);
-  return ToolCallingService(
+  final mcpRegistry = ref.watch(mcpToolRegistryProvider);
+  final service = ToolCallingService(
     secrets: ref.watch(appSecretServiceProvider),
     searchRouter: ref.watch(searchRouterProvider),
     telemetry: ref.watch(deviceTelemetryServiceProvider),
@@ -193,7 +202,33 @@ final toolCallingServiceProvider = Provider<ToolCallingService>((ref) {
         'task': task,
       });
     },
+    skillLoaderHandler: (skillId) async {
+      final enabledSkills =
+          storage.getSkills().where((s) => s.isEnabled).toList();
+      final lower = skillId.toLowerCase();
+      for (final skill in enabledSkills) {
+        if (skill.id.toLowerCase() == lower ||
+            skill.title.toLowerCase() == lower) {
+          return jsonEncode({
+            'loaded': true,
+            'skill_id': skill.id,
+            'title': skill.title,
+            'instructions': skill.body,
+          });
+        }
+      }
+      return jsonEncode({
+        'loaded': false,
+        'skill_id': skillId,
+        'available_skills': [
+          for (final skill in enabledSkills)
+            {'id': skill.id, 'description': skill.description},
+        ],
+      });
+    },
   );
+  mcpRegistry.syncIntoToolService(service);
+  return service;
 });
 
 final generationPipelineProvider = Provider<GenerationPipeline>((ref) {

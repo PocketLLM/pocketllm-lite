@@ -25,6 +25,8 @@ class SearchSettings {
     this.defaultRegion,
     this.nativeGrounding = false,
     this.keylessFallbacks = true,
+    this.searchBudgetPerTurn = 3,
+    this.readUrlAllowlist = const [],
   });
 
   final SearchRoutingMode routingMode;
@@ -58,6 +60,45 @@ class SearchSettings {
   /// Reader) as fallbacks.
   final bool keylessFallbacks;
 
+  /// Maximum search/page-read tool calls allowed in a single agent turn.
+  final int searchBudgetPerTurn;
+
+  /// Optional domain allowlist for `fetch_url`. Empty means any public host
+  /// is allowed; non-empty restricts page reading to exact domains or their
+  /// subdomains (e.g. `wikipedia.org` allows `en.wikipedia.org`).
+  final List<String> readUrlAllowlist;
+
+  /// Normalizes a user-entered domain list (comma, space, or newline separated).
+  static List<String> normalizeAllowlist(Iterable<String> raw) {
+    final out = <String>[];
+    final seen = <String>{};
+    for (final entry in raw) {
+      var host = entry.trim().toLowerCase();
+      if (host.isEmpty) continue;
+      final parsed =
+          Uri.tryParse(host.contains('://') ? host : 'https://$host');
+      host = (parsed?.host.isNotEmpty == true ? parsed!.host : host)
+          .replaceFirst(RegExp(r'^\.+'), '');
+      if (host.isEmpty || !host.contains('.')) continue;
+      if (seen.add(host)) out.add(host);
+    }
+    return List.unmodifiable(out);
+  }
+
+  /// True when [readUrlAllowlist] is empty or [uri]'s host matches an entry
+  /// (exact domain or subdomain).
+  bool allowsReadUrl(Uri uri) {
+    if (readUrlAllowlist.isEmpty) return true;
+    final host = uri.host.trim().toLowerCase();
+    if (host.isEmpty) return false;
+    for (final allowed in readUrlAllowlist) {
+      final clean = allowed.trim().toLowerCase();
+      if (clean.isEmpty) continue;
+      if (host == clean || host.endsWith('.$clean')) return true;
+    }
+    return false;
+  }
+
   bool isEnabled(String providerId, {required bool defaultEnabled}) {
     if (disabled.contains(providerId)) return false;
     return defaultEnabled || enabledOverrides.contains(providerId);
@@ -77,6 +118,8 @@ class SearchSettings {
     bool clearRegion = false,
     bool? nativeGrounding,
     bool? keylessFallbacks,
+    int? searchBudgetPerTurn,
+    List<String>? readUrlAllowlist,
   }) =>
       SearchSettings(
         routingMode: routingMode ?? this.routingMode,
@@ -94,6 +137,11 @@ class SearchSettings {
             clearRegion ? null : (defaultRegion ?? this.defaultRegion),
         nativeGrounding: nativeGrounding ?? this.nativeGrounding,
         keylessFallbacks: keylessFallbacks ?? this.keylessFallbacks,
+        searchBudgetPerTurn:
+            (searchBudgetPerTurn ?? this.searchBudgetPerTurn).clamp(1, 10),
+        readUrlAllowlist: readUrlAllowlist != null
+            ? normalizeAllowlist(readUrlAllowlist)
+            : this.readUrlAllowlist,
       );
 
   /// Returns a copy with [providerId] switched on or off.
@@ -126,6 +174,8 @@ class SearchSettings {
         if (defaultRegion != null) 'default_region': defaultRegion,
         'native_grounding': nativeGrounding,
         'keyless_fallbacks': keylessFallbacks,
+        'search_budget_per_turn': searchBudgetPerTurn,
+        if (readUrlAllowlist.isNotEmpty) 'read_url_allowlist': readUrlAllowlist,
       };
 
   factory SearchSettings.fromJson(Map<String, dynamic> json) {
@@ -139,6 +189,7 @@ class SearchSettings {
           }
         : <String, String>{};
     final rawExtras = json['extras'];
+    final rawAllowlist = json['read_url_allowlist'];
     return SearchSettings(
       routingMode: parseRoutingMode(json['routing_mode']),
       preferredProvider: json['preferred_provider'] as String?,
@@ -157,6 +208,11 @@ class SearchSettings {
       defaultRegion: json['default_region'] as String?,
       nativeGrounding: json['native_grounding'] as bool? ?? false,
       keylessFallbacks: json['keyless_fallbacks'] as bool? ?? true,
+      searchBudgetPerTurn:
+          (json['search_budget_per_turn'] as int? ?? 3).clamp(1, 10),
+      readUrlAllowlist: rawAllowlist is List
+          ? normalizeAllowlist(rawAllowlist.whereType<String>())
+          : const [],
     );
   }
 }

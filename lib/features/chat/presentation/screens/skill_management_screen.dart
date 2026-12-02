@@ -8,6 +8,7 @@ import '../../domain/models/skill.dart';
 import '../dialogs/skill_pack_dialogs.dart';
 import '../../../../services/network_gateway.dart';
 import '../../../../services/network_policy_service.dart';
+import '../../../../services/skill_markdown_parser.dart';
 
 class SkillManagementScreen extends ConsumerStatefulWidget {
   const SkillManagementScreen({super.key});
@@ -54,7 +55,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
             itemBuilder: (context) => const [
               GlassMenuItem(
                 value: 'import',
-                label: 'Import a skill pack',
+                label: 'Import SKILL.md / ZIP / Pack',
                 icon: Icons.download_rounded,
               ),
               GlassMenuItem(
@@ -235,9 +236,9 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                                 ),
                                 tooltip: 'Delete Skill',
                                 onPressed: () async {
-                                  final confirm = await showDialog<bool>(
+                                  final confirm = await showGlassDialog<bool>(
                                     context: context,
-                                    builder: (ctx) => AlertDialog(
+                                    builder: (ctx) => GlassDialog.alert(
                                       title: const Text('Delete Skill?'),
                                       content: Text(
                                         'Are you sure you want to delete "${skill.title}"?',
@@ -516,11 +517,11 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
     final colorScheme = theme.colorScheme;
     final urlController = TextEditingController();
 
-    showDialog(
+    showGlassDialog(
       context: context,
       barrierDismissible: !_isImporting,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) => GlassDialog.alert(
           icon: AppIcon(
             AppIcons.cloudDownloadOutlined,
             color: colorScheme.primary,
@@ -622,55 +623,16 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
       );
       if (response.statusCode != 200) return null;
 
-      final content = response.body;
-      final lines = content.split('\n');
-      final metadata = <String, String>{};
-      int bodyStartIndex = 0;
-
-      if (lines.isNotEmpty && lines.first.trim() == '---') {
-        int endIdx = -1;
-        for (int i = 1; i < lines.length; i++) {
-          if (lines[i].trim() == '---') {
-            endIdx = i;
-            break;
-          }
-        }
-        if (endIdx != -1) {
-          bodyStartIndex = endIdx + 1;
-          for (int i = 1; i < endIdx; i++) {
-            final line = lines[i].trim();
-            if (line.isEmpty) continue;
-            final colonIdx = line.indexOf(':');
-            if (colonIdx != -1) {
-              final key = line.substring(0, colonIdx).trim().toLowerCase();
-              final val = line.substring(colonIdx + 1).trim();
-              var cleanVal = val;
-              if (cleanVal.startsWith('"') && cleanVal.endsWith('"')) {
-                cleanVal = cleanVal.substring(1, cleanVal.length - 1);
-              } else if (cleanVal.startsWith("'") && cleanVal.endsWith("'")) {
-                cleanVal = cleanVal.substring(1, cleanVal.length - 1);
-              }
-              metadata[key] = cleanVal;
-            }
-          }
-        }
-      }
-
-      final body = lines.sublist(bodyStartIndex).join('\n').trim();
-      final id = metadata['name']?.replaceAll(' ', '-').toLowerCase() ??
-          'imported-skill';
-      final title = metadata['title'] ?? id.replaceAll('-', ' ').toUpperCase();
-      final description =
-          metadata['description'] ?? 'Imported skill from GitHub.';
-
-      return Skill(
-        id: id,
-        title: title,
-        description: description,
-        body: body,
-        githubUrl: url,
-        isEnabled: true,
+      final existingIds =
+          ref.read(storageServiceProvider).getSkills().map((s) => s.id).toSet();
+      final parsed = SkillMarkdownParser.parseMarkdown(
+        response.body,
+        sourceUrl: url,
+        existingIds: existingIds,
+        startEnabled: false,
       );
+      if (!parsed.isOk || parsed.skills.isEmpty) return null;
+      return parsed.skills.first;
     } catch (e) {
       debugPrint('Error fetching/parsing skill: $e');
       return null;
@@ -681,9 +643,9 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog.alert(
         title: const Text('Preview Skill Import'),
         content: SingleChildScrollView(
           child: Column(

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/design_system.dart';
 import '../../../../services/tool_calling_service.dart';
 
 /// Asks the user to approve one tool call.
@@ -25,7 +26,7 @@ class ToolConfirmationDialog extends StatelessWidget {
     required ToolDefinition tool,
     required ParsedToolCall call,
   }) async {
-    return await showDialog<bool>(
+    return await showGlassDialog<bool>(
           context: context,
           barrierDismissible: false,
           builder: (_) => ToolConfirmationDialog(tool: tool, call: call),
@@ -42,12 +43,10 @@ class ToolConfirmationDialog extends StatelessWidget {
     );
     final leavesDevice = tool.requiresNetwork && tool.networkHost != null;
 
-    return AlertDialog(
-      icon: Icon(
-        leavesDevice ? Icons.public_rounded : Icons.security_rounded,
-        color: leavesDevice ? colors.tertiary : colors.primary,
-      ),
-      title: Text('Allow ${tool.name}?'),
+    return GlassDialog(
+      icon: leavesDevice ? Icons.public_rounded : Icons.security_rounded,
+      iconTone: leavesDevice ? GlassIconTone.tertiary : GlassIconTone.neutral,
+      title: 'Allow ${tool.name}?',
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

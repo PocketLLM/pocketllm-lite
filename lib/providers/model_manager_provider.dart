@@ -123,6 +123,31 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
                 localPath: ggufFile.path,
                 customImport: true,
               );
+            } else if (inspection.format == LocalModelFormat.liteRtLm) {
+              final files = await entity
+                  .list(recursive: true, followLinks: false)
+                  .where((item) => item is File)
+                  .cast<File>()
+                  .where((file) => !ModelBundleValidator.isArchiveJunk(
+                      p.relative(file.path, from: entity.path)))
+                  .toList();
+              final bundleFile = pickPrimaryLiteRtLm(files);
+              if (bundleFile == null) continue;
+              final manifest = (persisted[id] ??
+                      _manifestForLocalFile(
+                        id: id,
+                        filename: p.basename(bundleFile.path),
+                        sizeBytes: inspection.totalBytes,
+                        status: ModelSupportStatus.installedUntested,
+                        isLiteRtLm: true,
+                      ))
+                  .copyWith(
+                      status: _upgradeLegacyStatus(persisted[id]?.status));
+              discovered[id] = _localModelFromManifest(
+                manifest,
+                localPath: bundleFile.path,
+                customImport: true,
+              );
             }
           } else if (entity is File &&
               entity.path.toLowerCase().endsWith('.gguf') &&
@@ -138,6 +163,24 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
                       sizeBytes: await entity.length(),
                       status: ModelSupportStatus.installedUntested,
                       isGguf: true,
+                    ))
+                .copyWith(status: _upgradeLegacyStatus(existing?.status));
+            discovered[id] = _localModelFromManifest(
+              manifest,
+              localPath: entity.path,
+              customImport: true,
+            );
+          } else if (entity is File &&
+              entity.path.toLowerCase().endsWith('.litertlm')) {
+            final id = p.basenameWithoutExtension(entity.path);
+            final existing = persisted[id];
+            final manifest = (existing ??
+                    _manifestForLocalFile(
+                      id: id,
+                      filename: p.basename(entity.path),
+                      sizeBytes: await entity.length(),
+                      status: ModelSupportStatus.installedUntested,
+                      isLiteRtLm: true,
                     ))
                 .copyWith(status: _upgradeLegacyStatus(existing?.status));
             discovered[id] = _localModelFromManifest(
@@ -269,17 +312,56 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
 
   Future<void> purgeModel(String id) async {
     final model = state.models[id];
-    if (model == null) return;
     if (state.activeLoadedId == id) unloadActiveModel();
-    final localPath = model.localPath;
+    final localPath = model?.localPath;
     if (localPath != null) {
       await ModelStorageService.instance.deleteRegisteredModel(localPath);
+    } else {
+      // Also clean up bundle folders (e.g. Cactus / LiteRT-LM) by id when the
+      // manifest was not in memory yet.
+      final root = await ModelStorageService.instance.getModelDirectory();
+      final candidate = Directory(p.join(root.path, id));
+      if (await candidate.exists() &&
+          p.isWithin(
+              p.canonicalize(root.path), p.canonicalize(candidate.path))) {
+        await candidate.delete(recursive: true);
+      }
     }
     final updated = Map<String, LocalModel>.from(state.models)..remove(id);
     state = state.copyWith(models: updated, error: null);
     await _persistManifests(
-      updated.values.map((entry) => entry.manifest!).toList(),
+      updated.values
+          .where((entry) => entry.manifest != null)
+          .map((entry) => entry.manifest!)
+          .toList(),
     );
+  }
+
+  Future<void> purgeAllModels() async {
+    unloadActiveModel();
+    final ids = state.models.keys.toList(growable: false);
+    for (final id in ids) {
+      final localPath = state.models[id]?.localPath;
+      if (localPath != null) {
+        try {
+          await ModelStorageService.instance.deleteRegisteredModel(localPath);
+        } catch (_) {}
+      }
+    }
+    // Remove any remaining subdirectories inside app models storage.
+    try {
+      final root = await ModelStorageService.instance.getModelDirectory();
+      if (await root.exists()) {
+        for (final entity in root.listSync()) {
+          if (p.basename(entity.path).startsWith('.')) continue;
+          try {
+            entity.deleteSync(recursive: true);
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    state = state.copyWith(models: const {}, activeLoadedId: null, error: null);
+    await _persistManifests(const []);
   }
 
   Map<String, ModelManifest> _loadPersistedManifests() {
@@ -318,20 +400,39 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
     required int sizeBytes,
     required ModelSupportStatus status,
     bool isGguf = false,
+    bool isLiteRtLm = false,
   }) {
+    final lower = filename.toLowerCase();
+    final detectedLiteRt = isLiteRtLm || lower.endsWith('.litertlm');
+    final detectedGguf = isGguf || lower.endsWith('.gguf');
     final quantization = RegExp(
-      r'(I?Q\d(?:_[A-Z0-9]+)+|BF16|FP16|FP32|F16|F32)',
+      r'(I?Q\d(?:_[A-Z0-9]+)+|BF16|FP16|FP32|F16|F32|INT[48])',
       caseSensitive: false,
     ).firstMatch(filename)?.group(0)?.toUpperCase();
+    final isMultimodalLiteRt = detectedLiteRt &&
+        (lower.contains('gemma-4') ||
+            lower.contains('gemma4') ||
+            lower.contains('gemma-3n') ||
+            lower.contains('gemma3n') ||
+            lower.contains('vision') ||
+            lower.contains('vl'));
     return ModelManifest(
       id: id,
       displayName: p.basenameWithoutExtension(filename),
       source: 'local-import',
       quantization: quantization,
       fileSizeBytes: sizeBytes,
-      backendCompatibility:
-          isGguf ? const ['llama.cpp (GGUF)'] : const ['Cactus bundle runtime'],
-      minimumBackendVersion: isGguf ? '0.21.0' : '1.3.0',
+      supportsVision: isMultimodalLiteRt,
+      capabilities: isMultimodalLiteRt
+          ? const ['Text generation', 'Vision']
+          : const ['Text generation'],
+      backendCompatibility: detectedLiteRt
+          ? const ['LiteRT-LM (.litertlm)']
+          : detectedGguf
+              ? const ['llama.cpp (GGUF)']
+              : const ['Cactus bundle runtime'],
+      minimumBackendVersion:
+          (detectedLiteRt || detectedGguf) ? '0.21.0' : '1.3.0',
       status: status,
       lastVerified: DateTime.now().toUtc(),
     );

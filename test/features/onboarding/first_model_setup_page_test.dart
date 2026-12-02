@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'package:pocketllm_lite/features/model_browser/domain/model_store_model.dart';
 import 'package:pocketllm_lite/features/onboarding/widgets/first_model_setup_page.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
@@ -45,6 +47,7 @@ class _FakeDownloads extends ModelDownloadService {
     void Function(ModelDownloadProgress progress)? onProgress,
     String trigger = 'model_download',
     String? installFolder,
+    Directory? targetDirectoryOverride,
   }) async {
     unawaited(
       cancelToken?.whenCancel.then((_) {
@@ -201,7 +204,7 @@ void main() {
     expect(find.text('Download Qwen3 0.6B?'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(GlassDialog),
         matching: find.textContaining('Apache-2.0'),
       ),
       findsOneWidget,

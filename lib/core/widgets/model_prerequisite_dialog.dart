@@ -16,7 +16,7 @@ Future<ModelPrerequisiteResult?> showModelPrerequisiteDialog({
   required String title,
   required String explanation,
 }) {
-  return showDialog<ModelPrerequisiteResult>(
+  return showGlassDialog<ModelPrerequisiteResult>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _ModelPrerequisiteDialog(
@@ -143,9 +143,9 @@ class _ModelPrerequisiteDialogState
     final theme = Theme.of(context);
     final model = _model;
     final progress = _progress;
-    return AlertDialog(
+    return GlassDialog.alert(
       icon: AppIcon(AppIcons.downloadForOffline,
-          color: theme.colorScheme.primary),
+          color: theme.colorScheme.onSurface),
       title: Text(widget.title),
       content: SizedBox(
         width: 520,

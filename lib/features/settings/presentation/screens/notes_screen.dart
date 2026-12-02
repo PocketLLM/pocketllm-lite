@@ -45,9 +45,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   }
 
   Future<void> _delete(Map<String, dynamic> note) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog.alert(
         title: const Text('Delete note?'),
         content: Text('"${note['title']}" will be removed from this device.'),
         actions: [

@@ -22,6 +22,7 @@ import '../providers/quick_model_download_provider.dart';
 import '../providers/trace_style_provider.dart';
 import 'activity_trace.dart';
 import 'chat_bubble.dart';
+import 'increase_context_sheet.dart';
 import 'thermal_banner.dart';
 import 'thinking_trace.dart';
 
@@ -212,12 +213,172 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
                 },
               ),
             ),
-            const Positioned(top: 0, left: 0, right: 0, child: ThermalBanner()),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ThermalBanner(),
+                  _ContextStatusBanner(),
+                ],
+              ),
+            ),
           ],
         );
       },
       loading: () => const SizedBox.shrink(),
       error: (e, s) => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Floating Liquid Glass status banner for context-full recovery (one-tap
+/// "Raise context & reload") and settled compaction notices.
+class _ContextStatusBanner extends ConsumerWidget {
+  const _ContextStatusBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final contextFull =
+        ref.watch(chatProvider.select((s) => s.contextFullPrompt));
+    final reason = ref.watch(chatProvider.select((s) => s.contextFullReason));
+    final compactionNotice =
+        ref.watch(chatProvider.select((s) => s.lastCompactionNotice));
+
+    if (!contextFull &&
+        (compactionNotice == null || compactionNotice.isEmpty)) {
+      return const SizedBox.shrink();
+    }
+
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    if (contextFull) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
+        child: GlassPanel(
+          radius: 22,
+          density: GlassDensity.regular,
+          shadow: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+            child: Row(
+              children: [
+                const LiquidGlassIconBadge(
+                  icon: LucideIcons.maximize2,
+                  tone: GlassIconTone.tertiary,
+                  size: 36,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Context window full',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      Text(
+                        reason ??
+                            'Partial reply kept. Raise context to continue.',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.onSurface,
+                    foregroundColor: colors.surface,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size(0, 36),
+                  ),
+                  onPressed: () =>
+                      showIncreaseContextSheet(context, reason: reason),
+                  child: const Text('Raise'),
+                ),
+                IconButton(
+                  tooltip: 'Dismiss',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    LucideIcons.x,
+                    size: 16,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  onPressed: () => ref
+                      .read(chatProvider.notifier)
+                      .dismissContextFullBanner(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+          decoration: BoxDecoration(
+            color: (isDark ? colors.surfaceContainerHigh : colors.surfaceBright)
+                .withValues(alpha: 0.86),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.shrink, size: 14, color: colors.primary),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  compactionNotice!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () =>
+                    ref.read(chatProvider.notifier).clearCompactionNotice(),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(
+                    LucideIcons.x,
+                    size: 13,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -610,9 +771,19 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
     final isModelLoading = ref.watch(
       chatProvider.select((s) => s.isModelLoading),
     );
+    final isCompacting = ref.watch(
+      chatProvider.select((s) => s.isCompactingContext),
+    );
     final isSearchingWeb = ref.watch(
       chatProvider.select((s) => s.isSearchingWeb),
     );
+
+    if (isCompacting && content.isEmpty && activeToolCalls.isEmpty) {
+      return const _ThinkingStatus(
+        title: 'Compacting context…',
+        subtitle: 'Summarizing earlier turns to keep room',
+      );
+    }
 
     if (isModelLoading && activeToolCalls.isEmpty) {
       return _ThinkingStatus(

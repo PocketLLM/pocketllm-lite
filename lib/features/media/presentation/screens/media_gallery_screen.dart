@@ -1,3 +1,4 @@
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../../../../core/providers.dart';
-import '../../../../design_system/components/glass_app_bar.dart';
 import '../../../chat/domain/models/chat_session.dart';
 
 class MediaGalleryScreen extends ConsumerWidget {
@@ -92,45 +92,33 @@ class MediaGalleryScreen extends ConsumerWidget {
   }
 
   void _showViewer(BuildContext context, Uint8List bytes, _MediaItem item) {
-    final height = MediaQuery.of(context).size.height * 0.8;
-    showDialog(
+    final height = MediaQuery.of(context).size.height * 0.72;
+    showGlassDialog<void>(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.black,
-        insetPadding: const EdgeInsets.all(16),
-        child: SizedBox(
-          height: height,
-          child: Column(
-            children: [
-              Expanded(
+      builder: (context) => GlassDialog(
+        title: item.chatTitle,
+        showCloseButton: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: SizedBox(
+                height: height * 0.8,
                 child: InteractiveViewer(
                   child: Image.memory(bytes, fit: BoxFit.contain),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(12),
-                width: double.infinity,
-                color: Colors.black87,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.chatTitle,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.timestamp.toLocal().toString(),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              item.timestamp.toLocal().toString(),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
         ),
       ),
     );

@@ -34,8 +34,12 @@ class MainActivity : FlutterActivity() {
     private val intentsChannel = "pocketllm_lite/intents"
     private val connectorsChannel = "pocketllm_lite/connectors"
     private val updaterChannel = "pocketllm_lite/updater"
+    private val translateChannel = "pocketllm_lite/translate"
+    private val bgRemoveChannel = "pocketllm_lite/bg_remove"
     private var connectorHandler: LocalAppConnectorHandler? = null
     private var apkInstallerHandler: ApkInstallerHandler? = null
+    private var translatorHandler: OfflineTranslatorHandler? = null
+    private var bgRemoveHandler: BackgroundRemovalHandler? = null
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
     private var shareMethodChannel: MethodChannel? = null
@@ -144,12 +148,29 @@ class MainActivity : FlutterActivity() {
                         else -> "unknown"
                     }
                 } else null
+                val socModel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Build.SOC_MODEL.takeIf { it.isNotBlank() && it != Build.UNKNOWN } ?: Build.HARDWARE
+                } else {
+                    Build.HARDWARE
+                }
+                val socManufacturer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Build.SOC_MANUFACTURER.takeIf { it.isNotBlank() && it != Build.UNKNOWN } ?: Build.MANUFACTURER
+                } else {
+                    Build.MANUFACTURER
+                }
+                val deviceModel = listOf(Build.MANUFACTURER, Build.MODEL)
+                    .filter { it.isNotBlank() && it != Build.UNKNOWN }
+                    .distinct()
+                    .joinToString(" ")
                 result.success(
                     mapOf(
                         "totalRamBytes" to memory.totalMem,
                         "availableRamBytes" to memory.availMem,
                         "cpuArchitecture" to Build.SUPPORTED_ABIS.joinToString(","),
                         "cpuCores" to Runtime.getRuntime().availableProcessors(),
+                        "socModel" to socModel,
+                        "socManufacturer" to socManufacturer,
+                        "deviceModel" to deviceModel,
                         "availableStorageBytes" to stat.availableBytes,
                         "thermalState" to thermal,
                         "batteryLevel" to batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
@@ -323,6 +344,14 @@ class MainActivity : FlutterActivity() {
         }
         apkInstallerHandler = ApkInstallerHandler(this).also { handler ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
+                .setMethodCallHandler(handler)
+        }
+        translatorHandler = OfflineTranslatorHandler().also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, translateChannel)
+                .setMethodCallHandler(handler)
+        }
+        bgRemoveHandler = BackgroundRemovalHandler(this).also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, bgRemoveChannel)
                 .setMethodCallHandler(handler)
         }
     }

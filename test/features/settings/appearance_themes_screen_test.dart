@@ -111,7 +111,7 @@ void main() {
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
-    expect(find.text('Bubble Colors'), findsOneWidget);
+    expect(find.text('User Bubble Color'), findsOneWidget);
     expect(find.text('Typography & Layout'), findsOneWidget);
     expect(find.text('User Bubble'), findsNothing);
     expect(find.text('AI Bubble'), findsNothing);
@@ -145,6 +145,16 @@ void main() {
           ),
       isTrue,
     );
+
+    // AI reply color stays locked to transparent (kThemeBubbleColor) even if
+    // updateAiMsgColor is called directly.
+    await tester.runAsync(
+      () => container
+          .read(appearanceProvider.notifier)
+          .updateAiMsgColor(0xFF123456),
+    );
+    await tester.pump();
+    expect(container.read(appearanceProvider).aiMsgColor, kThemeBubbleColor);
 
     // Enabling Show Avatars renders the active persona orb matching app bar.
     await tester.runAsync(

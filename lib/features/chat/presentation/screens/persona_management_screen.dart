@@ -1,14 +1,19 @@
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/avatar/avatar_identity_service.dart';
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/character_card_parser.dart';
 import '../../domain/models/chat_persona.dart';
 import '../providers/models_provider.dart';
 
@@ -36,6 +41,11 @@ class _PersonaManagementScreenState
         title: 'AI Personas',
         onBack: () => context.pop(),
         actions: [
+          IconButton(
+            icon: const AppIcon(AppIcons.downloadRounded),
+            tooltip: 'Import Character Card (PNG / JSON)',
+            onPressed: () => _importCharacterCard(context),
+          ),
           IconButton(
             icon: const AppIcon(AppIcons.addRounded),
             tooltip: 'Create Persona',
@@ -189,9 +199,9 @@ class _PersonaManagementScreenState
                               tooltip: 'Delete Persona',
                               color: colorScheme.error,
                               onPressed: () async {
-                                final confirm = await showDialog<bool>(
+                                final confirm = await showGlassDialog<bool>(
                                   context: context,
-                                  builder: (ctx) => AlertDialog(
+                                  builder: (ctx) => GlassDialog.alert(
                                     title: const Text('Delete Persona?'),
                                     content: Text(
                                       'Are you sure you want to delete "${persona.name}"?',
@@ -231,6 +241,122 @@ class _PersonaManagementScreenState
         },
       ),
     );
+  }
+
+  Future<void> _importCharacterCard(BuildContext context) async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['png', 'json'],
+      withData: true,
+    );
+    final file = picked?.files.single;
+    if (file == null) return;
+    final bytes = file.bytes ??
+        (file.path != null ? await File(file.path!).readAsBytes() : null);
+    if (bytes == null || !context.mounted) return;
+
+    final parsed = const CharacterCardParser().parseBytes(bytes);
+    if (parsed == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Could not read a valid Character Card V1/V2 from this file.',
+          ),
+          backgroundColor: Theme.of(context).colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final storage = ref.read(storageServiceProvider);
+    final existingSeeds = [
+      for (final p in storage.getPersonas())
+        if (p.avatarSeed != null) p.avatarSeed!,
+    ];
+    final previewPersona = parsed.toPersona(existingSeeds: existingSeeds);
+
+    final confirmed = await showGlassSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final colors = theme.colorScheme;
+        return LiquidGlassSheetBody(
+          title: 'Import Character Card',
+          subtitle: parsed.creator != null
+              ? 'By ${parsed.creator}'
+              : 'Character Card V2',
+          footer: Row(
+            children: [
+              Expanded(
+                child: LiquidGlassPrimaryButton(
+                  label: 'Cancel',
+                  secondary: true,
+                  onPressed: () => Navigator.pop(sheetCtx, false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: LiquidGlassPrimaryButton(
+                  label: 'Add Persona',
+                  icon: LucideIcons.userPlus,
+                  onPressed: () => Navigator.pop(sheetCtx, true),
+                ),
+              ),
+            ],
+          ),
+          children: [
+            LiquidGlassSheetTile(
+              title: previewPersona.name,
+              subtitle: parsed.tags.isEmpty
+                  ? 'System prompt · ${previewPersona.systemPrompt.length} chars'
+                  : parsed.tags.take(4).join(' · '),
+              leading: PixelOrbAvatar(
+                seed: previewPersona.avatarSeed,
+                fallbackKey: previewPersona.id,
+                size: 44,
+              ),
+              showChevron: false,
+            ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: 0.28),
+                ),
+              ),
+              child: Text(
+                previewPersona.systemPrompt.length > 600
+                    ? '${previewPersona.systemPrompt.substring(0, 600)}…'
+                    : previewPersona.systemPrompt,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurface,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && context.mounted) {
+      HapticFeedback.heavyImpact();
+      await storage.savePersona(previewPersona);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Imported persona "${previewPersona.name}".'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   void _showPersonaDialog(BuildContext context, ChatPersona? persona) {

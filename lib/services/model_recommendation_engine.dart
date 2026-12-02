@@ -1,5 +1,9 @@
+import 'package:llamadart/llamadart.dart' show KvCacheType;
+
 import '../models/model_manifest.dart';
 import 'device_spec_service.dart';
+import 'gguf_header_parser.dart';
+import 'memory_estimator.dart';
 
 enum RecommendationBadge {
   recommended,
@@ -40,6 +44,28 @@ class ModelRecommendationResult {
 /// accelerator, or quality score is invented here.
 class ModelRecommendationEngine {
   const ModelRecommendationEngine();
+
+  /// Computes a detailed pre-load runtime memory estimate (weights + KV cache
+  /// + compute buffer) against the device's RAM tier.
+  RuntimeMemoryEstimate estimateRuntime({
+    required DeviceHardwareProfile profile,
+    required int modelBytes,
+    int projectorBytes = 0,
+    int contextSize = 4096,
+    GgufHeaderMetadata? header,
+    KvCacheType cacheTypeK = KvCacheType.f16,
+    KvCacheType cacheTypeV = KvCacheType.f16,
+  }) {
+    return const RuntimeMemoryEstimator().estimate(
+      modelBytes: modelBytes,
+      projectorBytes: projectorBytes,
+      contextSize: contextSize,
+      header: header,
+      device: profile,
+      cacheTypeK: cacheTypeK,
+      cacheTypeV: cacheTypeV,
+    );
+  }
 
   /// Label for a model that is not installed yet, known only by file size
   /// (for example a catalog entry). It applies the same measured-headroom

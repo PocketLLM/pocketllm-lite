@@ -12,6 +12,9 @@ class DeviceHardwareProfile {
   final double? availableStorageGB;
   final String? thermalState;
   final int? batteryLevel;
+  final String? socModel;
+  final String? socManufacturer;
+  final String? deviceModel;
 
   const DeviceHardwareProfile({
     required this.totalRamGB,
@@ -22,7 +25,38 @@ class DeviceHardwareProfile {
     required this.availableStorageGB,
     required this.thermalState,
     this.batteryLevel,
+    this.socModel,
+    this.socManufacturer,
+    this.deviceModel,
   });
+
+  bool get is64Bit {
+    final lower = cpuArchitecture.toLowerCase();
+    return lower.contains('64') || lower.contains('arm64');
+  }
+
+  /// Short human-readable processor descriptor, e.g. "Tensor G5 · 8-core".
+  String get processorSummary {
+    final soc = socModel?.trim();
+    final primaryAbi = cpuArchitecture.split(',').first.trim();
+    final chip = (soc != null && soc.isNotEmpty && soc.toLowerCase() != 'unknown')
+        ? soc
+        : primaryAbi;
+    return '$chip · $cpuCores-core';
+  }
+
+  /// Concise one-line hardware summary for device-fit dialogs.
+  String get hardwareSummary {
+    final parts = <String>[];
+    if (totalRamGB != null) {
+      parts.add('${totalRamGB!.toStringAsFixed(1)} GB RAM');
+    }
+    if (availableRamGB != null) {
+      parts.add('${availableRamGB!.toStringAsFixed(1)} GB free');
+    }
+    parts.add(processorSummary);
+    return parts.join(' · ');
+  }
 }
 
 abstract class DeviceHardwareProbe {
@@ -73,6 +107,9 @@ class DeviceSpecService {
       availableStorageGB: gib(values['availableStorageBytes']),
       thermalState: values['thermalState'] as String?,
       batteryLevel: values['batteryLevel'] as int?,
+      socModel: values['socModel'] as String?,
+      socManufacturer: values['socManufacturer'] as String?,
+      deviceModel: values['deviceModel'] as String?,
     );
     _cachedProfile = profile;
     return profile;

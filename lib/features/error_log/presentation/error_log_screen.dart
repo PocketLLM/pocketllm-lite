@@ -67,9 +67,9 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
 
   Future<void> _confirmClear() async {
     HapticFeedback.lightImpact();
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         icon: AppIcon(
           AppIcons.deleteOutlineRounded,
           color: Theme.of(context).colorScheme.error,
@@ -274,9 +274,9 @@ class _ErrorEntryTile extends StatelessWidget {
 
   void _showDetails(BuildContext context) {
     final theme = Theme.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         icon: Icon(
           _severityIcon(entry.severity),
           color: _severityColor(theme.colorScheme, entry.severity),

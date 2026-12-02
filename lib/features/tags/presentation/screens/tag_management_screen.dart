@@ -15,9 +15,9 @@ class TagManagementScreen extends ConsumerStatefulWidget {
 class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
   void _showRenameDialog(String tag) {
     final controller = TextEditingController(text: tag);
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Rename Tag'),
         content: TextField(
           controller: controller,
@@ -49,9 +49,9 @@ class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
   }
 
   void _showDeleteDialog(String tag) {
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Delete Tag'),
         content: Text('Remove "$tag" from all chats?'),
         actions: [

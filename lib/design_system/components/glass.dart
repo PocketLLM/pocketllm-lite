@@ -1028,7 +1028,7 @@ class _GlassSelectionIndicator extends StatelessWidget {
   }
 }
 
-/// High-contrast stadium CTA pill for Liquid Glass bottom sheets.
+/// High-contrast stadium CTA pill for Liquid Glass bottom sheets and dialogs.
 class LiquidGlassPrimaryButton extends StatelessWidget {
   const LiquidGlassPrimaryButton({
     super.key,
@@ -1036,6 +1036,7 @@ class LiquidGlassPrimaryButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.secondary = false,
+    this.destructive = false,
     this.height = 50,
   });
 
@@ -1043,6 +1044,7 @@ class LiquidGlassPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool secondary;
+  final bool destructive;
   final double height;
 
   @override
@@ -1051,13 +1053,19 @@ class LiquidGlassPrimaryButton extends StatelessWidget {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    final bgColor = secondary
-        ? (isDark
-            ? colors.onSurface.withValues(alpha: 0.10)
-            : colors.surfaceBright.withValues(alpha: 0.78))
-        : colors.onSurface;
-    final fgColor = secondary ? colors.onSurface : colors.surface;
-    final side = secondary
+    final bgColor = destructive
+        ? colors.error
+        : secondary
+            ? (isDark
+                ? colors.onSurface.withValues(alpha: 0.10)
+                : colors.surfaceBright.withValues(alpha: 0.78))
+            : colors.onSurface;
+    final fgColor = destructive
+        ? colors.onError
+        : secondary
+            ? colors.onSurface
+            : colors.surface;
+    final side = secondary && !destructive
         ? BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38))
         : BorderSide.none;
 
@@ -1294,4 +1302,330 @@ Future<T?> showLiquidGlassSheet<T>({
       children: builder(sheetCtx),
     ),
   );
+}
+
+/// The app's standard Liquid Glass dialog surface: frosted [GlassPanel] with
+/// specular top rim, neutral Material 3 tokens, optional header icon badge,
+/// scrollable body, and symmetric pill actions. Replaces raw [AlertDialog].
+class GlassDialog extends StatelessWidget {
+  const GlassDialog({
+    super.key,
+    this.icon,
+    this.iconWidget,
+    this.iconTone = GlassIconTone.neutral,
+    this.title,
+    this.titleWidget,
+    this.content,
+    this.actions,
+    this.maxWidth = 420,
+    this.showCloseButton = false,
+    this.onClose,
+    this.density = GlassDensity.regular,
+    this.contentPadding = const EdgeInsets.fromLTRB(22, 18, 22, 18),
+  });
+
+  /// Drop-in Liquid Glass replacement for Material [AlertDialog] that accepts
+  /// widget [icon] and [title] slots directly.
+  const GlassDialog.alert({
+    super.key,
+    Widget? icon,
+    Widget? title,
+    this.content,
+    this.actions,
+    this.maxWidth = 420,
+    this.showCloseButton = false,
+    this.onClose,
+    this.density = GlassDensity.regular,
+    EdgeInsetsGeometry? contentPadding,
+    bool? scrollable,
+    ShapeBorder? shape,
+    Color? backgroundColor,
+  })  : icon = null,
+        iconWidget = icon,
+        iconTone = GlassIconTone.neutral,
+        title = null,
+        titleWidget = title,
+        contentPadding =
+            contentPadding ?? const EdgeInsets.fromLTRB(22, 18, 22, 18);
+
+  final IconData? icon;
+  final Widget? iconWidget;
+  final GlassIconTone iconTone;
+  final String? title;
+  final Widget? titleWidget;
+  final Widget? content;
+  final List<Widget>? actions;
+  final double maxWidth;
+  final bool showCloseButton;
+  final VoidCallback? onClose;
+  final GlassDensity density;
+  final EdgeInsetsGeometry contentPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final viewInsets = MediaQuery.viewInsetsOf(context);
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.84;
+
+    final Widget? resolvedIcon = iconWidget ??
+        (icon != null
+            ? LiquidGlassIconBadge(icon: icon!, tone: iconTone, size: 42)
+            : null);
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        24,
+        20,
+        viewInsets.bottom > 0 ? viewInsets.bottom + 16 : 24,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: maxWidth,
+            maxHeight: maxHeight,
+          ),
+          child: GlassPanel(
+            radius: 28,
+            density: density,
+            shadow: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: contentPadding,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (resolvedIcon != null ||
+                        title != null ||
+                        titleWidget != null ||
+                        showCloseButton)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (resolvedIcon != null) ...[
+                            resolvedIcon,
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(
+                            child: titleWidget != null
+                                ? DefaultTextStyle.merge(
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.35,
+                                      color: colors.onSurface,
+                                    ),
+                                    child: titleWidget!,
+                                  )
+                                : (title != null
+                                    ? Text(
+                                        title!,
+                                        style: theme.textTheme.titleLarge
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.35,
+                                          color: colors.onSurface,
+                                        ),
+                                      )
+                                    : const SizedBox.shrink()),
+                          ),
+                          if (showCloseButton) ...[
+                            const SizedBox(width: 8),
+                            GlassCloseCircleButton(
+                              size: 34,
+                              onTap: onClose ?? () => Navigator.of(context).pop(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    if (content != null) ...[
+                      if (resolvedIcon != null ||
+                          title != null ||
+                          titleWidget != null ||
+                          showCloseButton)
+                        const SizedBox(height: 14),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: DefaultTextStyle.merge(
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              height: 1.45,
+                            ),
+                            child: content!,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (actions != null && actions!.isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      _GlassDialogActionBar(actions: actions!),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassDialogActionBar extends StatelessWidget {
+  const _GlassDialogActionBar({required this.actions});
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    // Style legacy TextButton / FilledButton / OutlinedButton actions inside
+    // GlassDialog consistently with neutral Liquid Glass pills so migrated
+    // call sites automatically adopt the exact glass button look.
+    return Theme(
+      data: theme.copyWith(
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.onSurface,
+            foregroundColor: colors.surface,
+            elevation: 0,
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            shape: const StadiumBorder(),
+            textStyle: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: colors.onSurface,
+            backgroundColor: isDark
+                ? colors.onSurface.withValues(alpha: 0.08)
+                : colors.surfaceBright.withValues(alpha: 0.72),
+            side: BorderSide(
+              color: colors.outlineVariant.withValues(alpha: 0.42),
+            ),
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            shape: const StadiumBorder(),
+            textStyle: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: colors.onSurfaceVariant,
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: const StadiumBorder(),
+            textStyle: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 8,
+        runSpacing: 8,
+        children: actions,
+      ),
+    );
+  }
+}
+
+/// Opens a centered Liquid Glass modal dialog with frosted backdrop blur and
+/// smooth scale+fade motion. Drop-in replacement for [showDialog].
+Future<T?> showGlassDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  bool useRootNavigator = true,
+  Color? barrierColor,
+  RouteSettings? routeSettings,
+}) {
+  final colors = Theme.of(context).colorScheme;
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: barrierColor ?? colors.scrim.withValues(alpha: 0.34),
+    useRootNavigator: useRootNavigator,
+    routeSettings: routeSettings,
+    transitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (dialogContext, _, __) => builder(dialogContext),
+    transitionBuilder: (dialogContext, animation, _, child) {
+      final reduce =
+          MediaQuery.maybeOf(dialogContext)?.disableAnimations ?? false;
+      if (reduce) return child;
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+/// Standard Liquid Glass confirmation popup. Returns true only when confirmed.
+Future<bool> showGlassConfirmDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+  String confirmLabel = 'Confirm',
+  String cancelLabel = 'Cancel',
+  bool destructive = false,
+  IconData? icon,
+  Widget? iconWidget,
+}) async {
+  final result = await showGlassDialog<bool>(
+    context: context,
+    builder: (dialogContext) => GlassDialog(
+      icon: icon,
+      iconWidget: iconWidget,
+      iconTone: destructive ? GlassIconTone.destructive : GlassIconTone.neutral,
+      title: title,
+      content: Text(message),
+      actions: [
+        Row(
+          children: [
+            Expanded(
+              child: LiquidGlassPrimaryButton(
+                label: cancelLabel,
+                secondary: true,
+                height: 46,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: LiquidGlassPrimaryButton(
+                label: confirmLabel,
+                destructive: destructive,
+                height: 46,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
 }

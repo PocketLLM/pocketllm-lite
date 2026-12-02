@@ -8,15 +8,22 @@ import 'inference_service.dart';
 /// on. Every message says what happened and what to try next; the raw
 /// exception is kept out of sight unless nothing better is known.
 String friendlyInferenceError(Object error) {
+  if (error is ContextExhaustedError) {
+    return error.truncatedToolCall
+        ? 'The model ran out of context while writing a tool call.\n\n'
+            'Tap "Raise context" to expand the context window and reload.'
+        : 'The conversation reached this model\'s active context limit.\n\n'
+            'Tap "Raise context" to expand the window and reload, or start a new chat.';
+  }
   if (error is ContextWindowError) {
     return 'That prompt or conversation exceeds this model\'s context limit.\n\n'
         'Start a new chat, shorten attached text, or pick a model with a '
         'larger context window.';
   }
   if (error is InsufficientMemoryError) {
-    return 'This phone ran out of memory loading the model.\n\n'
-        'Try a smaller model such as Qwen3 0.6B, close other apps, or lower '
-        'the context length in chat settings.';
+    return 'This device ran out of memory loading the model.\n\n'
+        'Switch to a smaller model matched to your device RAM, close other '
+        'apps, or lower the context length in chat settings.';
   }
   if (error is ModelCorruptedError) {
     return 'This model file looks damaged or incomplete.\n\n'

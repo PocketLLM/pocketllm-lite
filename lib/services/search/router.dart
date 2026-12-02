@@ -593,6 +593,12 @@ class SearchRouter {
         [],
       );
     }
+    if (!runtime.settings.allowsReadUrl(url)) {
+      throw SearchUnavailableError(
+        'Reading "${url.host}" is blocked by your Page Reader domain allowlist.',
+        const [],
+      );
+    }
     return _fetchWith(url, _extractorChain(runtime));
   }
 

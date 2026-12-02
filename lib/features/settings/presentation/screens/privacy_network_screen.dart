@@ -74,14 +74,14 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
     var streaming = existing?.streaming ?? true;
 
     try {
-      await showDialog<void>(
+      await showGlassDialog<void>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) {
             final border = OutlineInputBorder(
               borderRadius: BorderRadius.circular(28),
             );
-            return AlertDialog(
+            return GlassDialog.alert(
               title: Text(existing == null
                   ? 'Add OpenAI-compatible provider'
                   : 'Edit remote provider'),
@@ -196,9 +196,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         );
                       }
                       if (!NetworkPolicyService().isLoopback(uri)) {
-                        final trusted = await showDialog<bool>(
+                        final trusted = await showGlassDialog<bool>(
                           context: dialogContext,
-                          builder: (context) => AlertDialog(
+                          builder: (context) => GlassDialog.alert(
                             title: const Text('Confirm remote data transfer'),
                             content: Text(
                               'Prompts, attachments, and model parameters may '
@@ -312,9 +312,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
       return;
     }
     if (!_serverLocalhostOnly) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showGlassDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassDialog.alert(
           title: const Text('Expose API on the local network?'),
           content: const Text(
             'Other devices on this network may reach Blorple on this port. '
@@ -376,9 +376,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
     final isLoopback = NetworkPolicyService().isLoopback(uri);
 
     if (!isLoopback) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showGlassDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassDialog.alert(
           title: Row(
             children: [
               AppIcon(AppIcons.warningAmberRounded,

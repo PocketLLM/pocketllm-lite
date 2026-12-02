@@ -8,6 +8,7 @@ import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/chat_provider.dart';
+import '../widgets/increase_context_sheet.dart';
 
 class ChatSettingsDialog extends ConsumerStatefulWidget {
   const ChatSettingsDialog({super.key});
@@ -74,73 +75,72 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
 
-    return Dialog(
-      backgroundColor: colorScheme.surface.withValues(alpha: 0),
-      elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: GlassPanel(
-          radius: 28,
-          density: GlassDensity.regular,
-          shadow: true,
-          child: Material(
-            type: MaterialType.transparency,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.chatSettings,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: tokens.textStrong,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                      ),
-                      GlassCloseCircleButton(
-                        tooltip: l10n.cancel,
-                        onTap: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Text(
-                        'SYSTEM PROMPT',
-                        style: TextStyle(
-                          fontSize: 11.2,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                          color: tokens.textMuted,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (_selectedSystemPromptId != null)
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedSystemPromptId = null);
-                          },
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: GlassPanel(
+            radius: 28,
+            density: GlassDensity.regular,
+            shadow: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            'Reset',
+                            l10n.chatSettings,
                             style: TextStyle(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.primary,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.textStrong,
+                              letterSpacing: -0.4,
                             ),
                           ),
                         ),
-                    ],
-                  ),
+                        GlassCloseCircleButton(
+                          tooltip: l10n.cancel,
+                          onTap: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Text(
+                          'SYSTEM PROMPT',
+                          style: TextStyle(
+                            fontSize: 11.2,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                            color: tokens.textMuted,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (_selectedSystemPromptId != null)
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _selectedSystemPromptId = null);
+                            },
+                            child: Text(
+                              'Reset',
+                              style: TextStyle(
+                                fontSize: 12.0,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   const SizedBox(height: 6),
                   ValueListenableBuilder(
                     valueListenable: storage.promptBoxListenable,
@@ -235,6 +235,34 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                       setState(() => _useTools = val);
                     },
                   ),
+                  Divider(height: 1, color: tokens.hairline),
+                  const SizedBox(height: 10),
+                  Text(
+                    'CONTEXT & KV CACHE',
+                    style: TextStyle(
+                      fontSize: 11.2,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                      color: tokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Builder(
+                    builder: (ctx) {
+                      final chat = ref.watch(chatProvider);
+                      final ctxLabel = chat.activeContextLength >= 1024
+                          ? '${chat.activeContextLength ~/ 1024}K tokens'
+                          : '${chat.activeContextLength} tokens';
+                      return PocketGlassSelectRow(
+                        value:
+                            '$ctxLabel · KV ${chat.activeKvCacheType.toUpperCase()} · ${chat.activeComputeDevice.toUpperCase()}',
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          showIncreaseContextSheet(ctx);
+                        },
+                      );
+                    },
+                  ),
                   const SizedBox(height: 18),
                   Row(
                     children: [
@@ -261,6 +289,7 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
           ),
         ),
       ),
+    ),
     );
   }
 }

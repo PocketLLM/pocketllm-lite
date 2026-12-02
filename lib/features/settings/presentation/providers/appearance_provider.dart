@@ -122,11 +122,13 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
         .saveSetting(AppConstants.userMsgColorKey, color);
   }
 
+  /// AI responses are always rendered directly on the page without a bubble
+  /// fill color; kept as a compatibility no-op that resets to transparent.
   Future<void> updateAiMsgColor(int color) async {
-    state = state.copyWith(aiMsgColor: color);
+    state = state.copyWith(aiMsgColor: kThemeBubbleColor);
     await ref
         .read(storageServiceProvider)
-        .saveSetting(AppConstants.aiMsgColorKey, color);
+        .saveSetting(AppConstants.aiMsgColorKey, kThemeBubbleColor);
   }
 
   Future<void> updateBubbleRadius(double radius) async {

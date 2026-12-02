@@ -1167,6 +1167,7 @@ class _BehaviourSheet extends ConsumerStatefulWidget {
 class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
   late SearchSettings _settings;
   late final TextEditingController _regionCtrl;
+  late final TextEditingController _allowlistCtrl;
   final _queryCtrl = TextEditingController(text: 'latest Flutter release');
   bool _searching = false;
   SearchResponse? _response;
@@ -1177,13 +1178,22 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
     super.initState();
     _settings = ref.read(searchConfigSourceProvider).readSettings();
     _regionCtrl = TextEditingController(text: _settings.defaultRegion ?? '');
+    _allowlistCtrl = TextEditingController(
+      text: _settings.readUrlAllowlist.join(', '),
+    );
   }
 
   @override
   void dispose() {
     _regionCtrl.dispose();
+    _allowlistCtrl.dispose();
     _queryCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _saveAllowlist() async {
+    final parts = _allowlistCtrl.text.split(RegExp(r'[\s,;]+'));
+    await _update(_settings.copyWith(readUrlAllowlist: parts));
   }
 
   Future<void> _update(SearchSettings next) async {
@@ -1320,6 +1330,39 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
           onChanged: (v) => _update(_settings.copyWith(nativeGrounding: v)),
         ),
         const SizedBox(height: 4),
+        Text(
+          'Search budget per turn',
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        PocketGlassSegmentedControl<int>(
+          selected: const [1, 3, 5, 10].contains(_settings.searchBudgetPerTurn)
+              ? _settings.searchBudgetPerTurn
+              : 3,
+          height: 40,
+          options: const [
+            PocketSegmentOption(value: 1, label: '1 call'),
+            PocketSegmentOption(value: 3, label: '3'),
+            PocketSegmentOption(value: 5, label: '5'),
+            PocketSegmentOption(value: 10, label: '10'),
+          ],
+          onChanged: (n) => _update(_settings.copyWith(searchBudgetPerTurn: n)),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _allowlistCtrl,
+          textCapitalization: TextCapitalization.none,
+          autocorrect: false,
+          decoration: glassFieldDecoration(
+            context,
+            label: 'Page reader domain allowlist (optional)',
+            hint: 'wikipedia.org, docs.flutter.dev (empty = any)',
+          ),
+          onChanged: (_) => _saveAllowlist(),
+        ),
+        const SizedBox(height: 12),
         TextField(
           controller: _regionCtrl,
           maxLength: 2,

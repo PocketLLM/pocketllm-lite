@@ -104,9 +104,9 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
       }
     } catch (e) {
       if (!mounted) return;
-      showDialog(
+      showGlassDialog(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassDialog.alert(
           icon: AppIcon(AppIcons.errorOutlineRounded,
               color: Theme.of(context).colorScheme.error),
           title: const Text('Import Failed'),
@@ -166,101 +166,96 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Installed Local Models',
+        title: 'Local Files',
         onBack: () => context.pop(),
         actions: [
           IconButton(
-            icon: const AppIcon(AppIcons.helpOutlineRounded),
-            tooltip: 'GGUF Local Help',
+            icon: const AppIcon(AppIcons.fileOpenRounded),
+            tooltip: 'Import model',
             onPressed: () {
               HapticFeedback.lightImpact();
-              context.push('/settings/model-help');
+              _handleCustomImport();
             },
           ),
+          if (state.models.isNotEmpty)
+            IconButton(
+              icon: const AppIcon(AppIcons.deleteOutlineRounded),
+              tooltip: 'Delete all',
+              onPressed: () async {
+                final confirmed = await showAppConfirm(
+                  context: context,
+                  title: 'Delete all local models?',
+                  message:
+                      'Removes all ${state.models.length} installed models from device storage.',
+                  confirmLabel: 'Delete all',
+                  destructive: true,
+                  icon: AppIcons.deleteOutlineRounded,
+                );
+                if (confirmed && mounted) {
+                  await ref
+                      .read(modelManagerProvider.notifier)
+                      .purgeAllModels();
+                }
+              },
+            ),
         ],
       ),
       body: CustomScrollView(
         slivers: [
-          SliverPadding(padding: EdgeInsets.only(top: topInset)),
-          // Premium Custom Import Header Panel
+          SliverPadding(padding: EdgeInsets.only(top: topInset + 8)),
+          // Compact neutral import row (no giant card or paragraph clutter)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Card(
-                elevation: 0,
-                color: colorScheme.primaryContainer,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28.0),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          AppIcon(
-                            AppIcons.sdStorageRounded,
-                            color: colorScheme.onPrimaryContainer,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'Import Local GGUF Files',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Choose a GGUF file to copy into app storage. It runs on this device through the built-in llama.cpp engine. Large models need a lot of memory, so start with a small one (1B to 4B parameters, Q4 quantization). GGUF files also work through Ollama or an OpenAI-compatible server.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onPrimaryContainer
-                              .withValues(alpha: 0.8),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: _handleCustomImport,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: colorScheme.onPrimaryContainer,
-                          foregroundColor: colorScheme.primaryContainer,
-                        ),
-                        icon: const AppIcon(AppIcons.fileOpenRounded),
-                        label: const Text('Browse Files'),
-                      ),
-                    ],
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: GlassPanel(
+                radius: 22,
+                child: ListTile(
+                  leading: const LiquidGlassIconBadge(
+                    icon: Icons.folder_open_rounded,
+                    size: 36,
                   ),
+                  title: const Text(
+                    'Import Local Model',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: TextButton(
+                    onPressed: _handleCustomImport,
+                    child: const Text('Browse'),
+                  ),
+                  onTap: _handleCustomImport,
                 ),
               ),
             ),
           ),
 
-          // Managed local models section
-          const SliverToBoxAdapter(
-            child: M3SectionHeader(
-              title: 'Managed GGUF Files',
+          if (catalogModels.isEmpty && customModels.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: M3EmptyState(
+                icon: Icons.folder_off_outlined,
+                title: 'No local models',
+                description: 'Import a GGUF or LiteRT-LM file to get started.',
+              ),
             ),
-          ),
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final model = catalogModels[index];
-                return _buildModelCatalogRow(context, model, state);
-              },
-              childCount: catalogModels.length,
-            ),
-          ),
 
-          // Custom Imported Models Section
+          if (catalogModels.isNotEmpty) ...[
+            const SliverToBoxAdapter(
+              child: M3SectionHeader(title: 'Installed'),
+            ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final model = catalogModels[index];
+                  return _buildModelCatalogRow(context, model, state);
+                },
+                childCount: catalogModels.length,
+              ),
+            ),
+          ],
+
           if (customModels.isNotEmpty) ...[
             const SliverToBoxAdapter(
-              child: M3SectionHeader(
-                title: 'Custom Imported GGUF Models',
-              ),
+              child: M3SectionHeader(title: 'Imported'),
             ),
             SliverList(
               delegate: SliverChildBuilderDelegate(
@@ -587,9 +582,9 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    await showDialog(
+    await showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         icon: AppIcon(AppIcons.deleteSweepRounded,
             color: colorScheme.error, size: 28),
         title: const Text('Purge Model File?'),
@@ -623,7 +618,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    await showDialog(
+    await showGlassDialog(
       context: context,
       builder: (context) {
         String testPrompt =
@@ -708,7 +703,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
               );
             }
 
-            return AlertDialog(
+            return GlassDialog.alert(
               icon: AppIcon(AppIcons.offlineBoltRounded,
                   color: colorScheme.primary, size: 32),
               title: Text('Test "${model.name}"'),

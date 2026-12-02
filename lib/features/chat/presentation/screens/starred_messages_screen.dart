@@ -201,9 +201,9 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
 
   void _navigateToChat(StarredMessage item, dynamic session) {
     if (session == null) {
-      showDialog(
+      showGlassDialog(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassDialog.alert(
           title: const Text('Chat Deleted'),
           content: const Text(
             'The chat containing this message has been deleted. Do you want to remove this bookmark?',

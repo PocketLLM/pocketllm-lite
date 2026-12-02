@@ -82,9 +82,9 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
     if (models.isNotEmpty) return true;
     if (!mounted) return false;
     setState(() => _status = null);
-    final setUp = await showDialog<bool>(
+    final setUp = await showGlassDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog.alert(
         title: const Text('No model ready'),
         content: const Text(
           'Shared content is answered by a real model, and none is set up '

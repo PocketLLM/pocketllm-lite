@@ -1,3 +1,4 @@
+import 'package:pocketllm_lite/design_system/design_system.dart';
 import 'dart:convert';
 
 import 'package:avatar_maker/avatar_maker.dart' hide AppLocalizations;
@@ -14,7 +15,6 @@ import '../../core/constants/legal_constants.dart';
 import '../../core/localization/language_picker.dart';
 import '../../core/providers.dart';
 import '../../core/utils/url_validator.dart';
-import '../../design_system/components/glass_app_bar.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/presentation/widgets/trace_style_sheet.dart';
 import '../profile/presentation/providers/profile_provider.dart';
@@ -335,62 +335,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _showMarkdownDialog(BuildContext context, String title, String content) {
     HapticFeedback.lightImpact();
-    showDialog(
+    showGlassDialog<void>(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        insetPadding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(LucideIcons.x, size: 20),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Markdown(
-                data: content,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                onTapLink: (text, href, title) async {
-                  if (href != null) {
-                    final uri = Uri.tryParse(href);
-                    if (uri == null || !UrlValidator.isSecureUrl(uri)) return;
-                    try {
-                      await ref
-                          .read(externalNavigationServiceProvider)
-                          .openHttpUrl(
-                            uri,
-                            trigger: 'legal_document_link',
-                          );
-                    } catch (error) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(error.toString())),
-                      );
-                    }
-                  }
-                },
-                styleSheet: MarkdownStyleSheet.fromTheme(
-                  Theme.of(context),
-                ).copyWith(p: Theme.of(context).textTheme.bodyMedium),
-              ),
-            ),
-          ],
+      builder: (context) => GlassDialog(
+        title: title,
+        showCloseButton: true,
+        maxWidth: 480,
+        content: MarkdownBody(
+          data: content,
+          onTapLink: (text, href, title) async {
+            if (href != null) {
+              final uri = Uri.tryParse(href);
+              if (uri == null || !UrlValidator.isSecureUrl(uri)) return;
+              try {
+                await ref
+                    .read(externalNavigationServiceProvider)
+                    .openHttpUrl(
+                      uri,
+                      trigger: 'legal_document_link',
+                    );
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(error.toString())),
+                );
+              }
+            }
+          },
+          styleSheet: MarkdownStyleSheet.fromTheme(
+            Theme.of(context),
+          ).copyWith(p: Theme.of(context).textTheme.bodyMedium),
         ),
       ),
     );

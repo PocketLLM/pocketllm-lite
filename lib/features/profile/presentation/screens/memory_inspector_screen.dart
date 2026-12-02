@@ -20,9 +20,9 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
     final controller = TextEditingController();
     MemoryType category = MemoryType.personalFact;
 
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Add Memory Entry'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

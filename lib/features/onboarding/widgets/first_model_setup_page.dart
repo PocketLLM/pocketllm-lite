@@ -81,9 +81,9 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   Future<void> _download(FirstModelOption option) async {
     final l10n = AppLocalizations.of(context);
     final model = option.model;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog.alert(
         title: Text(l10n.setupDownloadTitle(model.name)),
         content: Text(
           l10n.setupDownloadBody(

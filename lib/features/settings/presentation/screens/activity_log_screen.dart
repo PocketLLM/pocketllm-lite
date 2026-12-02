@@ -68,7 +68,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   Future<void> _handleExport(StorageService storage) async {
     // Show format selection dialog
     final theme = Theme.of(context);
-    final format = await showDialog<String>(
+    final format = await showGlassDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
         title: const Text('Export Activity Logs'),
@@ -465,9 +465,9 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   }
 
   void _confirmClearLogs(BuildContext context, StorageService storage) {
-    showDialog(
+    showGlassDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassDialog.alert(
         title: const Text('Clear Audit Trail?'),
         content: const Text(
           'This will permanently delete your entire activity history. This action cannot be undone.',
