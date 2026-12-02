@@ -1,10 +1,6 @@
-<div align="center">
-
-<img src="assets/branding/blorple-logo.png" width="112" alt="Blorple logo" />
-
 # Blorple
 
-**Private AI that lives on your phone. A local-first AI chat workspace for Android.**
+**Private AI that lives on your phone. A local-first AI chat app for Android.**
 
 _Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same developer._
 
@@ -12,150 +8,204 @@ _Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same dev
 [![Version](https://img.shields.io/badge/version-1.0.63-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
-[Download APK](https://github.com/blorpleapp/blorple/releases/latest) ·
+[Download](https://github.com/blorpleapp/blorple/releases/latest) ·
 [Website](https://www.blorple.app/) ·
-[Quick start](#try-it-in-five-minutes) ·
-[Benchmarks](https://www.blorple.app/benchmarks) ·
+[Install](#install) ·
+[Tools](#tools) ·
+[Connections](#connections) ·
+[Permissions](#permissions) ·
 [Privacy Policy](https://www.blorple.app/privacy) ·
 [Known limitations](docs/KNOWN_LIMITATIONS.md) ·
-[Authors](AUTHORS.md) ·
 [Contribute](CONTRIBUTING.md)
 
-</div>
-
 ---
 
-## Why Blorple
+## What it is
 
-- **Runs GGUF models directly on your phone.** On-device inference runs through
-  [llama.cpp](https://github.com/ggml-org/llama.cpp) (via
-  [llamadart](https://pub.dev/packages/llamadart)). Download curated starter
-  weights with pinned sizes, SHA-256 digests, and licenses in one tap, browse
-  and pull GGUF quantizations from Hugging Face Hub, or import any `.gguf` file
-  from device storage. Legacy Cactus bundles still load for older installs. No
-  account and no hosted inference.
-- **Bring your own server whenever you want.** Connect a local or LAN
-  [Ollama](https://ollama.com) host, LM Studio, vLLM, or any OpenAI-compatible
-  `/v1` endpoint from the same model switcher. Blorple makes it clear when
-  requests stay on-device versus when they use a server you configured.
-- **Acts on your apps, with your say.** Built-in local tools and Android app
-  connectors let models calculate, read live device context, search your
-  documents and notes, look up contacts, draft SMS or email, and prepare
-  calendar events, alarms, or timers using interactive confirmation cards. Every
-  tool can be set to *Auto-run*, *Ask first*, or *Disabled* globally or per
-  persona.
-- **You decide when the network is used.** Every app-managed connection goes
-  through a single policy gateway ([`assets/network_policy.json`](assets/network_policy.json))
-  with a live session audit log. *Strict Offline Mode* blocks all non-loopback
-  traffic from the app with one switch.
-- **Your documents and memories stay in your sandbox.** Import PDF, TXT,
-  Markdown, or CSV files for keyword, semantic, or hybrid RAG with source
-  passage chips, inspect or edit extracted local memories, and export
-  password-derived AES-256-GCM `.pllm` encrypted backups.
-- **No ads, no analytics, no tracking SDKs.** Regression suites in
-  [`test/regressions`](test/regressions) fail the build if ad, telemetry, or
-  unapproved network paths appear.
+Blorple runs open language models on your Android phone and can also talk to
+servers you control. Chats, documents and memories stay in the app sandbox.
+There is no account, no ads and no analytics SDK, and a regression test in
+[`test/regressions`](test/regressions) fails the build if one appears.
 
----
+## Models and runtimes
 
-## What it looks like (v1.0.58)
+- **llama.cpp (GGUF):** on-device inference through
+  [llamadart](https://pub.dev/packages/llamadart).
+- **LiteRT-LM (`.litertlm`):** run LiteRT-LM bundles next to GGUF models.
+  Hugging Face search hides bundles that cannot run on a phone (browser,
+  desktop, uncompiled NPU and mismatched-chip builds).
+- **Remote servers:** [Ollama](https://ollama.com) (local or LAN), LM Studio,
+  vLLM or any OpenAI-compatible `/v1` endpoint, from the same model switcher.
+- **Legacy:** Cactus bundles still load for older installs.
+- **Model Store:** pinned starter models with sizes, SHA-256 digests and
+  licences; Hugging Face GGUF search (gated repos with your token); resumable,
+  hash-verified downloads; import of any local `.gguf` file.
+- **Fit check:** reads a model's size and architecture from its GGUF header,
+  compares it with the phone's free RAM and chip, and suggests a model that
+  fits. You can still override the warning.
+- **Context:** a context sheet shows the model's limit and free RAM; long chats
+  are summarised once they pass 75% of the window; a load that crashed the app
+  is remembered and retried with a safe limit; automatic 2,048-token fallback
+  on tight RAM; models are unloaded under memory pressure.
+- **Per-turn intent check:** greetings get no tools, no document lookup and no
+  thinking. Other messages are offered only the tools they ask for. Sums,
+  timers and alarms are forced through their tool. Reasoning is capped at 512
+  tokens.
 
-Real captures from the **v1.0.58** Android build (see
-[`docs/videos/v1-0-58-onboarding-shark-dive.mp4`](docs/videos/v1-0-58-onboarding-shark-dive.mp4)
-for the live 5-act 3D morphing onboarding and shark dive transition).
+## Chat
 
-| 5-Act 3D Onboarding (Bitmap Light) | Slide 5 Ready & Theme Switcher (Ocean Dark) | Empty Chat & Interactive ASCII Shark |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/android/v1-0-58-onboarding-globe-light.png" width="240" alt="Slide 1 of the 5-act 3D onboarding in Bitmap Light mode showing a Bayer-dithered rotating 3D globe and progressive Next pill" /> | <img src="docs/screenshots/android/v1-0-58-onboarding-shark-ready.png" width="240" alt="Slide 5 of onboarding in Ocean Dark mode showing the phosphor ASCII shark, Light/Dark pill toggle, and Get Started button" /> | <img src="docs/screenshots/android/v1-0-58-chat-shark-empty.png" width="240" alt="Empty chat screen in Ocean Dark mode with the PixelOrb persona avatar, Set up a model status pill, swimming ASCII shark, and floating Liquid Glass composer" /> |
+- Streaming replies from local and remote models, with live reasoning steps for
+  thinking models.
+- Conversation branching, inline message edit, starred messages, tags, search,
+  pinned and archived chats, and export.
+- Personas with their own system prompt, temperature and tool scope; persona
+  and agent hand-off between personas.
+- Skills: Markdown `SKILL.md` files (single or zipped folders) with import and
+  export, slash-command autocomplete and GitHub raw URL import.
+- Prompt templates with `{parameter}` placeholders, Character Card V1/V2 import
+  (PNG or JSON), a prompt library and Prompt Lab.
+- Side-by-side A/B model comparison and an on-device tokens-per-second and
+  time-to-first-token benchmark.
+- Share text, links and documents from other apps into a chat; a quick-ask
+  home-screen widget, a quick-settings tile and launcher shortcuts.
+- UI languages: system default, English, Spanish, Hindi, Japanese, Korean and
+  Chinese.
 
-| 4-Path `"Set up a model"` Sheet | Docked Liquid Glass Sidebar | Tools & App Permissions |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/android/v1-0-58-model-setup-sheet.png" width="240" alt="Frosted Liquid Glass Set up a model bottom sheet offering 1-tap On-Device llama.cpp models, Local Ollama, OpenAI-Compatible Server, and Import Local .gguf File" /> | <img src="docs/screenshots/android/v1-0-57-sidebar.png" width="240" alt="Docked frosted workspace sidebar with search, workspace shortcuts, All and Pinned recent chats, and profile footer" /> | <img src="docs/screenshots/android/v1-0-50-tools-tab.png" width="240" alt="Tools and App Permissions screen showing active tool counts, per-tool execution policies, and native Android app connectors" /> |
+## Documents and memory
 
----
+- Import PDF, TXT, Markdown and CSV. Keyword, semantic or hybrid retrieval
+  (BM25 plus vectors) with source-passage citations. Image-only PDFs are not a
+  verified path; on-device text recognition (ML Kit Latin) works on images.
+- Local memories linked to the turns they came from, a memory inspector, and
+  rolling conversation summaries.
+- Encrypted backups: password-derived AES-256-GCM `.pllm` files, validated
+  before an import replaces local data.
 
-## What works in v1.0.58
+## Voice, vision and media
 
-| Area | What you get |
+- On-device dictation and a hands-free voice mode using a SHA-256-verified
+  Whisper bundle; audio-file transcription.
+- Text-to-speech through the phone's engine, or optional on-device neural TTS
+  models.
+- Images: attach photos to models that support vision.
+- **Translator:** on-device ML Kit text and camera translation, 59 languages.
+  Language packs are about 30 MB each and download on demand.
+- **Image Studio:** on-device Stable Diffusion text-to-image with models you
+  install (arm64 phones), and background removal with ML Kit subject
+  segmentation.
+
+## Tools
+
+Every tool can be set to **Auto-run**, **Ask first** or **Disabled**, globally
+or per persona. Anything that acts outside the app shows a confirmation first.
+
+| Tool | What it does | Needs |
+| --- | --- | --- |
+| Calculator | Safe arithmetic | nothing |
+| Device telemetry and clock | Date, time, battery and memory context | nothing |
+| System hardware info | Chip, RAM and storage facts | nothing |
+| Local notes and reminders | Save notes; schedule notifications | notifications |
+| Knowledge base | Search your imported documents | nothing |
+| Clipboard | Copy text; read the clipboard while Blorple is open | nothing |
+| Calendar | List upcoming events; create an event | calendar |
+| Contacts lookup | Find up to 5 matching contacts | contacts |
+| Draft SMS / email | Open your SMS or mail app with a prepared draft | nothing |
+| Read SMS (opt-in) | Read the 5 most recent inbox messages | SMS read |
+| Send SMS (opt-in) | Send after an inline confirmation | SMS send |
+| Set timer / alarm | Open the clock app with it ready to save | alarm |
+| Search maps, dial a number | Open Maps or the dialer; never places a call | nothing |
+| Open web URL | Open an address in your browser | nothing |
+| Web search, read web page, Wikipedia, arXiv | Search and read the web (see Connections) | network |
+| On-demand skills | Load a `SKILL.md` skill when asked | nothing |
+| MCP tool servers | Tools from remote MCP servers you add (Streamable HTTP or SSE); tokens are stored encrypted | network |
+| Fast tool router | Optional tiny function-calling model that picks tools before the chat model answers | nothing |
+
+## Connections
+
+Blorple is local-first, not network-free. Every app-managed connection goes
+through one policy gateway
+([`assets/network_policy.json`](assets/network_policy.json)) with a live audit
+log. **Strict Offline Mode** blocks all non-loopback traffic from the app with
+one switch. On-device inference never sends prompts or completions anywhere.
+
+| Destination | When | Sends |
+| --- | --- | --- |
+| `api.github.com` | Update check, **on by default**, can be turned off in Settings | app version and standard HTTP headers |
+| Hugging Face | Model search and downloads, when you use the Model Store | search text; model files are downloaded |
+| Web search providers | Only when web search is on and you approve each search. No key needed for DuckDuckGo, Wikipedia and arXiv; optional providers with your own key: Tavily, Brave, Exa, SearXNG, Firecrawl, Jina, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, Browserbase, TinyFish, Crawl4AI | the approved query |
+| `r.jina.ai` or your own page reader | Reading a web page you approve | that page address |
+| MCP servers | Only servers you add | tool requests and the optional token you set |
+| Ollama / OpenAI-compatible servers | Only servers you configure | the prompt and context needed for a reply |
+| `raw.githubusercontent.com` | Skill import from a GitHub URL you give | the file request |
+| Translator language packs (Google ML Kit) | Only when you download a pack; blocked in Strict Offline | pack download |
+| Google Play services (ML Kit) | Background removal in Image Studio | none from the app |
+
+Handing data to another Android app through an intent (for example opening your
+mail app with a confirmed draft) leaves Blorple's sandbox. Full policy:
+[`SECURITY.md`](SECURITY.md).
+
+## Permissions
+
+All runtime permissions are requested on demand, when you first use the feature.
+
+| Permission | Used for |
 | --- | --- |
-| **Onboarding & Motion** | 5-act 1,280-point 3D ASCII & 4×4 Bayer-halftone morphing onboarding (Globe Core, Offline Vault, Connected Apps, Rainbow Voice Wave, Swimming Shark) across **Bitmap Light** and **Ocean Dark**, handing off seamlessly via a 3D shark dive into an autonomous, touch-reactive underwater chat shark (dims to `13%` once messages begin; replayable anytime) |
-| **Chat & Liquid Glass UI** | Streaming local & remote chat, floating zero-haze Liquid Glass composer with local prompt refinement (`+ -> Improve` with `Accept` / `Reject` review), docked parallax sidebar with search & `All` / `Pinned` filters, tap-to-focus bubble actions (`Star`, `Copy`, inline `Edit`), conversation branching, live `<think>` reasoning trace sheets, and post-reply `tok/s` speed badges |
-| **Personas & Skills** | Custom personas with deterministic `8×8` living pixel-mosaic avatars (`PixelOrbAvatar`), system prompts, temperature overrides, and per-persona tool scoping; Markdown `SKILL.md` skills with `/` input autocomplete and GitHub raw URL import |
-| **Models & Downloads** | 4-option `"Set up a model"` sheet, device-RAM-ranked verified GGUF starter catalog (`llama.cpp`), 2-column Model Store with live Hugging Face GGUF search, gated-repo token support, resumable size & SHA-256 verified downloads with live progress strips, local `.gguf` import, automatic 2048-token context fallback on tight RAM, and system memory-pressure auto-unload |
-| **Tools & App Connectors** | Multi-format local tool calling (JSON, Llama, Qwen, Hermes) enabled out of the box with `Auto-run` / `Ask first` / `Disabled` controls: safe calculator, live device/time context, local notes, reminders, clipboard, local RAG lookup, Android Contacts/Calendar/Clock/SMS/Email connectors with interactive confirmation cards, collapsible `"Used N tools"` timelines, and policy-gated Tavily web search |
-| **Documents (RAG)** | PDF, TXT, Markdown, and CSV ingestion; keyword, semantic, or hybrid (BM25 + vector + MMR) retrieval with tappable source-passage chips |
-| **Vision & OCR** | Android on-device text recognition (ML Kit Latin); image attachments enabled when the selected model or provider confirms vision support |
-| **Voice** | Hands-free Voice Mode screen with reactive audio HUD, guided SHA-256-verified Whisper bundle install for on-device transcription, dictation, and text-to-speech |
-| **Memory & Privacy** | Local memories linked to source turns with a dedicated Memory Inspector, rolling conversation summaries, Strict Offline Mode, live outbound network audit log, secure-storage API keys, and AES-256-GCM `.pllm` encrypted backups with rollback |
-| **Updates & What's New** | GitHub release updater (check on by default, can be turned off; installs only after you confirm) matching device ABI with SHA-256 verification and Android Package Installer permission resume, plus non-blocking `"What's New"` release banners |
-| **Developer & Lab** | Authenticated local OpenAI-compatible HTTP server (`/v1/models`, `/v1/chat/completions` with SSE, `/v1/embeddings` bound to loopback by default), Prompt Lab, side-by-side A/B model comparison, and on-device `tok/s` / TTFT benchmarker |
-| **Localization** | In-app language picker wired for System default, English, Spanish, Hindi, Japanese, Korean, and Chinese across core chat, history, model setup, and onboarding (`212` keys per locale; remaining settings screens stay in English and non-English strings are marked unreviewed) |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | The connections above, and Wi-Fi-only download checks |
+| `RECORD_AUDIO` | Dictation, voice mode, audio transcription |
+| `CAMERA` | Camera translation and photo input |
+| `READ_CALENDAR`, `WRITE_CALENDAR` | Calendar tools |
+| `READ_CONTACTS` | Contacts lookup |
+| `READ_SMS`, `SEND_SMS` | The opt-in SMS tools; off by default |
+| `SET_ALARM` | Alarm and timer tool |
+| `POST_NOTIFICATIONS` | Reminders, download progress, update notices |
+| `RECEIVE_BOOT_COMPLETED` | Restoring scheduled reminders after a reboot or update |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Keeping a download or long task alive while the app is in the background |
+| `REQUEST_INSTALL_PACKAGES` | Installing an update you confirm (GitHub APK builds only) |
+
+## Developer features
+
+- **Local OpenAI-compatible server:** `/v1/models`, `/v1/chat/completions`
+  (with SSE) and `/v1/embeddings`, bound to loopback by default and protected
+  by a key. A LAN mode shows an in-app warning, and a browser chat page is
+  served at `/ui`.
+- **Network audit log, activity log and error log**, all stored on the device.
+- Prompt Lab, A/B comparison and the benchmark described above.
 
 Anything not listed here is not claimed. See
-[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) for current platform
-and verification boundaries, and
+[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) for platform limits and
 [`docs/DEVICE_COMPATIBILITY.md`](docs/DEVICE_COMPATIBILITY.md) for measured
-physical-phone speeds.
+speeds on a physical phone.
 
 ---
 
-## Try it in five minutes
+## Install
 
-1. **Install.** Download the APK matching your device from the
-   [v1.0.58 release](https://github.com/blorpleapp/blorple/releases/tag/v1.0.58)
-   and verify it against `SHA256SUMS.txt`:
-   - **`arm64-v8a`** *(recommended — most Android phones from 2017 onward)*:
-     includes the full on-device `llama.cpp` GGUF runtime (and legacy Cactus
-     runtime).
-   - **`x86_64`**: includes `llama.cpp` for desktop Android emulators.
-   - **`armeabi-v7a`**: 32-bit build without native on-device inference; works
-     with Ollama or OpenAI-compatible servers, OCR, and documents.
-   - Requires Android 7.0 (API 24) or newer. Release APKs in this repository are
-     currently debug-signed engineering builds (see
-     [Release signing](docs/RELEASE_SIGNING.md) and
-     [Known limitations](docs/KNOWN_LIMITATIONS.md)).
-2. **Complete the 5-act onboarding.** Swipe or tap through the 3D overview,
-   pick **Light** or **Dark** on the final slide, and tap **Get Started** to
-   dive into Chat.
-3. **Set up a model.** Tap **Set up a model** in the top bar and pick one of
-   four paths:
-   - *Download On-Device Model*: grab a device-matched verified GGUF starter
-     model (such as Qwen3 0.6B, Gemma 3 1B, Llama 3.2 1B, or Qwen3 1.7B — a
-     0.6B–1.7B Q4 model is roughly 0.4 to 1.2 GB over Wi-Fi).
-   - *Connect Local Ollama*: point to `http://127.0.0.1:11434` or your LAN
-     desktop host.
-   - *OpenAI-Compatible Server*: link LM Studio, vLLM, or any `/v1` endpoint.
-   - *Import Local `.gguf` File*: load weights directly from phone storage.
-4. **Chat, attach docs, or run tools.** Every reply comes from your selected
-   model — if a model or prerequisite is missing, the app tells you directly
-   instead of faking output.
+Download the APK for your phone from the
+[latest release](https://github.com/blorpleapp/blorple/releases/latest) and
+verify it against `SHA256SUMS.txt`. Requires Android 7.0 (API 24) or newer.
 
-### Hardware guidance
+- **`arm64-v8a`** (recommended, most phones since 2017): full on-device runtime.
+- **`x86_64`**: for emulators and x86 devices.
+- **`armeabi-v7a`**: 32-bit build without native on-device inference; works with
+  Ollama or OpenAI-compatible servers, OCR and documents.
 
-RAM is the primary constraint: the quantized GGUF file plus its KV context cache
-must fit in free memory alongside Android. Blorple profiles device RAM, CPU
-cores, ABI, and free storage to rank starter models conservatively and displays
-`unknown` whenever Android does not expose a metric. Measured speeds on a
-physical Pixel 10 (Tensor G5, 12 GB) across five GGUF models are recorded in
-[`docs/DEVICE_COMPATIBILITY.md`](docs/DEVICE_COMPATIBILITY.md). Community
-reports from additional devices and quantizations are welcome (see
-[Contributing](#contributing)).
+Release APKs have been signed with the Blorple production key since v1.0.60
+(certificate SHA-256
+`C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`).
+There is no Play Store listing yet. You can also track releases with
+[Obtainium](obtainium.json). See [Release signing](docs/RELEASE_SIGNING.md).
 
----
+**Set up a model:** pick one of four paths: download a device-matched starter
+model (a 0.6B to 1.7B Q4 model is roughly 0.4 to 1.2 GB), connect a local
+Ollama host, connect an OpenAI-compatible server, or import a `.gguf` file from
+storage. If a model or prerequisite is missing, the app says so instead of
+faking output.
 
-## Privacy model in one paragraph
-
-Chats, documents, vector indexes, notes, and memories live inside the app
-sandbox. On-device `llama.cpp` inference never transmits prompts or completions.
-Outbound network traffic occurs only for explicit, user-visible features (model
-catalog search/downloads from Hugging Face, GitHub update checks (on by default, can be turned off), opt-in
-Tavily web search, or remote Ollama/OpenAI servers you configure). Turning on
-*Strict Offline Mode* blocks all non-loopback app traffic at the transport
-gateway. It is an application-level boundary rather than an OS firewall:
-handing data to an external Android app via an intent (such as opening your mail
-or SMS app with a confirmed draft) leaves Blorple's sandbox. Full policy:
-[`SECURITY.md`](SECURITY.md) and
-[`assets/network_policy.json`](assets/network_policy.json).
+**Hardware:** RAM is the main limit, because the quantized file plus its context
+cache must fit in free memory next to Android. Measured speeds on a Pixel 10
+(Tensor G5, 12 GB) across five GGUF models are in
+[`docs/DEVICE_COMPATIBILITY.md`](docs/DEVICE_COMPATIBILITY.md). Reports from
+other phones are welcome.
 
 ---
 
@@ -172,51 +222,36 @@ flutter build apk --split-per-abi --release
 ```
 
 Pinned and CI-verified against **Flutter 3.41.9** (Dart 3.11) and Java 17 with
-the Android SDK. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for coding guidelines
-and verification checks.
-
----
+the Android SDK. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
+[`DEVELOPMENT.md`](DEVELOPMENT.md).
 
 ## Repository layout
 
 ```text
 lib/
-├─ core/
-│  ├─ avatar/          deterministic 8×8 PixelOrbAvatar engine
-│  ├─ design_system/   Pocket Design System tokens, glass controls & tool jackets
-│  ├─ onboarding/      versioned What's New notification & spotlight tour engine
-│  ├─ theme/           cached Material 3 theme & appearance providers
-│  └─ widgets/         3D ASCII/Bitmap & shark engine, Liquid Glass composer/sidebar/toggles
-├─ design_system/      shared surfaces, primitives, typography & component gallery
-├─ features/           chat, onboarding, model_browser, rag, voice, settings, profile, sharing, ...
+├─ core/               shared widgets, theme and onboarding plumbing
+├─ features/           chat, model_browser, rag, media, translator, settings, profile, sharing, ...
 ├─ l10n/               ARB localization catalogs (en, es, hi, ja, ko, zh)
-├─ models/             Hive persistence models, tool call records & manifests
-└─ services/           llama.cpp & remote inference, tool calling, Android connectors,
-                       network policy gateway, resumable downloads, hybrid RAG & encrypted backup
-webapp/                Next.js Web Edition and marketing site (auto-synced with GitHub releases)
-docs/                  device benchmarks, architecture/design docs, screenshots, demo videos & audits
+├─ models/             Hive persistence models and manifests
+└─ services/           llama.cpp, LiteRT-LM and remote inference, tool calling, MCP client,
+                       network policy gateway, downloads, RAG, translator, image studio, backups
+android/               Android host code: connectors, downloads, translator, widget, tile
+webapp/                Next.js website and browser workspace
+docs/                  device benchmarks, signing notes, limitations, screenshots
 release/               per-version GitHub release notes
-scripts/release/       APK signature verification & SHA-256 checksum scripts
-test/                  unit, widget, accessibility & privacy/truth regression suites
+scripts/release/       APK signature verification and SHA-256 checksum scripts
+test/                  unit, widget, accessibility and privacy regression suites
 ```
 
----
-
-## Web Edition
-
-[`webapp/`](webapp/) contains the Next.js browser workspace and project website.
-It connects to Ollama or OpenAI-compatible endpoints you control and stores
-conversations locally in IndexedDB. It does not bundle the Android `llama.cpp`
-native runtime.
-
----
+The browser workspace in [`webapp/`](webapp/) connects to Ollama or
+OpenAI-compatible endpoints you control and stores conversations locally in
+IndexedDB. It does not include the Android `llama.cpp` runtime.
 
 ## Contributing
 
-Blorple is MIT licensed. Bug reports, physical-device compatibility
-measurements, translation reviews, accessibility testing, documentation, and
-focused pull requests are welcome. Start with
-[`CONTRIBUTING.md`](CONTRIBUTING.md), follow the
+Blorple is MIT licensed. Bug reports, physical-device measurements, translation
+reviews, accessibility testing, documentation and focused pull requests are
+welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md), follow the
 [Code of Conduct](CODE_OF_CONDUCT.md), and check open
 [`good first issue`](https://github.com/blorpleapp/blorple/labels/good%20first%20issue)
 items. Report security issues privately via [`SECURITY.md`](SECURITY.md).
@@ -226,11 +261,9 @@ items. Report security issues privately via [`SECURITY.md`](SECURITY.md).
 [Website](https://www.blorple.app/) ·
 [Privacy Policy](https://www.blorple.app/privacy) ·
 [Terms of Service](https://www.blorple.app/terms) ·
-[Obtainium config](obtainium.json) ·
 [Authors](AUTHORS.md) ·
 [Changelog](CHANGELOG.md) ·
 [Release notes](RELEASE_NOTES.md) ·
 [Device compatibility](docs/DEVICE_COMPATIBILITY.md) ·
 [Known limitations](docs/KNOWN_LIMITATIONS.md) ·
-[Design system](docs/DESIGN_SYSTEM.md) ·
 [Release signing](docs/RELEASE_SIGNING.md)
