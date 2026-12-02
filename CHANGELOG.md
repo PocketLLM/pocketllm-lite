@@ -28,7 +28,7 @@ We use a specific versioning pattern:
 
 ### Changed
 
-- **Website:** `/code` shows a real recording from a Pixel 10 and a clearer setup command, the launch video is on the home page, page headings are shorter, and new guides are on the blog.
+- **Website:** `/code` shows a real recording from a Pixel 10 and a clearer setup command, the launch video is on the home page, page headings are shorter, and new guides are on the blog, which is now grouped by category with topic filters and search.
 - **Obtainium config** points at the `app.blorple.android` package.
 
 ## [1.0.65]

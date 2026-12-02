@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const CORE_ROUTES: [string, RegExp][] = [
-  ['/', /Blorple — Private, offline AI workspace for Android/],
+  ['/', /Blorple: Private, offline AI workspace for Android/],
   ['/features', /^Features/],
   ['/docs', /^Documentation/],
   ['/docs/quickstart', /^Quickstart/],
@@ -18,12 +18,12 @@ const CORE_ROUTES: [string, RegExp][] = [
   ],
   ['/use-cases', /^Use cases/],
   ['/use-cases/ollama-android-client', /^Ollama on Android/],
-  ['/blog', /^Engineering notes on local-first AI/],
+  ['/blog', /^Blorple blog/],
   ['/blog/ollama-on-android-termux', /^How to run Ollama on Android/],
-  ['/blog/local-openai-api-android', /^Local OpenAI API on your phone/],
-  ['/blog/building-flutter-on-device-llm-app', /^Building a Flutter app that runs LLMs/],
+  ['/blog/local-openai-api-android', /^Run a local OpenAI-compatible API server on Android/],
+  ['/blog/building-flutter-on-device-llm-app', /^How we built an on-device LLM app in Flutter/],
   ['/blog/how-we-benchmark-on-real-phones', /^How we benchmark local LLMs/],
-  ['/blog/audit-network-traffic-netguard', /^How to audit Blorple’s network traffic/],
+  ['/blog/audit-network-traffic-netguard', /^Audit Blorple network traffic on Android/],
   ['/blog/pocketllm-lite-is-now-blorple', /^PocketLLM Lite is now Blorple/],
   ['/privacy', /^Privacy policy/],
   ['/terms', /^Terms of service/],
@@ -183,4 +183,23 @@ test('footer lists directories and write-ups with safe, tappable links', async (
   await expect(
     page.getByTestId('footer-listed-on').locator('a[href^="https://goodaitools.com/"] img'),
   ).toBeVisible();
+});
+
+test('blog posts filter by category, topic and search', async ({ page }) => {
+  await page.goto('/blog');
+  const cards = page.locator('.post-card');
+  const total = await cards.count();
+  expect(total).toBeGreaterThanOrEqual(20);
+
+  await page.getByRole('button', { name: /^Benchmarks/ }).click();
+  await expect(page).toHaveURL(/category=benchmarks/);
+  await expect(cards).toHaveCount(2);
+
+  await page.goto('/blog?topic=voice');
+  await expect(cards).toHaveCount(2);
+
+  await page.getByRole('searchbox').fill('no such post');
+  await expect(cards).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(cards).toHaveCount(total);
 });

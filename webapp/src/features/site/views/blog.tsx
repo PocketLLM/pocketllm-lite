@@ -7,6 +7,8 @@ import {
   SECURITY_URL,
 } from '../config';
 import { ArticleShare, ArticleToc } from '../article-chrome';
+import { BlogBrowser } from '../blog-browser';
+import { BLOG_POSTS } from '../blog-posts';
 import {
   BreadcrumbNav,
   CtaBand,
@@ -25,57 +27,14 @@ import {
 import { getLatestVersion } from '../releases-server';
 import { SITE_PAGES } from '../routes';
 
-const POST_PATHS = [
-  '/blog/run-gguf-models-on-android',
-  '/blog/best-local-llm-8gb-android',
-  '/blog/use-pc-ollama-lm-studio-from-android',
-  '/blog/whisper-offline-voice-android',
-  '/blog/run-gemma-4-on-android-offline',
-  '/blog/ai-coding-agent-on-android-termux',
-  '/blog/offline-translator-android',
-  '/blog/pocketllm-lite-is-now-blorple',
-  '/blog/ollama-on-android-termux',
-  '/blog/airplane-mode-ai-android-2026',
-  '/blog/gguf-vs-cactus-bundles',
-  '/blog/local-rag-pdf-android',
-  '/blog/local-openai-api-android',
-  '/blog/building-flutter-on-device-llm-app',
-  '/blog/how-we-benchmark-on-real-phones',
-  '/blog/audit-network-traffic-netguard',
-  '/blog/no-analytics-policy',
-  '/blog/pixel-10-llama-cpp-benchmark',
-  '/blog/debug-signed-apks',
-  '/blog/strict-offline-is-not-airplane-mode',
-];
-
-const POSTS = POST_PATHS.map((path) => {
-  const page = SITE_PAGES.find((candidate) => candidate.path === path);
-  if (!page) throw new Error(`Unknown blog route: ${path}`);
-  return page;
-});
-
-const READING_TIME: Record<string, number> = {
-  '/blog/run-gguf-models-on-android': 6,
-  '/blog/best-local-llm-8gb-android': 6,
-  '/blog/use-pc-ollama-lm-studio-from-android': 6,
-  '/blog/whisper-offline-voice-android': 5,
-  '/blog/run-gemma-4-on-android-offline': 4,
-  '/blog/ai-coding-agent-on-android-termux': 5,
-  '/blog/offline-translator-android': 4,
-  '/blog/pocketllm-lite-is-now-blorple': 4,
-  '/blog/ollama-on-android-termux': 5,
-  '/blog/airplane-mode-ai-android-2026': 5,
-  '/blog/gguf-vs-cactus-bundles': 5,
-  '/blog/local-rag-pdf-android': 5,
-  '/blog/local-openai-api-android': 6,
-  '/blog/building-flutter-on-device-llm-app': 6,
-  '/blog/how-we-benchmark-on-real-phones': 5,
-  '/blog/audit-network-traffic-netguard': 5,
-  '/blog/no-analytics-policy': 6,
-  '/blog/pixel-10-llama-cpp-benchmark': 6,
-  '/blog/debug-signed-apks': 5,
-  '/blog/strict-offline-is-not-airplane-mode': 6,
-};
+// Newest first; posts published the same day keep their order in BLOG_POSTS.
+const POSTS = Object.keys(BLOG_POSTS)
+  .map((path) => {
+    const page = SITE_PAGES.find((candidate) => candidate.path === path);
+    if (!page) throw new Error(`Unknown blog route: ${path}`);
+    return page;
+  })
+  .sort((a, b) => (b.publishedTime ?? '').localeCompare(a.publishedTime ?? ''));
 
 function formatDate(date?: string): string {
   if (!date) return CONTENT_UPDATED;
@@ -140,7 +99,7 @@ function BlogArticle({
   children: ReactNode;
 }) {
   const version = getLatestVersion();
-  const readTime = READING_TIME[path] ?? 6;
+  const readTime = BLOG_POSTS[path]?.minutes ?? 6;
   const fullTrail = [
     { name: 'Home', path: '/' },
     { name: 'Blog', path: '/blog' },
@@ -260,25 +219,6 @@ function BlogArticle({
   );
 }
 
-function PostCards() {
-  return (
-    <div className="post-grid">
-      {POSTS.map((post) => (
-        <Link className="post-card" key={post.path} href={post.path}>
-          <span className="post-meta">
-            {post.kicker} · {formatDate(post.publishedTime)}
-          </span>
-          <h2>{post.title}</h2>
-          <p>{post.description}</p>
-          <span className="explore-arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
 /* ================================================================== */
 /* Blog index                                                         */
 /* ================================================================== */
@@ -312,7 +252,16 @@ export function BlogIndexPage() {
 
       <section className="section-tight" style={{ paddingTop: 44 }}>
         <div className="shell">
-          <PostCards />
+          <BlogBrowser
+            posts={POSTS.map((post) => ({
+              ...BLOG_POSTS[post.path],
+              path: post.path,
+              title: post.title,
+              description: post.description,
+              date: formatDate(post.publishedTime),
+              isNew: post.publishedTime === POSTS[0].publishedTime,
+            }))}
+          />
 
           <div className="section" style={{ paddingBottom: 0 }}>
             <SectionHead
