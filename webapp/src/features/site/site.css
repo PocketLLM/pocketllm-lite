@@ -844,3 +844,151 @@ html { scroll-behavior: smooth; }
 
 /* The hero note sits over the animated hands: give it a soft backing so it stays readable. */
 .site .hero-copy .download-note { background: rgba(255,255,255,.82); padding: 6px 14px; border-radius: 16px; backdrop-filter: blur(4px); }
+
+/* ---------------- Code Mode scroll-scrubbed video showcase ---------------- */
+.site .code-scroll-showcase {
+  position: relative;
+  margin-top: 32px;
+}
+.site .code-scroll-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.site .code-scroll-stage {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.site .code-phone-shell {
+  width: 100%;
+  max-width: 332px;
+  border-radius: 38px;
+  overflow: hidden;
+  background: #111218;
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 64px -20px rgba(15, 23, 42, 0.22);
+  position: relative;
+}
+.site .code-phone-shell video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 2;
+  object-fit: cover;
+}
+.site .code-progress-track {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 10px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+}
+.site .code-progress-fill {
+  height: 100%;
+  background: var(--ink, #111114);
+  border-radius: 99px;
+  transition: width 80ms linear;
+}
+.site .code-scroll-caption {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted, #5c606c);
+  text-align: center;
+}
+.site .code-scroll-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 18vh;
+}
+.site .code-chapter-card {
+  text-align: left;
+  width: 100%;
+  padding: 26px 28px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: transform 220ms ease, border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+.site .code-chapter-card:hover {
+  border-color: rgba(17, 17, 20, 0.28);
+}
+.site .code-chapter-card.is-active {
+  background: #ffffff;
+  border-color: rgba(17, 17, 20, 0.42);
+  box-shadow: 0 18px 42px -18px rgba(15, 23, 42, 0.16);
+  transform: translateY(-2px);
+}
+.site .code-chapter-step {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #5c606c);
+  margin-bottom: 8px;
+}
+.site .code-chapter-card h3 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0 0 10px;
+}
+.site .code-chapter-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted, #5c606c);
+}
+.site .code-cmd-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #14161c;
+  color: #eef1f7;
+  overflow-x: auto;
+}
+.site .code-cmd-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.site .code-copy-btn {
+  flex: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.site .code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+@media (max-width: 900px) {
+  .site .code-scroll-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .site .code-scroll-stage {
+    position: relative;
+    top: 0;
+  }
+  .site .code-scroll-chapters {
+    padding-bottom: 0;
+  }
+}

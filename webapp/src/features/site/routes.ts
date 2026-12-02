@@ -65,6 +65,24 @@ export const SITE_PAGES: SitePage[] = [
     lastModified: '2026-12-02',
   },
   {
+    path: '/code',
+    title: 'Blorple Code — Local Termux & Android Linux terminal agents',
+    description:
+      'Connect Termux or Android’s built-in Linux Terminal (AVF) over a 127.0.0.1 loopback bridge. Run multi-terminal workflows, five-mode permissions, live background tasks and local coding agents with zero bundled binaries.',
+    kicker: 'Code Mode',
+    group: 'Product',
+    priority: 0.92,
+    changeFrequency: 'weekly',
+    lastModified: '2026-12-02',
+    keywords: [
+      'Termux AI agent Android',
+      'Android Linux Terminal AI',
+      'Blorple Code',
+      'local AI coding Android',
+      'AVF Debian VM AI',
+    ],
+  },
+  {
     path: '/download',
     title: 'Download for Android',
     description:
