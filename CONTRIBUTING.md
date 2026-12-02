@@ -15,8 +15,8 @@ compatibility evidence are all valuable contributions.
 - Investigate a Cactus model bundle and report measured load behavior without
   guessing capabilities.
 
-Look for [`good first issue`](https://github.com/PocketLLM/pocketllm-lite/labels/good%20first%20issue)
-and [`help wanted`](https://github.com/PocketLLM/pocketllm-lite/labels/help%20wanted)
+Look for [`good first issue`](https://github.com/blorpleapp/blorple/labels/good%20first%20issue)
+and [`help wanted`](https://github.com/blorpleapp/blorple/labels/help%20wanted)
 labels. If no matching issue exists, open one before a large change so effort is
 not duplicated.
 
@@ -33,8 +33,8 @@ Requirements:
 - Ollama only when changing the optional Ollama integration
 
 ```bash
-git clone https://github.com/YOUR-USER/pocketllm-lite.git
-cd pocketllm-lite
+git clone https://github.com/YOUR-USER/blorple.git
+cd blorple
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter test

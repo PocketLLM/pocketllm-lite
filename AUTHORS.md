@@ -8,7 +8,7 @@
 
 ## Organization & Contributors
 
-Blorple is developed in the open under the [Blorple](https://github.com/PocketLLM) GitHub organization and licensed under the [MIT License](LICENSE).
+Blorple is developed in the open under the [Blorple](https://github.com/blorpleapp) GitHub organization and licensed under the [MIT License](LICENSE).
 
 Thank you to everyone who contributes bug reports, physical-device benchmark measurements (`docs/DEVICE_COMPATIBILITY.md`), translation reviews (`lib/l10n/`), documentation improvements, and pull requests (`CONTRIBUTING.md`).
 

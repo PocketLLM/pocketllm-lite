@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const target = join(root, 'src', 'features', 'marketing', 'releases.snapshot.json');
 const API =
-  'https://api.github.com/repos/PocketLLM/pocketllm-lite/releases?per_page=100';
+  'https://api.github.com/repos/blorpleapp/blorple/releases?per_page=100';
 
 function slim(release) {
   return {

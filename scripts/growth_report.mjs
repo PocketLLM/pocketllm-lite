@@ -11,7 +11,7 @@
 // downloads are the closest public proxy for installs and still include
 // re-downloads, bots, and mirrors.
 
-const repo = process.argv[2] ?? 'PocketLLM/pocketllm-lite';
+const repo = process.argv[2] ?? 'blorpleapp/blorple';
 const headers = {
   Accept: 'application/vnd.github+json',
   'User-Agent': 'pocketllm-growth-report',

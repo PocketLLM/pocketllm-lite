@@ -12,7 +12,7 @@ _Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same dev
 [![Version](https://img.shields.io/badge/version-1.0.62-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
-[Download APK](https://github.com/PocketLLM/pocketllm-lite/releases/latest) ·
+[Download APK](https://github.com/blorpleapp/blorple/releases/latest) ·
 [Website](https://www.blorple.app/) ·
 [Quick start](#try-it-in-five-minutes) ·
 [Benchmarks](https://www.blorple.app/benchmarks) ·
@@ -102,7 +102,7 @@ physical-phone speeds.
 ## Try it in five minutes
 
 1. **Install.** Download the APK matching your device from the
-   [v1.0.58 release](https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.58)
+   [v1.0.58 release](https://github.com/blorpleapp/blorple/releases/tag/v1.0.58)
    and verify it against `SHA256SUMS.txt`:
    - **`arm64-v8a`** *(recommended — most Android phones from 2017 onward)*:
      includes the full on-device `llama.cpp` GGUF runtime (and legacy Cactus
@@ -162,8 +162,8 @@ or SMS app with a confirmed draft) leaves Blorple's sandbox. Full policy:
 ## Build from source
 
 ```bash
-git clone https://github.com/PocketLLM/pocketllm-lite.git
-cd pocketllm-lite
+git clone https://github.com/blorpleapp/blorple.git
+cd blorple
 flutter pub get
 flutter analyze
 flutter test
@@ -218,7 +218,7 @@ measurements, translation reviews, accessibility testing, documentation, and
 focused pull requests are welcome. Start with
 [`CONTRIBUTING.md`](CONTRIBUTING.md), follow the
 [Code of Conduct](CODE_OF_CONDUCT.md), and check open
-[`good first issue`](https://github.com/PocketLLM/pocketllm-lite/labels/good%20first%20issue)
+[`good first issue`](https://github.com/blorpleapp/blorple/labels/good%20first%20issue)
 items. Report security issues privately via [`SECURITY.md`](SECURITY.md).
 
 ## Further reading

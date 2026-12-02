@@ -890,7 +890,7 @@ export function DebugSignedPost() {
             <p>
               v1.0.60 is signed with a PocketLLM Lite production key
               (certificate CN=PocketLLM Lite). The fingerprint is published in{' '}
-              <a href="https://github.com/PocketLLM/pocketllm-lite/blob/main/SECURITY.md">
+              <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
                 SECURITY.md
               </a>
               , and you can check it with{' '}

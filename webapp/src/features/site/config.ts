@@ -10,8 +10,8 @@ export const SITE_TAGLINE = 'Private AI that lives on your phone.';
 /** The app was renamed on RENAMED_ON; the note stays on the site for good. */
 export const FORMER_NAME = 'PocketLLM Lite';
 export const RENAMED_ON = '2026-12-02';
-export const GITHUB_REPO = 'https://github.com/PocketLLM/pocketllm-lite';
-export const GITHUB_ORG = 'https://github.com/PocketLLM';
+export const GITHUB_REPO = 'https://github.com/blorpleapp/blorple';
+export const GITHUB_ORG = 'https://github.com/blorpleapp';
 export const LICENSE_URL = `${GITHUB_REPO}/blob/main/LICENSE`;
 export const SECURITY_URL = `${GITHUB_REPO}/blob/main/SECURITY.md`;
 export const KNOWN_LIMITATIONS_URL = `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`;

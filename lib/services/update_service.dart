@@ -220,7 +220,7 @@ class UpdateCheckResult {
 /// Service to handle GitHub release discovery, SHA-256 verification, and
 /// Android package installation.
 class UpdateService {
-  static const String _githubRepo = 'PocketLLM/pocketllm-lite';
+  static const String _githubRepo = 'blorpleapp/blorple';
   static const String _releasesApiUrl =
       'https://api.github.com/repos/$_githubRepo/releases/latest';
   static const String _lastUpdateCheckKey = 'last_update_check';

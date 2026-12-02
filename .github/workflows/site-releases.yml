@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.repository == 'PocketLLM/pocketllm-lite'
+    if: github.repository == 'blorpleapp/blorple'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -162,7 +162,7 @@ void main() {
 
     final events = await service
         .downloadAndInstallUpdate(
-          'https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/app.apk',
+          'https://github.com/blorpleapp/blorple/releases/download/v1.0.53/app.apk',
           sha256: digest,
           filename: 'PocketLLM-Lite-v1.0.53-arm64-v8a.apk',
         )

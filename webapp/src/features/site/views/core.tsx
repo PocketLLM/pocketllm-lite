@@ -788,7 +788,7 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
               uninstall the old app, install the new build and restore. To
               check the signer, run <code>apksigner verify --print-certs</code>{' '}
               and compare the SHA-256 with the fingerprint in{' '}
-              <a href="https://github.com/PocketLLM/pocketllm-lite/blob/main/SECURITY.md">
+              <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
                 SECURITY.md
               </a>
               .

@@ -440,7 +440,7 @@ export function PrivacyPage() {
                     <td>GitHub (opt-in)</td>
                     <td>
                       Skill URL you provide or release manifest check against{' '}
-                      <code>PocketLLM/pocketllm-lite</code>.
+                      <code>blorpleapp/blorple</code>.
                     </td>
                   </tr>
                   <tr>
@@ -618,7 +618,7 @@ export function PrivacyPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  github.com/PocketLLM/pocketllm-lite
+                  github.com/blorpleapp/blorple
                 </a>
               </li>
               <li>
@@ -1071,7 +1071,7 @@ export function TermsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  github.com/PocketLLM/pocketllm-lite
+                  github.com/blorpleapp/blorple
                 </a>
               </li>
             </ul>

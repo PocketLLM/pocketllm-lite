@@ -180,7 +180,7 @@ export function AboutSettings() {
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" asChild>
               <a
-                href="https://github.com/PocketLLM/pocketllm-lite"
+                href="https://github.com/blorpleapp/blorple"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -190,7 +190,7 @@ export function AboutSettings() {
             </Button>
             <Button variant="ghost" size="sm" asChild>
               <a
-                href="https://github.com/PocketLLM/pocketllm-lite/issues"
+                href="https://github.com/blorpleapp/blorple/issues"
                 target="_blank"
                 rel="noopener noreferrer"
               >

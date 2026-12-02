@@ -64,7 +64,7 @@ void main() {
 
     await expectLater(
       service.openHttpUrl(
-        Uri.parse('https://github.com/PocketLLM/pocketllm-lite'),
+        Uri.parse('https://github.com/blorpleapp/blorple'),
         trigger: 'release_link',
       ),
       throwsA(isA<NetworkPolicyError>()),

@@ -778,7 +778,7 @@ export function SecurityPage() {
               the SHA-256 in SHA256SUMS.txt on the release page, and run{' '}
               <code>apksigner verify --print-certs</code> to compare the
               certificate with the fingerprint published in{' '}
-              <a href="https://github.com/PocketLLM/pocketllm-lite/blob/main/SECURITY.md">
+              <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
                 SECURITY.md
               </a>
               . There is still no Play Store listing and no independent
