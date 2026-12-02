@@ -1177,7 +1177,38 @@ class ToolCallingService {
     return null;
   }
 
+  /// Some small models (Gemma 4 through LiteRT-LM) end a turn with the tool
+  /// call still inside their reasoning. Returns that text when the turn has no
+  /// answer at all and a JSON object is the very last thing the model wrote.
+  String? _objectEndingThought(String text) {
+    if (_stripThinkingBlocks(text).trim().isNotEmpty) return null;
+    final blocks = RegExp(
+      r'<(think|thought|thinking)>([\s\S]*?)</\1>',
+      caseSensitive: false,
+    ).allMatches(text);
+    if (blocks.isEmpty) return null;
+    var thought = blocks.last.group(2)!.trim();
+    if (thought.endsWith('```')) {
+      thought = thought.substring(0, thought.length - 3).trimRight();
+    }
+    if (!thought.endsWith('}')) return null;
+    for (var start = thought.indexOf('{');
+        start >= 0;
+        start = thought.indexOf('{', start + 1)) {
+      if (_findJsonObjectEnd(thought, start) == thought.length - 1) {
+        return thought.substring(start);
+      }
+    }
+    return null;
+  }
+
   List<ParsedToolCall> parseToolCalls(String text) {
+    final ending = _objectEndingThought(text);
+    if (ending != null) {
+      return parseToolCalls(ending)
+          .where((call) => _tools.containsKey(call.name))
+          .toList();
+    }
     final cleaned = _stripThinkingBlocks(text);
     final calls = <ParsedToolCall>[];
     var start = cleaned.indexOf('{');

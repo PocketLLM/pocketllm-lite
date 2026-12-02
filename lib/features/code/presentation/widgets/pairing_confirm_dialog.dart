@@ -26,6 +26,13 @@ Future<bool> confirmBridgePairing(
   );
 }
 
+/// Opens Code mode above the chat, so Back from it returns there instead of
+/// closing the app.
+void openCodeHome(GoRouter router) {
+  router.go('/chat');
+  unawaited(router.push<void>('/code'));
+}
+
 /// Completes once the splash and onboarding pages are gone. A dialog opened over
 /// either is dismissed when that page is replaced, which would silently drop the
 /// link that opened the app.

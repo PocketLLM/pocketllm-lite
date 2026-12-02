@@ -1,3 +1,29 @@
+# Blorple v1.0.66: Code Mode on your phone
+
+## Highlights
+
+- **Code mode:** open **Code** from the sidebar and let a model write files and run commands in Termux, Android's Linux Terminal or your own bridge, over `127.0.0.1` only. One setup command pairs them.
+- **You approve each step:** Manual asks before every write and command. Accept edits, Plan, Build and Bypass all are one tap away, and destructive commands still ask.
+- **Terminals and background tasks:** open your own shells beside the agent's, share output back into the chat, and watch or stop running jobs from the sidebar.
+- **Tool calls reach their tools:** when a small model such as Gemma 4 writes the call inside its reasoning, the approval card now appears.
+- **Fixes:** the terminal is readable in dark theme, Back from Code mode returns to the chat, tool cards show full titles, the tokens-per-second figure is left out on tool turns, and the Translator box has one outline.
+- **Harder to tamper with:** official builds refuse to run once re-signed, plain `http://` is limited to your own device and network, and Google ML Kit asks before its first use.
+
+## Install notes
+
+- **New package name `app.blorple.android`.** This build installs as a new app and does not update v1.0.64 or earlier. Export a backup in the old app, import it in the new one, then remove the old app.
+- APKs are signed with the production certificate, SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
+- Most phones need `arm64-v8a`.
+- Code mode needs Termux from F-Droid or GitHub. Setup guide: https://www.blorple.app/code
+
+## Media
+
+Recorded on a Pixel 10 with Gemma 4 E2B: `docs/videos/v1-0-66-code-run.mp4`.
+
+Screenshots: `docs/screenshots/android/v1-0-66-write-approval.png`, `v1-0-66-code-approval.png`, `v1-0-66-code-reply.png`, `v1-0-66-terminal-dark.png`, `v1-0-66-translator.png`.
+
+---
+
 # Blorple v1.0.65 — Code Mode, Multi-Terminal Bridge & Background Tasks
 
 ## Highlights
@@ -11,8 +37,6 @@
 - **Harder to tamper with:** official builds refuse to run once re-signed, plain `http://` is limited to your own device and network, and Google ML Kit asks before its first use.
 
 ### Media
-
-`docs/videos/v1-0-65-code-mode.mp4` (also live with scroll animation at `https://www.blorple.app/code`).
 
 Screenshots (emulator, Qwen3 0.6B): `docs/screenshots/android/v1-0-65-ready.png`, `v1-0-65-chat.png`, `v1-0-65-context.png`, `v1-0-65-model-store.png`, `v1-0-65-code.png`, `v1-0-65-translator.png`.
 

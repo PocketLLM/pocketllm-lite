@@ -372,17 +372,22 @@ class ToolCallRecord {
         if (failed) return 'Could not open dialer';
         return 'Opened dialer for $num';
       case 'shell_exec':
-        final cmd = str('title') ?? str('command') ?? 'command';
+        final title = str('title');
+        final cmd = title ?? str('command') ?? 'command';
         final shortCmd = cmd.length > 48 ? '${cmd.substring(0, 48)}…' : cmd;
         final bg = args['background'] == true;
-        if (waiting) return 'Run $shortCmd?';
-        if (running) {
-          return bg ? 'Started background: $shortCmd' : 'Running $shortCmd';
-        }
-        if (status == ToolCallStatus.cancelled) return 'Declined $shortCmd';
-        if (status == ToolCallStatus.blocked) return 'Blocked $shortCmd';
+        // A model's title already says what happens ("Run tests"), so it takes
+        // no verb of ours; a bare command does.
+        String named(String verb) =>
+            title == null ? '$verb $shortCmd' : '$verb: $shortCmd';
+        if (waiting) return title == null ? 'Run $shortCmd?' : '$shortCmd?';
+        if (bg && running) return 'Started background: $shortCmd';
+        if (running) return title == null ? 'Running $shortCmd' : shortCmd;
+        if (status == ToolCallStatus.cancelled) return named('Declined');
+        if (status == ToolCallStatus.blocked) return named('Blocked');
         if (failed) return 'Command failed: $shortCmd';
-        return bg ? 'Watching background: $shortCmd' : 'Ran $shortCmd';
+        if (bg) return 'Watching background: $shortCmd';
+        return title == null ? 'Ran $shortCmd' : shortCmd;
       case 'workspace_write':
         final p = str('path') ?? 'file';
         if (waiting) return 'Write $p?';

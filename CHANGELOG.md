@@ -15,6 +15,22 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.66]
+
+### Fixed
+
+- **Tool calls left inside the reasoning** now run (with the usual approval), where Gemma 4 turns used to end with nothing done.
+- **Back from Code mode** after pairing a bridge returns to the chat instead of leaving the app.
+- **The Code mode terminal** stays dark in dark theme, so its text is readable.
+- **The tokens-per-second figure** counts reasoning, starts at the first token and is left out on turns that used tools.
+- **Code mode cards** no longer cut off the confirmation title or say "Run Run".
+- **The Translator text box** no longer draws a second outline when focused.
+
+### Changed
+
+- **Website:** `/code` shows a real recording from a Pixel 10 and a clearer setup command, the launch video is on the home page, page headings are shorter, and new guides are on the blog.
+- **Obtainium config** points at the `app.blorple.android` package.
+
 ## [1.0.65]
 
 ### Added

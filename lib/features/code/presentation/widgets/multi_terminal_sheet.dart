@@ -244,11 +244,18 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
     final activeBuf = activeId != null ? _bufferFor(activeId) : null;
     final screenH = MediaQuery.sizeOf(context).height;
 
+    // The ANSI palette is made for a dark screen, so the terminal stays dark in
+    // both themes.
+    final isDark = theme.brightness == Brightness.dark;
+    final termBackground =
+        isDark ? colors.surfaceContainerLowest : colors.inverseSurface;
+    final termForeground = isDark ? colors.onSurface : colors.onInverseSurface;
+
     final baseTermStyle = TextStyle(
       fontFamily: 'monospace',
       fontSize: 12.0,
       height: 1.45,
-      color: colors.onInverseSurface,
+      color: termForeground,
     );
 
     return AnimatedContainer(
@@ -387,7 +394,7 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: Container(
-                  color: colors.inverseSurface,
+                  color: termBackground,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -401,7 +408,7 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
                           child: Text(
                             _statusNote!,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: colors.onInverseSurface,
+                              color: termForeground,
                             ),
                           ),
                         ),
@@ -410,7 +417,7 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
                             ? Center(
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: colors.onInverseSurface,
+                                  color: termForeground,
                                 ),
                               )
                             : SelectionArea(
@@ -439,8 +446,7 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
                         decoration: BoxDecoration(
                           border: Border(
                             top: BorderSide(
-                              color: colors.onInverseSurface
-                                  .withValues(alpha: 0.14),
+                              color: termForeground.withValues(alpha: 0.14),
                             ),
                           ),
                         ),
@@ -476,8 +482,8 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
                                   ),
                                   hintText: 'Run command…',
                                   hintStyle: baseTermStyle.copyWith(
-                                    color: colors.onInverseSurface
-                                        .withValues(alpha: 0.45),
+                                    color:
+                                        termForeground.withValues(alpha: 0.45),
                                   ),
                                 ),
                               ),
@@ -489,7 +495,7 @@ class _MultiTerminalSheetState extends ConsumerState<_MultiTerminalSheet> {
                               icon: Icon(
                                 LucideIcons.cornerDownLeft,
                                 size: 16,
-                                color: colors.onInverseSurface,
+                                color: termForeground,
                               ),
                             ),
                           ],

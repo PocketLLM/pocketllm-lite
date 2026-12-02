@@ -35,4 +35,20 @@ void main() {
       expect(result.mainContent, 'Here is the answer.');
     });
   });
+
+  test('speed counts reasoning and is hidden for a window too short to judge',
+      () {
+    expect(
+      estimateTokensPerSecond(
+        'one two three four five',
+        'six seven eight nine ten',
+        const Duration(seconds: 1),
+      ),
+      13,
+    );
+    expect(
+      estimateTokensPerSecond('', 'hello', const Duration(milliseconds: 20)),
+      0,
+    );
+  });
 }

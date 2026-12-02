@@ -243,6 +243,26 @@ void main() {
       expect(ready, isTrue);
     });
 
+    testWidgets('Back from Code mode opened by pairing returns to the chat',
+        (tester) async {
+      final router = GoRouter(
+        initialLocation: '/chat',
+        routes: [
+          GoRoute(path: '/chat', builder: (_, __) => const Text('chat page')),
+          GoRoute(path: '/code', builder: (_, __) => const Text('code page')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      openCodeHome(router);
+      await tester.pumpAndSettle();
+      expect(find.text('code page'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('chat page'), findsOneWidget);
+    });
+
     test('Android keeps pairing links away from the router', () {
       final manifest =
           File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
@@ -669,6 +689,18 @@ void main() {
     expect(chosenWindow, 8192);
     expect(find.text('CUT OFF'), findsNothing);
     expect(find.textContaining('Everything fits'), findsOneWidget);
+  });
+
+  test('a shell card does not add a verb to a title that has one', () {
+    String summary(Map<String, dynamic> args, ToolCallStatus status) =>
+        ToolCallRecord.buildHumanSummary('shell_exec', args, status: status);
+    const titled = {'command': 'bash a.sh', 'title': 'Run a.sh script'};
+    expect(summary(titled, ToolCallStatus.awaitingConfirmation),
+        'Run a.sh script?');
+    expect(summary(titled, ToolCallStatus.success), 'Run a.sh script');
+    expect(summary({'command': 'ls'}, ToolCallStatus.awaitingConfirmation),
+        'Run ls?');
+    expect(summary({'command': 'ls'}, ToolCallStatus.success), 'Ran ls');
   });
 
   testWidgets(

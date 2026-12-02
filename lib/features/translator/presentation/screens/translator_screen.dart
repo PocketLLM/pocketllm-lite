@@ -463,7 +463,10 @@ class _TranslatorScreenState extends ConsumerState<TranslatorScreen> {
                       hintStyle: theme.textTheme.bodyLarge?.copyWith(
                         color: colors.onSurfaceVariant.withValues(alpha: 0.7),
                       ),
+                      filled: false,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       isCollapsed: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 8),
                     ),

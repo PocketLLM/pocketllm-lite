@@ -59,6 +59,22 @@ class ThinkingParseResult {
   ThinkingParseResult({required this.thinking, required this.mainContent});
 }
 
+final _word = RegExp(r'\S+');
+
+/// Estimated generation speed in tokens per second. Reasoning counts as output,
+/// and [generating] starts at the first token so model loading does not drag the
+/// figure down. Zero, which hides the figure, when the window is too short.
+double estimateTokensPerSecond(
+  String thinking,
+  String answer,
+  Duration generating,
+) {
+  if (generating.inMilliseconds < 500) return 0;
+  final words =
+      _word.allMatches(thinking).length + _word.allMatches(answer).length;
+  return (words * 1.3).ceil() * 1000 / generating.inMilliseconds;
+}
+
 ThinkingParseResult parseThinking(String rawText) {
   const tagPairs = [
     MapEntry('<think>', '</think>'),
@@ -272,7 +288,6 @@ class ChatState {
 }
 
 class ChatNotifier extends Notifier<ChatState> {
-  static final _wordRegExp = RegExp(r'\S+');
   GenerationCancellationToken? _activeCancellation;
   ThermalWatcher? _thermalWatcher;
   bool _thermalStopped = false;
@@ -1111,10 +1126,12 @@ class ChatNotifier extends Notifier<ChatState> {
             lastUiUpdateTime == null ||
             now.difference(lastUiUpdateTime) >=
                 const Duration(milliseconds: 66)) {
-          final elapsed = now.difference(startTime).inMilliseconds;
-          final words = _wordRegExp.allMatches(mainContent).length;
-          final tokens = (words * 1.3).ceil();
-          final tps = elapsed > 0 ? (tokens / (elapsed / 1000.0)) : 0.0;
+          final tps = estimateTokensPerSecond(
+            thinking,
+            mainContent,
+            now.difference(startTime) -
+                Duration(milliseconds: timeToFirstTokenMs),
+          );
 
           state = state.copyWith(
             streamingContent: mainContent,
@@ -1145,9 +1162,14 @@ class ChatNotifier extends Notifier<ChatState> {
       final finalMainContent = finalResult.mainContent;
 
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-      final words = _wordRegExp.allMatches(finalMainContent).length;
-      final tokens = (words * 1.3).ceil();
-      final finalTps = elapsed > 0 ? (tokens / (elapsed / 1000.0)) : 0.0;
+      // Turns with tools wait on approvals and commands: no honest figure.
+      final finalTps = state.activeToolCalls.isNotEmpty
+          ? 0.0
+          : estimateTokensPerSecond(
+              finalThinking,
+              finalMainContent,
+              Duration(milliseconds: elapsed - (timeToFirstTokenMs ?? 0)),
+            );
 
       if (state.streamingContent != finalMainContent ||
           state.streamingThinkingContent != finalThinking) {

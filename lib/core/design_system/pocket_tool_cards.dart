@@ -126,42 +126,47 @@ class _PocketToolJacketCardState extends State<PocketToolJacketCard> {
                 if (widget.title != null)
                   Row(
                     children: [
-                      Flexible(
-                        child: Text(
-                          widget.title!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.2,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                            color: tokens.textStrong,
-                          ),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                widget.title!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14.2,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                  color: tokens.textStrong,
+                                ),
+                              ),
+                            ),
+                            if (widget.queryChip != null) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: tokens.surface2,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: tokens.hairline),
+                                ),
+                                child: Text(
+                                  widget.queryChip!,
+                                  style: TextStyle(
+                                    fontSize: 10.6,
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      if (widget.queryChip != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tokens.surface2,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: tokens.hairline),
-                          ),
-                          child: Text(
-                            widget.queryChip!,
-                            style: TextStyle(
-                              fontSize: 10.6,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                      const Spacer(),
                       if (widget.collapsible)
                         InkWell(
                           onTap: () => setState(() => _collapsed = !_collapsed),

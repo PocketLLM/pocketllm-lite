@@ -116,6 +116,25 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.66': ReleaseTourDefinition(
+        version: '1.0.66',
+        badgeLabel: "What's New · v1.0.66",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'Code Mode Fixes',
+        notificationSummary:
+            'Tool calls written inside reasoning now run, the terminal is readable in dark theme, and Back after pairing returns to chat.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Code mode fixes',
+            description:
+                'Coding tasks reach their approval cards even when a small model writes the tool call inside its reasoning. The terminal stays dark in both themes.',
+            tip: 'The speed figure under a reply now includes reasoning.',
+            spotlightRadius: 16,
+            onBeforeEnter: onOpenSidebar,
+          ),
+        ],
+      ),
       '1.0.65': ReleaseTourDefinition(
         version: '1.0.65',
         badgeLabel: "What's New · v1.0.65",

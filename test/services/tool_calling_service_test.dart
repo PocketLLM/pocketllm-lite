@@ -94,6 +94,23 @@ void main() {
     expect(invalid.error, contains('must be a string'));
   });
 
+  test('runs a call the model left at the end of its reasoning', () {
+    const call = '{"tool":"calculator","arguments":{"expression":"2+2"}}';
+    expect(
+      service.parseToolCalls('<think>I will use it. $call</think>'),
+      hasLength(1),
+    );
+    // Only as the final thing of a turn with no answer.
+    expect(
+      service.parseToolCalls('<think>$call is one option.</think>'),
+      isEmpty,
+    );
+    expect(
+      service.parseToolCalls('<think>Maybe $call</think>No tool needed.'),
+      isEmpty,
+    );
+  });
+
   test('tolerates non-string call ids from model output', () {
     final calls = service.parseToolCalls(
       '{"id":7,"tool":"calculator","arguments":{"expression":"2+2"}}',

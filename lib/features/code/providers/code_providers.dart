@@ -467,11 +467,10 @@ final bridgePairingCoordinatorProvider = Provider<void>((ref) {
       await ref
           .read(codeDevicesProvider.notifier)
           .handlePairingPayload(payload);
-      ref.read(routerProvider).go('/code');
     } catch (_) {
-      // Navigate to /code so user can inspect status or retry manually.
-      ref.read(routerProvider).go('/code');
+      // Code mode still shows the device status and lets the user retry.
     }
+    openCodeHome(ref.read(routerProvider));
   }
 
   unawaited(
@@ -898,8 +897,6 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
       clearError: true,
     );
 
-    final startTime = DateTime.now();
-
     try {
       final hasBridge =
           device != null && bridgeToken != null && bridgeToken.isNotEmpty;
@@ -1061,10 +1058,10 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
         ),
       );
 
-      var sawFirstToken = false;
+      DateTime? firstTokenAt;
       await for (final chunk in stream) {
-        if (!sawFirstToken) {
-          sawFirstToken = true;
+        if (firstTokenAt == null) {
+          firstTokenAt = DateTime.now();
           if (resolvedIsLocal) {
             ref.read(modelManagerProvider.notifier).markModelLoaded(modelId);
           }
@@ -1081,16 +1078,14 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
       }
 
       final parsed = parseThinking(buffer.toString());
-      final elapsedMs = DateTime.now().difference(startTime).inMilliseconds;
-      final wordCount = parsed.mainContent
-          .trim()
-          .split(RegExp(r'\s+'))
-          .where((w) => w.isNotEmpty)
-          .length;
-      final approxTokens = (wordCount * 1.3).ceil();
-      final tps = elapsedMs > 0 && approxTokens > 0
-          ? approxTokens / (elapsedMs / 1000.0)
-          : null;
+      // Turns with tools wait on approvals and commands: no honest figure.
+      final tps = state.activeToolCalls.isNotEmpty
+          ? 0.0
+          : estimateTokensPerSecond(
+              parsed.thinking,
+              parsed.mainContent,
+              DateTime.now().difference(firstTokenAt ?? DateTime.now()),
+            );
       final assistantMsg = ChatMessage(
         role: 'assistant',
         content: parsed.mainContent.isNotEmpty
@@ -1103,7 +1098,7 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
         toolCalls: state.activeToolCalls.isNotEmpty
             ? [for (final r in state.activeToolCalls) r.encode()]
             : null,
-        tokensPerSecond: tps,
+        tokensPerSecond: tps > 0 ? tps : null,
       );
 
       final latest =
