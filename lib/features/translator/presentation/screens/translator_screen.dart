@@ -827,7 +827,6 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
         if (widget.includeAutoDetect && q.isEmpty)
           LiquidGlassSheetTile(
             title: 'Auto-detect',
-            subtitle: 'Identify language locally',
             icon: LucideIcons.sparkles,
             selected:
                 widget.selectedCode == OfflineTranslatorService.autoDetectCode,
@@ -923,7 +922,7 @@ class _OfflinePackManagerSheetState
     return LiquidGlassSheetBody(
       title: 'Offline language packs',
       subtitle:
-          'Download once (~30 MB each) via ML Kit, then translate 100% offline. Blocked when Strict Offline Mode is on.',
+          '~30 MB each · ${OfflineTranslatorService.supportedLanguages.length} languages',
       children: [
         if (_error != null) ...[
           Text(

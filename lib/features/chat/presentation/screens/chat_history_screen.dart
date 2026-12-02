@@ -447,16 +447,12 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                         icon: Icons.search_off,
                         title:
                             AppLocalizations.of(context).historyNoResultsTitle,
-                        subtitle: AppLocalizations.of(context)
-                            .historyNoResultsSubtitle,
                       );
                     }
 
                     return _EmptyHistoryState(
                       icon: Icons.chat_bubble_outline,
                       title: AppLocalizations.of(context).historyNoChatTitle,
-                      subtitle:
-                          AppLocalizations.of(context).historyNoChatSubtitle,
                       action: FilledButton.icon(
                         onPressed: _handleNewChat,
                         icon: const AppIcon(AppIcons.add),
@@ -508,8 +504,6 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                     return _EmptyHistoryState(
                       icon: Icons.inventory_2_outlined,
                       title: AppLocalizations.of(context).historyNoActiveTitle,
-                      subtitle:
-                          AppLocalizations.of(context).historyNoActiveSubtitle,
                       action: TextButton.icon(
                         onPressed: _handleViewArchived,
                         icon: const AppIcon(AppIcons.archiveOutlined),
@@ -1240,13 +1234,11 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 class _EmptyHistoryState extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
   final Widget? action;
 
   const _EmptyHistoryState({
     required this.icon,
     required this.title,
-    required this.subtitle,
     this.action,
   });
 
@@ -1268,14 +1260,6 @@ class _EmptyHistoryState extends StatelessWidget {
         style: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.bold,
           color: theme.colorScheme.onSurface,
-        ),
-        textAlign: TextAlign.center,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        subtitle,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
         ),
         textAlign: TextAlign.center,
       ),

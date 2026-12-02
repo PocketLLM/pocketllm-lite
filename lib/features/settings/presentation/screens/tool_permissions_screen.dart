@@ -271,9 +271,6 @@ class _ToolsTab extends ConsumerWidget {
             ListTile(
               leading: Icon(LucideIcons.folderLock, color: colors.primary),
               title: const Text('Local Folder / Knowledge Vault'),
-              subtitle: const Text(
-                'Manage indexed local documents & offline RAG storage',
-              ),
               trailing: const Icon(LucideIcons.chevronRight, size: 18),
               onTap: () => context.push('/document-manager'),
             ),
@@ -336,11 +333,9 @@ class _ToolsTab extends ConsumerWidget {
             ListTile(
               leading: Icon(LucideIcons.server, color: colors.onSurfaceVariant),
               title: const Text('Local API / LAN Endpoints'),
-              subtitle: Text(
-                strictOffline
-                    ? 'Loopback only · blocked externally by Strict Offline'
-                    : 'Configure local Ollama & OpenAI-compatible hosts',
-              ),
+              subtitle: strictOffline
+                  ? const Text('Loopback only · blocked by Strict Offline')
+                  : null,
               trailing: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -380,7 +375,7 @@ class _RuntimeContextTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final preview = snapshot == null
-        ? 'Injects current date, time, RAM, storage, battery & thermal state per turn'
+        ? null
         : '${snapshot!.isoDate} · ${snapshot!.time24.substring(0, 5)} · '
             '${snapshot!.batteryPct ?? "?"}% battery · ${snapshot!.thermalStatus}';
 
@@ -399,14 +394,16 @@ class _RuntimeContextTile extends StatelessWidget {
         'Always-On Date, Time & Telemetry',
         style: TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: Text(
-        preview,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: colors.onSurfaceVariant,
-        ),
-      ),
+      subtitle: preview == null
+          ? null
+          : Text(
+              preview,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
       value: enabled,
       onChanged: onToggle,
     );
@@ -491,16 +488,14 @@ class _ToolEntryTile extends StatelessWidget {
           ),
         ],
       ),
-      subtitle: Text(
-        scopedCount > 0
-            ? '${entry.description} · $scopedCount personas'
-            : entry.description,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: colors.onSurfaceVariant,
-        ),
-      ),
+      subtitle: scopedCount > 0
+          ? Text(
+              '$scopedCount personas',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            )
+          : null,
       trailing: LiquidGlassToggle(
         value: enabled && !blockedOffline,
         preset: LiquidGlassTogglePreset.snappy,

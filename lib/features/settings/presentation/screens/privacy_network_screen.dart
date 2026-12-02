@@ -151,14 +151,12 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                       ),
                       LiquidGlassToggleListTile(
                         title: const Text('Vision support'),
-                        subtitle: const Text('Enable only if verified.'),
                         value: supportsVision,
                         onChanged: (value) =>
                             setDialogState(() => supportsVision = value),
                       ),
                       LiquidGlassToggleListTile(
                         title: const Text('Tool support'),
-                        subtitle: const Text('Enable only if verified.'),
                         value: supportsTools,
                         onChanged: (value) =>
                             setDialogState(() => supportsTools = value),
@@ -512,9 +510,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
               ),
               title: const Text('Strict Offline Mode',
                   style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: const Text(
-                'Blocks every non-loopback connection at application level. No external network request will be permitted.',
-              ),
+              subtitle: const Text('Blocks all external network requests.'),
               value: strictOffline,
               onChanged: (val) async {
                 await storage.saveSetting(
@@ -671,12 +667,11 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                     contentPadding: EdgeInsets.zero,
                     secondary: const AppIcon(AppIcons.apiRounded),
                     title: const Text('OpenAI-compatible local API'),
-                    subtitle: Text(
-                      localApiServer.isRunning
-                          ? 'Listening on ${_serverLocalhostOnly ? "127.0.0.1" : "0.0.0.0"}:${localApiServer.boundPort}'
-                          : 'Expose actual Blorple models through /v1/models, '
-                              '/v1/chat/completions, and /v1/embeddings.',
-                    ),
+                    subtitle: localApiServer.isRunning
+                        ? Text(
+                            'Listening on ${_serverLocalhostOnly ? "127.0.0.1" : "0.0.0.0"}:${localApiServer.boundPort}',
+                          )
+                        : null,
                     value: localApiServer.isRunning,
                     onChanged: _toggleLocalApiServer,
                   ),
@@ -731,9 +726,6 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: const AppIcon(AppIcons.keyRounded),
                       title: const Text('Server API key'),
-                      subtitle: const Text(
-                        'Stored securely. Tap copy; do not share it in logs or screenshots.',
-                      ),
                       trailing: IconButton(
                         tooltip: 'Copy API key',
                         onPressed: () async {

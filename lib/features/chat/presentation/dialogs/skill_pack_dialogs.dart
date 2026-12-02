@@ -158,8 +158,6 @@ class _SkillPackPreviewState extends State<_SkillPackPreview> {
 
     return LiquidGlassSheetBody(
       title: 'Import skills',
-      subtitle:
-          'Imported skills start switched off so you can review them first.',
       footer: Row(
         children: [
           Expanded(
@@ -198,8 +196,6 @@ class _SkillPackPreviewState extends State<_SkillPackPreview> {
         for (final skill in widget.result.skills)
           LiquidGlassSheetTile(
             title: skill.title,
-            subtitle:
-                skill.description.isEmpty ? skill.body : skill.description,
             icon: LucideIcons.sparkles,
             iconTone: GlassIconTone.primary,
             badge: '/${skill.id}',

@@ -64,8 +64,6 @@ class _PersonaManagementScreenState
               child: const M3EmptyState(
                 icon: Icons.face_retouching_natural,
                 title: 'No Personas Available',
-                description:
-                    'Create your first custom AI persona using the "+" button.',
               ),
             );
           }

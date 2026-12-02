@@ -78,8 +78,6 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
               child: M3EmptyState(
                 icon: Icons.extension_rounded,
                 title: 'No Skills Installed',
-                description:
-                    'Install agent skills via GitHub URL or build one manually.',
                 action: FilledButton.icon(
                   onPressed: () => _showGitHubInstallDialog(context),
                   icon: const AppIcon(AppIcons.downloadRounded),

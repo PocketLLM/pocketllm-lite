@@ -250,9 +250,6 @@ class WebSearchConnectorsSection extends ConsumerWidget {
             _IconRow(
               icon: LucideIcons.slidersHorizontal,
               title: 'Search behaviour',
-              subtitle: view == null
-                  ? ' '
-                  : 'Order: ${SearchPlan(choosable).describe(max: 3)}',
               onTap: () => showSearchBehaviourSheet(context),
             ),
             ...toolRows,
@@ -269,9 +266,7 @@ class WebSearchConnectorsSection extends ConsumerWidget {
             _IconRow(
               icon: LucideIcons.sparkles,
               title: "Model's own web search",
-              subtitle: view?.settings.nativeGrounding ?? false
-                  ? 'On · OpenAI search models search by themselves'
-                  : 'Off · used only when no search key is set',
+              subtitle: view?.settings.nativeGrounding ?? false ? 'On' : 'Off',
               onTap: () => showSearchBehaviourSheet(context),
             ),
           ],
@@ -297,7 +292,6 @@ class WebSearchConnectorsSection extends ConsumerWidget {
             _IconRow(
               icon: LucideIcons.plus,
               title: 'Add MCP search server',
-              subtitle: 'Tavily, Brave, Exa, Firecrawl, Bright Data, SearXNG',
               onTap: () => showMcpServerSheet(context),
             ),
           ],
@@ -339,7 +333,7 @@ class _ProviderRow extends StatelessWidget {
   const _ProviderRow({
     required this.providerId,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.onTap,
     this.active = false,
     this.off = false,
@@ -348,7 +342,7 @@ class _ProviderRow extends StatelessWidget {
 
   final String providerId;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onTap;
   final bool active;
   final bool off;
@@ -387,15 +381,17 @@ class _ProviderRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -424,13 +420,13 @@ class _IconRow extends StatelessWidget {
   const _IconRow({
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -466,15 +462,17 @@ class _IconRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -652,13 +650,13 @@ class _SheetFrame extends StatelessWidget {
 class _GlassToggleRow extends StatelessWidget {
   const _GlassToggleRow({
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.value,
     required this.onChanged,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -691,13 +689,15 @@ class _GlassToggleRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -995,7 +995,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
         const SizedBox(height: 14),
         _GlassToggleRow(
           title: _isReader ? 'Use to read pages' : 'Use for web search',
-          subtitle: enabled ? 'On' : 'Off · never contacted',
+          subtitle: enabled ? 'On' : 'Off',
           value: enabled,
           onChanged: _setEnabled,
         ),
@@ -1244,10 +1244,7 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
         const <Map>[];
 
     return _SheetFrame(
-      header: const _SheetHeader(
-        title: 'Search behaviour',
-        subtitle: 'How the model picks and falls back between providers.',
-      ),
+      header: const _SheetHeader(title: 'Search behaviour'),
       children: [
         Text(
           'Order',
@@ -1294,8 +1291,6 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
         const SizedBox(height: 16),
         _GlassToggleRow(
           title: 'Read result pages',
-          subtitle: 'Fetch the top ${_settings.contentPages} pages as text '
-              'for better answers. Slower; uses your page reader.',
           value: _settings.fetchContentByDefault,
           onChanged: (v) =>
               _update(_settings.copyWith(fetchContentByDefault: v)),
@@ -1317,15 +1312,11 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
           ),
         _GlassToggleRow(
           title: 'Free fallbacks',
-          subtitle: 'DuckDuckGo, Wikipedia, arXiv and Jina Reader when your '
-              'providers fail.',
           value: _settings.keylessFallbacks,
           onChanged: (v) => _update(_settings.copyWith(keylessFallbacks: v)),
         ),
         _GlassToggleRow(
           title: "Model's own web search",
-          subtitle: 'When no search key is set and the chat uses an OpenAI '
-              'search model with your key, let the model search by itself.',
           value: _settings.nativeGrounding,
           onChanged: (v) => _update(_settings.copyWith(nativeGrounding: v)),
         ),
@@ -1597,7 +1588,6 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
     return _SheetFrame(
       header: _SheetHeader(
         title: widget.existing == null ? 'Add MCP server' : 'MCP server',
-        subtitle: 'Streamable HTTP servers only',
         leading: const SearchProviderLogo(providerId: 'mcp:new', size: 44),
       ),
       children: [
@@ -1822,10 +1812,7 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
     final nothingChosen = view != null && view.activeId == null;
 
     return _SheetFrame(
-      header: const _SheetHeader(
-        title: 'Web search',
-        subtitle: 'Choose the search the model uses in this chat.',
-      ),
+      header: const _SheetHeader(title: 'Web search'),
       children: [
         if (view == null)
           const Padding(
@@ -1885,7 +1872,6 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
               LiquidGlassSheetTile(
                 leading: SearchProviderLogo(providerId: info.id, size: 42),
                 title: info.name,
-                subtitle: info.freeTierNote ?? info.blurb,
                 badge: info.keyRequired ? 'Add key' : 'Add server',
                 badgeTone: GlassIconTone.neutral,
                 onTap: () async {

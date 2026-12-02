@@ -138,8 +138,6 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
               child: const M3EmptyState(
                 icon: Icons.compare_arrows_rounded,
                 title: 'Two models are required',
-                description:
-                    'Install or connect at least two verified models before running a comparison.',
               ),
             );
           }

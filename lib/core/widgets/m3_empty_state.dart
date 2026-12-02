@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 class M3EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String description;
+  final String? description;
   final Widget? action;
   final AppShape shape;
   final double iconSize;
@@ -17,7 +17,7 @@ class M3EmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.description,
+    this.description,
     this.action,
     this.shape = AppShape.softBurst,
     this.iconSize = 48,
@@ -54,14 +54,16 @@ class M3EmptyState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
-            Text(
-              description,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            if (description != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                description!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
+            ],
             if (action != null) ...[const SizedBox(height: 24), action!],
           ],
         ),

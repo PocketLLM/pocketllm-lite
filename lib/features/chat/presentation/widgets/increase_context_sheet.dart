@@ -192,8 +192,7 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
 
     return LiquidGlassSheetBody(
       title: 'Context window',
-      subtitle: widget.reason ??
-          'Adjust active memory window and KV cache precision.',
+      subtitle: widget.reason,
       footer: Row(
         children: [
           Expanded(

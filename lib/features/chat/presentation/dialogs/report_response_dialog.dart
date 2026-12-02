@@ -133,7 +133,6 @@ class _ReportSheetState extends State<_ReportSheet> {
               LiquidGlassToggleListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Include my message'),
-                subtitle: const Text('The message that led to this response.'),
                 value: _includePrompt,
                 onChanged: (value) => setState(() => _includePrompt = value),
               ),

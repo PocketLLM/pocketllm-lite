@@ -264,7 +264,6 @@ class _ComponentsTab extends StatelessWidget {
           child: M3EmptyState(
             icon: Icons.inbox_outlined,
             title: 'Nothing here yet',
-            description: 'M3EmptyState shows this when a list is empty.',
           ),
         ),
         const M3SectionHeader(

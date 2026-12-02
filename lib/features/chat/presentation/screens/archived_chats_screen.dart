@@ -164,7 +164,6 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
             ListTile(
               leading: const AppIcon(AppIcons.openInNew),
               title: const Text('Open Chat'),
-              subtitle: const Text('Will unarchive automatically'),
               onTap: () async {
                 Navigator.pop(sheetContext);
                 // Unarchive and open

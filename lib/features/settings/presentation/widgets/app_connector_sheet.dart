@@ -189,12 +189,6 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
                   for (var i = 0; i < capabilities.length; i++) ...[
                     LiquidGlassToggleListTile(
                       title: Text(capabilities[i].title),
-                      subtitle: Text(
-                        capabilities[i].subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
                       preset: LiquidGlassTogglePreset.snappy,
                       value: widget.store.isToolEnabled(capabilities[i].toolId),
                       onChanged: (value) async {

@@ -24,7 +24,6 @@ class MediaGalleryScreen extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
         title: 'Media Gallery',
-        subtitle: chatTitle,
       ),
       body: ValueListenableBuilder<Box<ChatSession>>(
         valueListenable: storage.chatBoxListenable,

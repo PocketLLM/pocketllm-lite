@@ -216,7 +216,6 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
               ),
               CheckboxListTile(
                 title: const Text('Export Chats'),
-                subtitle: const Text('Includes all chat history and images'),
                 value: _includeChats,
                 onChanged: widget.selectedChatIds != null
                     ? null
@@ -228,7 +227,6 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
               if (widget.selectedChatIds == null) ...[
                 CheckboxListTile(
                   title: const Text('Export Prompts'),
-                  subtitle: const Text('Includes custom system prompts'),
                   value: _includePrompts,
                   onChanged: (val) {
                     if (val != null) setState(() => _includePrompts = val);
@@ -237,7 +235,6 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                 ),
                 CheckboxListTile(
                   title: const Text('Export Settings'),
-                  subtitle: const Text('Includes theme and configuration'),
                   value: _includeSettings,
                   onChanged: (val) {
                     if (val != null) setState(() => _includeSettings = val);

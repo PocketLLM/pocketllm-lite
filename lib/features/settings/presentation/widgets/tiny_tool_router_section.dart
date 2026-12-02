@@ -28,8 +28,10 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
 
     var installedIds = <String>[];
     try {
-      final localModels =
-          await ref.read(inferenceServiceFactoryProvider).llamaCpp().listModels();
+      final localModels = await ref
+          .read(inferenceServiceFactoryProvider)
+          .llamaCpp()
+          .listModels();
       installedIds = localModels.map((m) => m.id).toList()..sort();
     } catch (_) {
       installedIds = const [];
@@ -40,12 +42,9 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
       context: context,
       builder: (sheetCtx) => LiquidGlassSheetBody(
         title: 'Fast Tool Router (270M)',
-        subtitle:
-            'Optional tiny local model (such as FunctionGemma 270M) that selects tools deterministically before your main model replies.',
         children: [
           LiquidGlassSheetTile(
             title: 'Use active chat model',
-            subtitle: 'Default · no sidecar router',
             icon: LucideIcons.sparkles,
             selected: current == null || current.isEmpty,
             onTap: () => Navigator.of(sheetCtx).pop(''),
@@ -54,7 +53,7 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: Text(
-                'Download a small GGUF or .litertlm model (e.g. FunctionGemma 270M) in Model Store to assign it here.',
+                'No small models installed.',
                 style: Theme.of(sheetCtx).textTheme.bodySmall?.copyWith(
                       color: Theme.of(sheetCtx).colorScheme.onSurfaceVariant,
                     ),
@@ -67,8 +66,8 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
                 subtitle: id.toLowerCase().contains('function') ||
                         id.toLowerCase().contains('270m') ||
                         id.toLowerCase().contains('360m')
-                    ? 'Recommended tiny router'
-                    : 'Installed local model',
+                    ? 'Recommended'
+                    : null,
                 icon: LucideIcons.cpu,
                 selected: current == id,
                 onTap: () => Navigator.of(sheetCtx).pop(id),
@@ -106,13 +105,6 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
               title: Text(
                 configured ?? 'Use active chat model',
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                configured != null
-                    ? 'Dedicated sidecar tool dispatcher'
-                    : TinyToolRouterService.recommendedModelHint,
-                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               trailing: const Icon(LucideIcons.chevronRight, size: 18),

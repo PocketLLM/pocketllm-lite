@@ -472,10 +472,6 @@ class _ModelOptionTile extends StatelessWidget {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (model.description != null) ...[
-                Text(model.description!),
-                const SizedBox(height: 4),
-              ],
               Text(
                 l10n.setupModelSubtitle(
                   _formatSize(model.sizeMb, l10n),
@@ -517,7 +513,6 @@ class _AlternativeActions extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: const AppIcon(AppIcons.dnsRounded),
           title: Text(l10n.setupOwnServerTitle),
-          subtitle: Text(l10n.setupOwnServerSubtitle),
           trailing: const AppIcon(AppIcons.chevronRight),
           onTap: () => onFinishTo('/settings/privacy-network'),
         ),
@@ -532,7 +527,6 @@ class _AlternativeActions extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: const AppIcon(AppIcons.scheduleRounded),
           title: Text(l10n.setupDecideLater),
-          subtitle: Text(l10n.setupDecideLaterSubtitle),
           onTap: () => onFinishTo('/chat'),
         ),
       ],

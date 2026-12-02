@@ -122,8 +122,6 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               child: const M3EmptyState(
                 icon: Icons.science_outlined,
                 title: 'No runnable model',
-                description:
-                    'Install a local model or connect a provider before using Prompt Lab.',
               ),
             );
           }

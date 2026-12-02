@@ -78,10 +78,10 @@ void main() {
     },
   ];
 
-  testWidgets('empty state explains where notes come from', (tester) async {
+  testWidgets('empty state shows title only', (tester) async {
     await _pump(tester, _NotesStorage([]));
     expect(find.text('No notes yet'), findsOneWidget);
-    expect(find.textContaining('allow the assistant'), findsOneWidget);
+    expect(find.textContaining('allow the assistant'), findsNothing);
   });
 
   testWidgets('lists newest first and edits a note', (tester) async {

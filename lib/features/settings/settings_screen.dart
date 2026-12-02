@@ -73,9 +73,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final displayName =
         profile.name.trim().isNotEmpty ? profile.name.trim() : 'Blorple User';
-    final bioLine = profile.bio.trim().isNotEmpty
-        ? profile.bio.trim()
-        : 'Local-first AI · Private on-device';
+    final bioLine = profile.bio.trim();
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) async => _goBack(),
@@ -125,15 +123,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                bioLine,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurfaceVariant,
+                              if (bioLine.isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  bioLine,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              ],
                               const SizedBox(height: 2),
                               Text(
                                 'Version $_version',
@@ -348,9 +348,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               final uri = Uri.tryParse(href);
               if (uri == null || !UrlValidator.isSecureUrl(uri)) return;
               try {
-                await ref
-                    .read(externalNavigationServiceProvider)
-                    .openHttpUrl(
+                await ref.read(externalNavigationServiceProvider).openHttpUrl(
                       uri,
                       trigger: 'legal_document_link',
                     );

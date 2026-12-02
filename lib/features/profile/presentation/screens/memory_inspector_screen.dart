@@ -115,10 +115,6 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
             ),
             LiquidGlassToggleListTile(
               title: const Text('Automatic local extraction'),
-              subtitle: const Text(
-                'After a reply, the selected local model may save explicit, '
-                'durable facts. Off by default; secrets are rejected.',
-              ),
               value: autoExtraction,
               onChanged: (value) async {
                 await storage.saveSetting(
@@ -165,8 +161,6 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                   ? const M3EmptyState(
                       icon: Icons.memory_outlined,
                       title: 'No saved memories',
-                      description:
-                          'Add one manually or enable automatic local extraction.',
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.all(16),

@@ -156,9 +156,6 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                 'Connect MCP server',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text(
-                'Streamable HTTP or SSE · tools run behind your permissions',
-              ),
               trailing: Icon(
                 LucideIcons.chevronRight,
                 size: 18,
@@ -333,7 +330,6 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
 
     return LiquidGlassSheetBody(
       title: widget.existing == null ? 'Connect MCP server' : 'Edit MCP server',
-      subtitle: 'Remote tools ask for confirmation and obey Strict Offline.',
       footer: Row(
         children: [
           if (widget.existing != null) ...[
@@ -462,7 +458,6 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           for (final tool in _tools)
             LiquidGlassSheetTile(
               title: tool.toolName,
-              subtitle: tool.description,
               icon: LucideIcons.wrench,
               iconTone: GlassIconTone.tertiary,
               showChevron: false,

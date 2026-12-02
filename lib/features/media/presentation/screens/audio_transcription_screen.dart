@@ -249,8 +249,8 @@ class _SpeechModelCard extends StatelessWidget {
           installed == null
               ? 'Checking local model…'
               : installed!
-                  ? 'Installed · transcription stays on device'
-                  : 'Not installed · required for transcription',
+                  ? 'Installed'
+                  : 'Not installed',
         ),
         trailing: installed == false
             ? IconButton.filledTonal(

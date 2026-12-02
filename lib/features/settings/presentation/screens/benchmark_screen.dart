@@ -568,9 +568,6 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                   children: [
                     RadioListTile<String>(
                       title: const Text('Quick Test'),
-                      subtitle: const Text(
-                        'Short 1-sentence prompt (approx. 10 tokens)',
-                      ),
                       value: 'Quick Test',
                       groupValue: _selectedPromptType,
                       onChanged: state.isRunning
@@ -584,9 +581,6 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                     const Divider(height: 1),
                     RadioListTile<String>(
                       title: const Text('Complex Reasoning'),
-                      subtitle: const Text(
-                        'Step-by-step logic puzzle (approx. 30 tokens)',
-                      ),
                       value: 'Complex Reasoning',
                       groupValue: _selectedPromptType,
                       onChanged: state.isRunning
@@ -600,9 +594,6 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                     const Divider(height: 1),
                     RadioListTile<String>(
                       title: const Text('Custom Prompt'),
-                      subtitle: const Text(
-                        'Define your own prompt to measure performance',
-                      ),
                       value: 'Custom Prompt',
                       groupValue: _selectedPromptType,
                       onChanged: state.isRunning
@@ -848,8 +839,6 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                 ? const M3EmptyState(
                     icon: Icons.history_toggle_off,
                     title: 'No past runs',
-                    description:
-                        'Test results will be listed here after you run a benchmark.',
                   )
                 : ListView.builder(
                     shrinkWrap: true,

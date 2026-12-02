@@ -41,6 +41,7 @@ export const SCREENS: { src: string; title: string; body: string }[] = [
   { src: 'voice-conversation', title: 'Voice conversation', body: 'A hands-free listen, think, speak loop.' },
   { src: 'v63-whats-new', title: 'What’s New in v1.0.63', body: 'The first-launch card for LiteRT-LM, Image Studio, the translator and Liquid Glass polish.' },
   { src: 'v63-model-store-litertlm', title: 'LiteRT-LM in the Model Store', body: 'A LiteRT-LM tab next to GGUF, filled from Hugging Face and filtered for phones.' },
+  { src: 'v63-mcp', title: 'MCP tool servers', body: 'Connect a remote MCP server from Connectors. Its tools join the same confirmed-tool list.' },
   { src: 'v63-translator', title: 'Offline translator', body: 'On-device ML Kit text and camera translation. 59 languages, about 30 MB per pack, downloaded on demand.' },
   { src: 'v63-about', title: 'About Blorple', body: 'Formerly PocketLLM Lite, with the website and source links.' },
   { src: 'v63-system-updates', title: 'Update checks you control', body: 'Auto-check for updates is on by default and one switch turns it off.' },

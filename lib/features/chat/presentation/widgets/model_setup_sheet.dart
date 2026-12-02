@@ -242,9 +242,6 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
       _SetupSubPage.ollamaHost => 'Connect Local Ollama',
       _SetupSubPage.openAiServer => 'OpenAI-Compatible Server',
     };
-    final subtitle = _page == _SetupSubPage.root
-        ? 'Run on-device or connect a local server.'
-        : null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -275,15 +272,6 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
                     ),
                   ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -309,14 +297,12 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
           title: 'Download On-Device Model',
           badge: 'llama.cpp',
           badgeTone: GlassIconTone.tertiary,
-          subtitle: 'Qwen3 / Gemma 3 · runs on this phone',
           onTap: _openStarterList,
         ),
         LiquidGlassSheetTile(
           icon: LucideIcons.server,
           iconTone: GlassIconTone.secondary,
           title: 'Connect Local Ollama',
-          subtitle: 'Termux 127.0.0.1:11434 or LAN desktop',
           onTap: () {
             setState(() => _page = _SetupSubPage.ollamaHost);
           },
@@ -325,7 +311,6 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
           icon: LucideIcons.globe,
           iconTone: GlassIconTone.tertiary,
           title: 'OpenAI-Compatible Server',
-          subtitle: 'LM Studio, vLLM, or custom endpoint',
           onTap: () {
             setState(() => _page = _SetupSubPage.openAiServer);
           },
@@ -334,7 +319,6 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
           icon: LucideIcons.folderOpen,
           iconTone: GlassIconTone.neutral,
           title: 'Import Local .gguf File',
-          subtitle: 'Pick weights directly from phone storage',
           onTap: () {
             final router = GoRouter.of(context);
             Navigator.of(context).pop();

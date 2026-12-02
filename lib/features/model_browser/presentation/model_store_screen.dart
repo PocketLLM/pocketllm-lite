@@ -696,8 +696,6 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
           M3EmptyState(
             icon: LucideIcons.packageOpen,
             title: 'No installed models',
-            description:
-                'Download a model from the store or import one from ⋮.',
           ),
         ],
       );
@@ -1168,8 +1166,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             icon: LucideIcons.packageSearch,
             title: 'No models found',
             description: hfState.error != null
-                ? 'Could not reach Hugging Face Hub. Check Strict Offline Mode or your connection.'
-                : 'Try another filter or search term.',
+                ? 'Could not reach Hugging Face Hub.'
+                : null,
           ),
         ],
       );

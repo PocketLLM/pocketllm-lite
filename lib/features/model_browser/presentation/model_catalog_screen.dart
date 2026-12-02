@@ -234,7 +234,6 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
               child: M3EmptyState(
                 icon: Icons.folder_off_outlined,
                 title: 'No local models',
-                description: 'Import a GGUF or LiteRT-LM file to get started.',
               ),
             ),
 
@@ -1178,7 +1177,6 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
         child: const ListTile(
           leading: AppIcon(AppIcons.helpOutlineRounded),
           title: Text('Experimental'),
-          subtitle: Text('Device memory evidence could not be measured.'),
         ),
       ),
       data: (hardware) {

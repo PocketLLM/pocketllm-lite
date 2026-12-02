@@ -59,8 +59,8 @@ class DocumentManagerScreen extends ConsumerWidget {
                 icon: Icons.description_outlined,
                 title: ready ? 'No documents yet' : 'Finish setup first',
                 description: ready
-                    ? 'Add a PDF, TXT, Markdown, or CSV file. Processing and retrieval stay on this device.'
-                    : 'Choose a retrieval mode and install any required local embedding model before adding files.',
+                    ? null
+                    : 'Choose a retrieval mode and install an embedding model.',
               )
             else
               ...state.documents.map(

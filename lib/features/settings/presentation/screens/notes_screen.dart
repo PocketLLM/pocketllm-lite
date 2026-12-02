@@ -85,8 +85,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               child: const M3EmptyState(
                 icon: Icons.sticky_note_2_outlined,
                 title: 'No notes yet',
-                description: 'When you allow the assistant to save a note, it '
-                    'appears here where you can read, edit or delete it.',
               ),
             )
           : ListView.separated(

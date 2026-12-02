@@ -12,7 +12,7 @@
 
 ### Media
 
-`docs/screenshots/android/v1-0-63-whats-new.png`, `v1-0-63-settings.png`, `v1-0-63-model-store.png`, `v1-0-63-model-store-litertlm.png`, `v1-0-63-sidebar-translator-studio.png`, `v1-0-63-translator.png`, `v1-0-63-about-formerly.png`, `v1-0-63-system-updates.png`.
+`docs/screenshots/android/v1-0-63-whats-new.png`, `v1-0-63-settings.png`, `v1-0-63-model-store.png`, `v1-0-63-model-store-litertlm.png`, `v1-0-63-sidebar-translator-studio.png`, `v1-0-63-translator.png`, `v1-0-63-about-formerly.png`, `v1-0-63-system-updates.png`, `v1-0-63-connectors-mcp.png`, `v1-0-63-mcp-sheet.png`.
 
 ### Notes
 
