@@ -68,3 +68,6 @@ key.properties*
 
 # Local design notes
 design.md
+
+# Local release builds (APKs, Play bundles, symbols); published on GitHub Releases
+/release/v*/
