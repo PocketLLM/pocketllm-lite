@@ -5,7 +5,7 @@ import 'package:pocketllm_lite/main.dart' as app;
 /// Drives the real application (real storage, router and widgets) from a fresh
 /// install. Run on a device or emulator:
 ///
-///   adb shell pm clear com.pocketllm.pocketllm_lite   # fresh state
+///   adb shell pm clear app.blorple.android   # fresh state
 ///   flutter test integration_test/app_flow_test.dart -d DEVICE_ID
 ///
 /// No model is installed and no server is reachable, which is exactly the

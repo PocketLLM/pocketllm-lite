@@ -59,7 +59,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pocketllm.pocketllm_lite"
+        applicationId = "app.blorple.android"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Keep versionCode above the 4xxx builds some local APKs were made
@@ -69,6 +69,17 @@ android {
         // so versionCode stays monotonic for every future release.
         versionCode = flutter.versionCode + 4000
         versionName = flutter.versionName
+        // Play does not allow an app to install its own updates. With this
+        // false the APK installer is never wired up and R8 removes it.
+        buildConfigField(
+            "boolean",
+            "SELF_UPDATE",
+            (project.findProperty("store") != "play").toString(),
+        )
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {

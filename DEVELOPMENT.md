@@ -108,7 +108,7 @@ Rules that keep the privacy promise true:
 ```bash
 flutter devices                      # find a device id
 flutter test integration_test/core_flows_test.dart -d DEVICE_ID
-adb shell pm clear com.pocketllm.pocketllm_lite   # fresh state
+adb shell pm clear app.blorple.android   # fresh state
 flutter test integration_test/app_flow_test.dart -d DEVICE_ID
 # optional paced run so an external adb screencap loop can grab frames:
 flutter test integration_test/app_flow_test.dart -d DEVICE_ID --dart-define=SCREENSHOT_PAUSE_MS=3500

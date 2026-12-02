@@ -116,6 +116,26 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.65': ReleaseTourDefinition(
+        version: '1.0.65',
+        badgeLabel: "What's New · v1.0.65",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'Blorple Code & Multi-Terminal Bridge',
+        notificationSummary:
+            'Dedicated Code mode in the sidebar, Termux & Android Linux (AVF) 127.0.0.1 bridge pairing, multi-shell terminals, live Background Tasks, and 5 permission modes.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'Code Mode & Background Tasks',
+            description:
+                'Open Code from the sidebar to connect Termux or Android Linux (AVF), run local coding agents with five permission modes, manage independent terminals, and track background tasks.',
+            tip:
+                'Use + New terminal anytime to open your own shell beside an agent.',
+            spotlightRadius: 16,
+            onBeforeEnter: onOpenSidebar,
+          ),
+        ],
+      ),
       '1.0.64': ReleaseTourDefinition(
         version: '1.0.64',
         badgeLabel: "What's New · v1.0.64",

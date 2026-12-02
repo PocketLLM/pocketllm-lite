@@ -35,7 +35,7 @@ export function PrivacyPage() {
         kicker="Legal"
         muted="Your data stays"
         title=" on your phone."
-        lede="Comprehensive Privacy Policy for Blorple (Android app, source builds, and website). Zero developer telemetry, zero user accounts, and clear disclosures for every optional network path. Last updated November 30, 2026."
+        lede="Comprehensive Privacy Policy for Blorple (Android app, source builds, and website). Zero developer telemetry, zero user accounts, and clear disclosures for every optional network path. Last updated December 2, 2026."
         trail={[{ name: 'Privacy policy', path: '/privacy' }]}
       />
       <section className="section-tight">
@@ -49,7 +49,8 @@ export function PrivacyPage() {
               contacts external hosts only when you explicitly invoke an
               optional network feature or configure a remote model provider,
               and Strict Offline Mode blocks non-loopback app-managed traffic
-              before it leaves.
+              before it leaves. The one exception is the diagnostic data that
+              Google ML Kit sends, described in section 5.
             </p>
 
             <h2>At-a-glance data inventory</h2>
@@ -461,6 +462,13 @@ export function PrivacyPage() {
               </table>
             </div>
             <p>
+              <strong>Google ML Kit.</strong> Translation, text recognition, language identification and background removal use Google&apos;s ML Kit SDKs. ML Kit sends Google diagnostic and usage data over HTTPS: device manufacturer, model and OS version, app package and version, a per-installation identifier, performance figures, input and output sizes, event types and error codes. Your text and images are processed on the device. Strict Offline mode does not control this SDK traffic. Details:{' '}
+              <a href="https://developers.google.com/ml-kit/android-data-disclosure">
+                Google&apos;s ML Kit data disclosure
+              </a>
+              .
+            </p>
+            <p>
               Once data leaves the App to a third-party service, remote server,
               or external Android app at your direction, that third party&apos;s
               own privacy policy and terms govern how it is processed. The
@@ -475,10 +483,9 @@ export function PrivacyPage() {
             </p>
             <ul>
               <li>
-                <strong>No third-party analytics or ad scripts:</strong> the
-                Site loads zero third-party analytics, pixels, tag managers, or
-                external font CDNs. Fonts are self-hosted from the same origin,
-                verified by automated privacy E2E tests.
+                <strong>Site analytics:</strong> the Site uses Vercel Web
+                Analytics and Speed Insights to count page views and measure
+                loading speed. It loads no advertising scripts.
               </li>
               <li>
                 <strong>No tracking cookies:</strong> the marketing and

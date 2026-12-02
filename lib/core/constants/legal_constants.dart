@@ -2,11 +2,11 @@ class LegalConstants {
   static const String privacyPolicy = '''
 ### Privacy Policy for Blorple
 
-**Effective Date: November 30, 2026**
+**Effective Date: December 2, 2026**
 
 The full policy, including a table of every destination, is published at https://www.blorple.app/privacy.
 
-Blorple performs AI inference locally by default and does not include behavioral analytics, advertising trackers, or remote crash reporting. Chats remain on the device when using local inference. Configured providers and optional online actions connect to external services as described below and in the application’s Privacy & Network settings.
+Blorple performs AI inference locally by default and does not include behavioral analytics, advertising trackers, or remote crash reporting of its own. Google ML Kit sends Google diagnostic data, as described in section 3. Chats remain on the device when using local inference. Configured providers and optional online actions connect to external services as described below and in the application’s Privacy & Network settings.
 
 #### 1. Local Data Storage & Inference
 - **Chat History & Personas:** All messages, prompt templates, personas, custom skills, and attached files are stored locally in sandbox Hive databases on your device.
@@ -23,6 +23,7 @@ The application includes optional network capabilities, which are disabled or su
 - **External Links:** A user action can open documentation, source, release, or chat links in another application after the network policy records and allows the destination.
 
 #### 3. Voice and Image Processing
+- **Google ML Kit:** Translation, text recognition, language identification and background removal use Google's ML Kit SDKs. ML Kit sends Google diagnostic and usage data over HTTPS: device manufacturer, model and OS version, app package and version, a per-installation identifier, performance figures, input and output sizes, event types and error codes. Your text and images are processed on the device. Strict Offline mode does not control this SDK traffic.
 - **Image Processing:** OCR input stays in the Android ML Kit path. Chat images are sent only to a selected model/provider whose capability is explicitly configured; remote providers receive the image content.
 - **Voice Features:** Speech-to-text and text-to-speech can use platform system services whose offline/network behavior depends on the installed platform engine. Audio-file transcription uses a local Cactus Whisper model; its guided installation contacts the displayed catalog destination only after the user chooses Download now.
 
@@ -70,7 +71,7 @@ Blorple is an open-source, auditable local AI workspace featuring transparent ne
 #### Core Principles
 - **Local-First:** Compatible GGUF models can run on-device; loopback Ollama remains on the device, while configured LAN/remote providers receive the request content they need.
 - **Transparent Privacy:** Detailed audit logging of every external request, Strict Offline Mode, and granular feature toggles.
-- **No Trackers:** Zero advertising SDKs, analytics tracking packages, or remote crash reporting services.
+- **No Trackers:** Zero advertising SDKs or remote crash reporting services. Google ML Kit sends Google diagnostic data (see the privacy policy).
 ''';
 
   static const String termsOfService = '''

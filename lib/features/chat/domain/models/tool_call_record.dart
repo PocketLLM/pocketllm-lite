@@ -194,6 +194,14 @@ class ToolCallRecord {
         return 'arXiv';
       case 'open_url':
         return 'Browser';
+      case 'shell_exec':
+        return 'Shell';
+      case 'workspace_write':
+        return 'Write File';
+      case 'workspace_read':
+        return 'Read File';
+      case 'surface_artifact':
+        return 'Artifact';
       default:
         return toolName;
     }
@@ -363,6 +371,34 @@ class ToolCallRecord {
         if (waiting) return 'Open dialer for $num?';
         if (failed) return 'Could not open dialer';
         return 'Opened dialer for $num';
+      case 'shell_exec':
+        final cmd = str('title') ?? str('command') ?? 'command';
+        final shortCmd = cmd.length > 48 ? '${cmd.substring(0, 48)}…' : cmd;
+        final bg = args['background'] == true;
+        if (waiting) return 'Run $shortCmd?';
+        if (running) {
+          return bg ? 'Started background: $shortCmd' : 'Running $shortCmd';
+        }
+        if (status == ToolCallStatus.cancelled) return 'Declined $shortCmd';
+        if (status == ToolCallStatus.blocked) return 'Blocked $shortCmd';
+        if (failed) return 'Command failed: $shortCmd';
+        return bg ? 'Watching background: $shortCmd' : 'Ran $shortCmd';
+      case 'workspace_write':
+        final p = str('path') ?? 'file';
+        if (waiting) return 'Write $p?';
+        if (running) return 'Writing $p...';
+        if (failed) return 'Could not write $p';
+        return 'Wrote $p';
+      case 'workspace_read':
+        final p = str('path') ?? 'file';
+        if (running) return 'Reading $p...';
+        if (failed) return 'Could not read $p';
+        return 'Read $p';
+      case 'surface_artifact':
+        final p = str('path') ?? 'artifact';
+        if (running) return 'Loading $p...';
+        if (failed) return 'Could not load $p';
+        return 'Attached $p';
       default:
         return running ? 'Running $toolName...' : 'Used $toolName';
     }

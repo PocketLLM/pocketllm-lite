@@ -61,6 +61,23 @@ class ChatBubble extends ConsumerStatefulWidget {
   /// Handler for inline confirmation cards while a tool step awaits approval.
   final ToolStepConfirmCallback? onConfirmToolStep;
 
+  /// Optional session ID used for starring/saving messages outside main Chat
+  /// (for example, in Code Mode). Defaults to `chatProvider.currentSessionId`.
+  final String? starSessionId;
+
+  /// Optional edit handler for user messages outside main Chat.
+  final void Function(ChatMessage message, String newContent)? onSaveEdit;
+
+  /// Optional callback when the user taps Edit to open the composer edit bar.
+  final void Function(ChatMessage message)? onRequestEdit;
+
+  /// Optional model name override for the Report dialog.
+  final String? reportModelName;
+
+  /// Optional override for showing "Loading model…" next to the waiting orb.
+  /// Defaults to `chatProvider.isModelLoading`.
+  final bool? isModelLoading;
+
   const ChatBubble({
     super.key,
     required this.message,
@@ -68,6 +85,11 @@ class ChatBubble extends ConsumerStatefulWidget {
     this.detailedTrace = false,
     this.streamingToolCalls = const [],
     this.onConfirmToolStep,
+    this.starSessionId,
+    this.onSaveEdit,
+    this.onRequestEdit,
+    this.reportModelName,
+    this.isModelLoading,
   });
 
   @override
@@ -301,6 +323,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     if (!isUser && message.content.isEmpty && !hasThinking && !hasToolCalls) {
       final isSearchingWeb =
           ref.watch(chatProvider.select((s) => s.isSearchingWeb));
+      final bool loadingModel = widget.isModelLoading ??
+          ref.watch(chatProvider.select((s) => s.isModelLoading));
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
@@ -312,14 +336,25 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                   orbState: AgentOrbState.searching,
                   fontSize: fontSize,
                 )
-              : const SizedBox(
-                  height: 30,
-                  child: Center(
-                    child: AgentOrb(
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AgentOrb(
                       state: AgentOrbState.waiting,
                       size: ThinkingHeadline.orbSize,
                     ),
-                  ),
+                    if (loadingModel) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        'Loading model…',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: fontSize * 0.92,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
         ),
       );
@@ -821,7 +856,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                 context,
                                 ref,
                                 response: message.content,
-                                modelName: ref.read(chatProvider).selectedModel,
+                                modelName: widget.reportModelName ??
+                                    ref.read(chatProvider).selectedModel,
                               );
                             },
                           ),
@@ -835,7 +871,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                             borderRadius: BorderRadius.circular(8),
                             onTap: () async {
                               HapticFeedback.selectionClick();
-                              final chatId =
+                              final chatId = widget.starSessionId ??
                                   ref.read(chatProvider).currentSessionId;
                               if (chatId != null) {
                                 await storage.toggleStarMessage(
@@ -908,7 +944,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     final size = renderObj.size;
     final offset = renderObj.localToGlobal(Offset.zero);
     final storage = ref.read(storageServiceProvider);
-    final chatId = ref.read(chatProvider).currentSessionId;
+    final chatId =
+        widget.starSessionId ?? ref.read(chatProvider).currentSessionId;
 
     HapticFeedback.selectionClick();
     UserMessageFocusOverlay.show(
@@ -938,12 +975,23 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
         }
       },
       onSaveEdit: (newContent) {
-        ref.read(chatProvider.notifier).editMessage(widget.message, newContent);
+        if (widget.onSaveEdit != null) {
+          widget.onSaveEdit!(widget.message, newContent);
+        } else {
+          ref.read(chatProvider.notifier).editMessage(
+                widget.message,
+                newContent,
+              );
+        }
       },
       onRequestEdit: () {
-        ref
-            .read(editingMessageProvider.notifier)
-            .setEditingMessage(widget.message);
+        if (widget.onRequestEdit != null) {
+          widget.onRequestEdit!(widget.message);
+        } else {
+          ref
+              .read(editingMessageProvider.notifier)
+              .setEditingMessage(widget.message);
+        }
       },
     );
   }

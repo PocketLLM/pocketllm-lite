@@ -192,7 +192,7 @@ class AppRelease {
       return false;
     } catch (e) {
       if (kDebugMode) {
-        print('Error comparing versions: $e');
+        debugPrint('Error comparing versions: $e');
       }
       return false;
     }
@@ -428,7 +428,7 @@ class UpdateService {
       final currentVersion = packageInfo.version;
 
       if (kDebugMode) {
-        print('Current app version: $currentVersion');
+        debugPrint('Current app version: $currentVersion');
       }
 
       final response = await _network.get(
@@ -463,26 +463,26 @@ class UpdateService {
         final dismissedVersion = await getDismissedVersion();
         if (!force && dismissedVersion == release.version) {
           if (kDebugMode) {
-            print('Update ${release.version} was previously dismissed');
+            debugPrint('Update ${release.version} was previously dismissed');
           }
           return UpdateCheckResult(updateAvailable: false);
         }
 
         if (kDebugMode) {
-          print('New version available: ${release.version}');
+          debugPrint('New version available: ${release.version}');
         }
 
         return UpdateCheckResult(updateAvailable: true, release: release);
       }
 
       if (kDebugMode) {
-        print('No update available. Latest: ${release.version}');
+        debugPrint('No update available. Latest: ${release.version}');
       }
 
       return UpdateCheckResult(updateAvailable: false);
     } catch (e) {
       if (kDebugMode) {
-        print('Error checking for updates: $e');
+        debugPrint('Error checking for updates: $e');
       }
       return UpdateCheckResult(updateAvailable: false, error: e.toString());
     }
@@ -939,7 +939,7 @@ class UpdateService {
       );
     } catch (e) {
       if (kDebugMode) {
-        print('Update notification skipped: $e');
+        debugPrint('Update notification skipped: $e');
       }
     }
   }

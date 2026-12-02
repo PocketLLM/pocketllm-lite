@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/build_config.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../services/intent_action_service.dart';
@@ -322,6 +323,17 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
           ),
         ];
       case AppConnectorId.sms:
+        if (BuildConfig.isPlayBuild) {
+          // The Play build has no READ_SMS/SEND_SMS; drafting needs neither.
+          return const [
+            (
+              capKey: AppCapabilityKeys.smsDraft,
+              toolId: 'draft_sms',
+              title: 'Draft via SMS App (Zero Permissions)',
+              subtitle: 'Opens your Messages app with draft filled in',
+            ),
+          ];
+        }
         return const [
           (
             capKey: AppCapabilityKeys.smsDraft,

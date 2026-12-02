@@ -97,6 +97,13 @@ class AppConstants {
   // Versioned "What's New" Spotlight Tour
   static const String lastSeenTourVersionKey = 'last_seen_tour_version_v1';
 
+  // Code Mode & Multi-Shell Local Bridge
+  static const String codeDevicesKey = 'code_bridge_devices_v1';
+  static const String codeSessionsKey = 'code_sessions_v1';
+  static const String activeCodeDeviceIdKey = 'code_active_device_id_v1';
+  static const String defaultCodePermissionModeKey =
+      'code_default_permission_mode_v1';
+
   // Fixed System Prompt for Enhancer
   static const String promptEnhancerSystemPrompt =
       '''You are an expert prompt engineer. Improve the user's prompt while preserving its intent. Make requirements specific, structured, and testable; add only context that is clearly implied; use delimiters such as headings where useful; and request concise verification rationale when appropriate without asking for hidden chain-of-thought. Output only the enhanced prompt, with no introduction or commentary.''';

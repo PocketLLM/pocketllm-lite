@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/widgets/context_window_packer.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../services/device_spec_service.dart';
@@ -16,25 +17,36 @@ import '../providers/chat_provider.dart';
 
 /// Opens the floating Liquid Glass Context Window & KV Cache bottom sheet.
 ///
-/// Inspects the active model's GGUF header (when local) and live device RAM
-/// tier to show an accurate Weights + KV Cache + Compute Buffer memory fit
-/// estimate before applying and reloading the model.
+/// Embeds the reusable [ContextWindowPacker] visualizer alongside GGUF header
+/// inspection and live device RAM fit estimates before applying & reloading.
 Future<bool?> showIncreaseContextSheet(
   BuildContext context, {
   String? reason,
+  List<ContextBlockItem>? liveItems,
+  String? modelIdOverride,
 }) {
   return showGlassSheet<bool>(
     context: context,
     isScrollControlled: true,
-    density: GlassDensity.regular,
-    builder: (sheetCtx) => _IncreaseContextSheet(reason: reason),
+    density: GlassDensity.thick,
+    builder: (sheetCtx) => _IncreaseContextSheet(
+      reason: reason,
+      liveItems: liveItems,
+      modelIdOverride: modelIdOverride,
+    ),
   );
 }
 
 class _IncreaseContextSheet extends ConsumerStatefulWidget {
-  const _IncreaseContextSheet({this.reason});
+  const _IncreaseContextSheet({
+    this.reason,
+    this.liveItems,
+    this.modelIdOverride,
+  });
 
   final String? reason;
+  final List<ContextBlockItem>? liveItems;
+  final String? modelIdOverride;
 
   @override
   ConsumerState<_IncreaseContextSheet> createState() =>
@@ -79,7 +91,10 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
 
   Future<void> _loadHardwareAndModel() async {
     final chat = ref.read(chatProvider);
-    final modelId = chat.selectedModel;
+    final modelId = (widget.modelIdOverride != null &&
+            widget.modelIdOverride!.trim().isNotEmpty)
+        ? widget.modelIdOverride!
+        : chat.selectedModel;
     final llama = ref.read(inferenceServiceFactoryProvider).llamaCpp();
     final localModel = ref.read(modelManagerProvider).models[modelId];
 
@@ -158,9 +173,6 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
     }
   }
 
-  String _formatCtx(int tokens) =>
-      tokens >= 1024 ? '${tokens ~/ 1024}K' : '$tokens';
-
   String _formatGb(double gb) =>
       gb < 0.1 ? '${(gb * 1024).round()} MB' : '${gb.toStringAsFixed(2)} GB';
 
@@ -216,29 +228,11 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
         ],
       ),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            'CONTEXT LENGTH (TOKENS)',
-            style: theme.textTheme.labelSmall?.copyWith(
-              letterSpacing: 0.6,
-              fontWeight: FontWeight.w700,
-              color: tokens.textMuted,
-            ),
-          ),
-        ),
-        PocketGlassSegmentedControl<int>(
-          selected: _selectedContext,
-          height: 44,
-          options: [
-            for (final preset in _contextPresets)
-              PocketSegmentOption(
-                value: preset,
-                label: _formatCtx(preset),
-              ),
-          ],
-          onChanged: (value) {
-            HapticFeedback.selectionClick();
+        ContextWindowPacker(
+          initialItems: widget.liveItems,
+          windows: _contextPresets,
+          selectedWindow: _selectedContext,
+          onWindowChanged: (value) {
             setState(() => _selectedContext = value);
           },
         ),

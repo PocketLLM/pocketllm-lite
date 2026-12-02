@@ -221,26 +221,33 @@ class _LiquidGlassComposerShellState extends State<LiquidGlassComposerShell>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(widget.borderRadius);
     final showReview = widget.enhanceState == PromptEnhanceState.reviewing;
 
-    // Clean, haze-free Liquid Glass palette tuned separately for Dark & Light themes
+    // Clean, neutral Liquid Glass palette without purple/lavender accent tint
     final bodyGradient = isDark
-        ? const LinearGradient(
+        ? LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xBD221F2E), Color(0xC7181523)],
+            colors: [
+              colors.surfaceContainerHigh.withValues(alpha: 0.80),
+              colors.surfaceContainer.withValues(alpha: 0.84),
+            ],
           )
-        : const LinearGradient(
+        : LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xBAFFFFFF), Color(0xA6F4F6FF)],
+            colors: [
+              colors.surfaceBright.withValues(alpha: 0.86),
+              colors.surfaceContainerLow.withValues(alpha: 0.80),
+            ],
           );
 
     final idleBorderColor = _isFocused
-        ? (isDark ? const Color(0x47A78BFA) : const Color(0x576366F1))
-        : (isDark ? const Color(0x1AFFFFFF) : const Color(0x1711101A));
+        ? colors.onSurface.withValues(alpha: isDark ? 0.26 : 0.18)
+        : colors.outlineVariant.withValues(alpha: isDark ? 0.28 : 0.34);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -279,20 +286,12 @@ class _LiquidGlassComposerShellState extends State<LiquidGlassComposerShell>
                           borderRadius: radius,
                           boxShadow: [
                             BoxShadow(
-                              color: isDark
-                                  ? const Color(0x70000000)
-                                  : const Color(0x1F1E293B),
-                              blurRadius: _isFocused ? 38 : 30,
+                              color: colors.shadow.withValues(
+                                alpha: isDark ? 0.44 : 0.12,
+                              ),
+                              blurRadius: _isFocused ? 34 : 28,
                               offset: const Offset(0, 12),
                             ),
-                            if (_isFocused)
-                              BoxShadow(
-                                color: (isDark
-                                        ? const Color(0xFF818CF8)
-                                        : const Color(0xFF6366F1))
-                                    .withValues(alpha: isDark ? 0.12 : 0.14),
-                                blurRadius: 20,
-                              ),
                           ],
                         ),
                         child: ClipRRect(

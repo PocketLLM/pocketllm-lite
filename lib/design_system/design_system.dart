@@ -33,6 +33,7 @@ export 'components/app_icon_button.dart';
 export 'components/app_list_tile.dart';
 export 'components/agent_orb.dart';
 export 'components/app_overlays.dart';
+export 'components/edge_fade.dart';
 export 'components/glass.dart';
 export 'components/glass_app_bar.dart';
 export 'components/theme_transition.dart';

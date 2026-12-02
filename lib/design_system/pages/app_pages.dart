@@ -39,6 +39,18 @@ const appPages = <AppPageInfo>[
     summary: 'Messages, composer, model chip, overflow menu.',
   ),
   AppPageInfo(
+    title: 'Code',
+    route: '/code',
+    group: 'Chat',
+    summary: 'Code sessions and connected shell devices.',
+  ),
+  AppPageInfo(
+    title: 'Code Mode Guide',
+    route: '/code/docs',
+    group: 'Chat',
+    summary: 'Setting up the local shell bridge.',
+  ),
+  AppPageInfo(
     title: 'Voice conversation',
     route: '/voice',
     group: 'Chat',

@@ -179,11 +179,13 @@ class PocketGlassSidebarBody extends ConsumerWidget {
     required this.controller,
     required this.filterController,
     this.toolsTileKey,
+    this.isCodeActive = false,
   });
 
   final LiquidGlassSidebarController controller;
   final PocketSidebarFilterController filterController;
   final GlobalKey? toolsTileKey;
+  final bool isCodeActive;
 
   void _navigateAndClose(BuildContext context, String route) {
     HapticFeedback.selectionClick();
@@ -243,6 +245,9 @@ class PocketGlassSidebarBody extends ConsumerWidget {
           HapticFeedback.selectionClick();
           ref.read(chatProvider.notifier).loadSession(session);
           controller.close();
+          if (isCodeActive) {
+            context.go('/chat');
+          }
         },
         onLongPress: () => _openFocusMenu(tileCtx, ref, session, isPinned),
         trailing: IconButton(
@@ -310,6 +315,9 @@ class PocketGlassSidebarBody extends ConsumerWidget {
                   HapticFeedback.selectionClick();
                   ref.read(chatProvider.notifier).newChat();
                   controller.close();
+                  if (isCodeActive) {
+                    context.go('/chat');
+                  }
                 },
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
@@ -328,6 +336,17 @@ class PocketGlassSidebarBody extends ConsumerWidget {
               ),
             ),
             const _SidebarSectionLabel(label: 'Workspace'),
+            LiquidGlassSidebarTile(
+              leading: const Icon(LucideIcons.codeXml),
+              title: 'Code',
+              isActive: isCodeActive,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                controller.close();
+                // Pushed, so Back returns to the chat instead of leaving.
+                if (!isCodeActive) context.push('/code');
+              },
+            ),
             Container(
               key: toolsTileKey,
               child: LiquidGlassSidebarTile(

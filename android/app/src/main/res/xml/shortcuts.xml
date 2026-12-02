@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_new_chat_long">
         <intent
             android:action="com.pocketllm.pocketllm_lite.NEW_CHAT"
-            android:targetPackage="com.pocketllm.pocketllm_lite"
+            android:targetPackage="app.blorple.android"
             android:targetClass="com.pocketllm.pocketllm_lite.MainActivity" />
     </shortcut>
     <shortcut
@@ -19,7 +19,7 @@
         android:shortcutLongLabel="@string/shortcut_model_store_long">
         <intent
             android:action="com.pocketllm.pocketllm_lite.MODEL_STORE"
-            android:targetPackage="com.pocketllm.pocketllm_lite"
+            android:targetPackage="app.blorple.android"
             android:targetClass="com.pocketllm.pocketllm_lite.MainActivity" />
     </shortcut>
 </shortcuts>

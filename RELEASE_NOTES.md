@@ -1,3 +1,25 @@
+# Blorple v1.0.65 — Code Mode, Multi-Terminal Bridge & Background Tasks
+
+## Highlights
+
+- **Dedicated Code Mode in the Sidebar:** open **Code** from the Liquid Glass sidebar to connect **Termux**, **Android Linux Terminal (AVF)**, or a custom local bridge over `127.0.0.1` without bundling any binaries inside the APK.
+- **One-Line Setup & Automatic Pairing:** copy the setup script from the Connect Shell sheet (hosted at `https://www.blorple.app/setup.sh`); it verifies the bridge SHA-256 checksum, creates a 256-bit Bearer token, acquires `termux-wake-lock`, and hands focus straight back to Blorple via `blorple://pair`.
+- **Multi-Terminal Switcher (`+ New terminal`):** every Code session gets its own isolated agent shell and workspace, while you can spawn independent user terminals anytime with full ANSI/VT100 color output, quick keys, and one-tap output sharing back to chat.
+- **Sidebar Background Tasks Monitor:** inspect Running and Finished shell jobs across sessions with live timers, full stdout logs, jump-to-terminal, and direct Stop controls.
+- **Five Permission Modes:** switch between **Manual**, **Accept edits**, **Plan**, **Build**, and red **Bypass all** (with warning confirmation and catastrophic command protection) directly in the composer toolbar or `+` menu, plus inline Approve / Edit / Deny shell cards and generated artifact previews.
+
+### Media
+
+`docs/videos/v1-0-65-code-mode.mp4` (also live with scroll animation at `https://www.blorple.app/code`).
+
+Screenshots (emulator, Qwen3 0.6B): `docs/screenshots/android/v1-0-65-ready.png`, `v1-0-65-chat.png`, `v1-0-65-context.png`, `v1-0-65-model-store.png`, `v1-0-65-code.png`, `v1-0-65-translator.png`.
+
+### Notes
+
+- **New package name `app.blorple.android`:** this build installs as a new app and does not update v1.0.64 or earlier. In the old app export a backup, import it in the new one, then remove the old app. GitHub APKs are signed with the production certificate, SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
+
+---
+
 # Blorple v1.0.64 — Cleaner Screens
 
 ## Highlights

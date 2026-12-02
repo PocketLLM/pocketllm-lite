@@ -66,6 +66,8 @@
             <action android:name="android.intent.action.PICK" />
             <data android:mimeType="vnd.android.cursor.dir/contact" />
         </intent>
+        <!-- Narrow package visibility for Termux shortcut (Play-compliant; never QUERY_ALL_PACKAGES). -->
+        <package android:name="com.termux" />
     </queries>
 
     <application
@@ -74,6 +76,8 @@
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
@@ -103,6 +107,15 @@
                 <action android:name="com.pocketllm.pocketllm_lite.NEW_CHAT" />
                 <action android:name="com.pocketllm.pocketllm_lite.MODEL_STORE" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- Automatic pairing deep link from local Termux / AVF Linux bridge setup. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="blorple"
+                    android:host="pair" />
             </intent-filter>
             <!-- Share to Blorple: text, links and a few document types. Only
                  content:// streams are read (see ShareIntentHandler). -->

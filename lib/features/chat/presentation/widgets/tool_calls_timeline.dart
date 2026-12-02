@@ -304,122 +304,121 @@ class _TimelineThinkingStepState extends State<_TimelineThinkingStep> {
         ? (steps.isNotEmpty ? steps.last.title : 'Thinking...')
         : 'Thought process (${steps.length} ${steps.length == 1 ? 'step' : 'steps'})';
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 30,
-            child: Column(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color:
-                        colors.surfaceContainerHighest.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: colors.outlineVariant.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    LucideIcons.brain,
-                    size: 15,
-                    color: colors.primary,
-                  ),
-                ),
-                if (widget.hasNext) ...[
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: Container(
-                      width: 1,
-                      color: colors.outlineVariant.withValues(alpha: 0.55),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-              ],
+    return Stack(
+      children: [
+        if (widget.hasNext)
+          Positioned(
+            left: 14,
+            top: 32,
+            bottom: 4,
+            child: Container(
+              width: 1,
+              color: colors.outlineVariant.withValues(alpha: 0.55),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _open = !_open);
-                    },
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: colors.onSurface,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 30,
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: colors.outlineVariant.withValues(alpha: 0.4),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  LucideIcons.brain,
+                  size: 15,
+                  color: colors.onSurface,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _open = !_open);
+                      },
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: colors.onSurface,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          _open
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
-                          size: 18,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Icon(
+                            _open
+                                ? Icons.keyboard_arrow_up_rounded
+                                : Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    'Reasoning',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
+                    const SizedBox(height: 1),
+                    Text(
+                      'Reasoning',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    child: _open
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: colors.surfaceContainerLow,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: colors.outlineVariant.withValues(
-                                    alpha: 0.4,
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topLeft,
+                      child: _open
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: colors.outlineVariant.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                ),
+                                child: SelectableText(
+                                  widget.thinking.trim(),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    height: 1.45,
                                   ),
                                 ),
                               ),
-                              child: SelectableText(
-                                widget.thinking.trim(),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -468,113 +467,115 @@ class _TimelineStepRow extends StatelessWidget {
         ? sourcesIn(record.rawOutput)
         : const <Uri>[];
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 30,
-            child: Column(
-              children: [
-                _ToolStepIcon(
-                  record: record,
-                  connectors: connectors,
-                  size: 28,
-                  borderRadius: 8,
-                ),
-                if (!isLast) ...[
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: Container(
-                      width: 1,
-                      color: colors.outlineVariant.withValues(alpha: 0.55),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-              ],
+    return Stack(
+      children: [
+        if (!isLast)
+          Positioned(
+            left: 14,
+            top: 32,
+            bottom: 4,
+            child: Container(
+              width: 1,
+              color: colors.outlineVariant.withValues(alpha: 0.55),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 2 : 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: hasDetails ? onToggleExpand : null,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 30,
+              child: _ToolStepIcon(
+                record: record,
+                connectors: connectors,
+                size: 28,
+                borderRadius: 8,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 2 : 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: hasDetails ? onToggleExpand : null,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Flexible(child: primary),
+                          if (hasDetails) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              expanded
+                                  ? Icons.keyboard_arrow_up_rounded
+                                  : Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Row(
                       children: [
-                        Flexible(child: primary),
-                        if (hasDetails) ...[
-                          const SizedBox(width: 4),
-                          Icon(
-                            expanded
-                                ? Icons.keyboard_arrow_up_rounded
-                                : Icons.keyboard_arrow_down_rounded,
-                            size: 18,
-                            color: colors.onSurfaceVariant,
+                        Flexible(
+                          child: Text(
+                            record.subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        if (record.durationMs != null) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '· ${record.durationMs} ms',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant.withValues(
+                                alpha: 0.72,
+                              ),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
                           ),
                         ],
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 1),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          record.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
+                    if (record.status == ToolCallStatus.awaitingConfirmation &&
+                        onConfirmStep != null)
+                      _InlineConfirmationCard(
+                        key: ValueKey('confirm_${record.id}'),
+                        record: record,
+                        onConfirmStep: onConfirmStep!,
                       ),
-                      if (record.durationMs != null) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          '· ${record.durationMs} ms',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.onSurfaceVariant.withValues(
-                              alpha: 0.72,
-                            ),
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (record.status == ToolCallStatus.awaitingConfirmation &&
-                      onConfirmStep != null)
-                    _InlineConfirmationCard(
-                      record: record,
-                      onConfirmStep: onConfirmStep!,
+                    if (record.isError && record.error != null)
+                      _ErrorQuickFixRow(record: record),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topLeft,
+                      child: expanded && hasDetails
+                          ? _StepPayloadDrawer(
+                              record: record,
+                              sources: sources,
+                              onOpenUrl: onOpenUrl,
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                  if (record.isError && record.error != null)
-                    _ErrorQuickFixRow(record: record),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment.topLeft,
-                    child: expanded && hasDetails
-                        ? _StepPayloadDrawer(
-                            record: record,
-                            sources: sources,
-                            onOpenUrl: onOpenUrl,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -804,6 +805,30 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
           colors.primary,
           colors.primaryContainer.withValues(alpha: 0.45),
         );
+      case 'shell_exec':
+        return (
+          LucideIcons.terminal,
+          colors.onSurface,
+          colors.surfaceContainerHighest.withValues(alpha: 0.7),
+        );
+      case 'workspace_write':
+        return (
+          LucideIcons.filePenLine,
+          colors.onSurface,
+          colors.surfaceContainerHighest.withValues(alpha: 0.7),
+        );
+      case 'workspace_read':
+        return (
+          LucideIcons.fileCode,
+          colors.onSurfaceVariant,
+          colors.surfaceContainerHighest.withValues(alpha: 0.6),
+        );
+      case 'surface_artifact':
+        return (
+          LucideIcons.paperclip,
+          colors.tertiary,
+          colors.tertiaryContainer.withValues(alpha: 0.45),
+        );
       default:
         return (
           LucideIcons.wrench,
@@ -816,6 +841,7 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
 
 class _InlineConfirmationCard extends StatefulWidget {
   const _InlineConfirmationCard({
+    super.key,
     required this.record,
     required this.onConfirmStep,
   });
@@ -831,6 +857,14 @@ class _InlineConfirmationCard extends StatefulWidget {
 class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
   double? _timerMinutes;
   DateTime? _selectedDate;
+  bool _editingShell = false;
+  TextEditingController? _shellCmdController;
+
+  @override
+  void dispose() {
+    _shellCmdController?.dispose();
+    super.dispose();
+  }
 
   PocketToolJacketTone _toneForTool(String name) {
     switch (name) {
@@ -857,6 +891,184 @@ class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
   Widget build(BuildContext context) {
     final record = widget.record;
     final tokens = PocketDesignTokens.of(context);
+
+    // Interactive Shell Approval Card (Approve / Edit / Deny)
+    if (record.toolName == 'shell_exec') {
+      final rawCmd = record.arguments['command']?.toString() ?? '';
+      _shellCmdController ??= TextEditingController(text: rawCmd);
+      final colors = Theme.of(context).colorScheme;
+      final warning = record.error;
+
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: GlassPanel(
+            radius: 22,
+            density: GlassDensity.regular,
+            shadow: false,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        LucideIcons.terminal,
+                        size: 16,
+                        color:
+                            warning != null ? colors.error : colors.onSurface,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          warning != null
+                              ? 'Security check'
+                              : 'Approve command',
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: warning != null
+                                        ? colors.error
+                                        : colors.onSurface,
+                                  ),
+                        ),
+                      ),
+                      Text(
+                        record.arguments['background'] == true
+                            ? 'Background'
+                            : 'Shell',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                  if (warning != null) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colors.errorContainer.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        warning,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  if (_editingShell)
+                    TextField(
+                      controller: _shellCmdController,
+                      maxLines: 3,
+                      minLines: 1,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12.5,
+                      ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        filled: true,
+                        fillColor: colors.surfaceContainerHighest
+                            .withValues(alpha: 0.55),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: colors.outlineVariant),
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(11),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest
+                            .withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: SelectableText(
+                        '\$ ${_shellCmdController!.text}',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12.2,
+                          color: colors.onSurface,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            HapticFeedback.mediumImpact();
+                            final edited =
+                                Map<String, dynamic>.from(record.arguments);
+                            edited['command'] =
+                                _shellCmdController!.text.trim();
+                            widget.onConfirmStep(
+                              record.id,
+                              true,
+                              editedArgs: edited,
+                            );
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: warning != null
+                                ? colors.error
+                                : colors.onSurface,
+                            foregroundColor: warning != null
+                                ? colors.onError
+                                : colors.surface,
+                            shape: const StadiumBorder(),
+                            minimumSize: const Size(0, 42),
+                          ),
+                          child: const Text('Allow'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _editingShell = !_editingShell);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.onSurface,
+                          side: BorderSide(color: colors.outlineVariant),
+                          shape: const StadiumBorder(),
+                          minimumSize: const Size(0, 42),
+                        ),
+                        child: Text(_editingShell ? 'Done' : 'Edit'),
+                      ),
+                      const SizedBox(width: 6),
+                      TextButton(
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          widget.onConfirmStep(record.id, false);
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.error,
+                          shape: const StadiumBorder(),
+                          minimumSize: const Size(0, 42),
+                        ),
+                        child: const Text('Deny'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     // Interactive Clock / Timer odometer scrubber card
     if (record.toolName == 'set_timer') {

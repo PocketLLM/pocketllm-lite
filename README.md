@@ -5,10 +5,11 @@
 _Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same developer._
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-1.0.64-6750A4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.65-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
 [Download](https://github.com/blorpleapp/blorple/releases/latest) ·
+[Watch the video](https://youtu.be/pXgtUoC0e4Q) ·
 [Website](https://www.blorple.app/) ·
 [Install](#install) ·
 [Tools](#tools) ·
@@ -139,6 +140,7 @@ one switch. On-device inference never sends prompts or completions anywhere.
 | `raw.githubusercontent.com` | Skill import from a GitHub URL you give | the file request |
 | Translator language packs (Google ML Kit) | Only when you download a pack; blocked in Strict Offline | pack download |
 | Google Play services (ML Kit) | Background removal in Image Studio | none from the app |
+| Google (ML Kit diagnostics) | When translation, text recognition, language identification or background removal run; not controlled by Strict Offline | device model and OS, app version, per-installation identifier, performance figures, input and output sizes, event types, error codes |
 
 Handing data to another Android app through an intent (for example opening your
 mail app with a confirmed draft) leaves Blorple's sandbox. Full policy:

@@ -11,6 +11,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/onboarding/release_tour_engine.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/ascii_art_engine/ascii_art_engine.dart';
+import '../../../core/widgets/context_window_packer.dart';
 import '../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
 import '../../../core/widgets/model_fit_dialog.dart';
 import '../../../design_system/design_system.dart';
@@ -26,6 +27,7 @@ import 'widgets/active_persona_orb.dart';
 import 'widgets/chat_body.dart';
 import 'widgets/chat_input.dart';
 import 'widgets/chat_overflow_menu.dart';
+import 'widgets/increase_context_sheet.dart';
 import 'widgets/model_picker_chip.dart';
 import 'widgets/model_setup_sheet.dart';
 import 'widgets/pocket_glass_sidebar.dart';
@@ -104,35 +106,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       await _tourController.maybeStartForVersion(info.version);
     } catch (_) {
       // Ignore in widget tests / environments without platform package info.
-    }
-  }
-
-  @override
-  void didHaveMemoryPressure() {
-    super.didHaveMemoryPressure();
-    final state = ref.read(modelManagerProvider);
-    if (state.activeLoadedId != null) {
-      ref.read(modelManagerProvider.notifier).unloadActiveModel();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              AppIcon(
-                AppIcons.warningAmberRounded,
-                color: Theme.of(context).colorScheme.onError,
-              ),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Memory Pressure Alert: Local model unloaded from RAM to prevent application crash.',
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     }
   }
 
@@ -397,6 +370,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 onSelected: (action) {
                                   haptic();
                                   switch (action) {
+                                    case ChatMenuAction.contextWindow:
+                                      final chatState = ref.read(chatProvider);
+                                      showIncreaseContextSheet(
+                                        context,
+                                        liveItems: buildLiveContextBlocks(
+                                          systemPrompt: chatState.systemPrompt,
+                                          messages: chatState.messages,
+                                          toolSchemaTokens:
+                                              chatState.useTools ? 420 : 0,
+                                        ),
+                                      );
                                     case ChatMenuAction.chatSettings:
                                       showGlassDialog<void>(
                                         context: context,

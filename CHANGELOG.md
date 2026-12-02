@@ -15,6 +15,40 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.65]
+
+### Added
+
+- **Dedicated Code Mode (`/code` & `/code/session/:id`):** separate from normal chat in the Liquid Glass sidebar, with multi-device connection management (`Devices` strip & picker sheet), isolated Code sessions, connected device pill above the composer, and a dedicated empty stage.
+- **Unified Loopback Bridge (`bridge/` Go daemon, zero APK bundling):** single minimal static binary bound strictly to `127.0.0.1` supporting Termux, Android Built-in Linux Terminal (AVF), and custom local/SSH bridges with 256-bit Bearer authentication, DNS-rebinding Host/Origin validation, canonicalized workspace containment, multiplexed WebSocket PTY sessions, and detached background jobs.
+- **One-line Setup & `blorple://pair` Deep-Link Pairing:** two-step download-then-run script hosted at `https://www.blorple.app/setup.sh`, Android deep-link intent filter, narrow `com.termux` manifest query (Play-compliant), `network_security_config.xml` allowing cleartext strictly for `127.0.0.1`, encrypted `FlutterSecureStorage` token storage, and Android 12+ Unrestricted Battery onboarding.
+- **Multi-Terminal & Multi-Shell Sessions:** interactive VT100/ANSI terminal drawer (`+ New terminal` creates independent user shells alongside isolated agent terminals), Termux quick-key bar, resize sync, and one-tap output sharing back into Code sessions.
+- **Sidebar Background Tasks Monitor:** live Running & Finished task lists with elapsed timers, untruncated log inspector, direct Stop/Kill controls, and jump-to-terminal navigation.
+- **Five Permission Modes & Focused Coding Tools:** `Manual`, `Accept edits`, `Plan` (read-only), `Build`, and red `Bypass all` (with mandatory warning confirmation dialog and hard-held catastrophic command guardrails) wired directly into `shell_exec`, `workspace_write`, `workspace_read`, and `surface_artifact` with inline Approve / Edit / Deny cards and artifact preview/export.
+- **Blorple Code Website Page (`/code`):** interactive scroll-scrubbed walkthrough video and one-line setup guide on `www.blorple.app/code`.
+- **Report image:** images generated in Image Studio can be reported, the same way chat replies can.
+- **Privacy policy:** now describes the diagnostic data Google ML Kit sends.
+
+### Changed
+
+- **Soft edges under the app bar and composer:** chat and Code messages now fade into the page instead of passing under a blurred band with a visible edge.
+- **New Android package name:** `app.blorple.android`, for Google Play and GitHub. It installs as a new app next to older builds; move chats with Settings backup export and import. Google Play signs its copy with its own key.
+- **Longer replies:** chat turns allow 2,048 tokens and Code turns 4,096, so writing a file in one step is no longer cut off.
+- **The model stays loaded:** switching apps or a memory warning no longer unloads the model you are using.
+
+### Fixed
+
+- **LiteRT-LM models (Gemma 4) reloaded on the CPU on every message:** an unsupported thinking-budget option was mistaken for a GPU failure.
+- **Back from Code mode** returns to the chat instead of closing the app.
+- **The waiting orb** sits at the left, where the reply appears.
+- **Clearer errors:** cut-off steps and a stopped model engine now say what happened and what to do; declined, blocked and failed commands are labelled separately, and unfinished tool cards are no longer saved as running.
+
+### Security
+
+- `blorple://pair` links may only point at `127.0.0.1`, need a well-formed token and always ask before pairing or replacing a bridge.
+- Release builds write no debug output to logcat; R8 keep rules are narrowed; Android 12+ data extraction rules exclude everything from cloud backup and device transfer.
+- The Google Play build compiles out the APK self-installer and the direct SMS tools along with their permissions.
+
 ## [1.0.64]
 
 ### Changed

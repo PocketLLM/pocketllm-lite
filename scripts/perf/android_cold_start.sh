@@ -15,7 +15,7 @@ set -euo pipefail
 
 RUNS="${1:-6}"
 SERIAL="${2:-}"
-PKG="com.pocketllm.pocketllm_lite"
+PKG="app.blorple.android"
 ADB=(adb)
 [ -n "$SERIAL" ] && ADB=(adb -s "$SERIAL")
 

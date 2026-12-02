@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart'
-    show LicenseEntryWithLineBreaks, LicenseRegistry;
+    show LicenseEntryWithLineBreaks, LicenseRegistry, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +17,7 @@ import 'design_system/design_system.dart';
 import 'core/router.dart';
 import 'features/launcher/launcher_provider.dart';
 import 'features/sharing/providers/share_provider.dart';
+import 'features/code/providers/code_providers.dart';
 import 'core/providers.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/widgets/update_dialog.dart';
@@ -36,6 +37,12 @@ import 'services/background_task_service.dart';
 bool _isUpdateDialogOpen = false;
 
 void main() async {
+  // Release builds write nothing to logcat: prompts, file paths and model
+  // output must not leak through `adb logcat`. Errors still reach the local
+  // error log.
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
@@ -190,6 +197,7 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
     final router = ref.watch(routerProvider);
     ref.watch(shareCoordinatorProvider);
     ref.watch(launcherCoordinatorProvider);
+    ref.watch(bridgePairingCoordinatorProvider);
     ref.watch(downloadResumeProvider);
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(appLocaleProvider);

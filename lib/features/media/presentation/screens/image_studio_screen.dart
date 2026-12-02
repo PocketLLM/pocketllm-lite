@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../services/image_studio_service.dart';
+import '../../../chat/presentation/dialogs/report_response_dialog.dart';
 
 /// On-device Image Studio (Local Stable Diffusion text-to-image via `llamadart`
 /// + ML Kit Subject Segmentation background removal) in Liquid Glass.
@@ -520,12 +521,30 @@ class _ImageStudioScreenState extends ConsumerState<ImageStudioScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    '${_generated!.width}×${_generated!.height} · seed ${_generated!.seed} · '
-                    '${(_generated!.elapsed.inMilliseconds / 1000).toStringAsFixed(1)}s',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${_generated!.width}×${_generated!.height} · seed ${_generated!.seed} · '
+                          '${(_generated!.elapsed.inMilliseconds / 1000).toStringAsFixed(1)}s',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Report image',
+                        icon: const Icon(LucideIcons.flag, size: 18),
+                        onPressed: () => showReportResponseDialog(
+                          context,
+                          ref,
+                          response:
+                              'Generated image ${_generated!.width}×${_generated!.height}, seed ${_generated!.seed}',
+                          modelName: _selectedModel?.name ?? 'Image model',
+                          prompt: _promptController.text,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
                   Row(

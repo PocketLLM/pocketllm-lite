@@ -65,3 +65,6 @@ key.properties*
 .env
 .env.*
 !.env.example
+
+# Local design notes
+design.md

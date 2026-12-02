@@ -300,6 +300,13 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
     }
   }
 
+  /// Records that [id] is currently loaded in the local runtime without
+  /// triggering a reload.
+  void markModelLoaded(String id) {
+    if (state.activeLoadedId == id) return;
+    state = state.copyWith(activeLoadedId: id);
+  }
+
   void unloadActiveModel() {
     final modelId = state.activeLoadedId;
     if (modelId != null) {

@@ -329,11 +329,19 @@ class GenerationPipeline {
         // llama.cpp injects structured schemas via the chat template; keep
         // instructions brief so models actively invoke available tools without
         // duplicating schemas.
+        final isCodeShellTurn = options.allowedTools != null &&
+            (options.allowedTools!.contains('shell_exec') ||
+                options.allowedTools!.contains('workspace_write'));
         final parts = <String>[
-          'Tools are available for this message. Call one only when the user is asking for that action or for live data it provides; '
-              'never call a tool for greetings, small talk, opinions, explanations, writing or code. '
-              'Call at most one tool at a time with exactly the arguments it needs, then answer from its result in plain language. '
-              'If no tool fits, just answer.',
+          if (isCodeShellTurn)
+            'Tools are connected to the user\'s live shell and workspace. '
+                'Whenever the user asks to install packages, run commands, check versions/files, or create/edit code, call shell_exec / workspace_write / workspace_read directly with exact arguments instead of only describing commands. '
+                'Call one tool at a time, inspect its real output, then reply concisely.'
+          else
+            'Tools are available for this message. Call one only when the user is asking for that action or for live data it provides; '
+                'never call a tool for greetings, small talk, opinions, explanations, writing or code. '
+                'Call at most one tool at a time with exactly the arguments it needs, then answer from its result in plain language. '
+                'If no tool fits, just answer.',
           if (options.allowedTools == null ||
               options.allowedTools!.contains('web_search'))
             'When using web_search, cite sources as markdown links [Title](URL) '
@@ -722,7 +730,9 @@ class GenerationPipeline {
         if (_looksLikeTruncatedToolCall(response)) {
           final partialProse = _proseBeforeTruncatedToolCall(response);
           throw ContextExhaustedError(
-            'A tool call was cut off mid-JSON because the context window filled up.',
+            'The step was cut off before it finished: the reply or context '
+            'limit was reached. Ask for a smaller step, or pick a larger '
+            'window under ⋮ › Context.',
             partialOutput: partialProse,
             currentContextSize: options.contextLength,
             truncatedToolCall: true,
@@ -927,7 +937,9 @@ class GenerationPipeline {
       if (calls.isEmpty) {
         if (_looksLikeTruncatedToolCall(response)) {
           throw ContextExhaustedError(
-            'A tool call was cut off mid-JSON because the context window filled up.',
+            'The step was cut off before it finished: the reply or context '
+            'limit was reached. Ask for a smaller step, or pick a larger '
+            'window under ⋮ › Context.',
             partialOutput: _proseBeforeTruncatedToolCall(response),
             currentContextSize: options.contextLength,
             truncatedToolCall: true,

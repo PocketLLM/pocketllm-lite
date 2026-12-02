@@ -258,9 +258,9 @@ class LlamaCppInferenceService implements InferenceService {
 
   LlamaCppInferenceService({
     ErrorLogService? errorLogService,
-    int contextSize = 4096,
-    KvCacheType cacheTypeK = KvCacheType.f16,
-    KvCacheType cacheTypeV = KvCacheType.f16,
+    int contextSize = 8192,
+    KvCacheType cacheTypeK = KvCacheType.q8_0,
+    KvCacheType cacheTypeV = KvCacheType.q8_0,
     ComputeDevice computeDevice = ComputeDevice.auto,
     Future<Directory> Function()? modelsDirectory,
     LoadRecoveryGuard? recoveryGuard,
@@ -396,8 +396,17 @@ class LlamaCppInferenceService implements InferenceService {
   }
 
   static bool _isLiteRtAcceleratorFailure(Object error) {
-    if (error is LlamaUnsupportedException) return true;
     final lower = error.toString().toLowerCase();
+    // Unsupported generation options (thinking budget, penalties) are not a
+    // GPU/NPU problem. Treating them as one reloaded the model on CPU on
+    // every turn.
+    if (lower.contains('thinkingbudget') ||
+        lower.contains('thinking token budget') ||
+        lower.contains('penalty') ||
+        lower.contains('speculative')) {
+      return false;
+    }
+    if (error is LlamaUnsupportedException) return true;
     return lower.contains('litert-lm engine creation failed') ||
         lower.contains('no available engine for backend') ||
         lower.contains('gpu_artisan') ||
@@ -1042,14 +1051,16 @@ class LlamaCppInferenceService implements InferenceService {
       LlamaGenerationUsage? usage;
 
       // Thinking control: the model may reason only when the turn needs it,
-      // and never for longer than its budget. The native budget closes the
-      // reasoning block inside llama.cpp; [thinkGuard] is the fallback for
-      // builds or templates that ignore it.
+      // and never for longer than a safe fraction of [effectiveMaxTokens], so
+      // room always stays free for tool calls and the final answer.
       var thinkingOn = request.enableThinking;
-      final budget = request.thinkingBudgetTokens;
-      var useNativeBudget = thinkingOn && budget != null && !hasImages;
-      final thinkGuardTokens =
-          budget == null ? (effectiveMaxTokens * 0.75).round() : budget + 96;
+      final requestedBudget = request.thinkingBudgetTokens;
+      final maxSafeThink = (effectiveMaxTokens * 0.42).round().clamp(96, 512);
+      final budget = requestedBudget == null
+          ? maxSafeThink
+          : requestedBudget.clamp(96, maxSafeThink);
+      var useNativeBudget = thinkingOn && !hasImages;
+      final thinkGuardTokens = budget + 48;
 
       Stream<LlamaCompletionChunk> openStream(
         List<LlamaChatMessage> msgs,
@@ -1064,8 +1075,12 @@ class LlamaCppInferenceService implements InferenceService {
               topP: request.topP,
               thinkingBudget: useNativeBudget
                   ? ThinkingBudget(
-                      maxTokens: budget!,
-                      forcedMessage: '\n\nI have enough to answer now.',
+                      maxTokens: budget,
+                      // LiteRT-LM closes an exhausted thinking channel with
+                      // its own end marker and rejects a forced message.
+                      forcedMessage: _loadedIsLiteRtLm
+                          ? null
+                          : '\n\nI have enough to answer now.',
                     )
                   : null,
             ),
@@ -1084,10 +1099,12 @@ class LlamaCppInferenceService implements InferenceService {
       var emittedAny = false;
       var usedTools = llamaTools;
       var retriedLiteRtOnCpu = false;
+      var retriedWithoutThinking = false;
       while (true) {
         var thinkingChars = 0;
         var contentStarted = false;
         var forceAnswer = false;
+        var insideInlineThinkTag = false;
         try {
           await for (final chunk in openStream(messages, usedTools)) {
             for (final choice in chunk.choices) {
@@ -1095,8 +1112,23 @@ class LlamaCppInferenceService implements InferenceService {
               if (thought != null && thought.isNotEmpty) {
                 thinkingChars += thought.length;
               }
-              if ((choice.delta.content?.isNotEmpty ?? false) ||
-                  (choice.delta.toolCalls?.isNotEmpty ?? false)) {
+              final rawContent = choice.delta.content;
+              if (rawContent != null && rawContent.isNotEmpty) {
+                if (rawContent.contains('<think>') ||
+                    rawContent.contains('<thought>')) {
+                  insideInlineThinkTag = true;
+                }
+                if (insideInlineThinkTag) {
+                  thinkingChars += rawContent.length;
+                  if (rawContent.contains('</think>') ||
+                      rawContent.contains('</thought>')) {
+                    insideInlineThinkTag = false;
+                  }
+                } else if (rawContent.trim().isNotEmpty) {
+                  contentStarted = true;
+                }
+              }
+              if (choice.delta.toolCalls?.isNotEmpty ?? false) {
                 contentStarted = true;
               }
               final calls = choice.delta.toolCalls;
@@ -1131,16 +1163,23 @@ class LlamaCppInferenceService implements InferenceService {
               }
             }
             if (chunk.usage != null) usage = chunk.usage;
-            // About four characters per token. A model that is still
-            // thinking past its budget is stopped and asked to answer.
+            // ~3 chars per token for Qwen3/Gemma tokenizers. Stop a runaway
+            // thinking pass early and re-run with thinking off so the model
+            // emits the actual tool call or answer.
             if (thinkingOn &&
                 !contentStarted &&
-                thinkingChars ~/ 4 > thinkGuardTokens) {
+                thinkingChars ~/ 3 > thinkGuardTokens) {
               forceAnswer = true;
               break;
             }
           }
-          if (forceAnswer) {
+          // Also recover if the stream ended while still thinking (zero prose
+          // and zero tool calls emitted): run one non-thinking pass so the user
+          // gets a real response/tool call instead of an empty reply.
+          if ((forceAnswer ||
+                  (thinkingOn && !contentStarted && thinkingChars > 0)) &&
+              !retriedWithoutThinking) {
+            retriedWithoutThinking = true;
             final tail = thinkWrapper.finish();
             if (tail.isNotEmpty) yield ChatToken(text: tail);
             thinkingOn = false;
@@ -1377,6 +1416,14 @@ class LlamaCppInferenceService implements InferenceService {
         partialOutput: partialOutput,
         currentContextSize: _contextSize,
         cause: error,
+      );
+    }
+    if (text.contains('worker stopped before native cleanup') ||
+        text.contains('restart the process')) {
+      return InferenceError(
+        'The model engine stopped. Close Blorple completely, open it again '
+        'and resend your message.',
+        error,
       );
     }
     if (text.contains('gpu_artisan') ||

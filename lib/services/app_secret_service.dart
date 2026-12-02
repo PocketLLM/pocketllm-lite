@@ -6,10 +6,27 @@ import 'storage_service.dart';
 class AppSecretService {
   static const String _tavilyKey = 'tavily_api_key_v1';
   static const String _searchPrefix = 'search_secret_v1_';
+  static const String _bridgeTokenPrefix = 'bridge_token_v1_';
   final FlutterSecureStorage _storage;
 
   const AppSecretService({FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage();
+
+  Future<String?> readBridgeToken(String deviceId) =>
+      _storage.read(key: '$_bridgeTokenPrefix$deviceId');
+
+  Future<void> writeBridgeToken(String deviceId, String token) async {
+    final normalized = token.trim();
+    final key = '$_bridgeTokenPrefix$deviceId';
+    if (normalized.isEmpty) {
+      await _storage.delete(key: key);
+    } else {
+      await _storage.write(key: key, value: normalized);
+    }
+  }
+
+  Future<void> deleteBridgeToken(String deviceId) =>
+      _storage.delete(key: '$_bridgeTokenPrefix$deviceId');
 
   Future<String?> getTavilyApiKey() => _storage.read(key: _tavilyKey);
 

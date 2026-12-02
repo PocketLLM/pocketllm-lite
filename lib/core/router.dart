@@ -40,6 +40,9 @@ import '../features/media/presentation/screens/audio_transcription_screen.dart';
 import '../features/media/presentation/screens/image_studio_screen.dart';
 import '../features/settings/presentation/screens/prompt_lab_screen.dart';
 import '../features/translator/presentation/screens/translator_screen.dart';
+import '../features/code/presentation/screens/code_home_screen.dart';
+import '../features/code/presentation/screens/code_session_screen.dart';
+import '../features/code/presentation/screens/code_docs_screen.dart';
 import 'navigation.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -100,6 +103,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/translator',
         builder: (context, state) => const TranslatorScreen(),
+      ),
+      GoRoute(
+        path: '/code',
+        builder: (context, state) => const CodeHomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'docs',
+            builder: (context, state) => const CodeDocsScreen(),
+          ),
+          GoRoute(
+            path: 'session/:id',
+            builder: (context, state) => CodeSessionScreen(
+              sessionId: state.pathParameters['id'] ?? '',
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/image-studio',

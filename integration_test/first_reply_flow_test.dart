@@ -8,7 +8,7 @@ import 'package:pocketllm_lite/main.dart' as app;
 /// model, download it (size and SHA-256 verified), open chat, ask a question
 /// and read a real answer generated on the device by llama.cpp.
 ///
-///   adb shell pm clear com.pocketllm.pocketllm_lite
+///   adb shell pm clear app.blorple.android
 ///   flutter test integration_test/first_reply_flow_test.dart -d DEVICE_ID \
 ///     --dart-define=SCREENSHOT_PAUSE_MS=2500
 ///

@@ -36,12 +36,15 @@ class MainActivity : FlutterActivity() {
     private val updaterChannel = "pocketllm_lite/updater"
     private val translateChannel = "pocketllm_lite/translate"
     private val bgRemoveChannel = "pocketllm_lite/bg_remove"
+    private val deepLinkChannel = "pocketllm_lite/deeplink"
     private var connectorHandler: LocalAppConnectorHandler? = null
     private var apkInstallerHandler: ApkInstallerHandler? = null
     private var translatorHandler: OfflineTranslatorHandler? = null
     private var bgRemoveHandler: BackgroundRemovalHandler? = null
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
+    private var deepLinkMethodChannel: MethodChannel? = null
+    private var pendingDeepLinkUri: String? = null
     private var shareMethodChannel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private val shareHandler by lazy { ShareIntentHandler(this) }
@@ -53,7 +56,56 @@ class MainActivity : FlutterActivity() {
         // request, so URI read permission is used while it is still valid.
         pendingShare = shareHandler.parse(intent)
         pendingAction = launcherActionFrom(intent)
+        pendingDeepLinkUri = deepLinkUriFrom(intent)
         setIntent(Intent())
+        deepLinkMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deepLinkChannel).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "takeInitialUri" -> {
+                        val uri = pendingDeepLinkUri
+                        pendingDeepLinkUri = null
+                        result.success(uri)
+                    }
+                    "isTermuxInstalled" -> {
+                        val installed = try {
+                            packageManager.getLaunchIntentForPackage("com.termux") != null
+                        } catch (_: Exception) {
+                            false
+                        }
+                        result.success(installed)
+                    }
+                    "openTermux" -> {
+                        try {
+                            val launch = packageManager.getLaunchIntentForPackage("com.termux")
+                            if (launch != null) {
+                                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                startActivity(launch)
+                                result.success(true)
+                            } else {
+                                result.success(false)
+                            }
+                        } catch (e: Exception) {
+                            result.error("TERMUX_LAUNCH_ERROR", e.localizedMessage, null)
+                        }
+                    }
+                    "openTermuxBatterySettings" -> {
+                        try {
+                            val settingsIntent = Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:com.termux"),
+                            ).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(settingsIntent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("BATTERY_SETTINGS_ERROR", e.localizedMessage, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         launcherMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, launcherChannel).also { channel ->
             channel.setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -342,9 +394,11 @@ class MainActivity : FlutterActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
                 .setMethodCallHandler(handler)
         }
-        apkInstallerHandler = ApkInstallerHandler(this).also { handler ->
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
-                .setMethodCallHandler(handler)
+        if (BuildConfig.SELF_UPDATE) {
+            apkInstallerHandler = ApkInstallerHandler(this).also { handler ->
+                MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
+                    .setMethodCallHandler(handler)
+            }
         }
         translatorHandler = OfflineTranslatorHandler().also { handler ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, translateChannel)
@@ -381,8 +435,25 @@ class MainActivity : FlutterActivity() {
         else -> null
     }
 
+    private fun deepLinkUriFrom(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_VIEW) return null
+        val data = intent.data ?: return null
+        if (data.scheme.equals("blorple", ignoreCase = true) &&
+            data.host.equals("pair", ignoreCase = true)
+        ) {
+            return data.toString()
+        }
+        return null
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        deepLinkUriFrom(intent)?.let { uri ->
+            val channel = deepLinkMethodChannel
+            if (channel != null) channel.invokeMethod("onUri", uri) else pendingDeepLinkUri = uri
+            setIntent(Intent())
+            return
+        }
         launcherActionFrom(intent)?.let { action ->
             val channel = launcherMethodChannel
             if (channel != null) channel.invokeMethod("onAction", action) else pendingAction = action

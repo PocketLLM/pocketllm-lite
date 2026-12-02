@@ -234,38 +234,48 @@ class _ChatBodyState extends ConsumerState<ChatBody>
           children: [
             NotificationListener<ScrollNotification>(
               onNotification: _onScrollNotification,
-              child: ListView.builder(
-                controller: _scrollController,
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.only(top: 12, bottom: 196),
-                itemCount: items.length + (isGenerating ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index < items.length) {
-                    final item = items[index];
-                    final tools = item.tools;
-                    if (tools != null) {
-                      return _ToolGroup(
-                        key: ValueKey('tools_${item.key}'),
-                        tools: tools,
-                        detailed: detailedFor(tools),
-                        live: isGenerating && index == items.length - 1,
+              child: EdgeFade(
+                top: 28,
+                bottom: 176 + MediaQuery.paddingOf(context).bottom,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  // Never smaller than the fade zones, or content at rest
+                  // would look washed out.
+                  padding: EdgeInsets.only(
+                    top: 28,
+                    bottom: 196 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  itemCount: items.length + (isGenerating ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index < items.length) {
+                      final item = items[index];
+                      final tools = item.tools;
+                      if (tools != null) {
+                        return _ToolGroup(
+                          key: ValueKey('tools_${item.key}'),
+                          tools: tools,
+                          detailed: detailedFor(tools),
+                          live: isGenerating && index == items.length - 1,
+                        );
+                      }
+                      final previous =
+                          index > 0 ? items[index - 1].tools : null;
+                      return ChatBubble(
+                        key: ValueKey(item.message),
+                        message: item.message!,
+                        detailedTrace: detailedFor(previous ?? const []),
+                      );
+                    } else {
+                      final previous = items.isEmpty ? null : items.last.tools;
+                      return _StreamingChatBubble(
+                        key: const ValueKey('streaming_assistant_turn'),
+                        detailed: detailedFor(previous ?? const []),
                       );
                     }
-                    final previous = index > 0 ? items[index - 1].tools : null;
-                    return ChatBubble(
-                      key: ValueKey(item.message),
-                      message: item.message!,
-                      detailedTrace: detailedFor(previous ?? const []),
-                    );
-                  } else {
-                    final previous = items.isEmpty ? null : items.last.tools;
-                    return _StreamingChatBubble(
-                      key: const ValueKey('streaming_assistant_turn'),
-                      detailed: detailedFor(previous ?? const []),
-                    );
-                  }
-                },
+                  },
+                ),
               ),
             ),
             const Positioned(
@@ -867,6 +877,7 @@ class _StreamingChatBubbleState extends ConsumerState<_StreamingChatBubble> {
                     key: ValueKey('wait'),
                     height: 30,
                     child: Center(
+                      widthFactor: 1,
                       child: AgentOrb(
                         state: AgentOrbState.waiting,
                         size: ThinkingHeadline.orbSize,

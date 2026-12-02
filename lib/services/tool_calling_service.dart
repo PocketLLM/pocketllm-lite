@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../core/build_config.dart';
 import 'inference_service.dart' show ToolSchema;
 import 'intent_action_service.dart';
 import 'json_schema_validator.dart';
@@ -888,59 +889,63 @@ class ToolCallingService {
       ),
     );
 
-    registerTool(
-      ToolDefinition(
-        name: 'read_sms',
-        description:
-            'Read up to 5 recent SMS messages from the local inbox (opt-in READ_SMS). Input: {"limit": 5}',
-        parameters: {
-          'type': 'object',
-          'properties': {
-            'limit': {'type': 'integer', 'minimum': 1, 'maximum': 5},
-          },
-        },
-        requiresConfirmation: true,
-        riskLevel: ToolRiskLevel.high,
-        deviceScope: 'android-sms:read',
-        handler: (args) async {
-          final msgs = await _connectors.readRecentSms(
-            limit: (args['limit'] as int?) ?? 5,
-          );
-          return jsonEncode({'messages': msgs, 'count': msgs.length});
-        },
-      ),
-    );
-
-    registerTool(
-      ToolDefinition(
-        name: 'send_sms',
-        description:
-            'Send an SMS directly after explicit user confirmation (opt-in SEND_SMS). Input: {"number": "+15550100", "body": "Running 5 mins late"}',
-        parameters: {
-          'type': 'object',
-          'properties': {
-            'number': {
-              'type': 'string',
-              'pattern': r'^\+?[0-9 ()\-]{3,20}$',
+    // Direct SMS read/send need READ_SMS/SEND_SMS, which the Google Play
+    // build removes from the manifest. Drafting via the SMS app stays.
+    if (!BuildConfig.isPlayBuild) {
+      registerTool(
+        ToolDefinition(
+          name: 'read_sms',
+          description:
+              'Read up to 5 recent SMS messages from the local inbox (opt-in READ_SMS). Input: {"limit": 5}',
+          parameters: {
+            'type': 'object',
+            'properties': {
+              'limit': {'type': 'integer', 'minimum': 1, 'maximum': 5},
             },
-            'body': {'type': 'string', 'minLength': 1, 'maxLength': 480},
           },
-          'required': ['number', 'body'],
-        },
-        requiresConfirmation: true,
-        isExternalHandoff: true,
-        riskLevel: ToolRiskLevel.high,
-        deviceScope: 'android-sms:send',
-        dataSent: 'Sends an SMS message over your carrier network.',
-        handler: (args) async {
-          final res = await _connectors.sendDirectSms(
-            number: args['number'] as String,
-            body: args['body'] as String,
-          );
-          return jsonEncode(res);
-        },
-      ),
-    );
+          requiresConfirmation: true,
+          riskLevel: ToolRiskLevel.high,
+          deviceScope: 'android-sms:read',
+          handler: (args) async {
+            final msgs = await _connectors.readRecentSms(
+              limit: (args['limit'] as int?) ?? 5,
+            );
+            return jsonEncode({'messages': msgs, 'count': msgs.length});
+          },
+        ),
+      );
+
+      registerTool(
+        ToolDefinition(
+          name: 'send_sms',
+          description:
+              'Send an SMS directly after explicit user confirmation (opt-in SEND_SMS). Input: {"number": "+15550100", "body": "Running 5 mins late"}',
+          parameters: {
+            'type': 'object',
+            'properties': {
+              'number': {
+                'type': 'string',
+                'pattern': r'^\+?[0-9 ()\-]{3,20}$',
+              },
+              'body': {'type': 'string', 'minLength': 1, 'maxLength': 480},
+            },
+            'required': ['number', 'body'],
+          },
+          requiresConfirmation: true,
+          isExternalHandoff: true,
+          riskLevel: ToolRiskLevel.high,
+          deviceScope: 'android-sms:send',
+          dataSent: 'Sends an SMS message over your carrier network.',
+          handler: (args) async {
+            final res = await _connectors.sendDirectSms(
+              number: args['number'] as String,
+              body: args['body'] as String,
+            );
+            return jsonEncode(res);
+          },
+        ),
+      );
+    }
 
     registerTool(
       ToolDefinition(

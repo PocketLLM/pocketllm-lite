@@ -21,50 +21,11 @@ class ModelCatalogScreen extends ConsumerStatefulWidget {
   ConsumerState<ModelCatalogScreen> createState() => _ModelCatalogScreenState();
 }
 
-class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen>
-    with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// System resiliency: Listen to abrupt memory pressure events from the OS
-  /// and purge active model memory context before getting terminated.
-  @override
-  void didHaveMemoryPressure() {
-    super.didHaveMemoryPressure();
-    final state = ref.read(modelManagerProvider);
-    if (state.activeLoadedId != null) {
-      ref.read(modelManagerProvider.notifier).unloadActiveModel();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              AppIcon(
-                AppIcons.warningAmberRounded,
-                color: Theme.of(context).colorScheme.onError,
-              ),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Memory Pressure Warning: Current local model unloaded from RAM to prevent crash.',
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
+class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
+  // The active model stays in memory until the user unloads or switches it.
+  // Android reports memory pressure whenever another app (for example
+  // Termux) is opened, and unloading on that signal forced a full reload on
+  // the next message.
 
   /// Picker and scoped URI importer for custom offline GGUFs
   Future<void> _handleCustomImport() async {

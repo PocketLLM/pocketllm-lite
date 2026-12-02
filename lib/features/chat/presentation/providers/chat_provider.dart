@@ -42,7 +42,11 @@ import '../../../../services/inference_error_messages.dart';
 const Object _chatStateUnset = Object();
 
 /// Longest reply a chat turn may write, thinking included.
-const int chatReplyMaxTokens = 1536;
+const int chatReplyMaxTokens = 2048;
+
+/// Longest Code mode turn, thinking included. Writing a whole file in one
+/// tool call needs far more room than a chat answer.
+const int codeReplyMaxTokens = 4096;
 
 /// Most tokens a reasoning model may spend thinking before it must answer.
 /// About 20-30 seconds on a mid-range phone; the rest of
@@ -187,8 +191,8 @@ class ChatState {
     this.lastCompactionNotice,
     this.contextFullPrompt = false,
     this.contextFullReason,
-    this.activeContextLength = 4096,
-    this.activeKvCacheType = 'f16',
+    this.activeContextLength = 8192,
+    this.activeKvCacheType = 'q8_0',
     this.activeComputeDevice = 'auto',
     this.modelFitAlert,
   });
@@ -277,8 +281,8 @@ class ChatNotifier extends Notifier<ChatState> {
 
   @override
   ChatState build() {
-    var savedCtx = 4096;
-    var savedKv = 'f16';
+    var savedCtx = 8192;
+    var savedKv = 'q8_0';
     var savedDevice = 'auto';
     try {
       final storage = ref.read(storageServiceProvider);
@@ -635,6 +639,7 @@ class ChatNotifier extends Notifier<ChatState> {
         },
       )..start();
     }
+    var modelAlreadyLoaded = false;
     if (isLocalModel) {
       // Pre-flight dynamic hardware & bundle compatibility guard: stop before
       // running a model that is oversized for this device's RAM/CPU or is an
@@ -648,6 +653,12 @@ class ChatNotifier extends Notifier<ChatState> {
         if (location != null) {
           final alreadyLoaded = llama.hasLoadedModel &&
               llama.loadedModelId?.toLowerCase() == location.id.toLowerCase();
+          modelAlreadyLoaded = alreadyLoaded;
+          if (alreadyLoaded) {
+            ref
+                .read(modelManagerProvider.notifier)
+                .markModelLoaded(state.selectedModel);
+          }
           final profile = await ref
               .read(deviceSpecServiceProvider)
               .getHardwareProfile(refresh: !alreadyLoaded);
@@ -689,7 +700,7 @@ class ChatNotifier extends Notifier<ChatState> {
       messages: baseMessages,
       currentSessionId: conversationId,
       isGenerating: true,
-      isModelLoading: isLocalModel,
+      isModelLoading: isLocalModel && !modelAlreadyLoaded,
       isCompactingContext: false,
       contextFullPrompt: false,
       contextFullReason: null,
@@ -1067,6 +1078,11 @@ class ChatNotifier extends Notifier<ChatState> {
         final now = DateTime.now();
         if (timeToFirstTokenMs == null) {
           timeToFirstTokenMs = now.difference(startTime).inMilliseconds;
+          if (isLocalModel) {
+            ref
+                .read(modelManagerProvider.notifier)
+                .markModelLoaded(state.selectedModel);
+          }
           state = state.copyWith(isModelLoading: false);
         }
 

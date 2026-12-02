@@ -29,6 +29,7 @@ export const PACKAGE_ID = 'com.pocketllm.pocketllm_lite';
 export const DOWNLOAD_PATH = '/download';
 
 export const NAV_LINKS: { label: string; href: string }[] = [
+  { label: 'Code', href: '/code' },
   { label: 'Features', href: '/features' },
   { label: 'Docs', href: '/docs' },
   { label: 'Compare', href: '/compare' },
@@ -36,6 +37,7 @@ export const NAV_LINKS: { label: string; href: string }[] = [
 ];
 
 export const FOOTER_PRODUCT = [
+  { label: 'Code', href: '/code' },
   { label: 'Features', href: '/features' },
   { label: 'Download', href: DOWNLOAD_PATH },
   { label: 'Changelog', href: '/changelog' },

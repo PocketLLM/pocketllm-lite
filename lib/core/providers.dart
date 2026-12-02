@@ -29,6 +29,8 @@ import '../services/model_store_service.dart';
 import '../services/network_gateway.dart';
 import '../services/network_policy_service.dart';
 import '../services/search/search_module.dart';
+import '../features/code/providers/code_providers.dart';
+import '../features/code/services/code_bridge_tools.dart';
 import 'constants/app_constants.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
@@ -228,6 +230,11 @@ final toolCallingServiceProvider = Provider<ToolCallingService>((ref) {
     },
   );
   mcpRegistry.syncIntoToolService(service);
+  registerCodeBridgeTools(
+    service: service,
+    client: ref.watch(localBridgeClientProvider),
+    contextProvider: () => ref.read(activeCodeExecutionContextProvider),
+  );
   return service;
 });
 

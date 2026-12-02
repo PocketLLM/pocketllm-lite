@@ -177,6 +177,34 @@ List<ToolActivity> parseToolActivities(Iterable<ChatMessage> messages) {
         detail: pick(['kind', 'type']),
         mono: true,
       );
+    case 'shell_exec':
+      return (
+        label: 'Shell',
+        icon: LucideIcons.terminal,
+        detail: pick(['command', 'title']),
+        mono: true,
+      );
+    case 'workspace_write':
+      return (
+        label: 'Write',
+        icon: LucideIcons.filePenLine,
+        detail: pick(['path']),
+        mono: true,
+      );
+    case 'workspace_read':
+      return (
+        label: 'Read',
+        icon: LucideIcons.fileCode,
+        detail: pick(['path']),
+        mono: true,
+      );
+    case 'surface_artifact':
+      return (
+        label: 'Artifact',
+        icon: LucideIcons.paperclip,
+        detail: pick(['path']),
+        mono: true,
+      );
     default:
       return (
         label: 'Tool',

@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 /// Secondary chat actions that used to be separate app-bar icons. Voice
 /// conversation lives on the composer's voice button, so it is not here.
 enum ChatMenuAction {
+  contextWindow,
   chatSettings,
   mediaGallery,
   appSettings,
@@ -30,6 +32,11 @@ class ChatOverflowMenu extends StatelessWidget {
       tooltip: l10n.chatMenuMoreOptions,
       onSelected: onSelected,
       itemBuilder: (context) => [
+        const GlassMenuItem(
+          value: ChatMenuAction.contextWindow,
+          label: 'Context',
+          icon: LucideIcons.gauge,
+        ),
         GlassMenuItem(
           value: ChatMenuAction.chatSettings,
           label: l10n.chatMenuChatSettings,
