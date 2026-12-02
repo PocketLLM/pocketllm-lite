@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 /// State of a download handled by the Android background worker.
 enum BackgroundDownloadState {
@@ -93,7 +94,29 @@ abstract class BackgroundDownloadPlatform {
 
 class MethodChannelBackgroundDownloadPlatform
     implements BackgroundDownloadPlatform {
+  MethodChannelBackgroundDownloadPlatform({
+    Future<void> Function()? askForNotifications,
+  }) : _askForNotifications = askForNotifications ?? _askNotificationOnce;
+
   static const _channel = MethodChannel('pocketllm_lite/downloads');
+
+  final Future<void> Function() _askForNotifications;
+  static bool _askedThisRun = false;
+
+  /// Android 13 and newer hide the download progress notification until the
+  /// user allows notifications, so ask once per run before the first download.
+  /// The download starts whatever the answer is.
+  static Future<void> _askNotificationOnce() async {
+    if (_askedThisRun) return;
+    _askedThisRun = true;
+    try {
+      if (await Permission.notification.isDenied) {
+        await Permission.notification.request();
+      }
+    } catch (_) {
+      // No permission plugin (tests, other platforms): download anyway.
+    }
+  }
 
   @override
   bool get isSupported => Platform.isAndroid;
@@ -107,6 +130,7 @@ class MethodChannelBackgroundDownloadPlatform
     required String title,
     bool wifiOnly = false,
   }) async {
+    await _askForNotifications();
     await _channel.invokeMethod<void>('enqueue', {
       'id': id,
       'url': url,
