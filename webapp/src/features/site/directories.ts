@@ -95,9 +95,15 @@ export const LISTINGS: readonly Listing[] = [
   {
     id: "turbo0",
     label: "Turbo0",
-    href: "https://turbo0.com",
+    href: "https://turbo0.com/item/blorple",
     group: "directory",
     pending: true,
+    badge: {
+      src: "/badges/turbo0.svg",
+      width: 163,
+      height: 54,
+      alt: "Blorple listed on Turbo0",
+    },
   },
   {
     id: "twelve",
@@ -119,6 +125,18 @@ export const LISTINGS: readonly Listing[] = [
     href: "https://peerlist.io/pocketllmprasha",
     group: "directory",
     pending: true,
+  },
+  {
+    id: "hn-rename",
+    label: "Hacker News: now Blorple",
+    href: "https://news.ycombinator.com/item?id=50723486",
+    group: "writeup",
+  },
+  {
+    id: "dev-rename",
+    label: "DEV: now Blorple",
+    href: "https://dev.to/prashant_choudhary_98e226/pocketllm-lite-is-now-blorple-4obp",
+    group: "writeup",
   },
   {
     id: "hn",
