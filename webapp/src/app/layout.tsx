@@ -100,6 +100,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Blorple contributors" }],
   creator: "Blorple contributors",
   manifest: "/manifest.json",
+  verification: {
+    other: { "msvalidate.01": "AA04226B656D3072326DEAA267A13148" },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
