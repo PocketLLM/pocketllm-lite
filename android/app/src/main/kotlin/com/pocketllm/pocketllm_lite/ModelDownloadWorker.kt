@@ -136,7 +136,7 @@ class ModelDownloadWorker(
 
     private fun fail(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
 
-    /** Extracts the total byte length from a `Content-Range: bytes */<total>` header. */
+    // Extracts the total byte length from a Content-Range header (after '/').
     private fun parseContentRangeTotal(header: String?): Long? {
         if (header.isNullOrBlank()) return null
         val slash = header.lastIndexOf('/')

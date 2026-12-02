@@ -441,9 +441,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
 
     final autoUpdateVal = storage.getSetting(
       AppConstants.autoUpdateCheckKey,
-      defaultValue: false,
+      defaultValue: true,
     );
-    final autoUpdate = autoUpdateVal is bool ? autoUpdateVal : false;
+    final autoUpdate = autoUpdateVal is bool ? autoUpdateVal : true;
 
     final onlineModelsVal = storage.getSetting(
       AppConstants.onlineModelBrowsingKey,
@@ -761,81 +761,103 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
               style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
 
-          Card(
-            child: Column(
-              children: [
-                if (BuildConfig.updaterAvailable)
-                  LiquidGlassToggleListTile(
-                    secondary: const AppIcon(AppIcons.systemUpdateRounded),
-                    title: const Text('Automatic GitHub Update Check'),
-                    subtitle: const Text(
-                        'Checks GitHub Releases for new APK builds (Default: Off). Sends no user content.'),
-                    value: autoUpdate,
-                    onChanged: strictOffline
-                        ? null
-                        : (val) async {
-                            await storage.saveSetting(
-                                AppConstants.autoUpdateCheckKey, val);
-                            setState(() {});
-                          },
-                  ),
-                const Divider(),
-                LiquidGlassToggleListTile(
-                  secondary: const AppIcon(AppIcons.exploreRounded),
-                  title: const Text('Hugging Face Model Discovery'),
-                  subtitle: const Text(
-                      'Allows searching and downloading GGUF models from huggingface.co'),
-                  value: onlineModels,
-                  onChanged: strictOffline
-                      ? null
-                      : (val) async {
-                          await storage.saveSetting(
-                              AppConstants.onlineModelBrowsingKey, val);
-                          setState(() {});
-                        },
+          GlassPanel(
+            radius: 26,
+            density: GlassDensity.regular,
+            shadow: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    if (BuildConfig.updaterAvailable)
+                      LiquidGlassToggleListTile(
+                        secondary: const AppIcon(AppIcons.systemUpdateRounded),
+                        title: const Text('Automatic GitHub Update Check'),
+                        value: autoUpdate,
+                        onChanged: strictOffline
+                            ? null
+                            : (val) async {
+                                if (!val) {
+                                  final confirmed =
+                                      await showGlassConfirmDialog(
+                                    context: context,
+                                    title: 'Turn Off Automatic Updates?',
+                                    message:
+                                        'Blorple will stop automatically detecting new GitHub releases. You will need to check for updates manually.',
+                                    confirmLabel: 'Turn Off',
+                                    cancelLabel: 'Keep On',
+                                    destructive: true,
+                                  );
+                                  if (!confirmed) return;
+                                }
+                                await storage.saveSetting(
+                                    AppConstants.autoUpdateCheckKey, val);
+                                if (mounted) setState(() {});
+                              },
+                      ),
+                    LiquidGlassToggleListTile(
+                      secondary: const AppIcon(AppIcons.exploreRounded),
+                      title: const Text('Hugging Face Model Discovery'),
+                      value: onlineModels,
+                      onChanged: strictOffline
+                          ? null
+                          : (val) async {
+                              await storage.saveSetting(
+                                  AppConstants.onlineModelBrowsingKey, val);
+                              setState(() {});
+                            },
+                    ),
+                    LiquidGlassToggleListTile(
+                      secondary: const AppIcon(AppIcons.searchRounded),
+                      title: const Text('Web Search'),
+                      value: tavilyEnabled,
+                      onChanged: strictOffline
+                          ? null
+                          : (val) async {
+                              await storage.saveSetting(
+                                  AppConstants.tavilySearchEnabledKey, val);
+                              setState(() {});
+                            },
+                    ),
+                    LiquidGlassToggleListTile(
+                      secondary: const AppIcon(AppIcons.extensionRounded),
+                      title: const Text('GitHub Skill Installation'),
+                      value: githubSkillsEnabled,
+                      onChanged: strictOffline
+                          ? null
+                          : (val) async {
+                              await storage.saveSetting(
+                                  AppConstants.githubSkillsEnabledKey, val);
+                              setState(() {});
+                            },
+                    ),
+                    ListTile(
+                      leading: const AppIcon(AppIcons.fontDownloadOffRounded),
+                      title: const Text('Bundled Local Fonts'),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Offline Only',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const Divider(),
-                LiquidGlassToggleListTile(
-                  secondary: const AppIcon(AppIcons.searchRounded),
-                  title: const Text('Web Search'),
-                  subtitle: const Text(
-                      'Sends approved search queries and page addresses to the providers set up in Settings › Connectors.'),
-                  value: tavilyEnabled,
-                  onChanged: strictOffline
-                      ? null
-                      : (val) async {
-                          await storage.saveSetting(
-                              AppConstants.tavilySearchEnabledKey, val);
-                          setState(() {});
-                        },
-                ),
-                const Divider(),
-                LiquidGlassToggleListTile(
-                  secondary: const AppIcon(AppIcons.extensionRounded),
-                  title: const Text('GitHub Skill Installation'),
-                  subtitle: const Text(
-                      'Downloads skill Markdown manifests from GitHub user repositories.'),
-                  value: githubSkillsEnabled,
-                  onChanged: strictOffline
-                      ? null
-                      : (val) async {
-                          await storage.saveSetting(
-                              AppConstants.githubSkillsEnabledKey, val);
-                          setState(() {});
-                        },
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const AppIcon(AppIcons.fontDownloadOffRounded),
-                  title: const Text('Network Fonts Status'),
-                  subtitle: const Text(
-                      'Disabled runtime fetching. Fonts are strictly bundled local assets.'),
-                  trailing: Chip(
-                    label: const Text('Local Assets Only'),
-                    backgroundColor: theme.colorScheme.secondaryContainer,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 24),

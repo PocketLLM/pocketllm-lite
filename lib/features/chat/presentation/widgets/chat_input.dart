@@ -832,28 +832,30 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Editing banner — above the input area
+                              // Editing banner — neutral Liquid Glass bar above input
                               if (editingMessage != null)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
-                                      vertical: 8,
+                                      vertical: 7,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: colorScheme.primaryContainer
-                                          .withValues(
-                                        alpha: 0.6,
+                                      color: colorScheme.onSurface
+                                          .withValues(alpha: 0.08),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: colorScheme.outlineVariant
+                                            .withValues(alpha: 0.35),
                                       ),
-                                      borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: Row(
                                       children: [
                                         AppIcon(
                                           AppIcons.editRounded,
                                           size: 14,
-                                          color: colorScheme.onPrimaryContainer,
+                                          color: colorScheme.onSurface,
                                         ),
                                         const SizedBox(width: 8),
                                         Expanded(
@@ -862,8 +864,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                                 .chatInputEditingMessage,
                                             style: theme.textTheme.labelSmall
                                                 ?.copyWith(
-                                              color: colorScheme
-                                                  .onPrimaryContainer,
+                                              color: colorScheme.onSurface,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
@@ -885,8 +886,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                                             icon: AppIcon(
                                               AppIcons.closeRounded,
                                               size: 16,
-                                              color: colorScheme
-                                                  .onPrimaryContainer,
+                                              color: colorScheme.onSurface,
                                             ),
                                             padding: EdgeInsets.zero,
                                           ),
@@ -1153,7 +1153,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                         isDisabled: isGenerating,
                         colorScheme: colorScheme,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 1),
                     ],
                     // 5. Voice Input Button (Always visible)
                     _InputActionButton(
@@ -1220,30 +1220,43 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                       colorScheme: colorScheme,
                       iconColor: isListening ? colorScheme.error : null,
                     ),
-                    if (!isListening && !compactComposer) ...[
-                      const SizedBox(width: 4),
-                      // 5b. Web Search Toggle Button
+                    if (!isListening)
                       Consumer(
                         builder: (context, ref, child) {
                           final useWebSearch = ref.watch(
                             chatProvider.select((s) => s.useWebSearch),
                           );
-                          return _InputActionButton(
-                            icon: AppIcons.globe,
-                            tooltip: useWebSearch
-                                ? AppLocalizations.of(context)
-                                    .chatInputWebSearchEnabled
-                                : AppLocalizations.of(context)
-                                    .chatInputWebSearchDisabled,
-                            onTap: _toggleWebSearch,
-                            isDisabled: isGenerating,
-                            colorScheme: colorScheme,
-                            iconColor:
-                                useWebSearch ? colorScheme.primary : null,
+                          if (!useWebSearch && compactComposer) {
+                            return const SizedBox.shrink();
+                          }
+                          final activeBlue = theme.brightness == Brightness.dark
+                              ? const Color(0xFF60A5FA)
+                              : const Color(0xFF2563EB);
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 1),
+                            child: DecoratedBox(
+                              decoration: useWebSearch
+                                  ? BoxDecoration(
+                                      color: activeBlue.withValues(alpha: 0.14),
+                                      shape: BoxShape.circle,
+                                    )
+                                  : const BoxDecoration(),
+                              child: _InputActionButton(
+                                icon: AppIcons.globe,
+                                tooltip: useWebSearch
+                                    ? AppLocalizations.of(context)
+                                        .chatInputWebSearchEnabled
+                                    : AppLocalizations.of(context)
+                                        .chatInputWebSearchDisabled,
+                                onTap: _toggleWebSearch,
+                                isDisabled: isGenerating,
+                                colorScheme: colorScheme,
+                                iconColor: useWebSearch ? activeBlue : null,
+                              ),
+                            ),
                           );
                         },
                       ),
-                    ],
                   ],
                   trailingAction: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1473,7 +1486,7 @@ class _InputActionButtonState extends State<_InputActionButton> {
                     widget.onTap();
                   },
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               child: AppIcon(
                 widget.icon,
                 size: 20,

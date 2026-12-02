@@ -26,16 +26,19 @@ class UpdateDialog extends StatefulWidget {
     this.updateService,
   });
 
-  /// Show the update dialog.
+  /// Show the update prompt as a Liquid Glass bottom sheet.
   static Future<void> show(
     BuildContext context,
     AppRelease release, {
     VoidCallback? onDismissed,
     UpdateService? updateService,
   }) async {
-    return showGlassDialog<void>(
+    return showGlassSheet<void>(
       context: context,
-      barrierDismissible: false,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      showDragHandle: true,
       builder: (context) => UpdateDialog(
         release: release,
         onDismissed: onDismissed,
@@ -418,6 +421,60 @@ class _UpdateDialogState extends State<UpdateDialog>
     }
   }
 
+  Future<void> _confirmSkipOptions() async {
+    HapticFeedback.selectionClick();
+    final choice = await showGlassDialog<String>(
+      context: context,
+      builder: (dialogContext) => GlassDialog(
+        title: 'Skip v${widget.release.version}?',
+        content: const Text(
+          'You can be reminded later or skip this version until the next release.',
+        ),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: LiquidGlassPrimaryButton(
+                  label: 'Remind Me Later',
+                  secondary: true,
+                  height: 46,
+                  onPressed: () => Navigator.of(dialogContext).pop('later'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: LiquidGlassPrimaryButton(
+                  label: 'Never Mind',
+                  height: 46,
+                  onPressed: () => Navigator.of(dialogContext).pop('skip'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'later') {
+      _dismissUpdate();
+    } else if (choice == 'skip') {
+      await _skipThisVersion();
+    }
+  }
+
+  /// Extracts the first HTTPS markdown image URL from GitHub release notes,
+  /// if the release includes a preview banner/screenshot.
+  static ({String? imageUrl, String cleanedBody}) _extractReleaseImage(
+    String rawBody,
+  ) {
+    final regex = RegExp(r'!\[[^\]]*\]\((https://[^\s)]+)\)');
+    final match = regex.firstMatch(rawBody);
+    if (match == null) return (imageUrl: null, cleanedBody: rawBody.trim());
+    final url = match.group(1);
+    final cleaned = rawBody.replaceFirst(match.group(0)!, '').trim();
+    return (imageUrl: url, cleanedBody: cleaned);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -437,330 +494,292 @@ class _UpdateDialogState extends State<UpdateDialog>
         ? _status
         : _formatDownloadingLabel(_downloadedBytes, _totalBytes, null);
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400, maxHeight: 620),
-          child: GlassPanel(
-            radius: 28,
-            density: GlassDensity.regular,
-            shadow: true,
-            child: Material(
-              type: MaterialType.transparency,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Neutral Liquid Glass Header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 16, 12),
-                    child: Row(
-                      children: [
-                        AnimatedBuilder(
-                          animation: _pulseController,
-                          builder: (context, child) {
-                            return Transform.scale(
-                              scale: 1.0 + (_pulseController.value * 0.06),
-                              child: child,
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(11),
-                            decoration: BoxDecoration(
-                              color: colors.onSurface.withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: colors.outlineVariant
-                                    .withValues(alpha: 0.35),
-                              ),
-                            ),
-                            child: AppIcon(
-                              AppIcons.systemUpdate,
-                              color: colors.onSurface,
-                              size: 24,
-                            ),
+    final extracted = _extractReleaseImage(widget.release.body);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header: Title + Version pill + Close
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
+            child: Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _pulseController,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: 1.0 + (_pulseController.value * 0.05),
+                      child: child,
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.onSurface.withValues(alpha: 0.09),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: AppIcon(
+                      AppIcons.systemUpdate,
+                      color: colors.onSurface,
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Update Available',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.onSurface.withValues(alpha: 0.09),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'v${widget.release.version}',
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!busy)
+                  GlassCloseCircleButton(
+                    size: 34,
+                    onTap: _dismissUpdate,
+                  ),
+              ],
+            ),
+          ),
+
+          // Scrollable Release Image + Description + Permission/Error status
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (extracted.imageUrl != null) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 180),
+                        child: Image.network(
+                          extracted.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (extracted.cleanedBody.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: colors.onSurface.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: colors.outlineVariant.withValues(alpha: 0.28),
+                        ),
+                      ),
+                      child: MarkdownBody(
+                        data: extracted.cleanedBody,
+                        styleSheet:
+                            MarkdownStyleSheet.fromTheme(theme).copyWith(
+                          p: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                          listBullet: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ),
+                  if (_needsInstallPermission) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.onSurface.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: colors.outlineVariant.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                'Update Available!',
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.3,
-                                ),
+                              Icon(
+                                Icons.security_update_good_rounded,
+                                size: 20,
+                                color: colors.onSurface,
                               ),
-                              const SizedBox(height: 4),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      colors.onSurface.withValues(alpha: 0.09),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
+                              const SizedBox(width: 8),
+                              Expanded(
                                 child: Text(
-                                  'v${widget.release.version}',
-                                  style: TextStyle(
+                                  'Allow app install permission',
+                                  style: theme.textTheme.labelLarge?.copyWith(
                                     color: colors.onSurface,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        if (!busy)
-                          GlassCloseCircleButton(
-                            size: 34,
-                            onTap: _dismissUpdate,
+                          const SizedBox(height: 6),
+                          Text(
+                            'Enable "Allow from this source" for Blorple in Android Settings, then come back — the update will continue automatically.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
-                      ],
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: _openInstallSettings,
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.onSurface,
+                              visualDensity: VisualDensity.compact,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                            child: const Text('Open Install Settings'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-
-            // Content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.release.body.isNotEmpty) ...[
-                      Text(
-                        "What's New",
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerHighest
-                              .withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: colors.outline.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: MarkdownBody(
-                          data: widget.release.body,
-                          styleSheet:
-                              MarkdownStyleSheet.fromTheme(theme).copyWith(
-                            p: theme.textTheme.bodyMedium,
-                            listBullet: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (_needsInstallPermission) ...[
-                      const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colors.onSurface.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: colors.outlineVariant.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.security_update_good_rounded,
-                                  size: 20,
-                                  color: colors.onSurface,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Allow app install permission',
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: colors.onSurface,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Enable "Allow from this source" for Blorple in Android Settings, then come back — the update will continue automatically.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: _openInstallSettings,
-                              style: TextButton.styleFrom(
-                                foregroundColor: colors.onSurface,
-                                visualDensity: VisualDensity.compact,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                              ),
-                              child: const Text('Open Install Settings'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (widget.release.apkDownloadUrl == null ||
-                        widget.release.apkSha256 == null) ...[
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color:
-                              colors.tertiaryContainer.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            AppIcon(
-                              AppIcons.infoOutline,
-                              color: colors.onTertiaryContainer,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                widget.release.apkDownloadUrl == null
-                                    ? 'No APK is attached. Open GitHub Releases for available assets.'
-                                    : 'The release has no matching SHA-256 asset, so direct installation is disabled.',
-                                style: TextStyle(
-                                  color: colors.onTertiaryContainer,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (_error != null) ...[
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colors.error.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            AppIcon(
-                              AppIcons.errorOutline,
-                              color: colors.error,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _error!,
-                                style: TextStyle(
-                                  color: colors.error,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
                   ],
-                ),
-              ),
-            ),
-
-            // Actions
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.3),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      if (widget.release.apkDownloadUrl != null &&
-                          widget.release.apkSha256 != null)
-                        Expanded(
-                          child: DownloadProgressButton(
-                            isDownloading: busy,
-                            progress: _downloadProgress,
-                            idleLabel: idleLabel,
-                            downloadingLabel: liveLabel,
-                            onPressed: _handlePrimaryAction,
-                            onCancel:
-                                _canCancelDownload ? _cancelDownload : null,
-                            height: 50,
-                            borderRadius: 12,
+                  if (widget.release.apkDownloadUrl == null ||
+                      widget.release.apkSha256 == null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.tertiaryContainer.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          AppIcon(
+                            AppIcons.infoOutline,
+                            color: colors.onTertiaryContainer,
+                            size: 20,
                           ),
-                        )
-                      else
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: _openReleasePage,
-                            icon: const AppIcon(AppIcons.openInNew),
-                            label: const Text('Open GitHub Releases'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: colors.onSurface,
-                              foregroundColor: colors.surface,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              widget.release.apkDownloadUrl == null
+                                  ? 'No APK is attached. Open GitHub Releases for available assets.'
+                                  : 'The release has no matching SHA-256 asset, so direct installation is disabled.',
+                              style: TextStyle(
+                                color: colors.onTertiaryContainer,
+                                fontSize: 13,
                               ),
-                              shape: const StadiumBorder(),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  if (!busy) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: _dismissUpdate,
-                            child: const Text('Later'),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.error.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          AppIcon(
+                            AppIcons.errorOutline,
+                            color: colors.error,
+                            size: 20,
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: _skipThisVersion,
-                            child: const Text('Skip This Version'),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: TextStyle(
+                                color: colors.error,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+
+          // Footer: Download + Skip
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.release.apkDownloadUrl != null &&
+                    widget.release.apkSha256 != null)
+                  DownloadProgressButton(
+                    isDownloading: busy,
+                    progress: _downloadProgress,
+                    idleLabel: idleLabel,
+                    downloadingLabel: liveLabel,
+                    onPressed: _handlePrimaryAction,
+                    onCancel: _canCancelDownload ? _cancelDownload : null,
+                    height: 50,
+                    borderRadius: 999,
+                  )
+                else
+                  LiquidGlassPrimaryButton(
+                    label: 'Open GitHub Releases',
+                    icon: Icons.open_in_new_rounded,
+                    onPressed: _openReleasePage,
+                  ),
+                if (!busy) ...[
+                  const SizedBox(height: 10),
+                  LiquidGlassPrimaryButton(
+                    label: 'Skip',
+                    secondary: true,
+                    height: 46,
+                    onPressed: _confirmSkipOptions,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
-    ),
-  ),
-  ),
-  );
+    );
   }
 }
 

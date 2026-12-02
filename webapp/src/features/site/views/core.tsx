@@ -384,7 +384,7 @@ export function FeaturesPage() {
               {
                 label: 'Voice',
                 value:
-                  'A SHA-256-verified Whisper bundle for on-device transcription. Text-to-speech uses the phone’s installed speech engine.',
+                  'A SHA-256-verified Whisper bundle for on-device transcription. Text-to-speech uses the phone’s installed speech engine, or an optional on-device neural TTS model.',
               },
               {
                 label: 'Network boundary',

@@ -466,7 +466,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Is voice really on-device?',
     answer:
-      'Dictation and voice conversation use a SHA-256-verified Whisper bundle that runs on the phone after you install it. Text-to-speech uses your phone’s installed speech engine. Whisper quality, barge-in and Bluetooth behaviour have limited physical-phone verification, so try a short recording before relying on them.',
+      'Dictation and voice conversation use a SHA-256-verified Whisper bundle that runs on the phone after you install it. Text-to-speech uses your phone’s installed speech engine, or an optional on-device neural TTS model you install. Whisper quality, barge-in and Bluetooth behaviour have limited physical-phone verification, so try a short recording before relying on them.',
   },
   {
     question: 'What is the context window?',

@@ -138,7 +138,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ListTile(
                 leading: Icon(
                   LucideIcons.sparkles,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 title: const Text('Use custom avatar instead'),
                 onTap: () => Navigator.pop(context, 'remove'),
@@ -318,9 +318,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             tooltip: canSave ? 'Save profile' : 'No changes to save',
             onPressed: canSave ? _saveProfile : null,
             style: IconButton.styleFrom(
-              backgroundColor: canSave ? colors.primary : Colors.transparent,
+              backgroundColor: canSave ? colors.onSurface : Colors.transparent,
               disabledBackgroundColor: Colors.transparent,
-              foregroundColor: colors.onPrimary,
+              foregroundColor: colors.surface,
               disabledForegroundColor:
                   colors.onSurfaceVariant.withValues(alpha: 0.35),
             ),
@@ -337,60 +337,61 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 24),
                 children: [
-                  Container(
-                    height: 224,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Stack(
-                      children: [
-                        Center(
-                          child: _avatarImageBase64 != null
-                              ? CircleAvatar(
-                                  radius: 82,
-                                  backgroundColor: _avatarColor,
-                                  backgroundImage: MemoryImage(
-                                    base64Decode(_avatarImageBase64!),
+                  GlassPanel(
+                    radius: 26,
+                    density: GlassDensity.regular,
+                    shadow: true,
+                    child: SizedBox(
+                      height: 224,
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: _avatarImageBase64 != null
+                                ? CircleAvatar(
+                                    radius: 82,
+                                    backgroundColor: _avatarColor,
+                                    backgroundImage: MemoryImage(
+                                      base64Decode(_avatarImageBase64!),
+                                    ),
+                                  )
+                                : AvatarMakerAvatar(
+                                    controller: _avatarController,
+                                    radius: 82,
+                                    backgroundColor:
+                                        _avatarColor.withValues(alpha: 0.22),
                                   ),
-                                )
-                              : AvatarMakerAvatar(
-                                  controller: _avatarController,
-                                  radius: 82,
-                                  backgroundColor:
-                                      _avatarColor.withValues(alpha: 0.22),
+                          ),
+                          Positioned(
+                            left: 14,
+                            bottom: 14,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _PreviewCircleButton(
+                                  icon: LucideIcons.shuffle,
+                                  tooltip: 'Randomize avatar',
+                                  onPressed: _randomizeAvatar,
                                 ),
-                        ),
-                        Positioned(
-                          left: 14,
-                          bottom: 14,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _PreviewCircleButton(
-                                icon: LucideIcons.shuffle,
-                                tooltip: 'Randomize avatar',
-                                onPressed: _randomizeAvatar,
-                              ),
-                              const SizedBox(width: 8),
-                              _PreviewCircleButton(
-                                icon: LucideIcons.camera,
-                                tooltip: 'Upload photo',
-                                onPressed: _pickImage,
-                              ),
-                            ],
+                                const SizedBox(width: 8),
+                                _PreviewCircleButton(
+                                  icon: LucideIcons.camera,
+                                  tooltip: 'Upload photo',
+                                  onPressed: _pickImage,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Positioned(
-                          right: 14,
-                          bottom: 14,
-                          child: _PreviewCircleButton(
-                            icon: LucideIcons.palette,
-                            tooltip: 'Change backdrop color',
-                            onPressed: _showColorPicker,
+                          Positioned(
+                            right: 14,
+                            bottom: 14,
+                            child: _PreviewCircleButton(
+                              icon: LucideIcons.palette,
+                              tooltip: 'Change backdrop color',
+                              onPressed: _showColorPicker,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),

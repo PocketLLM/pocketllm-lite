@@ -5,7 +5,6 @@ import '../../../../core/avatar/pixel_orb_seed.dart';
 import '../../../../core/widgets/liquid_glass_chat/user_message_focus_overlay.dart';
 import 'citation_chips.dart';
 import '../../../../design_system/design_system.dart';
-import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +20,6 @@ import '../../domain/models/chat_message.dart';
 import '../../domain/models/tool_call_record.dart';
 import '../../../settings/presentation/providers/appearance_provider.dart';
 import '../providers/chat_provider.dart';
-import '../providers/draft_message_provider.dart';
 import '../providers/editing_message_provider.dart';
 import '../../../../core/providers.dart';
 import '../dialogs/report_response_dialog.dart';
@@ -345,12 +343,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                   alignment: Alignment.centerRight,
                   child: Semantics(
                     container: true,
-                    hint:
-                        'Tap for quick actions, double tap and hold for options',
-                    onLongPress: () {
-                      HapticFeedback.mediumImpact();
-                      _showFocusedMenu(context, true, isStarred);
-                    },
+                    hint: 'Tap for quick actions',
                     child: GestureDetector(
                       onTap: () => _showUserFocusOverlay(
                         context,
@@ -358,10 +351,6 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                         userBubbleColor,
                         textColor,
                       ),
-                      onLongPress: () {
-                        HapticFeedback.mediumImpact();
-                        _showFocusedMenu(context, true, isStarred);
-                      },
                       child: Container(
                         key: _bubbleKey,
                         padding: bubblePad,
@@ -506,418 +495,400 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
           child: Semantics(
             container: true,
-            hint: 'Double tap and hold for options',
-            onLongPress: () {
-              HapticFeedback.mediumImpact();
-              _showFocusedMenu(context, false, isStarred);
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onLongPress: () {
-                HapticFeedback.mediumImpact();
-                _showFocusedMenu(context, false, isStarred);
-              },
-              child: Container(
-                key: _bubbleKey,
-                width: double.infinity,
-                color: Colors.transparent,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Optional author orb (Settings › Appearance & Themes).
-                    // Off by default; when enabled, always matches the active
-                    // persona's orb shown in the chat app bar.
-                    if (appearance.showAvatars)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Builder(
-                          builder: (context) {
-                            final personaId = ref.watch(
-                                  chatProvider.select((s) => s.activePersonaId),
-                                ) ??
-                                'general_assistant';
-
-                            Widget buildOrb() {
-                              String? resolvedSeed;
-                              final persona = storage
-                                  .getPersonas()
-                                  .where((p) => p.id == personaId)
-                                  .firstOrNull;
-                              if (persona != null) {
-                                resolvedSeed = const AvatarIdentityService()
-                                    .ensureSeed(persona)
-                                    .avatarSeed;
-                              } else if (PixelOrbSeedGenerator.isValidSeed(
-                                message.avatarSeed,
-                              )) {
-                                resolvedSeed = message.avatarSeed;
-                              }
-                              return PixelOrbAvatar(
-                                seed: resolvedSeed,
-                                fallbackKey: personaId,
-                                size: 24,
-                                ringWidth: 0,
-                                pulseOnTap: false,
-                                motion: !widget.isStreaming
-                                    ? PixelOrbMotion.staticFrame
-                                    : (message.content.isEmpty
-                                        ? PixelOrbMotion.thinking
-                                        : PixelOrbMotion.streaming),
-                              );
-                            }
-
-                            try {
-                              return ValueListenableBuilder(
-                                valueListenable: storage.personaBoxListenable,
-                                builder: (_, __, ___) => buildOrb(),
-                              );
-                            } catch (_) {
-                              return buildOrb();
-                            }
-                          },
-                        ),
-                      ),
-                    if (hasToolCalls)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: ToolCallsTimeline(
-                                records: toolCalls,
-                                thinking: message.thinkingContent ?? '',
-                                live: widget.isStreaming &&
-                                    message.content.isEmpty,
-                                onConfirmStep: widget.onConfirmToolStep,
-                                onOpenUrl: (uri) async {
-                                  try {
-                                    await ref
-                                        .read(externalNavigationServiceProvider)
-                                        .openHttpUrl(
-                                          uri,
-                                          trigger: 'tool_source',
-                                        );
-                                  } catch (error) {
-                                    if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(error.toString())),
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                            if (citations.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerHigh,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      LucideIcons.bookOpen,
-                                      size: 13,
-                                      color: scheme.primary,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color: scheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      )
-                    else if (hasThinking || citations.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (hasThinking)
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: AnimatedSwitcher(
-                                    duration: const Duration(
-                                      milliseconds: 260,
-                                    ),
-                                    layoutBuilder: (current, previous) => Stack(
-                                      alignment: Alignment.topLeft,
-                                      children: [
-                                        ...previous,
-                                        if (current != null) current,
-                                      ],
-                                    ),
-                                    child: widget.detailedTrace
-                                        ? ActivityTrace(
-                                            key: const ValueKey('rail'),
-                                            nodes: [
-                                              ThoughtNode(
-                                                message.thinkingContent!,
-                                              ),
-                                            ],
-                                            live: widget.isStreaming &&
-                                                message.content.isEmpty,
-                                          )
-                                        : widget.isStreaming &&
-                                                message.content.isEmpty
-                                            ? LiveThinking(
-                                                key: const ValueKey('live'),
-                                                thinking:
-                                                    message.thinkingContent!,
-                                                fontSize: fontSize,
-                                              )
-                                            : ShowThinkingButton(
-                                                key: const ValueKey('settled'),
-                                                thinking:
-                                                    message.thinkingContent!,
-                                                fontSize: fontSize,
-                                              ),
-                                  ),
-                                ),
-                              )
-                            else
-                              const Spacer(),
-                            if (citations.isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerHigh,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      LucideIcons.bookOpen,
-                                      size: 13,
-                                      color: scheme.primary,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color: scheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    if (!widget.isStreaming &&
-                        hasThinking &&
-                        message.content.trim().isEmpty)
-                      _NoAnswerNote(color: textColor, fontSize: fontSize),
-                    if (rawBody.isNotEmpty)
-                      Builder(
+            child: Container(
+              key: _bubbleKey,
+              width: double.infinity,
+              color: Colors.transparent,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Optional author orb (Settings › Appearance & Themes).
+                  // Off by default; when enabled, always matches the active
+                  // persona's orb shown in the chat app bar.
+                  if (appearance.showAvatars)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Builder(
                         builder: (context) {
-                          final skillIds =
-                              storage.getSkills().map((s) => s.id).toList();
-                          final processed =
-                              _preprocessContent(rawBody, skillIds);
-                          return MarkdownBody(
-                            data: processed,
-                            // ignore: deprecated_member_use
-                            imageBuilder: MarkdownHandlers.imageBuilder,
-                            onTapLink: (text, href, title) async {
-                              if (href != null) {
-                                if (href.startsWith('skill://')) {
-                                  final skillId =
-                                      href.replaceFirst('skill://', '');
-                                  context.push(
-                                    '/settings/skills/details/$skillId',
-                                  );
-                                  return;
-                                }
-                                final uri = Uri.tryParse(href);
-                                if (uri != null &&
-                                    UrlValidator.isSecureUrl(uri)) {
-                                  try {
-                                    await ref
-                                        .read(externalNavigationServiceProvider)
-                                        .openHttpUrl(
-                                          uri,
-                                          trigger: 'chat_message_link',
-                                        );
-                                  } catch (error) {
-                                    if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(error.toString())),
-                                    );
-                                  }
-                                }
-                              }
-                            },
-                            styleSheet: _getStyleSheet(
-                              theme,
-                              fontSize,
-                              textColor,
-                            ),
-                          );
+                          final personaId = ref.watch(
+                                chatProvider.select((s) => s.activePersonaId),
+                              ) ??
+                              'general_assistant';
+
+                          Widget buildOrb() {
+                            String? resolvedSeed;
+                            final persona = storage
+                                .getPersonas()
+                                .where((p) => p.id == personaId)
+                                .firstOrNull;
+                            if (persona != null) {
+                              resolvedSeed = const AvatarIdentityService()
+                                  .ensureSeed(persona)
+                                  .avatarSeed;
+                            } else if (PixelOrbSeedGenerator.isValidSeed(
+                              message.avatarSeed,
+                            )) {
+                              resolvedSeed = message.avatarSeed;
+                            }
+                            return PixelOrbAvatar(
+                              seed: resolvedSeed,
+                              fallbackKey: personaId,
+                              size: 24,
+                              ringWidth: 0,
+                              pulseOnTap: false,
+                              motion: !widget.isStreaming
+                                  ? PixelOrbMotion.staticFrame
+                                  : (message.content.isEmpty
+                                      ? PixelOrbMotion.thinking
+                                      : PixelOrbMotion.streaming),
+                            );
+                          }
+
+                          try {
+                            return ValueListenableBuilder(
+                              valueListenable: storage.personaBoxListenable,
+                              builder: (_, __, ___) => buildOrb(),
+                            );
+                          } catch (_) {
+                            return buildOrb();
+                          }
                         },
                       ),
-                    if (citations.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: CitationChips(
-                          citations: citations,
-                          textColor: textColor,
-                          fontSize: fontSize,
-                        ),
-                      ),
-                    if (!widget.isStreaming && message.content.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Row(
-                          children: [
-                            _AssistantInlineAction(
-                              icon: LucideIcons.copy,
-                              tooltip: 'Copy',
-                              color: textColor,
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                Clipboard.setData(
-                                  ClipboardData(text: message.content),
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Copied to clipboard'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 4),
-                            _AssistantInlineAction(
-                              icon: LucideIcons.volume2,
-                              tooltip: 'Read aloud',
-                              color: textColor,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref.read(ttsProvider.notifier).speak(
-                                      message.content,
-                                      '${message.timestamp.millisecondsSinceEpoch}',
-                                    );
-                              },
-                            ),
-                            const SizedBox(width: 4),
-                            _AssistantInlineAction(
-                              icon: LucideIcons.share2,
-                              tooltip: 'Share',
-                              color: textColor,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                SharePlus.instance.share(
-                                  ShareParams(text: message.content),
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 4),
-                            _AssistantInlineAction(
-                              icon: LucideIcons.flag,
-                              tooltip: 'Report response',
-                              color: textColor,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                showReportResponseDialog(
-                                  context,
-                                  ref,
-                                  response: message.content,
-                                  modelName:
-                                      ref.read(chatProvider).selectedModel,
-                                );
-                              },
-                            ),
-                            Container(
-                              width: 1,
-                              height: 14,
-                              margin: const EdgeInsets.symmetric(horizontal: 8),
-                              color: textColor.withValues(alpha: 0.16),
-                            ),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(8),
-                              onTap: () async {
-                                HapticFeedback.selectionClick();
-                                final chatId =
-                                    ref.read(chatProvider).currentSessionId;
-                                if (chatId != null) {
-                                  await storage.toggleStarMessage(
-                                    chatId,
-                                    message,
+                    ),
+                  if (hasToolCalls)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: ToolCallsTimeline(
+                              records: toolCalls,
+                              thinking: message.thinkingContent ?? '',
+                              live:
+                                  widget.isStreaming && message.content.isEmpty,
+                              onConfirmStep: widget.onConfirmToolStep,
+                              onOpenUrl: (uri) async {
+                                try {
+                                  await ref
+                                      .read(externalNavigationServiceProvider)
+                                      .openHttpUrl(
+                                        uri,
+                                        trigger: 'tool_source',
+                                      );
+                                } catch (error) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(error.toString())),
                                   );
                                 }
                               },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 4,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      isStarred
-                                          ? Icons.star_rounded
-                                          : LucideIcons.star,
-                                      size: 15,
-                                      color: isStarred
-                                          ? scheme.tertiary
-                                          : textColor.withValues(alpha: 0.55),
+                            ),
+                          ),
+                          if (citations.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    LucideIcons.bookOpen,
+                                    size: 13,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      isStarred ? 'Saved' : 'Save',
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color:
-                                            textColor.withValues(alpha: 0.58),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
-                            if (message.tokensPerSecond != null &&
-                                message.tokensPerSecond! > 0) ...[
-                              const Spacer(),
-                              Text(
-                                '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: textColor.withValues(alpha: 0.52),
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+                          ],
+                        ],
+                      ),
+                    )
+                  else if (hasThinking || citations.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (hasThinking)
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(
+                                    milliseconds: 260,
+                                  ),
+                                  layoutBuilder: (current, previous) => Stack(
+                                    alignment: Alignment.topLeft,
+                                    children: [
+                                      ...previous,
+                                      if (current != null) current,
+                                    ],
+                                  ),
+                                  child: widget.detailedTrace
+                                      ? ActivityTrace(
+                                          key: const ValueKey('rail'),
+                                          nodes: [
+                                            ThoughtNode(
+                                              message.thinkingContent!,
+                                            ),
+                                          ],
+                                          live: widget.isStreaming &&
+                                              message.content.isEmpty,
+                                        )
+                                      : widget.isStreaming &&
+                                              message.content.isEmpty
+                                          ? LiveThinking(
+                                              key: const ValueKey('live'),
+                                              thinking:
+                                                  message.thinkingContent!,
+                                              fontSize: fontSize,
+                                            )
+                                          : ShowThinkingButton(
+                                              key: const ValueKey('settled'),
+                                              thinking:
+                                                  message.thinkingContent!,
+                                              fontSize: fontSize,
+                                            ),
                                 ),
                               ),
-                            ],
-                          ],
-                        ),
+                            )
+                          else
+                            const Spacer(),
+                          if (citations.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    LucideIcons.bookOpen,
+                                    size: 13,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                  if (!widget.isStreaming &&
+                      hasThinking &&
+                      message.content.trim().isEmpty)
+                    _NoAnswerNote(color: textColor, fontSize: fontSize),
+                  if (rawBody.isNotEmpty)
+                    Builder(
+                      builder: (context) {
+                        final skillIds =
+                            storage.getSkills().map((s) => s.id).toList();
+                        final processed = _preprocessContent(rawBody, skillIds);
+                        return MarkdownBody(
+                          data: processed,
+                          // ignore: deprecated_member_use
+                          imageBuilder: MarkdownHandlers.imageBuilder,
+                          onTapLink: (text, href, title) async {
+                            if (href != null) {
+                              if (href.startsWith('skill://')) {
+                                final skillId =
+                                    href.replaceFirst('skill://', '');
+                                context.push(
+                                  '/settings/skills/details/$skillId',
+                                );
+                                return;
+                              }
+                              final uri = Uri.tryParse(href);
+                              if (uri != null &&
+                                  UrlValidator.isSecureUrl(uri)) {
+                                try {
+                                  await ref
+                                      .read(externalNavigationServiceProvider)
+                                      .openHttpUrl(
+                                        uri,
+                                        trigger: 'chat_message_link',
+                                      );
+                                } catch (error) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(error.toString())),
+                                  );
+                                }
+                              }
+                            }
+                          },
+                          styleSheet: _getStyleSheet(
+                            theme,
+                            fontSize,
+                            textColor,
+                          ),
+                        );
+                      },
+                    ),
+                  if (citations.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: CitationChips(
+                        citations: citations,
+                        textColor: textColor,
+                        fontSize: fontSize,
+                      ),
+                    ),
+                  if (!widget.isStreaming && message.content.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Row(
+                        children: [
+                          _AssistantInlineAction(
+                            icon: LucideIcons.copy,
+                            tooltip: 'Copy',
+                            color: textColor,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              Clipboard.setData(
+                                ClipboardData(text: message.content),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Copied to clipboard'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                          _AssistantInlineAction(
+                            icon: LucideIcons.volume2,
+                            tooltip: 'Read aloud',
+                            color: textColor,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              ref.read(ttsProvider.notifier).speak(
+                                    message.content,
+                                    '${message.timestamp.millisecondsSinceEpoch}',
+                                  );
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                          _AssistantInlineAction(
+                            icon: LucideIcons.share2,
+                            tooltip: 'Share',
+                            color: textColor,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              SharePlus.instance.share(
+                                ShareParams(text: message.content),
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                          _AssistantInlineAction(
+                            icon: LucideIcons.flag,
+                            tooltip: 'Report response',
+                            color: textColor,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              showReportResponseDialog(
+                                context,
+                                ref,
+                                response: message.content,
+                                modelName: ref.read(chatProvider).selectedModel,
+                              );
+                            },
+                          ),
+                          Container(
+                            width: 1,
+                            height: 14,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            color: textColor.withValues(alpha: 0.16),
+                          ),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () async {
+                              HapticFeedback.selectionClick();
+                              final chatId =
+                                  ref.read(chatProvider).currentSessionId;
+                              if (chatId != null) {
+                                await storage.toggleStarMessage(
+                                  chatId,
+                                  message,
+                                );
+                              }
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 4,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isStarred
+                                        ? Icons.star_rounded
+                                        : LucideIcons.star,
+                                    size: 15,
+                                    color: isStarred
+                                        ? scheme.tertiary
+                                        : textColor.withValues(alpha: 0.55),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    isStarred ? 'Saved' : 'Save',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: textColor.withValues(alpha: 0.58),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (message.tokensPerSecond != null &&
+                              message.tokensPerSecond! > 0) ...[
+                            const Spacer(),
+                            Text(
+                              '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: textColor.withValues(alpha: 0.52),
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -933,10 +904,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
     Color textColor,
   ) {
     final renderObj = _bubbleKey.currentContext?.findRenderObject();
-    if (renderObj is! RenderBox || !renderObj.hasSize) {
-      _showFocusedMenu(context, true, isStarred);
-      return;
-    }
+    if (renderObj is! RenderBox || !renderObj.hasSize) return;
     final size = renderObj.size;
     final offset = renderObj.localToGlobal(Offset.zero);
     final storage = ref.read(storageServiceProvider);
@@ -972,59 +940,11 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
       onSaveEdit: (newContent) {
         ref.read(chatProvider.notifier).editMessage(widget.message, newContent);
       },
-    );
-  }
-
-  void _showFocusedMenu(BuildContext context, bool isUser, bool isStarred) {
-    final RenderBox renderBox =
-        _bubbleKey.currentContext!.findRenderObject() as RenderBox;
-    final size = renderBox.size;
-    final offset = renderBox.localToGlobal(Offset.zero);
-
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierColor: Colors.black.withValues(alpha: 0.2),
-        pageBuilder: (context, _, __) => _FocusedMenuOverlay(
-          message: widget.message,
-          bubbleSize: size,
-          bubbleOffset: offset,
-          isUser: isUser,
-          isStarred: isStarred,
-          onToggleStar: () async {
-            final storage = ref.read(storageServiceProvider);
-            final chatId = ref.read(chatProvider).currentSessionId;
-            if (chatId != null) {
-              await storage.toggleStarMessage(chatId, widget.message);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isStarred ? 'Message unstarred' : 'Message starred',
-                    ),
-                    duration: const Duration(seconds: 1),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
-            }
-          },
-          onDelete: () {
-            ref.read(chatProvider.notifier).deleteMessage(widget.message);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Message deleted'),
-                duration: Duration(seconds: 2),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          },
-          child: widget,
-        ),
-        transitionsBuilder: (context, animation, _, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
+      onRequestEdit: () {
+        ref
+            .read(editingMessageProvider.notifier)
+            .setEditingMessage(widget.message);
+      },
     );
   }
 
@@ -1112,447 +1032,6 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FocusedMenuOverlay extends ConsumerWidget {
-  final Widget child;
-  final ChatMessage message;
-  final Size bubbleSize;
-  final Offset bubbleOffset;
-  final bool isUser;
-  final bool isStarred;
-  final VoidCallback onToggleStar;
-  final VoidCallback onDelete;
-
-  const _FocusedMenuOverlay({
-    required this.child,
-    required this.message,
-    required this.bubbleSize,
-    required this.bubbleOffset,
-    required this.isUser,
-    required this.isStarred,
-    required this.onToggleStar,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final appearance = ref.read(appearanceProvider);
-
-    final bubbleColor = isUser
-        ? resolveBubbleColor(
-            appearance.userMsgColor,
-            colorScheme.primaryContainer,
-          ).withValues(alpha: appearance.msgOpacity)
-        : colorScheme.surface;
-    final radius = appearance.bubbleRadius;
-    final fontSize = appearance.fontSize;
-    final padding = appearance.chatPadding;
-    final textColor =
-        isUser ? readableOn(bubbleColor, colorScheme) : colorScheme.onSurface;
-
-    final screenHeight = MediaQuery.of(context).size.height;
-    final showAbove = bubbleOffset.dy > screenHeight * 0.6;
-    final speakingId = ref.watch(ttsProvider);
-    final isSpeaking = speakingId == message.timestamp.toIso8601String();
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          // 1. Blur Backdrop
-          Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-              child: Container(
-                color: colorScheme.scrim.withValues(alpha: 0.35),
-              ),
-            ),
-          ),
-
-          // 2. Dismiss logic
-          Positioned.fill(
-            child: Semantics(
-              label: 'Dismiss menu',
-              button: true,
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(color: Colors.transparent),
-              ),
-            ),
-          ),
-
-          // 3. Highlighted Bubble
-          Positioned(
-            top: bubbleOffset.dy,
-            left: bubbleOffset.dx,
-            width: bubbleSize.width,
-            child: Material(
-              color: Colors.transparent,
-              elevation: 12,
-              shadowColor: colorScheme.shadow.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(radius),
-                topRight: Radius.circular(radius),
-                bottomLeft: Radius.circular(isUser ? radius : 4),
-                bottomRight: Radius.circular(isUser ? 4 : radius),
-              ),
-              child: Container(
-                padding: EdgeInsets.all(padding),
-                decoration: BoxDecoration(
-                  color: bubbleColor,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(radius),
-                    topRight: Radius.circular(radius),
-                    bottomLeft: Radius.circular(isUser ? radius : 4),
-                    bottomRight: Radius.circular(isUser ? 4 : radius),
-                  ),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
-                    width: 1.0,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (message.images != null)
-                      ...message.images!.map(
-                        (str) => SizedBox(
-                          height: 100,
-                          child: Center(
-                            child: AppIcon(
-                              AppIcons.image,
-                              color: textColor,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                    if (message.thinkingContent != null &&
-                        message.thinkingContent!.isNotEmpty) ...[
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 12.0),
-                        padding: const EdgeInsets.all(12.0),
-                        decoration: BoxDecoration(
-                          color: textColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: textColor.withValues(alpha: 0.1),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                AppIcon(
-                                  AppIcons.psychologyOutlined,
-                                  size: 18,
-                                  color: textColor.withValues(alpha: 0.7),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Thinking Process',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: textColor.withValues(alpha: 0.7),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: fontSize * 0.9,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              message.thinkingContent!,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: textColor.withValues(alpha: 0.6),
-                                fontSize: fontSize * 0.85,
-                                fontStyle: FontStyle.italic,
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (isUser)
-                      Text(
-                        message.content,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: textColor,
-                          fontSize: fontSize,
-                        ),
-                      )
-                    else
-                      MarkdownBody(
-                        data: message.content,
-                        // ignore: deprecated_member_use
-                        imageBuilder: MarkdownHandlers.imageBuilder,
-                        onTapLink: (text, href, title) async {
-                          if (href != null) {
-                            final uri = Uri.tryParse(href);
-                            if (uri != null && UrlValidator.isSecureUrl(uri)) {
-                              try {
-                                await ref
-                                    .read(externalNavigationServiceProvider)
-                                    .openHttpUrl(
-                                      uri,
-                                      trigger: 'focused_chat_message_link',
-                                    );
-                              } catch (error) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(error.toString())),
-                                );
-                              }
-                            }
-                          }
-                        },
-                        styleSheet:
-                            MarkdownStyleSheet.fromTheme(theme).copyWith(
-                          p: theme.textTheme.bodyMedium?.copyWith(
-                            color: textColor,
-                            fontSize: fontSize,
-                          ),
-                          code: theme.textTheme.bodyMedium?.copyWith(
-                            backgroundColor: textColor.withValues(
-                              alpha: 0.08,
-                            ),
-                            fontSize: fontSize * 0.9,
-                          ),
-                        ),
-                      ),
-                    // Timestamp display in overlay
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6.0),
-                      child: Text(
-                        TimestampFormatter.format(message.timestamp),
-                        style: TextStyle(
-                          color: textColor.withValues(alpha: 0.6),
-                          fontSize: fontSize * 0.7,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // 4. M3 Action Bar
-          Positioned(
-            top: showAbove
-                ? bubbleOffset.dy - 70
-                : bubbleOffset.dy + bubbleSize.height + 12,
-            left: isUser ? null : bubbleOffset.dx,
-            right: isUser
-                ? MediaQuery.of(context).size.width -
-                    (bubbleOffset.dx + bubbleSize.width)
-                : null,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.15),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildActionChip(
-                    context,
-                    isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
-                    isStarred ? 'Unstar' : 'Star',
-                    () {
-                      onToggleStar();
-                      Navigator.pop(context);
-                    },
-                    iconColor: isStarred
-                        ? Theme.of(context).colorScheme.tertiary
-                        : colorScheme.onSurface,
-                  ),
-                  _buildActionChip(
-                    context,
-                    isSpeaking
-                        ? Icons.volume_off_rounded
-                        : Icons.volume_up_rounded,
-                    isSpeaking ? 'Stop' : 'Speak',
-                    () {
-                      ref.read(ttsProvider.notifier).speak(
-                            message.content,
-                            message.timestamp.toIso8601String(),
-                          );
-                      Navigator.pop(context);
-                    },
-                    iconColor:
-                        isSpeaking ? colorScheme.error : colorScheme.onSurface,
-                  ),
-                  _buildActionChip(context, Icons.copy_rounded, 'Copy', () {
-                    Clipboard.setData(ClipboardData(text: message.content));
-                    final messenger = ScaffoldMessenger.of(context);
-                    Navigator.pop(context);
-                    messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Message copied to clipboard'),
-                        duration: Duration(seconds: 2),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }),
-                  _buildActionChip(context, Icons.share_rounded, 'Share', () {
-                    SharePlus.instance.share(
-                      ShareParams(text: message.content),
-                    );
-                    Navigator.pop(context);
-                  }),
-                  if (isUser)
-                    _buildActionChip(context, Icons.edit_rounded, 'Edit', () {
-                      ref
-                          .read(draftMessageProvider.notifier)
-                          .update((state) => message.content);
-                      ref
-                          .read(editingMessageProvider.notifier)
-                          .setEditingMessage(message);
-                      Navigator.pop(context);
-                    })
-                  else
-                    _buildActionChip(
-                      context,
-                      Icons.refresh_rounded,
-                      'Redo',
-                      () {
-                        ref
-                            .read(chatProvider.notifier)
-                            .regenerateMessage(message);
-                        Navigator.pop(context);
-                      },
-                    ),
-                  if (!isUser)
-                    _buildActionChip(
-                      context,
-                      Icons.flag_outlined,
-                      'Report response',
-                      () {
-                        final chat = ref.read(chatProvider);
-                        final index = chat.messages.indexOf(message);
-                        String? prompt;
-                        for (var i = index - 1; i >= 0; i--) {
-                          if (chat.messages[i].role == 'user') {
-                            prompt = chat.messages[i].content;
-                            break;
-                          }
-                        }
-                        final navigator = Navigator.of(context);
-                        navigator.pop();
-                        showReportResponseDialog(
-                          navigator.context,
-                          ref,
-                          response: message.content,
-                          modelName: chat.selectedModel,
-                          prompt: prompt,
-                        );
-                      },
-                    ),
-                  _buildActionChip(
-                    context,
-                    Icons.delete_outline_rounded,
-                    'Delete',
-                    () {
-                      _confirmDelete(context);
-                    },
-                    iconColor: colorScheme.error,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActionChip(
-    BuildContext context,
-    IconData icon,
-    String tooltip,
-    VoidCallback onTap, {
-    Color? iconColor,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final color = iconColor ?? colorScheme.onSurface;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Semantics(
-        label: tooltip,
-        button: true,
-        child: Tooltip(
-          message: tooltip,
-          child: Material(
-            color: Colors.transparent,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                onTap();
-              },
-              customBorder: const CircleBorder(),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Icon(icon, color: color, size: 22),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _confirmDelete(BuildContext context) {
-    Navigator.pop(context);
-
-    showGlassDialog(
-      context: context,
-      builder: (context) => GlassDialog.alert(
-        icon: AppIcon(
-          AppIcons.deleteOutlineRounded,
-          color: Theme.of(context).colorScheme.error,
-        ),
-        title: const Text('Delete Message?'),
-        content: const Text(
-          'This message will be permanently removed from the chat.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(context);
-              onDelete();
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            child: const Text('Delete'),
-          ),
-        ],
       ),
     );
   }

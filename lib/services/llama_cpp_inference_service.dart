@@ -418,7 +418,8 @@ class LlamaCppInferenceService implements InferenceService {
       return dir.path;
     } catch (_) {
       try {
-        final dir = Directory(p.join(Directory.systemTemp.path, 'litert_lm_cache'));
+        final dir =
+            Directory(p.join(Directory.systemTemp.path, 'litert_lm_cache'));
         if (!await dir.exists()) {
           await dir.create(recursive: true);
         }
@@ -586,7 +587,9 @@ class LlamaCppInferenceService implements InferenceService {
 
   @override
   Future<void> loadModel(String modelId, {ProgressCallback? onProgress}) async {
-    if (_engine != null && _loadedModelId == modelId) {
+    if (_engine != null &&
+        (_loadedModelId == modelId ||
+            _loadedModelId?.toLowerCase() == modelId.toLowerCase())) {
       onProgress?.call(
         const InferenceProgress(progress: 1, status: 'Model already loaded'),
       );
@@ -976,13 +979,13 @@ class LlamaCppInferenceService implements InferenceService {
         'The local runtime is already generating. Wait or cancel first.',
       );
     }
-      await loadModel(request.modelId);
-      final initialEngine = _engine;
-      if (initialEngine == null) {
-        throw const InferenceError('Model is not loaded.');
-      }
-      LlamaEngine engine = initialEngine;
-      final hasImages =
+    await loadModel(request.modelId);
+    final initialEngine = _engine;
+    if (initialEngine == null) {
+      throw const InferenceError('Model is not loaded.');
+    }
+    LlamaEngine engine = initialEngine;
+    final hasImages =
         request.messages.any((m) => m.images?.isNotEmpty ?? false);
     final hasAudio =
         request.messages.any((m) => m.audioPaths?.isNotEmpty ?? false);

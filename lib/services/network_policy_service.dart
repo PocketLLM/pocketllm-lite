@@ -112,12 +112,12 @@ class NetworkPolicyService {
   }
 
   bool get isAutoUpdateCheckEnabled {
-    if (_storageService == null) return false;
+    if (_storageService == null) return true;
     final val = _storageService!.getSetting(
       AppConstants.autoUpdateCheckKey,
-      defaultValue: false,
+      defaultValue: true,
     );
-    return val is bool ? val : false;
+    return val is bool ? val : true;
   }
 
   Future<void> setAutoUpdateCheckEnabled(bool enabled) async {

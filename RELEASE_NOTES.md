@@ -1,3 +1,19 @@
+# Blorple v1.0.63 — LiteRT-LM, Image Studio, Offline Translator & Liquid Glass Everywhere
+
+## Highlights
+
+- **LiteRT-LM runtime & smarter Model Store:** run `.litertlm` models alongside `llama.cpp` GGUF weights, with mobile-safe Hugging Face filtering, HTTP 416 download recovery, and dynamic device-aware RAM recommendations. Incompatible bundles are blocked clearly; size warnings always let you choose *Download Anyway* or *Continue Anyway*.
+- **Image Studio & Offline Translator:** generate images on device, remove image backgrounds, and translate 59 languages offline (including camera OCR translate) with on-demand packs gated by Strict Offline controls.
+- **Neural TTS, LAN Web UI & crash-learned recovery:** optional neural voice output, a browser chat UI (`/ui`) on the local API server, a tiny function-calling sidecar option, and automatic context recovery after low-RAM crashes.
+- **Liquid Glass everywhere & cleaner chat:** unified neutral Liquid Glass sheets, dialogs, and Settings pages with zero clutter or redundant subtitles; redesigned Liquid Glass Update bottom sheet with *Remind Me Later* / *Never Mind*; auto-update checks on by default with a confirmation guard when disabled.
+- **Better chat ergonomics:** bubble-less AI replies, avatars off by default, inline message editing straight in the chat composer, no intrusive long-press overlay, active blue Web Search indicator on all phone widths, and smooth keyboard-lift auto-scroll during streaming.
+
+### Please read
+
+`dart analyze lib test` passes with zero issues and 695 unit and widget tests pass. Split release APKs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) are signed with the Blorple production key and verified with `SHA256SUMS.txt`.
+
+---
+
 # PocketLLM Lite v1.0.62 — Liquid Glass Settings
 
 ## Highlights

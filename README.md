@@ -9,7 +9,7 @@
 _Formerly PocketLLM Lite (renamed 2026-12-02). Same app, same MIT code, same developer._
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-1.0.62-6750A4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.63-6750A4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2E7D32.svg)](LICENSE)
 
 [Download APK](https://github.com/blorpleapp/blorple/releases/latest) ·
@@ -87,7 +87,7 @@ for the live 5-act 3D morphing onboarding and shark dive transition).
 | **Vision & OCR** | Android on-device text recognition (ML Kit Latin); image attachments enabled when the selected model or provider confirms vision support |
 | **Voice** | Hands-free Voice Mode screen with reactive audio HUD, guided SHA-256-verified Whisper bundle install for on-device transcription, dictation, and text-to-speech |
 | **Memory & Privacy** | Local memories linked to source turns with a dedicated Memory Inspector, rolling conversation summaries, Strict Offline Mode, live outbound network audit log, secure-storage API keys, and AES-256-GCM `.pllm` encrypted backups with rollback |
-| **Updates & What's New** | Opt-in GitHub release updater matching device ABI with SHA-256 verification and Android Package Installer permission resume, plus non-blocking `"What's New"` release banners |
+| **Updates & What's New** | GitHub release updater (check on by default, can be turned off; installs only after you confirm) matching device ABI with SHA-256 verification and Android Package Installer permission resume, plus non-blocking `"What's New"` release banners |
 | **Developer & Lab** | Authenticated local OpenAI-compatible HTTP server (`/v1/models`, `/v1/chat/completions` with SSE, `/v1/embeddings` bound to loopback by default), Prompt Lab, side-by-side A/B model comparison, and on-device `tok/s` / TTFT benchmarker |
 | **Localization** | In-app language picker wired for System default, English, Spanish, Hindi, Japanese, Korean, and Chinese across core chat, history, model setup, and onboarding (`212` keys per locale; remaining settings screens stay in English and non-English strings are marked unreviewed) |
 
@@ -148,7 +148,7 @@ reports from additional devices and quantizations are welcome (see
 Chats, documents, vector indexes, notes, and memories live inside the app
 sandbox. On-device `llama.cpp` inference never transmits prompts or completions.
 Outbound network traffic occurs only for explicit, user-visible features (model
-catalog search/downloads from Hugging Face, opt-in GitHub update checks, opt-in
+catalog search/downloads from Hugging Face, GitHub update checks (on by default, can be turned off), opt-in
 Tavily web search, or remote Ollama/OpenAI servers you configure). Turning on
 *Strict Offline Mode* blocks all non-loopback app traffic at the transport
 gateway. It is an application-level boundary rather than an OS firewall:

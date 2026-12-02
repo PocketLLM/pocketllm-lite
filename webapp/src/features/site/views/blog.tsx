@@ -622,7 +622,7 @@ export function NoAnalyticsPost() {
               {
                 label: 'api.github.com',
                 value:
-                  'Optional update checks. Disabled by default and skipped in Strict Offline mode.',
+                  'Update checks. On by default, can be turned off in Settings, and skipped in Strict Offline mode.',
               },
               {
                 label: 'huggingface.co and download hosts',

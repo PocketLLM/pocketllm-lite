@@ -123,7 +123,7 @@ void main() {
 
     await tester.tap(find.text('Open Update'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 350));
 
     await tester.tap(find.text('Download & Install'));
     await tester.pump();
@@ -211,7 +211,7 @@ void main() {
 
     await tester.tap(find.text('Open Update'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 350));
 
     await tester.tap(find.text('Download & Install'));
     await _pumpRealIo(tester, () => installerAttempt == 1);
@@ -281,7 +281,7 @@ void main() {
 
     await tester.tap(find.text('Open Update'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 350));
 
     await tester.tap(find.text('Download & Install'));
     await tester.runAsync(
@@ -304,5 +304,62 @@ void main() {
 
     expect(find.text('Download was canceled.'), findsOneWidget);
     expect(find.text('Download & Install'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Skip opens Liquid Glass popup with Remind Me Later and Never Mind',
+      (tester) async {
+    final release = AppRelease(
+      tagName: 'v1.0.63',
+      version: '1.0.63',
+      name: 'Blorple v1.0.63',
+      body: 'New Liquid Glass update sheet.',
+      apkDownloadUrl: 'https://example.test/v1.0.63.apk',
+      apkFilename: 'Blorple-v1.0.63-arm64-v8a.apk',
+      apkSha256: 'a' * 64,
+      publishedAt: DateTime(2026, 12, 2),
+    );
+    var dismissed = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => UpdateDialog.show(
+                  context,
+                  release,
+                  onDismissed: () => dismissed = true,
+                ),
+                child: const Text('Open Update'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open Update'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.text('Update Available'), findsOneWidget);
+    expect(find.text('v1.0.63'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.text('Remind Me Later'), findsOneWidget);
+    expect(find.text('Never Mind'), findsOneWidget);
+
+    await tester.tap(find.text('Remind Me Later'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(dismissed, isTrue);
   });
 }

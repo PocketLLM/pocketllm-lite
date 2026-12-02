@@ -143,8 +143,12 @@ void main() {
     expect(result.reason, contains('Runtime font downloading is disabled'));
   });
 
-  test('automatic update preference has one policy-backed source of truth',
+  test(
+      'automatic update preference defaults on and has one policy source of truth',
       () async {
+    expect(service.isAutoUpdateCheckEnabled, isTrue);
+
+    await service.setAutoUpdateCheckEnabled(false);
     expect(service.isAutoUpdateCheckEnabled, isFalse);
 
     await service.setAutoUpdateCheckEnabled(true);

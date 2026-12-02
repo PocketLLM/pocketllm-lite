@@ -253,7 +253,7 @@ export function PrivacyPage() {
                     </th>
                     <td>
                       Model catalog downloads, optional web search, skill
-                      imports, opt-in update checks, and user-configured
+                      imports, update checks (on by default, can be turned off), and user-configured
                       Ollama/OpenAI endpoints.
                     </td>
                     <td>
@@ -367,8 +367,8 @@ export function PrivacyPage() {
                       <code>REQUEST_INSTALL_PACKAGES</code>
                     </th>
                     <td>
-                      Opt-in GitHub release self-updater inside GitHub APK
-                      builds.
+                      GitHub release self-updater inside GitHub APK
+                      builds (the check is on by default; installing needs your tap).
                     </td>
                     <td>
                       Used only when you explicitly tap to check and install a
@@ -435,7 +435,7 @@ export function PrivacyPage() {
                   </tr>
                   <tr>
                     <th scope="row">Skills &amp; update checks</th>
-                    <td>GitHub (opt-in)</td>
+                    <td>GitHub (update check on by default; skills opt-in)</td>
                     <td>
                       Skill URL you provide or release manifest check against{' '}
                       <code>blorpleapp/blorple</code>.

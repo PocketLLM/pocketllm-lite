@@ -15,6 +15,28 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [1.0.63]
+
+### Added
+
+- **LiteRT-LM on-device runtime:** run `.litertlm` models alongside `llama.cpp`, with mobile-compatible Hugging Face filtering (skips browser `-web.litertlm`, Intel, uncompiled NPU, and mismatched-SoC bundles), `cacheDir` setup, and deferred CPU fallback.
+- **Image Studio & Background Removal:** on-device image generation (`StableDiffusionRuntime`) and U2-Net background removal with dedicated Create and Remove BG tabs and Model Store entries.
+- **Offline Translator & Camera Translate:** on-device ML Kit translation across 59 languages with on-demand language pack downloads gated behind Strict Offline checks, plus camera OCR translation.
+- **Neural TTS & FunctionGemma sidecar router:** optional neural text-to-speech (`BackendTextToSpeech` / Kokoro) and a tiny function-calling sidecar slot for tool dispatch, plus LAN browser chat UI (`/ui`) on the local API server and crash-learned context-limit recovery.
+- **Dynamic device model-fit guard (`DeviceModelFitService`):** evaluates model RAM footprint against total device RAM and SoC tier, recommends models that fit the phone, and lets users override size warnings with *Download Anyway* / *Continue Anyway* while still blocking incompatible bundle formats.
+- **Liquid Glass dialogs & Update bottom sheet (`GlassDialog`, `UpdateDialog`):** replaced all legacy `AlertDialog` popups with neutral Liquid Glass dialogs, and redesigned in-app updates as a Liquid Glass bottom sheet with version pill, optional release-note image preview, inline download progress, and *Skip* → *Remind Me Later* / *Never Mind*.
+
+### Changed
+
+- **Unified Liquid Glass Settings & cleaner sidebar:** Profile, Knowledge Base, Prompts & Templates, Models & Inference, Chats & Data, Privacy & Network, and System & Updates now use borderless `GlassPanel` groups with title-only rows, zero purple accent chrome, and no unnecessary subtitles. Removed redundant *Check for Updates*, *Local Models*, *Knowledge Base*, and *Connectors* shortcuts from the sidebar.
+- **Chat UX & inline editing:** AI replies render directly on the page without bubbles, avatars default to OFF (persona-matched orb when enabled), long-press message overlays are removed, single-tap *Edit* loads the message directly into the chat composer with an *Editing message* bar, the Web Search globe icon glows blue whenever active even on compact phone widths, and messages shift upward when the keyboard opens while auto-scrolling during streaming.
+- **Auto-check GitHub updates enabled by default:** turning automatic update checks off shows a Liquid Glass confirmation explaining that updates must be checked manually.
+
+### Fixed
+
+- **Model download HTTP 416 errors:** Android `ModelDownloadWorker` handles stale partial files cleanly instead of failing with `HTTP 416`.
+- **False-positive "Model Too Large" blocks:** fixed checks using volatile `availMem` that falsely blocked already-loaded models (e.g. Qwen3 1.7B on turn 2) and tiny 360M–500M models; already-loaded models now pass immediately and redundant `llama.cpp` reloads are skipped.
+
 ## [1.0.62]
 
 ### Changed

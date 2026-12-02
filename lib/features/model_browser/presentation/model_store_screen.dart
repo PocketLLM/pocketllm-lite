@@ -1550,8 +1550,8 @@ class _ModelProductDetailPageState
       final action = await showModelFitDialog(
         context: context,
         assessment: assessment,
-        allowProceedAnyway: forDownload && !assessment.isBlocked,
-        proceedLabel: 'Download Anyway',
+        allowProceedAnyway: !assessment.isIncompatibleFormat,
+        proceedLabel: forDownload ? 'Download Anyway' : 'Continue Anyway',
       );
       if (!mounted) return false;
       switch (action) {

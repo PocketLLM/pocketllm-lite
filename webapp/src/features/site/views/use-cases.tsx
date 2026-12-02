@@ -154,7 +154,7 @@ const TRAVEL_FAQ: Faq[] = [
   {
     question: 'Can it translate for me offline?',
     answer:
-      'A general model can translate text, but Blorple has no dedicated translator, no speech-to-speech translation and no offline phrasebook. Quality depends on the model and the language pair, and the app makes no accuracy claim. Do not rely on it for medical, legal or emergency communication.',
+      'Yes, for text and camera translation. Blorple includes an on-device ML Kit translator with 59 languages. Each language pack is about 30 MB, downloaded once on demand, and downloads are blocked in Strict Offline mode, so download the packs you need before a trip. There is no speech-to-speech translation and no phrasebook. Quality depends on the language pair, and the app makes no accuracy claim. Do not rely on it for medical, legal or emergency communication.',
   },
   {
     question: 'Do my documents work on a plane?',
@@ -369,7 +369,7 @@ export function TravelPage() {
               <h2>The install is not a store install</h2>
               <p>
                 The GitHub APKs are production-signed since v1.0.60, but there
-                is no store listing and no automatic update channel. On Android
+                is no store listing. The app checks GitHub for new releases unless you turn that off, and installs one only after you confirm. On Android
                 7 and 8 an older install needs a backup and reinstall, so read
                 the <Link href="/download">download notes</Link> before you
                 rely on the app. If that is unacceptable, use a store app instead; the{' '}

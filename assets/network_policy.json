@@ -3,7 +3,7 @@
     {
       "domain": "api.github.com",
       "purpose": "update_check",
-      "defaultEnabled": false,
+      "defaultEnabled": true,
       "sendsUserContent": false
     }
   ],

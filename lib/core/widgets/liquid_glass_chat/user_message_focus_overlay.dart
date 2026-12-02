@@ -21,6 +21,7 @@ class UserMessageFocusOverlay {
     required ValueChanged<bool> onToggleStar,
     required VoidCallback onCopy,
     required ValueChanged<String> onSaveEdit,
+    VoidCallback? onRequestEdit,
   }) {
     HapticFeedback.selectionClick();
     return Navigator.of(context, rootNavigator: true).push<void>(
@@ -44,6 +45,7 @@ class UserMessageFocusOverlay {
             onToggleStar: onToggleStar,
             onCopy: onCopy,
             onSaveEdit: onSaveEdit,
+            onRequestEdit: onRequestEdit,
           );
         },
       ),
@@ -65,6 +67,7 @@ class _UserMessageFocusPage extends StatefulWidget {
     required this.onToggleStar,
     required this.onCopy,
     required this.onSaveEdit,
+    this.onRequestEdit,
   });
 
   final Animation<double> animation;
@@ -79,6 +82,7 @@ class _UserMessageFocusPage extends StatefulWidget {
   final ValueChanged<bool> onToggleStar;
   final VoidCallback onCopy;
   final ValueChanged<String> onSaveEdit;
+  final VoidCallback? onRequestEdit;
 
   @override
   State<_UserMessageFocusPage> createState() => _UserMessageFocusPageState();
@@ -106,6 +110,11 @@ class _UserMessageFocusPageState extends State<_UserMessageFocusPage> {
 
   void _enterEditMode() {
     HapticFeedback.selectionClick();
+    if (widget.onRequestEdit != null) {
+      Navigator.of(context).pop();
+      widget.onRequestEdit!();
+      return;
+    }
     setState(() => _editing = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

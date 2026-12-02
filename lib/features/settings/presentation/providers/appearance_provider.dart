@@ -75,9 +75,26 @@ class AppearanceState {
 }
 
 class AppearanceNotifier extends Notifier<AppearanceState> {
+  static const String _showAvatarsMigrationKey = 'show_avatars_default_off_v1';
+
   @override
   AppearanceState build() {
     final storage = ref.read(storageServiceProvider);
+    final migratedAvatars = storage.getSetting(
+          _showAvatarsMigrationKey,
+          defaultValue: false,
+        ) ==
+        true;
+    var showAvatars = storage.getSetting(
+          AppConstants.showAvatarsKey,
+          defaultValue: false,
+        ) ==
+        true;
+    if (!migratedAvatars) {
+      showAvatars = false;
+      storage.saveSetting(AppConstants.showAvatarsKey, false);
+      storage.saveSetting(_showAvatarsMigrationKey, true);
+    }
     return AppearanceState(
       userMsgColor: storage.getSetting(
         AppConstants.userMsgColorKey,
@@ -96,10 +113,7 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
         AppConstants.chatPaddingKey,
         defaultValue: 16.0,
       ),
-      showAvatars: storage.getSetting(
-        AppConstants.showAvatarsKey,
-        defaultValue: false,
-      ),
+      showAvatars: showAvatars,
       bubbleElevation: storage.getSetting(
         AppConstants.bubbleElevationKey,
         defaultValue: false,

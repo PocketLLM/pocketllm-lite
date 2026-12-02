@@ -641,14 +641,19 @@ class ChatNotifier extends Notifier<ChatState> {
       // incompatible bundle (e.g. a browser -web.litertlm file).
       try {
         final factory = ref.read(inferenceServiceFactoryProvider);
-        final location = await factory.llamaCpp().findLocation(
+        final llama = factory.llamaCpp();
+        final location = await llama.findLocation(
           state.selectedModel,
         );
         if (location != null) {
+          final alreadyLoaded = llama.hasLoadedModel &&
+              llama.loadedModelId?.toLowerCase() == location.id.toLowerCase();
           final profile = await ref
               .read(deviceSpecServiceProvider)
-              .getHardwareProfile(refresh: true);
-          final installed = await factory.localRouter().listModels();
+              .getHardwareProfile(refresh: !alreadyLoaded);
+          final installed = alreadyLoaded
+              ? const <LLMModel>[]
+              : await factory.localRouter().listModels();
           final kv = RuntimeMemoryEstimator.parseKvType(
             state.activeKvCacheType,
           );
@@ -662,6 +667,7 @@ class ChatNotifier extends Notifier<ChatState> {
             cacheTypeK: kv,
             cacheTypeV: kv,
             installedModels: installed,
+            isAlreadyLoaded: alreadyLoaded,
           );
           if (assessment.isBlocked) {
             state = state.copyWith(
@@ -1220,8 +1226,8 @@ class ChatNotifier extends Notifier<ChatState> {
               .read(deviceSpecServiceProvider)
               .getHardwareProfile(refresh: true);
           final location = await factory.llamaCpp().findLocation(
-            state.selectedModel,
-          );
+                state.selectedModel,
+              );
           final installed = await factory.localRouter().listModels();
           fitAlert = const DeviceModelFitService().fromRuntimeError(
             profile: profile,

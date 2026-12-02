@@ -54,6 +54,12 @@ export const FEATURE_GRID: { title: string; body: string }[] = [
   { title: 'Personas and skills', body: 'Reusable assistants and slash-command skills, one tap away behind the plus.' },
   { title: 'Confirmed tools', body: 'Calculator, notes, reminders, clipboard, links and web search, each shown before it runs.' },
   { title: 'A boundary you set', body: 'Strict Offline blocks app traffic beyond your own device. Ollama on your network stays optional.' },
+  { title: 'Checks before you download', body: 'Reads a model’s size and architecture from its GGUF header, compares it with your phone’s RAM and chip, and suggests one that fits. You can still override the warning.' },
+  { title: 'LiteRT-LM and GGUF', body: 'Run .litertlm bundles next to llama.cpp GGUF models. Hugging Face search hides bundles that cannot run on a phone.' },
+  { title: 'Offline translator', body: 'On-device ML Kit text and camera translation in 59 languages. Language packs of about 30 MB download on demand and are blocked in Strict Offline mode.' },
+  { title: 'Image Studio', body: 'Create images on the phone with Stable Diffusion models you install, and remove backgrounds with ML Kit subject segmentation.' },
+  { title: 'MCP tool servers', body: 'Add remote MCP servers (Streamable HTTP or SSE); their tools join the same confirmed-tool list. An optional tiny model can route tool calls.' },
+  { title: 'Longer chats, kept in check', body: 'A context sheet shows the model’s limit and free RAM, and long conversations are summarised above 75% of the window instead of being cut off.' },
 ];
 
 export type FeatureSection = {

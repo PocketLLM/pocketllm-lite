@@ -132,119 +132,128 @@ class _SetupCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final mode = setup?.mode ?? RagRetrievalMode.keyword;
     final selectedModel = setup?.embeddingModelId;
-    return Card.filled(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                AppIcon(AppIcons.tune, color: theme.colorScheme.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Retrieval setup',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: GlassPanel(
+        radius: 26,
+        density: GlassDensity.regular,
+        shadow: true,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  AppIcon(AppIcons.tune, color: colors.onSurface),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Retrieval setup',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSurface,
+                      ),
                     ),
                   ),
-                ),
-                _StatusBadge(ready: setup?.ready ?? false),
-              ],
-            ),
-            const SizedBox(height: 16),
-            PocketGlassSegmentedControl<RagRetrievalMode>(
-              selected: mode,
-              height: 44,
-              options: RagRetrievalMode.values
-                  .map(
-                    (value) => PocketSegmentOption(
-                      value: value,
-                      label: value.label,
-                    ),
-                  )
-                  .toList(growable: false),
-              onChanged: (next) {
-                if (isLoading) return;
-                ref.read(ragDocumentsProvider.notifier).configure(
-                      mode: next,
-                      embeddingModelId: next.requiresEmbedding
-                          ? selectedModel ?? supportedEmbeddingModels.first.id
-                          : null,
-                    );
-              },
-            ),
-            const SizedBox(height: 12),
-            Text(mode.description, style: theme.textTheme.bodyMedium),
-            if (mode.requiresEmbedding) ...[
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue:
-                    selectedModel ?? supportedEmbeddingModels.first.id,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Embedding model',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(28)),
-                  ),
-                ),
-                items: supportedEmbeddingModels
+                  _StatusBadge(ready: setup?.ready ?? false),
+                ],
+              ),
+              const SizedBox(height: 14),
+              PocketGlassSegmentedControl<RagRetrievalMode>(
+                selected: mode,
+                height: 44,
+                options: RagRetrievalMode.values
                     .map(
-                      (model) => DropdownMenuItem(
-                        value: model.id,
-                        child: Text(
-                          '${model.name} · ${model.catalogSizeMb} MB',
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      (value) => PocketSegmentOption(
+                        value: value,
+                        label: value.label,
                       ),
                     )
                     .toList(growable: false),
-                onChanged: isLoading
-                    ? null
-                    : (modelId) {
-                        if (modelId != null) {
-                          ref.read(ragDocumentsProvider.notifier).configure(
-                                mode: mode,
-                                embeddingModelId: modelId,
-                              );
-                        }
-                      },
+                onChanged: (next) {
+                  if (isLoading) return;
+                  ref.read(ragDocumentsProvider.notifier).configure(
+                        mode: next,
+                        embeddingModelId: next.requiresEmbedding
+                            ? selectedModel ?? supportedEmbeddingModels.first.id
+                            : null,
+                      );
+                },
               ),
-              if (!(setup?.embeddingModelInstalled ?? false)) ...[
+              if (mode.requiresEmbedding) ...[
                 const SizedBox(height: 12),
-                Text(
-                  'A local embedding model is required for ${mode.label.toLowerCase()} retrieval. Install it now, choose a different compatible model, or use Keyword mode without a model.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () => _downloadRequiredModel(
-                        context,
-                        ref,
-                        selectedModel ?? supportedEmbeddingModels.first.id,
-                      ),
-                      icon: const AppIcon(AppIcons.downloadOutlined),
-                      label: const Text('Download & continue'),
+                DropdownButtonFormField<String>(
+                  initialValue:
+                      selectedModel ?? supportedEmbeddingModels.first.id,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Embedding model',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(28)),
                     ),
-                    OutlinedButton(
-                      onPressed: () => context.push(
-                        '/settings/model-catalog?query=Embeddings',
-                      ),
-                      child: const Text('Choose another'),
-                    ),
-                  ],
+                  ),
+                  items: supportedEmbeddingModels
+                      .map(
+                        (model) => DropdownMenuItem(
+                          value: model.id,
+                          child: Text(
+                            '${model.name} · ${model.catalogSizeMb} MB',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onChanged: isLoading
+                      ? null
+                      : (modelId) {
+                          if (modelId != null) {
+                            ref.read(ragDocumentsProvider.notifier).configure(
+                                  mode: mode,
+                                  embeddingModelId: modelId,
+                                );
+                          }
+                        },
                 ),
+                if (!(setup?.embeddingModelInstalled ?? false)) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colors.onSurface,
+                          foregroundColor: colors.surface,
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: () => _downloadRequiredModel(
+                          context,
+                          ref,
+                          selectedModel ?? supportedEmbeddingModels.first.id,
+                        ),
+                        icon: const AppIcon(AppIcons.downloadOutlined),
+                        label: const Text('Download & continue'),
+                      ),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.onSurface,
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: () => context.push(
+                          '/settings/model-catalog?query=Embeddings',
+                        ),
+                        child: const Text('Choose another'),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -288,17 +297,19 @@ class _StatusBadge extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Flexible(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: ready ? colors.primaryContainer : colors.errorContainer,
+          color: ready
+              ? colors.onSurface.withValues(alpha: 0.10)
+              : colors.errorContainer,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           ready ? 'Ready' : 'Setup needed',
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color:
-                    ready ? colors.onPrimaryContainer : colors.onErrorContainer,
+                color: ready ? colors.onSurface : colors.onErrorContainer,
+                fontWeight: FontWeight.w600,
               ),
         ),
       ),
@@ -313,28 +324,33 @@ class _TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card.outlined(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(task.title, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text(task.phase),
-            if (task.progress != null) ...[
-              const SizedBox(height: 10),
-              LinearProgressIndicator(value: task.progress),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: GlassPanel(
+        radius: 22,
+        density: GlassDensity.regular,
+        shadow: false,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(task.title, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(task.phase),
+              if (task.progress != null) ...[
+                const SizedBox(height: 10),
+                LinearProgressIndicator(value: task.progress),
+              ],
+              if (task.failure != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '${task.failure!.message} ${task.failure!.action}',
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ],
             ],
-            if (task.failure != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                '${task.failure!.message} ${task.failure!.action}',
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -348,22 +364,30 @@ class _DocumentCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final pageCount = document.metadata['pageCount'] as int?;
     final mode = RagRetrievalMode.parse(
       document.metadata['retrievalMode'] as String?,
     );
-    return Card.outlined(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: ListTile(
-        minVerticalPadding: 12,
-        leading:
-            AppIcon(AppIcons.description, color: theme.colorScheme.primary),
-        title: Text(document.title, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          '${pageCount ?? 1} page${pageCount == 1 ? '' : 's'} · '
-          '${document.totalChunks} chunks · ${mode.label}',
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: GlassPanel(
+        radius: 22,
+        density: GlassDensity.regular,
+        shadow: false,
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            minVerticalPadding: 12,
+            leading: AppIcon(AppIcons.description, color: colors.onSurface),
+            title: Text(document.title, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              '${pageCount ?? 1} page${pageCount == 1 ? '' : 's'} · '
+              '${document.totalChunks} chunks · ${mode.label}',
+            ),
+            onTap: () => _showDetails(context, ref),
+          ),
         ),
-        onTap: () => _showDetails(context, ref),
       ),
     );
   }

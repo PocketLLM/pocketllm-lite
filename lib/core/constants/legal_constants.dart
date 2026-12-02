@@ -14,7 +14,7 @@ Blorple performs AI inference locally by default and does not include behavioral
 
 #### 2. Optional External Connections & User Consent
 The application includes optional network capabilities, which are disabled or subject to explicit consent:
-- **Automatic Update Checks:** Optional check via `api.github.com` for new APK releases. Disabled by default.
+- **Automatic Update Checks:** On by default. The app asks `api.github.com` for the latest release, sending only the app version and standard HTTP headers. Turn it off in Settings; Strict Offline Mode also blocks it. A download starts only after you confirm.
 - **Hugging Face Model Discovery:** Model browsing and GGUF file downloads via `huggingface.co`. Triggered only when searching or downloading models.
 - **Web Search:** When you turn on web search and approve a search, the query is sent to the search provider shown in the confirmation (DuckDuckGo, Wikipedia or arXiv with no key; or Tavily, Brave, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, your own SearXNG server or an MCP server you add). Your API key for that provider is sent with it. Reading a page sends its address to your page reader (Crawl4AI, Jina Reader, TinyFish or Browserbase).
 - **GitHub Skill Installation:** Downloading skill Markdown manifests from `raw.githubusercontent.com` upon user request.
@@ -33,8 +33,8 @@ The application includes optional network capabilities, which are disabled or su
 You retain complete control over all stored data. Clearing app history, deleting specific chats, or uninstalling the app permanently removes all local databases.
 
 #### 6. External Domains List
-When optional online features are activated, Blorple may communicate with:
-- `api.github.com` (Update checks)
+Blorple may communicate with these destinations (everything except update checks starts only when you use that feature):
+- `api.github.com` (Update checks, on by default, can be turned off)
 - `huggingface.co` and the download servers it redirects to (Model discovery & binary downloads)
 - The web search provider named in each confirmation: `html.duckduckgo.com`, `wikipedia.org`, `export.arxiv.org` with no key, or the provider you set up (for example `api.tavily.com`, `api.search.brave.com`, `api.exa.ai`) (Web search)
 - `r.jina.ai` or the page reader you set up (Reading a web page you approve)

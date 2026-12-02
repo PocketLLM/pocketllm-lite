@@ -164,6 +164,47 @@ void main() {
       expect(result.headline, contains('Incompatible'));
       expect(result.explanation, contains('WebGPU'));
     });
+
+    test('never falsely blocks 360M/500M/1.7B models when availMem is low', () {
+      const lowAvailFlagship = DeviceHardwareProfile(
+        totalRamGB: 12.0,
+        availableRamGB: 1.2, // Android page cache / loaded model footprint
+        cpuArchitecture: 'arm64-v8a',
+        cpuCores: 8,
+        hasGpuAcceleration: true,
+        availableStorageGB: 80,
+        thermalState: 'none',
+        socModel: 'Tensor G5',
+      );
+
+      final small360 = service.evaluate(
+        profile: lowAvailFlagship,
+        modelName: 'SmolLM2 360M Instruct',
+        modelBytes: 270590560,
+      );
+      final vlm500 = service.evaluate(
+        profile: lowAvailFlagship,
+        modelName: 'SmolVLM 500M',
+        modelBytes: 436806912,
+        projectorBytes: 108783360,
+      );
+      final qwen17b = service.evaluate(
+        profile: lowAvailFlagship,
+        modelName: 'Qwen3 1.7B',
+        modelBytes: 1107409472,
+      );
+      final loadedAgain = service.evaluate(
+        profile: lowAvailFlagship,
+        modelName: 'Qwen3 1.7B',
+        modelBytes: 1107409472,
+        isAlreadyLoaded: true,
+      );
+
+      expect(small360.decision, ModelFitDecision.safe);
+      expect(vlm500.decision, ModelFitDecision.safe);
+      expect(qwen17b.decision, ModelFitDecision.safe);
+      expect(loadedAgain.decision, ModelFitDecision.safe);
+    });
   });
 
   group('Liquid Glass dialog widgets', () {

@@ -156,7 +156,7 @@ const HUB_LINKS = [
   {
     label: 'Comparison',
     title: 'Blorple (formerly PocketLLM) vs Pocket LLM',
-    body: 'Two MIT Android apps. Pocket LLM has LiteRT, OCR, a LAN web UI and a €2.99 Pro tier; Blorple is GGUF-first with document citations.',
+    body: 'Two MIT Android apps. Pocket LLM has LiteRT, OCR, a LAN web UI and a €2.99 Pro tier; Blorple is GGUF-first with LiteRT-LM bundles, document citations, a translator, Image Studio and no paid tier.',
     href: '/compare/blorple-vs-pocket-llm',
   },
   {
@@ -441,7 +441,7 @@ export function PocketPalComparison() {
               },
               {
                 label: 'Voice',
-                us: 'On-device Whisper dictation and voice conversation; system TTS. No neural voice bundle.',
+                us: 'On-device Whisper dictation and voice conversation; system TTS, plus optional on-device neural TTS models added in v1.0.63 (Pocket TTS, Qwen3-TTS, Chatterbox, Soprano and LFM3-Audio engines).',
                 them: 'On-device Whisper plus on-device neural voices (Kokoro, Kitten, Supertonic, Phonon) or system voices.',
               },
               {
@@ -661,7 +661,7 @@ const POCKET_LLM_FAQ: Faq[] = [
   {
     question: 'Which one supports more model formats?',
     answer:
-      'Pocket LLM supports LiteRT, ONNX and — on its Google Play build — GGUF and Hugging Face imports. Blorple supports GGUF through llama.cpp and still loads legacy Cactus bundles. Pocket LLM has the broader format list; Blorple has a narrower, pinned GGUF path.',
+      'Pocket LLM supports LiteRT, ONNX and — on its Google Play build — GGUF and Hugging Face imports. Blorple supports GGUF through llama.cpp and, since v1.0.63, LiteRT-LM (.litertlm) bundles, and still loads legacy Cactus bundles. It has no ONNX runtime. Pocket LLM has the broader format list; Blorple has a pinned GGUF path with hashes.',
   },
   {
     question: 'Is Pocket LLM free?',
@@ -711,18 +711,19 @@ export function PocketLlmComparison() {
               Pocket LLM is the easier install and the broader toolkit: Play
               Store distribution, LiteRT/ONNX, scanned-PDF OCR, audio
               transcription, a LAN web UI and an offline translator behind a
-              one-time €2.99 Pro purchase. Blorple is the narrower,
-              auditable path: GGUF models with pinned hashes, document retrieval
-              with source chips, reasoning steps, a strict network boundary and
-              no paid tier. If you want the Play Store and more media tools,
-              Pocket LLM is ahead. If you want to inspect the model path and the
-              network boundary, keep reading.
+              one-time €2.99 Pro purchase. Blorple now covers much of the same
+              ground for free (a translator, Image Studio, a browser chat UI
+              and LiteRT-LM bundles) on top of its auditable core: GGUF models
+              with pinned hashes, document retrieval with source chips,
+              reasoning steps, a strict network boundary and no paid tier. If
+              you want the Play Store, Pocket LLM is ahead. If you want to
+              inspect the model path and the network boundary, keep reading.
             </p>
           </Prose>
 
           <CompareTable
             them="Pocket LLM"
-            caption="Feature comparison between Blorple and Pocket LLM, checked 30 November 2026."
+            caption="Feature comparison between Blorple and Pocket LLM. The Pocket LLM column was checked on 30 November 2026; the Blorple column was updated on 2 December 2026 for v1.0.63."
             rows={[
               {
                 label: 'Distribution',
@@ -741,12 +742,12 @@ export function PocketLlmComparison() {
               },
               {
                 label: 'Runtime',
-                us: 'llama.cpp through llamadart; GGUF; legacy Cactus bundles',
+                us: 'llama.cpp through llamadart (GGUF); LiteRT-LM (.litertlm) bundles; legacy Cactus bundles',
                 them: 'LiteRT and ONNX Runtime; GGUF and Hugging Face import on the Play build',
               },
               {
                 label: 'Model catalog',
-                us: '10 pinned starter GGUF models with size, SHA-256 and licence, plus Hugging Face search and .gguf import',
+                us: '10 pinned starter GGUF models with size, SHA-256 and licence, plus Hugging Face search (GGUF and phone-compatible .litertlm bundles), .gguf import and a model-fit check against your phone’s RAM and chip',
                 them: 'Gemma 4, Qwen3, DeepSeek R1 and Qwen2.5 builds; custom .litertlm import in beta; GGUF import on Play',
               },
               {
@@ -756,22 +757,22 @@ export function PocketLlmComparison() {
               },
               {
                 label: 'Voice',
-                us: 'On-device Whisper dictation and voice conversation; system TTS',
+                us: 'On-device Whisper dictation and voice conversation; system TTS, plus optional on-device neural TTS models',
                 them: 'Offline multilingual Whisper dictation; audio-file transcription; native audio on compatible models',
               },
               {
                 label: 'Images',
-                us: 'SmolVLM 500M can read photos and screenshots on-device; OCR uses ML Kit Latin',
+                us: 'SmolVLM 500M can read photos and screenshots on-device; OCR uses ML Kit Latin; Image Studio creates images on-device with Stable Diffusion models you install, and removes backgrounds with ML Kit',
                 them: 'OCR, camera input and native image input on compatible models; Pro adds image creation, enhancement, upscaling and removal',
               },
               {
                 label: 'LAN server',
-                us: 'OpenAI-compatible API at /v1; loopback by default; LAN mode with an in-app warning; no web UI',
+                us: 'OpenAI-compatible API at /v1; loopback by default; LAN mode with an in-app warning; a browser chat UI at /ui',
                 them: 'LAN server with a password, browser web UI and OpenAI-compatible API on port 8080 by default',
               },
               {
                 label: 'Tools and agents',
-                us: 'Calculator, notes, reminders, clipboard, links and web search, each shown before it runs',
+                us: 'Calculator, notes, reminders, clipboard, links and web search, each shown before it runs; remote MCP tool servers you add; an optional tiny model for tool routing',
                 them: 'Native tool calls returned through the LAN API for harnesses such as OpenCode; an agent mode is listed as coming to Pro',
               },
               {
@@ -786,12 +787,12 @@ export function PocketLlmComparison() {
               },
               {
                 label: 'UI languages',
-                us: 'English, Spanish, Chinese, Japanese, Korean and Hindi',
+                us: 'English, Spanish, Chinese, Japanese, Korean and Hindi. A separate on-device ML Kit translator covers 59 languages with packs of about 30 MB.',
                 them: 'The README does not list UI languages; the Pro translator covers 27+ languages',
               },
               {
                 label: 'Context',
-                us: '4,096 tokens by default, 1,536-token reply budget, 2,048 fallback on tight RAM',
+                us: '4,096 tokens by default, 1,536-token reply budget, 2,048 fallback on tight RAM; a context sheet shows your model’s limit and your phone’s free RAM, and long chats are compacted by summary above 75% of the window',
                 them: '8K tokens is the recommended tested baseline; LiteRT context ceilings are higher but not guarantees',
               },
             ]}
@@ -1728,7 +1729,7 @@ export function BestOfflineAppsPage() {
                 </p>
                 <p className="muted-note">
                   Caveat: no Play listing, Android only, one
-                  phone benchmarked, no neural TTS and no image generation.
+                  phone benchmarked, and the v1.0.63 additions (Image Studio, neural TTS, translator, MCP) are new and not benchmarked.
                 </p>
               </div>
               <div className="compare-card">
@@ -1861,10 +1862,9 @@ export function BestOfflineAppsPage() {
 
               <h2>Where Blorple is the wrong answer</h2>
               <p>
-                If you use an iPhone, need a Play Store install, want neural
-                voices, expect GPU/NPU acceleration, need scanned-PDF OCR or
-                image generation, or cannot accept a sideloaded GitHub APK, another
-                app on this list is a better fit. Saying so is cheaper than
+                If you use an iPhone, need a Play Store install, expect
+                GPU/NPU acceleration, need scanned-PDF OCR, or cannot accept a
+                sideloaded GitHub APK, another app on this list is a better fit. Saying so is cheaper than
                 pretending one app wins every column.
               </p>
             </Prose>

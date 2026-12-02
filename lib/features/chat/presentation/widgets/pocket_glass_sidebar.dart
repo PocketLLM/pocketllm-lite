@@ -7,8 +7,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/widgets/liquid_glass_chat/chat_session_focus_overlay.dart';
 import '../../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
-import '../../../../core/widgets/update_dialog.dart';
-import '../../../../services/update_service.dart';
 import '../../domain/models/chat_session.dart';
 import '../providers/chat_provider.dart';
 import '../screens/chat_history_screen.dart';
@@ -330,44 +328,14 @@ class PocketGlassSidebarBody extends ConsumerWidget {
               ),
             ),
             const _SidebarSectionLabel(label: 'Workspace'),
-            LiquidGlassSidebarTile(
-              leading: const Icon(LucideIcons.refreshCw),
-              title: 'Check for Updates',
-              onTap: () async {
-                HapticFeedback.selectionClick();
-                controller.close();
-                final result =
-                    await UpdateService().checkForUpdates(force: true);
-                if (!context.mounted) return;
-                if (result.updateAvailable && result.release != null) {
-                  await UpdateDialog.show(context, result.release!);
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        result.error ?? 'You are on the latest version.',
-                      ),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              },
-            ),
-            LiquidGlassSidebarTile(
-              leading: const Icon(LucideIcons.store),
-              title: 'Model Store',
-              onTap: () =>
-                  _navigateAndClose(context, '/settings/model-catalog'),
-            ),
-            LiquidGlassSidebarTile(
-              leading: const Icon(LucideIcons.cpu),
-              title: 'Local Models',
-              onTap: () => _navigateAndClose(context, '/settings/local-models'),
-            ),
-            LiquidGlassSidebarTile(
-              leading: const Icon(LucideIcons.library),
-              title: 'Knowledge Base',
-              onTap: () => _navigateAndClose(context, '/document-manager'),
+            Container(
+              key: toolsTileKey,
+              child: LiquidGlassSidebarTile(
+                leading: const Icon(LucideIcons.store),
+                title: 'Model Store',
+                onTap: () =>
+                    _navigateAndClose(context, '/settings/model-catalog'),
+              ),
             ),
             LiquidGlassSidebarTile(
               leading: const Icon(LucideIcons.languages),
@@ -384,15 +352,6 @@ class PocketGlassSidebarBody extends ConsumerWidget {
               title: 'Starred Messages',
               onTap: () =>
                   _navigateAndClose(context, '/settings/starred-messages'),
-            ),
-            Container(
-              key: toolsTileKey,
-              child: LiquidGlassSidebarTile(
-                leading: const Icon(LucideIcons.plug),
-                title: 'Connectors',
-                onTap: () =>
-                    _navigateAndClose(context, '/settings/tool-permissions'),
-              ),
             ),
             if (pinnedSessions.isNotEmpty) ...[
               const SizedBox(height: 12),

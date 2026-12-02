@@ -119,7 +119,9 @@ Future<ModelFitDialogAction> showModelFitDialog({
                   title: suggestion.name,
                   subtitle:
                       '${suggestion.formattedSize} · ${suggestion.fitNote}',
-                  badge: suggestion.isInstalled ? 'Switch' : suggestion.formatLabel,
+                  badge: suggestion.isInstalled
+                      ? 'Switch'
+                      : suggestion.formatLabel,
                   badgeTone: GlassIconTone.neutral,
                   onTap: () => Navigator.of(dialogContext).pop(
                     ModelFitPickSuggestion(suggestion),
@@ -129,7 +131,7 @@ Future<ModelFitDialogAction> showModelFitDialog({
           ],
         ),
         actions: [
-          if (allowProceedAnyway && !isBlock)
+          if (allowProceedAnyway && !assessment.isIncompatibleFormat)
             Row(
               children: [
                 Expanded(

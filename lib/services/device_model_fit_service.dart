@@ -61,6 +61,7 @@ class ModelFitAssessment {
   final String deviceSummary;
   final RuntimeMemoryEstimate? memoryEstimate;
   final List<DynamicModelSuggestion> suggestions;
+  final bool isIncompatibleFormat;
 
   const ModelFitAssessment({
     required this.decision,
@@ -70,6 +71,7 @@ class ModelFitAssessment {
     required this.deviceSummary,
     required this.suggestions,
     this.memoryEstimate,
+    this.isIncompatibleFormat = false,
   });
 
   bool get shouldWarnOrBlock => decision != ModelFitDecision.safe;
@@ -84,49 +86,48 @@ class DeviceModelFitService {
 
   static const _gib = 1024 * 1024 * 1024;
 
+  /// Realistic safe RAM budget based on total physical RAM (Android reclaims
+  /// cached background apps automatically, so transient `availMem` undercounts
+  /// usable memory and drops while an active model is already resident).
+  double _safeTotalRamBudgetGb(DeviceHardwareProfile profile) {
+    final total = profile.totalRamGB;
+    final tier = DeviceMemoryTier.fromTotalRamGb(total);
+    if (total != null && total > 0) {
+      return total * tier.maxTotalRamShare;
+    }
+    final available = profile.availableRamGB;
+    if (available != null && available > 0) {
+      return available * tier.maxAvailableRamShare;
+    }
+    return 3.0;
+  }
+
   /// Maximum comfortable weight file size in GiB derived dynamically from
   /// device RAM + processor cores + architecture (32-bit vs 64-bit).
   double dynamicWeightCeilingGb(DeviceHardwareProfile profile) {
-    final total = profile.totalRamGB;
-    final available = profile.availableRamGB;
-    final tier = DeviceMemoryTier.fromTotalRamGb(total);
+    final ramBudgetGb = _safeTotalRamBudgetGb(profile);
 
-    double ramBudgetGb;
-    if (total != null && available != null) {
-      ramBudgetGb = math.min(
-        total * tier.maxTotalRamShare,
-        available * tier.maxAvailableRamShare,
-      );
-    } else if (available != null) {
-      ramBudgetGb = available * tier.maxAvailableRamShare;
-    } else if (total != null) {
-      ramBudgetGb = total * tier.maxTotalRamShare;
-    } else {
-      // Conservative fallback when OS blocks RAM inspection.
-      ramBudgetGb = 2.0;
-    }
-
-    // Reserve ~32% of the safe budget for KV cache + compute buffers + OS headroom.
-    var weightCeiling = ramBudgetGb * 0.68;
+    // Reserve ~28% of the safe budget for KV cache + compute buffers.
+    var weightCeiling = ramBudgetGb * 0.72;
 
     // Factor in processor cores and 32-bit vs 64-bit address space so slower
     // CPUs receive smaller, faster models instead of multi-billion sluggish ones.
     if (!profile.is64Bit) {
       weightCeiling = math.min(weightCeiling, 0.9);
     } else if (profile.cpuCores <= 4) {
-      weightCeiling = math.min(weightCeiling, 1.2);
+      weightCeiling = math.min(weightCeiling, 1.4);
     } else if (profile.cpuCores <= 6) {
-      weightCeiling = math.min(weightCeiling, 2.2);
+      weightCeiling = math.min(weightCeiling, 2.5);
     }
 
     // Penalize slightly if device is already thermally throttled.
     final thermal = profile.thermalState?.toLowerCase();
     if (const {'severe', 'critical', 'emergency', 'shutdown'}
         .contains(thermal)) {
-      weightCeiling *= 0.75;
+      weightCeiling *= 0.80;
     }
 
-    return weightCeiling.clamp(0.30, 8.0);
+    return weightCeiling.clamp(0.40, 10.0);
   }
 
   /// Dynamically picks the best-fitting models for [profile]:
@@ -143,7 +144,6 @@ class DeviceModelFitService {
     int contextSize = 4096,
   }) {
     final ceilingGb = dynamicWeightCeilingGb(profile);
-    final estimator = const RuntimeMemoryEstimator();
     final excludeLower = excludeModelId?.toLowerCase();
     final suggestions = <DynamicModelSuggestion>[];
     final seenIds = <String>{};
@@ -159,15 +159,8 @@ class DeviceModelFitService {
           null) {
         continue;
       }
-      final est = estimator.estimate(
-        modelBytes: sizeBytes,
-        contextSize: math.min(contextSize, 2048),
-        device: profile,
-      );
       final sizeGb = sizeBytes / _gib;
-      if ((est.verdict == MemoryFitVerdict.safe ||
-              est.verdict == MemoryFitVerdict.tight) &&
-          sizeGb <= ceilingGb * 1.15) {
+      if (sizeGb <= ceilingGb * 1.15) {
         safeInstalled.add((m, sizeGb));
       }
     }
@@ -198,27 +191,17 @@ class DeviceModelFitService {
       if (seenIds.contains(entry.id.toLowerCase())) continue;
       final totalBytes = entry.sizeBytes + (entry.companion?.sizeBytes ?? 0);
       final sizeGb = totalBytes / _gib;
-      final est = estimator.estimate(
-        modelBytes: entry.sizeBytes,
-        projectorBytes: entry.companion?.sizeBytes ?? 0,
-        contextSize: math.min(
-          contextSize,
-          DeviceMemoryTier.fromTotalRamGb(profile.totalRamGB)
-              .recommendedMaxContext,
-        ),
-        device: profile,
-      );
-      if (est.verdict == MemoryFitVerdict.overflow ||
-          est.verdict == MemoryFitVerdict.risky) {
-        continue;
-      }
       if (sizeGb > ceilingGb * 1.10) continue;
-      // Score: closest to ~70% of the device's dynamic ceiling gets top priority
+      final verdict = sizeGb <= ceilingGb * 0.85
+          ? MemoryFitVerdict.safe
+          : MemoryFitVerdict.tight;
+      // Score: closest to ~72% of the device's dynamic ceiling gets top priority
       // (fast + smart, never under-powered or over-allocated).
       final targetGb = ceilingGb * 0.72;
       final distance = (sizeGb - targetGb).abs();
-      final bonus = entry.verifiedOnDevice ? -0.15 : (entry.featured ? -0.05 : 0);
-      scoredCatalog.add((entry, distance + bonus, est.verdict));
+      final bonus =
+          entry.verifiedOnDevice ? -0.15 : (entry.featured ? -0.05 : 0);
+      scoredCatalog.add((entry, distance + bonus, verdict));
     }
 
     scoredCatalog.sort((a, b) => a.$2.compareTo(b.$2));
@@ -266,6 +249,10 @@ class DeviceModelFitService {
   }
 
   /// Evaluates a model before loading, running, or downloading.
+  ///
+  /// When [isAlreadyLoaded] is true, the model is already resident in memory
+  /// and running, so transient OS `availableRamGB` fluctuations never trigger
+  /// a false memory warning.
   ModelFitAssessment evaluate({
     required DeviceHardwareProfile profile,
     required String modelName,
@@ -278,20 +265,21 @@ class DeviceModelFitService {
     KvCacheType cacheTypeK = KvCacheType.f16,
     KvCacheType cacheTypeV = KvCacheType.f16,
     List<LLMModel> installedModels = const [],
+    bool isAlreadyLoaded = false,
   }) {
     final deviceSummary = profile.hardwareSummary;
-    final suggestions = suggestModelsForDevice(
-      profile: profile,
-      installedModels: installedModels,
-      excludeModelId: modelId ?? modelName,
-      contextSize: contextSize,
-    );
 
     // 1. Check format / platform compatibility (e.g. -web.litertlm).
     final checkName = filePath ?? modelId ?? modelName;
     final formatProblem =
         LlamaCppInferenceService.incompatibleLiteRtBundleReason(checkName);
     if (formatProblem != null) {
+      final suggestions = suggestModelsForDevice(
+        profile: profile,
+        installedModels: installedModels,
+        excludeModelId: modelId ?? modelName,
+        contextSize: contextSize,
+      );
       return ModelFitAssessment(
         decision: ModelFitDecision.block,
         modelName: modelName,
@@ -299,10 +287,25 @@ class DeviceModelFitService {
         explanation: formatProblem,
         deviceSummary: deviceSummary,
         suggestions: suggestions,
+        isIncompatibleFormat: true,
       );
     }
 
-    // 2. Compute exact runtime memory requirement (weights + KV + compute).
+    // 2. If the model is already loaded in RAM, it is proven to fit.
+    if (isAlreadyLoaded) {
+      return ModelFitAssessment(
+        decision: ModelFitDecision.safe,
+        modelName: modelName,
+        headline: 'Loaded on Device',
+        explanation: '$modelName is already loaded and ready.',
+        deviceSummary: deviceSummary,
+        suggestions: const [],
+      );
+    }
+
+    // 3. Compute runtime memory requirement against TOTAL physical RAM (not
+    //    volatile Android page-cache `availMem`, which fluctuates when
+    //    background apps sit in cache or another model is still unloading).
     final estimate = const RuntimeMemoryEstimator().estimate(
       modelBytes: modelBytes,
       projectorBytes: projectorBytes,
@@ -314,24 +317,27 @@ class DeviceModelFitService {
     );
 
     final totalRam = profile.totalRamGB;
-    final availRam = profile.availableRamGB;
+    final safeTotalBudget = _safeTotalRamBudgetGb(profile);
     final fileGb = (modelBytes + projectorBytes) / _gib;
     final estGb = estimate.totalGb;
 
-    // Hard block when the model exceeds physical RAM or overflows safe memory
-    // by a margin that causes Android LMK / native OOM crashes.
-    final hardOverflow = estimate.verdict == MemoryFitVerdict.overflow ||
-        (totalRam != null && fileGb >= totalRam * 0.78) ||
-        (availRam != null && estGb >= availRam * 1.15) ||
-        (!profile.is64Bit && fileGb > 1.5);
+    // Hard block ONLY when physically impossible on this device's total RAM
+    // (weight file alone >= 85% of total RAM, or estimated runtime > 115% of
+    // total RAM, or >1.8 GB on a 32-bit process).
+    final physicallyImpossible = (totalRam != null &&
+            (fileGb >= totalRam * 0.85 || estGb >= totalRam * 1.15)) ||
+        (!profile.is64Bit && fileGb > 1.8);
 
-    if (hardOverflow) {
-      final availStr = availRam != null
-          ? '${availRam.toStringAsFixed(1)} GB free'
-          : 'limited free RAM';
+    if (physicallyImpossible) {
+      final suggestions = suggestModelsForDevice(
+        profile: profile,
+        installedModels: installedModels,
+        excludeModelId: modelId ?? modelName,
+        contextSize: contextSize,
+      );
       final totalStr = totalRam != null
-          ? '${totalRam.toStringAsFixed(1)} GB total'
-          : 'unmeasured total RAM';
+          ? '${totalRam.toStringAsFixed(1)} GB total RAM'
+          : 'limited RAM';
       return ModelFitAssessment(
         decision: ModelFitDecision.block,
         modelName: modelName,
@@ -339,27 +345,33 @@ class DeviceModelFitService {
         explanation:
             '$modelName needs ~${estGb.toStringAsFixed(1)} GB of runtime RAM '
             '(${fileGb.toStringAsFixed(1)} GB weights + KV cache), which '
-            'exceeds what your device can safely allocate ($availStr of '
-            '$totalStr on ${profile.processorSummary}). Running it would fail '
-            'or crash the app, so execution was stopped.',
+            'exceeds your device\'s $totalStr on ${profile.processorSummary}. '
+            'Running it will likely fail or crash the app.',
         deviceSummary: deviceSummary,
         memoryEstimate: estimate,
         suggestions: suggestions,
       );
     }
 
-    // Warning when tight/risky or heavy for a low-core CPU.
-    final cpuHeavy = profile.cpuCores <= 4 && fileGb > 1.5;
-    if (estimate.verdict == MemoryFitVerdict.risky || cpuHeavy) {
+    // Soft warning ONLY when estimated runtime exceeds the safe total-RAM
+    // budget (and always allow the user to proceed if they still want to).
+    final highRisk = totalRam != null && estGb > safeTotalBudget * 1.05;
+    final cpuHeavy = profile.cpuCores <= 4 && fileGb > 2.0;
+    if (highRisk || cpuHeavy) {
+      final suggestions = suggestModelsForDevice(
+        profile: profile,
+        installedModels: installedModels,
+        excludeModelId: modelId ?? modelName,
+        contextSize: contextSize,
+      );
       return ModelFitAssessment(
         decision: ModelFitDecision.warn,
         modelName: modelName,
-        headline: 'May Crash or Run Slowly',
+        headline: 'Large Model Warning',
         explanation:
-            '$modelName needs ~${estGb.toStringAsFixed(1)} GB of RAM, leaving '
-            'very little headroom on your device ($deviceSummary). It may fail '
-            'during inference or crash the app under load. Consider a better-fit '
-            'model below.',
+            '$modelName needs ~${estGb.toStringAsFixed(1)} GB of RAM on your '
+            'device ($deviceSummary). It may run slowly or crash under load. '
+            'You can pick a better-fit model below or continue anyway.',
         deviceSummary: deviceSummary,
         memoryEstimate: estimate,
         suggestions: suggestions,
@@ -375,7 +387,7 @@ class DeviceModelFitService {
           'device budget ($deviceSummary).',
       deviceSummary: deviceSummary,
       memoryEstimate: estimate,
-      suggestions: suggestions,
+      suggestions: const [],
     );
   }
 
@@ -415,8 +427,7 @@ class DeviceModelFitService {
         decision: ModelFitDecision.block,
         modelName: modelName,
         headline: 'Not Enough Memory to Run Model',
-        explanation:
-            '$modelName$sizeNote ran out of memory on your device '
+        explanation: '$modelName$sizeNote ran out of memory on your device '
             '($deviceSummary). Switch to one of the models below sized for '
             'your RAM and processor.',
         deviceSummary: deviceSummary,

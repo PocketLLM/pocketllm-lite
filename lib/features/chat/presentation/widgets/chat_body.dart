@@ -33,7 +33,8 @@ class ChatBody extends ConsumerStatefulWidget {
   ConsumerState<ChatBody> createState() => _ChatBodyState();
 }
 
-class _ChatBodyState extends ConsumerState<ChatBody> {
+class _ChatBodyState extends ConsumerState<ChatBody>
+    with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
 
   /// Follow the conversation while the reader is at (or near) the bottom.
@@ -41,14 +42,38 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
   /// sending a message, turns it on again. No "jump to bottom" button.
   bool _stickToBottom = true;
   bool _followScheduled = false;
+  double _lastBottomInset = 0;
 
   /// How close to the end counts as "at the bottom", in logical pixels.
-  static const double _stickThreshold = 140;
+  static const double _stickThreshold = 200;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    if (!mounted) return;
+    final view = WidgetsBinding.instance.platformDispatcher.views.firstOrNull;
+    if (view == null) return;
+    final bottomInset = view.viewInsets.bottom / view.devicePixelRatio;
+    final keyboardOpened = bottomInset > _lastBottomInset + 20;
+    _lastBottomInset = bottomInset;
+    if (keyboardOpened && _stickToBottom) {
+      // Shift messages smoothly upward so the latest reply never hides behind
+      // the composer / keyboard.
+      _follow(force: true, delayed: true);
+    }
   }
 
   bool _onScrollNotification(ScrollNotification notification) {
@@ -64,11 +89,11 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
   }
 
   /// Keeps the newest content in view, at most once per frame.
-  void _follow({bool force = false}) {
+  void _follow({bool force = false, bool delayed = false}) {
     if (force) _stickToBottom = true;
     if (!_stickToBottom || _followScheduled) return;
     _followScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    void scrollNow() {
       _followScheduled = false;
       if (!mounted || !_scrollController.hasClients || !_stickToBottom) return;
       final position = _scrollController.position;
@@ -86,14 +111,36 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
         // text steady instead of stacking overlapping animations.
         _scrollController.jumpTo(target);
       }
-    });
+    }
+
+    if (delayed) {
+      Future<void>.delayed(const Duration(milliseconds: 80), () {
+        if (mounted) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => scrollNow());
+        }
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => scrollNow());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (bottomInset > _lastBottomInset + 20 && _stickToBottom) {
+      _lastBottomInset = bottomInset;
+      _follow(force: true);
+    } else if ((bottomInset - _lastBottomInset).abs() > 2) {
+      _lastBottomInset = bottomInset;
+    }
+
     final connectionStatusAsync = ref.watch(autoConnectionStatusProvider);
     final messages = ref.watch(chatProvider.select((s) => s.messages));
     final isGenerating = ref.watch(chatProvider.select((s) => s.isGenerating));
+
+    ref.listen(chatProvider.select((s) => s.currentSessionId), (prev, next) {
+      if (prev != next) _follow(force: true);
+    });
 
     ref.listen(chatProvider.select((s) => s.messages.length), (prev, next) {
       if (next > (prev ?? 0)) {
@@ -118,10 +165,18 @@ class _ChatBodyState extends ConsumerState<ChatBody> {
       if (next != (prev ?? 0)) _follow();
     });
 
+    ref.listen(chatProvider.select((s) => s.activeToolCalls.length), (
+      prev,
+      next,
+    ) {
+      if (next != (prev ?? 0)) _follow();
+    });
+
     ref.listen(chatProvider.select((s) => s.isGenerating), (prev, next) {
       // The finished reply can re-lay out (markdown, sources); keep it in
       // view when the reader was following along.
       if (prev == true && next == false) _follow();
+      if (prev == false && next == true) _follow(force: true);
     });
 
     final traceStyle = ref.watch(traceStyleProvider);

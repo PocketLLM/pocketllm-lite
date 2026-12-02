@@ -116,6 +116,26 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.63': ReleaseTourDefinition(
+        version: '1.0.63',
+        badgeLabel: "What's New · v1.0.63",
+        presentationMode: ReleasePresentationMode.notification,
+        notificationTitle: 'LiteRT-LM, Studio, Translator & Glass Polish',
+        notificationSummary:
+            'LiteRT-LM runtime, Image Studio, offline ML Kit Translator, inline message edit, dynamic model-fit warnings, and Liquid Glass sheets everywhere.',
+        steps: [
+          ReleaseTourStep(
+            targetKey: sidebarToolsKey,
+            title: 'LiteRT-LM, Image Studio & Offline Translator',
+            description:
+                'Open Model Store from the sidebar to pull GGUF, LiteRT-LM, Stable Diffusion, neural TTS, and background-removal models with device-aware RAM checks.',
+            tip:
+                'Tap any user message to edit it inline in the composer; the chat lifts automatically above the keyboard.',
+            spotlightRadius: 16,
+            onBeforeEnter: onOpenSidebar,
+          ),
+        ],
+      ),
       '1.0.62': ReleaseTourDefinition(
         version: '1.0.62',
         badgeLabel: "What's New · v1.0.62",
