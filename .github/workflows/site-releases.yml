@@ -75,5 +75,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add webapp/src/features/marketing/releases.snapshot.json
           git commit -m "chore(web): refresh release snapshot"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Retry: a push to main by someone else can land between the rebase and the push.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            echo "Push attempt $attempt failed; retrying."
+            sleep $((attempt * 5))
+          done
+          exit 1

@@ -159,10 +159,8 @@ class HuggingFaceService {
   /// reported [socModel] (for example `Tensor G5` matching `Google_Tensor_G5`).
   static bool matchesDeviceSoc(String filename, String? socModel) {
     if (socModel == null || socModel.trim().isEmpty) return false;
-    final cleanSoc = socModel
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
-        .trim();
+    final cleanSoc =
+        socModel.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
     if (cleanSoc.isEmpty) return false;
     final cleanFile = filename
         .split('/')
@@ -267,8 +265,8 @@ class HuggingFaceService {
       int rank(HFModelFile f) {
         final lower = f.filename.split('/').last.toLowerCase();
         if (lower.endsWith('.litertlm')) {
-          final isGpuOnly =
-              lower.contains('-gpu.litertlm') || lower.contains('_gpu.litertlm');
+          final isGpuOnly = lower.contains('-gpu.litertlm') ||
+              lower.contains('_gpu.litertlm');
           final isSoc = isSocSpecificLiteRtFile(lower);
           if (!isGpuOnly && !isSoc) return 0; // Universal mobile CPU+GPU
           if (isGpuOnly) return 1;

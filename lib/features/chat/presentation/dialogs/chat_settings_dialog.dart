@@ -141,155 +141,155 @@ class _ChatSettingsDialogState extends ConsumerState<ChatSettingsDialog> {
                           ),
                       ],
                     ),
-                  const SizedBox(height: 6),
-                  ValueListenableBuilder(
-                    valueListenable: storage.promptBoxListenable,
-                    builder: (context, box, _) {
-                      final prompts = box.values.toList();
-                      var selectedTitle = 'Persona default';
-                      if (_selectedSystemPromptId != null) {
-                        for (final p in prompts) {
-                          if (p.id == _selectedSystemPromptId) {
-                            selectedTitle = p.title;
-                            break;
+                    const SizedBox(height: 6),
+                    ValueListenableBuilder(
+                      valueListenable: storage.promptBoxListenable,
+                      builder: (context, box, _) {
+                        final prompts = box.values.toList();
+                        var selectedTitle = 'Persona default';
+                        if (_selectedSystemPromptId != null) {
+                          for (final p in prompts) {
+                            if (p.id == _selectedSystemPromptId) {
+                              selectedTitle = p.title;
+                              break;
+                            }
                           }
                         }
-                      }
-                      return PocketGlassSelectRow(
-                        value: selectedTitle,
-                        statusDotColor: _selectedSystemPromptId != null
-                            ? tokens.accent
-                            : null,
-                        onTap: () async {
-                          final picked =
-                              await PocketGlassPickerSheet.show<String>(
-                            context: context,
-                            title: 'System Prompt',
-                            selectedValue: _selectedSystemPromptId,
-                            emptyMessage: 'No saved system prompts yet.',
-                            items: [
-                              for (final p in prompts)
-                                PocketPickerItem<String>(
-                                  value: p.id,
-                                  title: p.title,
-                                  icon: LucideIcons.sparkles,
-                                ),
-                            ],
-                          );
-                          if (picked != null && mounted) {
-                            HapticFeedback.selectionClick();
-                            setState(() {
-                              _selectedSystemPromptId = picked;
-                            });
-                          }
-                        },
-                      );
-                    },
-                  ),
-                  if (_selectedSystemPromptId != null) ...[
-                    const SizedBox(height: 10),
-                    const PocketEditorialCallout(
-                      title: 'System prompt override active',
-                      message:
-                          'This template will override the current persona prompt for this chat.',
+                        return PocketGlassSelectRow(
+                          value: selectedTitle,
+                          statusDotColor: _selectedSystemPromptId != null
+                              ? tokens.accent
+                              : null,
+                          onTap: () async {
+                            final picked =
+                                await PocketGlassPickerSheet.show<String>(
+                              context: context,
+                              title: 'System Prompt',
+                              selectedValue: _selectedSystemPromptId,
+                              emptyMessage: 'No saved system prompts yet.',
+                              items: [
+                                for (final p in prompts)
+                                  PocketPickerItem<String>(
+                                    value: p.id,
+                                    title: p.title,
+                                    icon: LucideIcons.sparkles,
+                                  ),
+                              ],
+                            );
+                            if (picked != null && mounted) {
+                              HapticFeedback.selectionClick();
+                              setState(() {
+                                _selectedSystemPromptId = picked;
+                              });
+                            }
+                          },
+                        );
+                      },
                     ),
-                  ],
-                  const SizedBox(height: 20),
-                  PocketPrecisionBarSlider(
-                    label: 'Temperature',
-                    value: _temp,
-                    min: 0.0,
-                    max: 2.0,
-                    step: 0.1,
-                    decimals: 1,
-                    onChanged: (val) => setState(() => _temp = val),
-                  ),
-                  const SizedBox(height: 16),
-                  PocketPrecisionBarSlider(
-                    label: 'Top P',
-                    value: _topP,
-                    min: 0.0,
-                    max: 1.0,
-                    step: 0.05,
-                    decimals: 2,
-                    onChanged: (val) => setState(() => _topP = val),
-                  ),
-                  const SizedBox(height: 18),
-                  Divider(height: 1, color: tokens.hairline),
-                  LiquidGlassToggleListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                    title: const Text('Knowledge Base (RAG)'),
-                    value: _useRag,
-                    onChanged: (val) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _useRag = val);
-                    },
-                  ),
-                  Divider(height: 1, color: tokens.hairline),
-                  LiquidGlassToggleListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                    title: const Text('Native Agentic Tools'),
-                    value: _useTools,
-                    onChanged: (val) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _useTools = val);
-                    },
-                  ),
-                  Divider(height: 1, color: tokens.hairline),
-                  const SizedBox(height: 10),
-                  Text(
-                    'CONTEXT & KV CACHE',
-                    style: TextStyle(
-                      fontSize: 11.2,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: tokens.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Builder(
-                    builder: (ctx) {
-                      final chat = ref.watch(chatProvider);
-                      final ctxLabel = chat.activeContextLength >= 1024
-                          ? '${chat.activeContextLength ~/ 1024}K tokens'
-                          : '${chat.activeContextLength} tokens';
-                      return PocketGlassSelectRow(
-                        value:
-                            '$ctxLabel · KV ${chat.activeKvCacheType.toUpperCase()} · ${chat.activeComputeDevice.toUpperCase()}',
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          showIncreaseContextSheet(ctx);
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: PocketActionButton(
-                          label: l10n.cancel,
-                          variant: PocketButtonVariant.secondary,
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: PocketActionButton(
-                          label: l10n.applyChanges,
-                          variant: PocketButtonVariant.primary,
-                          onPressed: _apply,
-                        ),
+                    if (_selectedSystemPromptId != null) ...[
+                      const SizedBox(height: 10),
+                      const PocketEditorialCallout(
+                        title: 'System prompt override active',
+                        message:
+                            'This template will override the current persona prompt for this chat.',
                       ),
                     ],
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    PocketPrecisionBarSlider(
+                      label: 'Temperature',
+                      value: _temp,
+                      min: 0.0,
+                      max: 2.0,
+                      step: 0.1,
+                      decimals: 1,
+                      onChanged: (val) => setState(() => _temp = val),
+                    ),
+                    const SizedBox(height: 16),
+                    PocketPrecisionBarSlider(
+                      label: 'Top P',
+                      value: _topP,
+                      min: 0.0,
+                      max: 1.0,
+                      step: 0.05,
+                      decimals: 2,
+                      onChanged: (val) => setState(() => _topP = val),
+                    ),
+                    const SizedBox(height: 18),
+                    Divider(height: 1, color: tokens.hairline),
+                    LiquidGlassToggleListTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: const Text('Knowledge Base (RAG)'),
+                      value: _useRag,
+                      onChanged: (val) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _useRag = val);
+                      },
+                    ),
+                    Divider(height: 1, color: tokens.hairline),
+                    LiquidGlassToggleListTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: const Text('Native Agentic Tools'),
+                      value: _useTools,
+                      onChanged: (val) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _useTools = val);
+                      },
+                    ),
+                    Divider(height: 1, color: tokens.hairline),
+                    const SizedBox(height: 10),
+                    Text(
+                      'CONTEXT & KV CACHE',
+                      style: TextStyle(
+                        fontSize: 11.2,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                        color: tokens.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Builder(
+                      builder: (ctx) {
+                        final chat = ref.watch(chatProvider);
+                        final ctxLabel = chat.activeContextLength >= 1024
+                            ? '${chat.activeContextLength ~/ 1024}K tokens'
+                            : '${chat.activeContextLength} tokens';
+                        return PocketGlassSelectRow(
+                          value:
+                              '$ctxLabel · KV ${chat.activeKvCacheType.toUpperCase()} · ${chat.activeComputeDevice.toUpperCase()}',
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            showIncreaseContextSheet(ctx);
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: PocketActionButton(
+                            label: l10n.cancel,
+                            variant: PocketButtonVariant.secondary,
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PocketActionButton(
+                            label: l10n.applyChanges,
+                            variant: PocketButtonVariant.primary,
+                            onPressed: _apply,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

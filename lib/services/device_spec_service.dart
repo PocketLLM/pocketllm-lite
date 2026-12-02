@@ -39,9 +39,10 @@ class DeviceHardwareProfile {
   String get processorSummary {
     final soc = socModel?.trim();
     final primaryAbi = cpuArchitecture.split(',').first.trim();
-    final chip = (soc != null && soc.isNotEmpty && soc.toLowerCase() != 'unknown')
-        ? soc
-        : primaryAbi;
+    final chip =
+        (soc != null && soc.isNotEmpty && soc.toLowerCase() != 'unknown')
+            ? soc
+            : primaryAbi;
     return '$chip · $cpuCores-core';
   }
 

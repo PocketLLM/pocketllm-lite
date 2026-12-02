@@ -146,8 +146,7 @@ class PocketStatusModal {
                                   targetBadge != null) ...[
                                 const SizedBox(height: 10),
                                 Wrap(
-                                  crossAxisAlignment:
-                                      WrapCrossAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   spacing: 7,
                                   children: [
                                     _EntityChip(label: sourceBadge),
@@ -196,8 +195,7 @@ class PocketStatusModal {
                                       Expanded(
                                         child: PocketActionButton(
                                           label: primaryLabel,
-                                          variant:
-                                              PocketButtonVariant.primary,
+                                          variant: PocketButtonVariant.primary,
                                           onPressed: () {
                                             Navigator.of(ctx).pop();
                                             onPrimary?.call();
@@ -702,8 +700,7 @@ class PocketGlassFormDialog {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   title,

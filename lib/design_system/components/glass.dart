@@ -1437,7 +1437,8 @@ class GlassDialog extends StatelessWidget {
                             const SizedBox(width: 8),
                             GlassCloseCircleButton(
                               size: 34,
-                              onTap: onClose ?? () => Navigator.of(context).pop(),
+                              onTap:
+                                  onClose ?? () => Navigator.of(context).pop(),
                             ),
                           ],
                         ],
