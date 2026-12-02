@@ -3,9 +3,7 @@ import {
   APP_VERSION,
   ANDROID_MIN,
   DOWNLOAD_PATH,
-  FORMER_NAME,
   GITHUB_REPO,
-  RENAMED_ON,
 } from '../config';
 import {
   DOCS_SECTIONS,
@@ -23,14 +21,12 @@ import { DocsToc } from '../docs-toc';
 import {
   CtaBand,
   DownloadButton,
-  DownloadNote,
   KeyValueTable,
   PageHero,
   Phone,
   Prose,
   RelatedGrid,
   SectionHead,
-  Callout,
 } from '../page-parts';
 import {
   getLatestApkRelease,
@@ -82,13 +78,14 @@ function browserReleases(): BrowserRelease[] {
 /* ------------------------------------------------------------------ */
 
 export function HomePage() {
-  const version = getLatestVersion() ?? `v${APP_VERSION}`;
   return (
     <>
       <section className="hero hero-hands">
         <HandHero className="hands-stage" />
         <div className="hero-copy">
-          <p className="eyebrow hero-kicker">Meet Blorple</p>
+          <p className="eyebrow hero-kicker">
+            <span>Meet Blorple</span>
+          </p>
           <h1 className="hero-title">
             <span className="display-muted">Private AI that lives</span>
             on your phone.
@@ -104,11 +101,6 @@ export function HomePage() {
               See what&apos;s inside
             </Link>
           </div>
-          <DownloadNote version={version} />
-          <p className="hero-formerly">
-            Formerly {FORMER_NAME} — same app, same MIT code, new name. Renamed{' '}
-            <time dateTime={RENAMED_ON}>{RENAMED_ON}</time>.
-          </p>
         </div>
         <LogoMarquee />
       </section>
@@ -276,7 +268,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <CtaBand version={version} />
+      <CtaBand showNote={false} />
     </>
   );
 }
@@ -707,14 +699,14 @@ export function QuickstartPage() {
       <section className="section">
         <div className="shell narrow">
           <Prose>
-            <Callout title="Before you start" tone="warn">
+            <p>
               Since v1.0.60 the APKs on GitHub are signed with a Blorple
               production key. There is no Play Store listing, so Android will
               warn you about installing from an unknown source. On Android 9
               and newer the build installs as a normal update over older ones.
               On Android 7 and 8 you need to export a backup first, uninstall
               and restore.
-            </Callout>
+            </p>
 
             <h2>What you need</h2>
             <ul>
@@ -950,14 +942,13 @@ export function DownloadPage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="Production-signed since v1.0.60, not on Play Store" tone="warn">
-            The APKs attached to GitHub releases are signed with a Blorple
-            Lite production key from v1.0.60. There is no Play Store listing
-            yet. On Android 9 and newer the update installs over older builds
-            and keeps your data. On Android 7 and 8, export a backup,
-            uninstall, then install this one and restore. Verify the SHA-256
+          <p className="muted-note" style={{ maxWidth: 680 }}>
+            GitHub release APKs are signed with the Blorple production key
+            used since v1.0.60. On Android 9+, updates install directly over
+            older builds and keep your data; on Android 7 and 8, export a
+            backup, uninstall, install this build and restore. Verify the SHA-256
             before installing.
-          </Callout>
+          </p>
 
           <div className="download-primary">
             <div className="download-panel primary">

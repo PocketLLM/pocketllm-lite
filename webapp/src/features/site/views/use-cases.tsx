@@ -7,7 +7,6 @@ import {
   SECURITY_URL,
 } from '../config';
 import {
-  Callout,
   CtaBand,
   FaqList,
   KeyValueTable,
@@ -208,7 +207,7 @@ export function TravelPage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="The short version" tone="good">
+          <Prose>
             <p>
               Download the app, a small GGUF model and any documents you need
               while you still have Wi-Fi. After that, chat and document search
@@ -217,7 +216,7 @@ export function TravelPage() {
               verified on a physical phone. Nothing here replaces maps,
               translation hardware or emergency services.
             </p>
-          </Callout>
+          </Prose>
 
           <div className="section" style={{ paddingBottom: 0 }}>
             <SectionHead
@@ -521,7 +520,7 @@ export function JournalistsPage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="Read this first" tone="warn">
+          <Prose>
             <p>
               Blorple is useful for working with sensitive material on
               your own phone, but it is not a secure enclave, a hardened
@@ -530,7 +529,7 @@ export function JournalistsPage() {
               device seizure or a well-resourced adversary, this app alone is
               not enough.
             </p>
-          </Callout>
+          </Prose>
 
           <div className="section" style={{ paddingBottom: 0 }}>
             <SectionHead
@@ -862,7 +861,7 @@ export function OllamaGuidePage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="The short version" tone="neutral">
+          <Prose>
             <p>
               Run Ollama where the model fits: a laptop, desktop, server or
               homelab. Point Blorple at{' '}
@@ -871,7 +870,7 @@ export function OllamaGuidePage() {
               instead. Android is not an official Ollama target, so a Termux
               setup is experimental rather than supported.
             </p>
-          </Callout>
+          </Prose>
 
           <div className="section" style={{ paddingBottom: 0 }}>
             <SectionHead
@@ -1083,9 +1082,6 @@ export function OllamaGuidePage() {
                 a setup that works on a plane. The{' '}
                 <Link href="/docs/quickstart">quickstart</Link> covers that path.
               </p>
-            </Prose>
-
-            <Callout title="Android is not an official Ollama target" tone="warn">
               <p>
                 Ollama’s documented installs are macOS, Windows, Linux and
                 Docker. Community Termux builds exist, and a loopback endpoint
@@ -1093,7 +1089,7 @@ export function OllamaGuidePage() {
                 its performance or support its installation. Treat it as an
                 experiment.
               </p>
-            </Callout>
+            </Prose>
           </div>
 
           <UseCaseFaq items={OLLAMA_GUIDE_FAQ} />
@@ -1113,7 +1109,7 @@ export function OllamaGuidePage() {
                   label: 'Comparison',
                   title: 'Blorple vs Ollama',
                   body: 'When a server is the right answer, and when it is not.',
-                  href: '/compare/pocketllm-vs-ollama',
+                  href: '/compare/blorple-vs-ollama',
                 },
                 {
                   label: 'Security',

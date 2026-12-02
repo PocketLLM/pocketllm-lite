@@ -61,6 +61,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/compare/pocketllm-vs-:slug",
+        destination: "/compare/blorple-vs-:slug",
+        permanent: true,
+      },
+      {
         source: "/releases",
         destination: "/download",
         permanent: true,
@@ -72,22 +77,22 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/compare/pocketllm-lite-vs-pocketpal-ai",
-        destination: "/compare/pocketllm-vs-pocketpal-ai",
+        destination: "/compare/blorple-vs-pocketpal-ai",
         permanent: true,
       },
       {
         source: "/compare/pocketllm-lite-vs-mlc-chat",
-        destination: "/compare/pocketllm-vs-mlc-llm",
+        destination: "/compare/blorple-vs-mlc-llm",
         permanent: true,
       },
       {
         source: "/compare/pocketllm-lite-vs-ollama-termux",
-        destination: "/compare/pocketllm-vs-ollama",
+        destination: "/compare/blorple-vs-ollama",
         permanent: true,
       },
       {
         source: "/compare/pocketllm-lite-vs-pocket-llm",
-        destination: "/compare/pocketllm-vs-pocket-llm",
+        destination: "/compare/blorple-vs-pocket-llm",
         permanent: true,
       },
       {

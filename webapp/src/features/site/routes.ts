@@ -156,7 +156,7 @@ export const SITE_PAGES: SitePage[] = [
     lastModified: '2026-11-30',
   },
   {
-    path: '/compare/pocketllm-vs-pocketpal-ai',
+    path: '/compare/blorple-vs-pocketpal-ai',
     title: 'Blorple (formerly PocketLLM) vs PocketPal AI',
     description:
       'PocketPal is the stronger store app with iOS and neural voices. Blorple is the auditable Android workspace with document RAG and a strict network boundary.',
@@ -167,7 +167,7 @@ export const SITE_PAGES: SitePage[] = [
     lastModified: '2026-11-30',
   },
   {
-    path: '/compare/pocketllm-vs-mlc-llm',
+    path: '/compare/blorple-vs-mlc-llm',
     title: 'Blorple (formerly PocketLLM) vs MLC LLM',
     description:
       'MLC LLM is a compiler and runtime for pre-converted models. Blorple is an Android chat app for GGUF files. They solve different jobs.',
@@ -178,7 +178,7 @@ export const SITE_PAGES: SitePage[] = [
     lastModified: '2026-11-30',
   },
   {
-    path: '/compare/pocketllm-vs-pocket-llm',
+    path: '/compare/blorple-vs-pocket-llm',
     title: 'Blorple (formerly PocketLLM) vs Pocket LLM',
     description:
       'Both are MIT-licensed Android apps that run models locally. Pocket LLM ships on Play with LiteRT tools; Blorple focuses on GGUF, document RAG and auditability.',
@@ -189,7 +189,7 @@ export const SITE_PAGES: SitePage[] = [
     lastModified: '2026-11-30',
   },
   {
-    path: '/compare/pocketllm-vs-ollama',
+    path: '/compare/blorple-vs-ollama',
     title: 'Blorple (formerly PocketLLM) vs Ollama',
     description:
       'Ollama is a desktop and server runtime. Blorple is an Android client that can use Ollama over your network or run GGUF models on the phone itself.',

@@ -157,10 +157,12 @@ export function CtaBand({
   title = 'Free and open source.',
   body = 'Install the APK, pick a small model, and start a chat that never needs the internet.',
   version,
+  showNote = true,
 }: {
   title?: string;
   body?: string;
   version?: string;
+  showNote?: boolean;
 }) {
   return (
     <section className="section cta-band" aria-labelledby="cta-title">
@@ -180,7 +182,7 @@ export function CtaBand({
             Star on GitHub ↗
           </a>
         </div>
-        <DownloadNote version={version} />
+        {showNote ? <DownloadNote version={version} /> : null}
       </div>
     </section>
   );
@@ -198,23 +200,6 @@ export function Prose({
   className?: string;
 }) {
   return <div className={`prose ${className}`.trim()}>{children}</div>;
-}
-
-export function Callout({
-  title,
-  children,
-  tone = 'neutral',
-}: {
-  title: string;
-  children: ReactNode;
-  tone?: 'neutral' | 'warn' | 'good';
-}) {
-  return (
-    <aside className={`callout ${tone}`}>
-      <strong>{title}</strong>
-      <div>{children}</div>
-    </aside>
-  );
 }
 
 export function FaqList({

@@ -1,12 +1,14 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import {
   CONTENT_UPDATED,
   GITHUB_REPO,
   KNOWN_LIMITATIONS_URL,
   SECURITY_URL,
 } from '../config';
+import { ArticleShare, ArticleToc } from '../article-chrome';
 import {
-  Callout,
+  BreadcrumbNav,
   CtaBand,
   KeyValueTable,
   PageHero,
@@ -15,7 +17,12 @@ import {
   SectionHead,
   Sources,
 } from '../page-parts';
-import { JsonLd, articleSchema, webPageSchema } from '../structured-data';
+import {
+  JsonLd,
+  articleSchema,
+  breadcrumbs,
+  webPageSchema,
+} from '../structured-data';
 import { getLatestVersion } from '../releases-server';
 import { SITE_PAGES } from '../routes';
 
@@ -67,19 +74,176 @@ function formatDate(date?: string): string {
   });
 }
 
-function PostMeta({
+function pickContinuePosts(currentPath: string, preferredPaths?: string[]) {
+  const byPath = new Map(POSTS.map((post) => [post.path, post]));
+  const picked = (preferredPaths ?? [])
+    .map((p) => byPath.get(p))
+    .filter((p): p is (typeof POSTS)[number] => Boolean(p && p.path !== currentPath));
+
+  if (picked.length < 4) {
+    const startIdx = POSTS.findIndex((p) => p.path === currentPath);
+    for (let i = 1; i <= POSTS.length && picked.length < 4; i++) {
+      const candidate = POSTS[(Math.max(startIdx, 0) + i) % POSTS.length];
+      if (
+        candidate.path !== currentPath &&
+        !picked.some((existing) => existing.path === candidate.path)
+      ) {
+        picked.push(candidate);
+      }
+    }
+  }
+  return picked.slice(0, 4);
+}
+
+function BlogArticle({
   path,
+  kicker,
+  muted,
+  title,
+  breadcrumb,
+  lede,
   published,
+  schemaTitle,
+  schemaDescription,
+  sources,
+  relatedPaths,
+  ctaTitle,
+  ctaBody,
+  children,
 }: {
   path: string;
-  published?: string;
+  kicker: string;
+  muted?: string;
+  title: string;
+  breadcrumb: string;
+  lede: string;
+  published: string;
+  schemaTitle: string;
+  schemaDescription: string;
+  sources?: { label: string; href: string }[];
+  relatedPaths?: string[];
+  ctaTitle: string;
+  ctaBody: string;
+  children: ReactNode;
 }) {
+  const version = getLatestVersion();
+  const readTime = READING_TIME[path] ?? 6;
+  const fullTrail = [
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: breadcrumb, path },
+  ];
+  const nextPosts = pickContinuePosts(path, relatedPaths);
+
   return (
-    <div className="article-meta">
-      <span>{formatDate(published)}</span>
-      <span>{READING_TIME[path] ?? 6} min read</span>
-      <span>By the Blorple developer</span>
-    </div>
+    <>
+      <JsonLd
+        data={articleSchema({
+          title: schemaTitle,
+          description: schemaDescription,
+          path,
+          datePublished: published,
+          dateModified: published,
+        })}
+      />
+      <JsonLd data={breadcrumbs(fullTrail)} />
+
+      <section className="article-hero">
+        <div className="shell">
+          <BreadcrumbNav trail={fullTrail} />
+          <div className="article-hero-grid">
+            <div className="article-hero-main">
+              <p className="article-hero-kicker">
+                {kicker} · {formatDate(published)} · {readTime} min read
+              </p>
+              <h1 className="display">
+                {muted ? <span className="display-muted">{muted}</span> : null}
+                {title}
+              </h1>
+              <p className="article-lede">{lede}</p>
+            </div>
+            <dl className="article-hero-meta">
+              <div>
+                <dt>Author</dt>
+                <dd>Blorple Developer</dd>
+              </div>
+              <div>
+                <dt>Published</dt>
+                <dd>{formatDate(published)}</dd>
+              </div>
+              <div>
+                <dt>Reading time</dt>
+                <dd>{readTime} min read</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="article-body-wrap">
+        <div className="shell">
+          <div className="article-layout">
+            <ArticleToc />
+            <div className="article-main">
+              <div className="article-body">{children}</div>
+
+              {sources?.length ? <Sources items={sources} /> : null}
+
+              <div className="article-author">
+                <img
+                  src="/blorple-logo.png"
+                  alt="Blorple"
+                  width={44}
+                  height={44}
+                />
+                <div>
+                  <span>Written by</span>
+                  <strong>Blorple Developer</strong>
+                  <p>
+                    Building local-first AI tools for Android under the MIT
+                    licence.
+                  </p>
+                </div>
+              </div>
+
+              <div className="article-actions">
+                <ArticleShare title={schemaTitle} path={path} />
+                <Link className="btn-outline" href="/blog">
+                  ← Back to all notes
+                </Link>
+              </div>
+
+              <section
+                className="continue-reading"
+                aria-labelledby="continue-title"
+              >
+                <p className="eyebrow">Keep reading</p>
+                <h2 id="continue-title">Continue reading</h2>
+                <ul className="continue-list">
+                  {nextPosts.map((post) => (
+                    <li key={post.path}>
+                      <Link className="continue-row" href={post.path}>
+                        <div>
+                          <span>
+                            {post.kicker} · {formatDate(post.publishedTime)}
+                          </span>
+                          <strong>{post.title}</strong>
+                        </div>
+                        <span className="continue-arrow" aria-hidden="true">
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CtaBand title={ctaTitle} body={ctaBody} version={version} />
+    </>
   );
 }
 
@@ -133,16 +297,7 @@ export function BlogIndexPage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="Why this blog exists" tone="neutral">
-            <p>
-              A local-first app makes claims that are easy to repeat and hard to
-              check. These posts take one claim at a time, show the code or the
-              numbers behind it, and say where the evidence stops. If a post
-              cannot cite the repository, it does not get published here.
-            </p>
-          </Callout>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
+          <div className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
             <SectionHead
               eyebrow="The posts"
               title={
@@ -208,46 +363,34 @@ export function RenamePost() {
   const version = getLatestVersion();
   const repoLabel = GITHUB_REPO.replace('https://', '');
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'PocketLLM Lite is now Blorple',
-          description:
-            'Same app, same MIT code, same developer, new name. Why the app was renamed on 2026-12-02, what changes, what stays identical, and what v1.0.61 does.',
-          path: '/blog/pocketllm-lite-is-now-blorple',
-          datePublished: '2026-12-02',
-          dateModified: '2026-12-02',
-        })}
-      />
-      <PageHero
-        kicker="Announcement"
-        muted="PocketLLM Lite"
-        title=" is now Blorple."
-        lede="Same app, same code, same developer. A new name, a new logo and a new address. This post covers why, what changes, what does not, and what the latest release actually does."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'PocketLLM Lite is now Blorple',
-            path: '/blog/pocketllm-lite-is-now-blorple',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/pocketllm-lite-is-now-blorple" published="2026-12-02" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/pocketllm-lite-is-now-blorple"
+      kicker="Announcement"
+      muted="PocketLLM Lite"
+      title=" is now Blorple."
+      breadcrumb="PocketLLM Lite is now Blorple"
+      lede="Same app, same code, same developer. A new name, a new logo and a new address. This post covers why, what changes, what does not, and what the latest release actually does."
+      published="2026-12-02"
+      schemaTitle="PocketLLM Lite is now Blorple"
+      schemaDescription="Same app, same MIT code, same developer, new name. Why the app was renamed on 2026-12-02, what changes, what stays identical, and what v1.0.61 does."
+      relatedPaths={[
+        '/blog/debug-signed-apks',
+        '/blog/no-analytics-policy',
+        '/blog/building-flutter-on-device-llm-app',
+        '/blog/strict-offline-is-not-airplane-mode',
+      ]}
+      ctaTitle="Read the source too."
+      ctaBody="The posts link to the repository. The APK is free, MIT licensed and production-signed since v1.0.60; the download page explains how to verify it."
+    >
+      <Prose>
+        <p>
+          On 2026-12-02 PocketLLM Lite was renamed to Blorple. Nothing you
+          installed has to change: the Android package name stays the same, so
+          the next release installs over the one you have and keeps your chats,
+          models and settings.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="The short version" tone="good">
-            <p>
-              On 2026-12-02 PocketLLM Lite was renamed to Blorple. Nothing you
-              installed has to change: the Android package name stays the same,
-              so the next release installs over the one you have and keeps your
-              chats, models and settings.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>Why rename at all</h2>
+        <h2>Why rename at all</h2>
             <p>
               &ldquo;PocketLLM&rdquo; was never only ours. There is an Android
               app called Pocket LLM, there are other projects called PocketLLM,
@@ -369,11 +512,7 @@ export function RenamePost() {
               and every build is on the <Link href="/download">download page</Link>.
             </p>
           </Prose>
-        </div>
-      </section>
-
-      <CtaBand version={version} />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -382,46 +521,54 @@ export function RenamePost() {
 /* ================================================================== */
 
 export function NoAnalyticsPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'Why this app has no analytics',
-          description:
-            'No ads, no analytics, no crash SDKs. What that costs the project, what still contacts the network, and how to verify the claim yourself.',
-          path: '/blog/no-analytics-policy',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Engineering"
-        muted="No analytics."
-        title=" Here is the bill."
-        lede="PocketLLM Lite has no advertising, analytics or crash-reporting SDKs. That is a product decision with real costs. This post describes the rule, the test that enforces it, what still uses the network, and what the claim does not cover."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          { name: 'Why this app has no analytics', path: '/blog/no-analytics-policy' },
-        ]}
-      >
-        <PostMeta path="/blog/no-analytics-policy" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/no-analytics-policy"
+      kicker="Engineering"
+      muted="No analytics."
+      title=" Here is the bill."
+      breadcrumb="Why this app has no analytics"
+      lede="PocketLLM Lite has no advertising, analytics or crash-reporting SDKs. That is a product decision with real costs. This post describes the rule, the test that enforces it, what still uses the network, and what the claim does not cover."
+      published="2026-11-30"
+      schemaTitle="Why this app has no analytics"
+      schemaDescription="No ads, no analytics, no crash SDKs. What that costs the project, what still contacts the network, and how to verify the claim yourself."
+      relatedPaths={[
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/audit-network-traffic-netguard',
+        '/blog/airplane-mode-ai-android-2026',
+        '/blog/pocketllm-lite-is-now-blorple',
+      ]}
+      sources={[
+        {
+          label: 'PocketLLM Lite README (no ads, no analytics)',
+          href: GITHUB_REPO,
+        },
+        {
+          label: 'No-ads/analytics regression test',
+          href: `${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`,
+        },
+        {
+          label: 'PocketLLM Lite privacy policy',
+          href: '/privacy',
+        },
+        {
+          label: 'PocketLLM Lite known limitations',
+          href: KNOWN_LIMITATIONS_URL,
+        },
+      ]}
+      ctaTitle="Fewer SDKs, fewer surprises."
+      ctaBody="The APK is free and MIT licensed. Read the privacy policy, then decide what you want to put on it."
+    >
+      <Prose>
+        <p>
+          The Android app does not include advertising, analytics or remote
+          crash-reporting SDKs, and it does not upload diagnostic logs
+          automatically. It does use the network for features you enable or
+          destinations you configure. &ldquo;No analytics&rdquo; is not the
+          same as &ldquo;never makes a request&rdquo;.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="The claim, precisely" tone="good">
-            <p>
-              The Android app does not include advertising, analytics or remote
-              crash-reporting SDKs, and it does not upload diagnostic logs
-              automatically. It does use the network for features you enable or
-              destinations you configure. &ldquo;No analytics&rdquo; is not the
-              same as &ldquo;never makes a request&rdquo;.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>What is actually missing</h2>
+        <h2>What is actually missing</h2>
             <p>
               There is no ad network, no Firebase Analytics, no Crashlytics, no
               Adjust, Amplitude, Mixpanel, PostHog or AppsFlyer. There is no
@@ -549,61 +696,7 @@ export function NoAnalyticsPost() {
               explains why.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Security',
-                  title: 'The boundary in detail',
-                  body: 'What Strict Offline blocks, allows and cannot reach.',
-                  href: '/security',
-                },
-                {
-                  label: 'Privacy',
-                  title: 'The full privacy policy',
-                  body: 'Local storage, optional connections, voice and deletion.',
-                  href: '/privacy',
-                },
-                {
-                  label: 'Compare',
-                  title: 'How other apps handle it',
-                  body: 'PocketPal, Pocket LLM, MLC and Ollama, with sources.',
-                  href: '/compare',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'PocketLLM Lite README (no ads, no analytics)',
-                href: GITHUB_REPO,
-              },
-              {
-                label: 'No-ads/analytics regression test',
-                href: `${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`,
-              },
-              {
-                label: 'PocketLLM Lite privacy policy',
-                href: '/privacy',
-              },
-              {
-                label: 'PocketLLM Lite known limitations',
-                href: KNOWN_LIMITATIONS_URL,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Fewer SDKs, fewer surprises."
-        body="The APK is free and MIT licensed. Read the privacy policy, then decide what you want to put on it."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -655,50 +748,54 @@ const BENCH_ROWS = [
 ];
 
 export function PixelBenchmarkPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'What 27.6 tokens per second feels like',
-          description:
-            'The method behind the only benchmark this project has, the two rounds that made no sense, and why a tokens-per-second number is not a buying guide.',
-          path: '/blog/pixel-10-llama-cpp-benchmark',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Benchmark"
-        muted="What 27.6 tokens"
-        title=" per second feels like."
-        lede="One phone, five models, CPU only. This is the only speed evidence the project has. It is useful if you read the method and the outliers; it is misleading if you turn it into a phone ranking."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'What 27.6 tokens per second feels like',
-            path: '/blog/pixel-10-llama-cpp-benchmark',
-          },
-        ]}
-      >
-        <PostMeta
-          path="/blog/pixel-10-llama-cpp-benchmark"
-          published="2026-11-30"
-        />
-      </PageHero>
+    <BlogArticle
+      path="/blog/pixel-10-llama-cpp-benchmark"
+      kicker="Benchmark"
+      muted="What 27.6 tokens"
+      title=" per second feels like."
+      breadcrumb="What 27.6 tokens per second feels like"
+      lede="One phone, five models, CPU only. This is the only speed evidence the project has. It is useful if you read the method and the outliers; it is misleading if you turn it into a phone ranking."
+      published="2026-11-30"
+      schemaTitle="What 27.6 tokens per second feels like"
+      schemaDescription="The method behind the only benchmark this project has, the two rounds that made no sense, and why a tokens-per-second number is not a buying guide."
+      relatedPaths={[
+        '/blog/how-we-benchmark-on-real-phones',
+        '/blog/gguf-vs-cactus-bundles',
+        '/blog/building-flutter-on-device-llm-app',
+        '/blog/airplane-mode-ai-android-2026',
+      ]}
+      sources={[
+        {
+          label: 'Device compatibility and measured speed',
+          href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
+        },
+        {
+          label: 'Benchmark integration test',
+          href: `${GITHUB_REPO}/blob/main/integration_test/llama_bench_test.dart`,
+        },
+        {
+          label: 'PocketLLM Lite known limitations',
+          href: KNOWN_LIMITATIONS_URL,
+        },
+        {
+          label: 'Performance notes',
+          href: `${GITHUB_REPO}/blob/main/docs/PERFORMANCE.md`,
+        },
+      ]}
+      ctaTitle="Measure your own phone."
+      ctaBody="The app includes a benchmark, and the test is in the repository. One Pixel 10 is a data point, not a verdict."
+    >
+      <Prose>
+        <p>
+          A Pixel 10 (Tensor G5, 12 GB), Android 17, llama.cpp through{' '}
+          <code>llamadart</code> 0.21.0, CPU only. Four back-to-back replies
+          of up to 160 tokens, context 2,048, Q4_K_M, measured on 26 November
+          2026 with <code>integration_test/llama_bench_test.dart</code>.
+        </p>
+      </Prose>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="The setup" tone="neutral">
-            <p>
-              A Pixel 10 (Tensor G5, 12 GB), Android 17, llama.cpp through{' '}
-              <code>llamadart</code> 0.21.0, CPU only. Four back-to-back replies
-              of up to 160 tokens, context 2,048, Q4_K_M, measured on 26 November
-              2026 with <code>integration_test/llama_bench_test.dart</code>.
-            </p>
-          </Callout>
-
-          <div className="table-wrap">
+      <div className="table-wrap">
             <table className="data-table">
               <caption className="visually-hidden">
                 Generation speed for five GGUF models on a Pixel 10, measured 26
@@ -792,61 +889,7 @@ export function PixelBenchmarkPost() {
               guarantee for your device: the only measured phone is this one.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Benchmarks',
-                  title: 'The full evidence page',
-                  body: 'Method, temperatures and the caveats in one table.',
-                  href: '/benchmarks',
-                },
-                {
-                  label: 'Quickstart',
-                  title: 'Load your first model',
-                  body: 'Pick by RAM and storage, then test in airplane mode.',
-                  href: '/docs/quickstart',
-                },
-                {
-                  label: 'Download',
-                  title: 'Pick the right APK',
-                  body: 'arm64, x86_64 and the server-only armeabi-v7a build.',
-                  href: '/download',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'Device compatibility and measured speed',
-                href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
-              },
-              {
-                label: 'Benchmark integration test',
-                href: `${GITHUB_REPO}/blob/main/integration_test/llama_bench_test.dart`,
-              },
-              {
-                label: 'PocketLLM Lite known limitations',
-                href: KNOWN_LIMITATIONS_URL,
-              },
-              {
-                label: 'Performance notes',
-                href: `${GITHUB_REPO}/blob/main/docs/PERFORMANCE.md`,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Measure your own phone."
-        body="The app includes a benchmark, and the test is in the repository. One Pixel 10 is a data point, not a verdict."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -855,68 +898,60 @@ export function PixelBenchmarkPost() {
 /* ================================================================== */
 
 export function DebugSignedPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'The APKs are debug-signed. Here is what that means.',
-          description:
-            'The GitHub builds are engineering artifacts, not Play Store releases. What the debug certificate changes about updates, backups and trust.',
-          path: '/blog/debug-signed-apks',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Release engineering"
-        muted="The APKs are"
-        title=" debug-signed."
-        lede="The download works. The update path is the part people miss. These builds use the Android debug certificate because no production signing key exists in the checkout. Here is what that changes, and what it does not."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'The APKs are debug-signed',
-            path: '/blog/debug-signed-apks',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/debug-signed-apks" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/debug-signed-apks"
+      kicker="Release engineering"
+      muted="The APKs are"
+      title=" debug-signed."
+      breadcrumb="The APKs are debug-signed"
+      lede="The download works. The update path is the part people miss. These builds use the Android debug certificate because no production signing key exists in the checkout. Here is what that changes, and what it does not."
+      published="2026-11-30"
+      schemaTitle="The APKs are debug-signed. Here is what that means."
+      schemaDescription="The GitHub builds are engineering artifacts, not Play Store releases. What the debug certificate changes about updates, backups and trust."
+      relatedPaths={[
+        '/blog/pocketllm-lite-is-now-blorple',
+        '/blog/building-flutter-on-device-llm-app',
+        '/blog/audit-network-traffic-netguard',
+        '/blog/no-analytics-policy',
+      ]}
+      sources={[
+        {
+          label: 'Release signing notes',
+          href: `${GITHUB_REPO}/blob/main/docs/RELEASE_SIGNING.md`,
+        },
+        {
+          label: 'v1.0.58 release notes and signing notice',
+          href: `${GITHUB_REPO}/releases/tag/v1.0.58`,
+        },
+        {
+          label: 'PocketLLM Lite known limitations',
+          href: KNOWN_LIMITATIONS_URL,
+        },
+        {
+          label: 'Security policy',
+          href: SECURITY_URL,
+        },
+      ]}
+      ctaTitle="Verify before you install."
+      ctaBody="Download from the GitHub release, check the SHA-256 and the signing certificate. The app is free and MIT licensed either way."
+    >
+      <Prose>
+        <p>
+          <strong>Update (30 November 2026):</strong> v1.0.60 is signed with a
+          production key (certificate CN=PocketLLM Lite), with its fingerprint
+          published in{' '}
+          <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
+            SECURITY.md
+          </a>
+          . On Android 9 and newer it carries a v3 rotation lineage from the old
+          debug certificate so updates install in place; Android 7 and 8 users
+          still follow the backup, uninstall, install and restore flow below.
+          The sections that follow preserve the original note from when builds
+          were debug-signed up to v1.0.58.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="Update, 30 November 2026" tone="good">
-            <p>
-              v1.0.60 is signed with a PocketLLM Lite production key
-              (certificate CN=PocketLLM Lite). The fingerprint is published in{' '}
-              <a href="https://github.com/blorpleapp/blorple/blob/main/SECURITY.md">
-                SECURITY.md
-              </a>
-              , and you can check it with{' '}
-              <code>apksigner verify --print-certs</code>. It carries a v3
-              rotation lineage from the old debug certificate, so on Android 9
-              and newer it installs as a normal update over older builds and
-              keeps your data. Android 7 and 8 cannot read the lineage, so
-              those users still use the backup, uninstall, install and restore
-              steps below. The rest of this post is the original text from when
-              the builds were debug-signed, up to v1.0.58. There is still no
-              Play Store listing and no independent security audit.
-            </p>
-          </Callout>
-
-          <Callout title="The short version (original post)" tone="warn">
-            <p>
-              These are engineering builds, not Play Store production artifacts.
-              They install, and v1.0.58 installs as an upgrade over v1.0.52–v1.0.57
-              because those builds share the same debug certificate. A future
-              production-signed build will not install over them. Back up before
-              you switch.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>What Android checks</h2>
+        <h2>What Android checks</h2>
             <p>
               An APK is signed with a certificate. Android identifies an app by
               its package name plus its signing certificate. An update must be
@@ -1025,61 +1060,7 @@ export function DebugSignedPost() {
               key and the release decision, not code. No date is promised here.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Download',
-                  title: 'Assets, sizes and checksums',
-                  body: 'Pick the ABI and verify the build before installing.',
-                  href: '/download',
-                },
-                {
-                  label: 'FAQ',
-                  title: 'Signing and update questions',
-                  body: 'What happens when the key changes, and what to back up.',
-                  href: '/faq',
-                },
-                {
-                  label: 'Compare',
-                  title: 'Apps with store distribution',
-                  body: 'PocketPal and Pocket LLM if a normal update path matters more.',
-                  href: '/compare/best-offline-ai-apps-android-2026',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'Release signing notes',
-                href: `${GITHUB_REPO}/blob/main/docs/RELEASE_SIGNING.md`,
-              },
-              {
-                label: 'v1.0.58 release notes and signing notice',
-                href: `${GITHUB_REPO}/releases/tag/v1.0.58`,
-              },
-              {
-                label: 'PocketLLM Lite known limitations',
-                href: KNOWN_LIMITATIONS_URL,
-              },
-              {
-                label: 'Security policy',
-                href: SECURITY_URL,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Verify before you install."
-        body="Download from the GitHub release, check the SHA-256 and the signing certificate. The app is free and MIT licensed either way."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -1088,50 +1069,54 @@ export function DebugSignedPost() {
 /* ================================================================== */
 
 export function StrictOfflinePost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'Strict Offline is not airplane mode',
-          description:
-            'An application-level boundary is smaller than an OS firewall and larger than a toggle. What it blocks, what it deliberately allows, and how to test it.',
-          path: '/blog/strict-offline-is-not-airplane-mode',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Security"
-        muted="Strict Offline is"
-        title=" not airplane mode."
-        lede="One is a policy inside the app. The other turns off radios for the whole phone. They sound similar and fail in different ways. This post separates them, then shows how to test both."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Strict Offline is not airplane mode',
-            path: '/blog/strict-offline-is-not-airplane-mode',
-          },
-        ]}
-      >
-        <PostMeta
-          path="/blog/strict-offline-is-not-airplane-mode"
-          published="2026-11-30"
-        />
-      </PageHero>
+    <BlogArticle
+      path="/blog/strict-offline-is-not-airplane-mode"
+      kicker="Security"
+      muted="Strict Offline is"
+      title=" not airplane mode."
+      breadcrumb="Strict Offline is not airplane mode"
+      lede="One is a policy inside the app. The other turns off radios for the whole phone. They sound similar and fail in different ways. This post separates them, then shows how to test both."
+      published="2026-11-30"
+      schemaTitle="Strict Offline is not airplane mode"
+      schemaDescription="An application-level boundary is smaller than an OS firewall and larger than a toggle. What it blocks, what it deliberately allows, and how to test it."
+      relatedPaths={[
+        '/blog/audit-network-traffic-netguard',
+        '/blog/airplane-mode-ai-android-2026',
+        '/blog/no-analytics-policy',
+        '/blog/local-openai-api-android',
+      ]}
+      sources={[
+        {
+          label: 'PocketLLM Lite privacy policy',
+          href: '/privacy',
+        },
+        {
+          label: 'PocketLLM Lite security policy',
+          href: SECURITY_URL,
+        },
+        {
+          label: 'PocketLLM Lite known limitations',
+          href: KNOWN_LIMITATIONS_URL,
+        },
+        {
+          label: 'Network policy implementation',
+          href: `${GITHUB_REPO}/blob/main/lib/services/network_policy_service.dart`,
+        },
+      ]}
+      ctaTitle="A boundary you can see."
+      ctaBody="Blorple is free and MIT licensed. Turn on Strict Offline, open the audit and watch what the app does."
+    >
+      <Prose>
+        <p>
+          Airplane mode is an operating-system switch that turns off radios.
+          Strict Offline is an app-level policy that refuses non-loopback
+          requests before the app makes them. Neither is a complete security
+          boundary on its own.
+        </p>
+      </Prose>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="The one-sentence difference" tone="neutral">
-            <p>
-              Airplane mode is an operating-system switch that turns off radios.
-              Strict Offline is an app-level policy that refuses non-loopback
-              requests before the app makes them. Neither is a complete
-              security boundary on its own.
-            </p>
-          </Callout>
-
-          <div className="table-wrap">
+      <div className="table-wrap">
             <table className="data-table">
               <caption className="visually-hidden">
                 Differences between airplane mode and Strict Offline mode.
@@ -1263,61 +1248,7 @@ export function StrictOfflinePost() {
               you.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Security',
-                  title: 'The full security model',
-                  body: 'Boundary, local server, backups and the gaps.',
-                  href: '/security',
-                },
-                {
-                  label: 'Use case',
-                  title: 'Private AI for journalists',
-                  body: 'A practical workflow for sensitive material.',
-                  href: '/use-cases/private-ai-for-journalists',
-                },
-                {
-                  label: 'Blog',
-                  title: 'Why there are no analytics',
-                  body: 'The policy, the test and what still uses the network.',
-                  href: '/blog/no-analytics-policy',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'PocketLLM Lite privacy policy',
-                href: '/privacy',
-              },
-              {
-                label: 'PocketLLM Lite security policy',
-                href: SECURITY_URL,
-              },
-              {
-                label: 'PocketLLM Lite known limitations',
-                href: KNOWN_LIMITATIONS_URL,
-              },
-              {
-                label: 'Network policy implementation',
-                href: `${GITHUB_REPO}/blob/main/lib/services/network_policy_service.dart`,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="A boundary you can see."
-        body="PocketLLM Lite is free and MIT licensed. Turn on Strict Offline, open the audit and watch what the app does."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -1326,50 +1257,47 @@ export function StrictOfflinePost() {
 /* ================================================================== */
 
 export function OllamaAndroidTermuxPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'How to run Ollama on Android without a PC (Termux + PocketLLM Lite)',
-          description:
-            'Step-by-step guide to pointing PocketLLM Lite at Ollama in Termux on 127.0.0.1:11434, what Ollama officially supports, and when native llama.cpp is simpler.',
-          path: '/blog/ollama-on-android-termux',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Guide"
-        muted="Ollama on Android,"
-        title=" without a desktop."
-        lede="How to point PocketLLM Lite at a local Ollama daemon in Termux over loopback, what Ollama officially supports, and when running GGUF natively via llama.cpp is the better path."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Ollama on Android (Termux)',
-            path: '/blog/ollama-on-android-termux',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/ollama-on-android-termux" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/ollama-on-android-termux"
+      kicker="Guide"
+      muted="Ollama on Android,"
+      title=" without a desktop."
+      breadcrumb="Ollama on Android (Termux)"
+      lede="How to point PocketLLM Lite at a local Ollama daemon in Termux over loopback, what Ollama officially supports, and when running GGUF natively via llama.cpp is the better path."
+      published="2026-11-30"
+      schemaTitle="How to run Ollama on Android without a PC (Termux + PocketLLM Lite)"
+      schemaDescription="Step-by-step guide to pointing PocketLLM Lite at Ollama in Termux on 127.0.0.1:11434, what Ollama officially supports, and when native llama.cpp is simpler."
+      relatedPaths={[
+        '/blog/local-openai-api-android',
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/gguf-vs-cactus-bundles',
+        '/blog/airplane-mode-ai-android-2026',
+      ]}
+      sources={[
+        { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
+        {
+          label: 'Network policy gateway',
+          href: `${GITHUB_REPO}/blob/main/lib/services/network_policy_service.dart`,
+        },
+        {
+          label: 'Ollama official repository',
+          href: 'https://github.com/ollama/ollama',
+        },
+      ]}
+      ctaTitle="Run GGUF or connect Ollama."
+      ctaBody="One Android workspace for on-device llama.cpp models and your own local endpoints."
+    >
+      <Prose>
+        <p>
+          Ollama officially documents macOS, Windows, and Linux. Android/Termux
+          builds are community-maintained rather than certified. For most
+          phones, running GGUF models directly inside Blorple through{' '}
+          <code>llama.cpp</code> is simpler and avoids keeping a separate Termux
+          background process alive.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="Support caveat first" tone="warn">
-            <p>
-              Ollama officially documents macOS, Windows, and Linux.
-              Android/Termux builds are community-maintained and are not
-              certified by PocketLLM Lite. For most phones, running GGUF models
-              directly inside PocketLLM Lite through <code>llama.cpp</code> is
-              simpler and avoids keeping a separate Termux background process
-              alive.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>Two ways to run local models on one phone</h2>
+        <h2>Two ways to run local models on one phone</h2>
             <p>
               If you want an offline chat on Android with zero PC involved, you
               have two options with PocketLLM Lite:
@@ -1441,54 +1369,7 @@ export function OllamaAndroidTermuxPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Use case',
-                  title: 'Ollama Android client guide',
-                  body: 'All three setups (loopback, laptop, LAN) and firewall notes.',
-                  href: '/use-cases/ollama-android-client',
-                },
-                {
-                  label: 'Compare',
-                  title: 'PocketLLM Lite vs Ollama',
-                  body: 'When to run GGUF in-app versus connecting an Ollama host.',
-                  href: '/compare/pocketllm-vs-ollama',
-                },
-                {
-                  label: 'Benchmarks',
-                  title: 'Pixel 10 llama.cpp speeds',
-                  body: 'Measured tok/s and TTFT for five starter GGUF models.',
-                  href: '/benchmarks',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
-              {
-                label: 'Network policy gateway',
-                href: `${GITHUB_REPO}/blob/main/lib/services/network_policy_service.dart`,
-              },
-              {
-                label: 'Ollama official repository',
-                href: 'https://github.com/ollama/ollama',
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Run GGUF or connect Ollama."
-        body="One Android workspace for on-device llama.cpp models and your own local endpoints."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -1497,48 +1378,39 @@ export function OllamaAndroidTermuxPost() {
 /* ================================================================== */
 
 export function AirplaneModeAiPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'Airplane Mode AI: What actually works offline on Android in 2026',
-          description:
-            'An honest checklist of what runs with every radio turned off—llama.cpp chat, RAG, local tools, Whisper—and what still needs Wi-Fi or preparation.',
-          path: '/blog/airplane-mode-ai-android-2026',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Offline test"
-        muted="Airplane mode AI:"
-        title=" what actually works."
-        lede="“Offline AI” often falls apart the moment Wi-Fi turns off. Here is the exact split in PocketLLM Lite between features that run with zero radios and features that still require a connection."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Airplane Mode AI (2026)',
-            path: '/blog/airplane-mode-ai-android-2026',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/airplane-mode-ai-android-2026" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/airplane-mode-ai-android-2026"
+      kicker="Offline test"
+      muted="Airplane mode AI:"
+      title=" what actually works."
+      breadcrumb="Airplane Mode AI (2026)"
+      lede="“Offline AI” often falls apart the moment Wi-Fi turns off. Here is the exact split in PocketLLM Lite between features that run with zero radios and features that still require a connection."
+      published="2026-11-30"
+      schemaTitle="Airplane Mode AI: What actually works offline on Android in 2026"
+      schemaDescription="An honest checklist of what runs with every radio turned off—llama.cpp chat, RAG, local tools, Whisper—and what still needs Wi-Fi or preparation."
+      relatedPaths={[
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/local-rag-pdf-android',
+        '/blog/gguf-vs-cactus-bundles',
+        '/blog/audit-network-traffic-netguard',
+      ]}
+      sources={[
+        { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
+        { label: 'Security policy', href: SECURITY_URL },
+      ]}
+      ctaTitle="Test it in airplane mode."
+      ctaBody="Free, MIT licensed, and no account required. Download the APK and verify offline chat on your own phone."
+    >
+      <Prose>
+        <p>
+          No weights are bundled inside the APK. You must download at least one
+          GGUF model (or import one from storage) before turning on airplane
+          mode. After that, local chat and document search work without a
+          connection.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="The pre-flight rule" tone="good">
-            <p>
-              No weights are bundled inside the APK. You must download at least
-              one GGUF model (or import one from storage) before turning on
-              airplane mode. After that, local chat and document search work
-              without a connection.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>What works with every radio turned off</h2>
+        <h2>What works with every radio turned off</h2>
             <ul>
               <li>
                 <strong>On-device GGUF chat (arm64-v8a / x86_64):</strong>{' '}
@@ -1610,47 +1482,7 @@ export function AirplaneModeAiPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Use case',
-                  title: 'Offline AI for travel',
-                  body: 'Model sizing by RAM and packing checklist before a flight.',
-                  href: '/use-cases/offline-ai-for-travel',
-                },
-                {
-                  label: 'Quickstart',
-                  title: 'APK to first offline answer',
-                  body: 'Verify checksums, pick a model, and test airplane mode.',
-                  href: '/docs/quickstart',
-                },
-                {
-                  label: 'Blog',
-                  title: 'Strict Offline is not airplane mode',
-                  body: 'What the app policy gateway blocks and what loopback allows.',
-                  href: '/blog/strict-offline-is-not-airplane-mode',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
-              { label: 'Security policy', href: SECURITY_URL },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Test it in airplane mode."
-        body="Free, MIT licensed, and no account required. Download the APK and verify offline chat on your own phone."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -1659,50 +1491,44 @@ export function AirplaneModeAiPost() {
 /* ================================================================== */
 
 export function GgufVsCactusPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'GGUF vs Cactus bundles: Why PocketLLM Lite moved to llama.cpp',
-          description:
-            'Why PocketLLM Lite switched primary on-device inference to llama.cpp and standard GGUF weights while keeping legacy Cactus bundles working.',
-          path: '/blog/gguf-vs-cactus-bundles',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Architecture"
-        muted="GGUF vs Cactus:"
-        title=" why we moved to llama.cpp."
-        lede="Earlier builds relied on Cactus bundles. Current PocketLLM Lite releases run standard GGUF files through llama.cpp while keeping legacy Cactus support intact. Here is why."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'GGUF vs Cactus bundles',
-            path: '/blog/gguf-vs-cactus-bundles',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/gguf-vs-cactus-bundles" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/gguf-vs-cactus-bundles"
+      kicker="Architecture"
+      muted="GGUF vs Cactus:"
+      title=" why we moved to llama.cpp."
+      breadcrumb="GGUF vs Cactus bundles"
+      lede="Earlier builds relied on Cactus bundles. Current PocketLLM Lite releases run standard GGUF files through llama.cpp while keeping legacy Cactus support intact. Here is why."
+      published="2026-11-30"
+      schemaTitle="GGUF vs Cactus bundles: Why PocketLLM Lite moved to llama.cpp"
+      schemaDescription="Why PocketLLM Lite switched primary on-device inference to llama.cpp and standard GGUF weights while keeping legacy Cactus bundles working."
+      relatedPaths={[
+        '/blog/building-flutter-on-device-llm-app',
+        '/blog/pixel-10-llama-cpp-benchmark',
+        '/blog/how-we-benchmark-on-real-phones',
+        '/blog/airplane-mode-ai-android-2026',
+      ]}
+      sources={[
+        { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
+        {
+          label: 'Device compatibility benchmarks',
+          href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
+        },
+      ]}
+      ctaTitle="Bring your own GGUF."
+      ctaBody="Download a pinned starter model or import any GGUF file straight from phone storage."
+    >
+      <Prose>
+        <p>
+          Your phone cannot load an arbitrary desktop model checkpoint
+          directly without a compatible native runtime and quantization.
+          Blorple runs standard <code>.gguf</code> weights via{' '}
+          <code>llama.cpp</code> (<code>llamadart</code>) and legacy{' '}
+          <code>config.txt</code> + <code>.weights</code> bundles via the
+          archived Cactus runtime.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="Do not expect a phone to load arbitrary formats blindly" tone="neutral">
-            <p>
-              Your phone cannot load an arbitrary desktop model checkpoint
-              directly without a compatible native runtime and quantization.
-              PocketLLM Lite runs standard <code>.gguf</code> weights via{' '}
-              <code>llama.cpp</code> (<code>llamadart</code>) and legacy{' '}
-              <code>config.txt</code> + <code>.weights</code> bundles via the
-              archived Cactus runtime.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>Why Cactus alone hit a ceiling</h2>
+        <h2>Why Cactus alone hit a ceiling</h2>
             <p>
               Early versions of PocketLLM Lite used the Cactus Flutter plugin for
               on-device inference. In July 2026, Cactus Flutter 1.3 was archived
@@ -1766,47 +1592,7 @@ export function GgufVsCactusPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Download',
-                  title: 'Pick the right ABI APK',
-                  body: 'Compare arm64-v8a, x86_64, and armeabi-v7a capabilities.',
-                  href: '/download',
-                },
-                {
-                  label: 'Benchmarks',
-                  title: 'Pixel 10 GGUF measurements',
-                  body: 'Real tokens per second and TTFT for five starter models.',
-                  href: '/benchmarks',
-                },
-                {
-                  label: 'Features',
-                  title: 'Under the hood',
-                  body: 'Every runtime, context window, and verification detail.',
-                  href: '/features',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
-              { label: 'Device compatibility benchmarks', href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md` },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Bring your own GGUF."
-        body="Download a pinned starter model or import any GGUF file straight from phone storage."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -1815,49 +1601,42 @@ export function GgufVsCactusPost() {
 /* ================================================================== */
 
 export function LocalRagPdfPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'Local RAG on Android: Ask your PDFs without uploading them',
-          description:
-            'How PocketLLM Lite parses PDF, TXT, Markdown, and CSV files on-device with keyword, semantic, and hybrid search—and the limits on scanned PDFs.',
-          path: '/blog/local-rag-pdf-android',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Documents"
-        muted="Local RAG:"
-        title=" ask your PDFs offline."
-        lede="How PocketLLM Lite indexes PDF, TXT, Markdown, and CSV files inside your Android app sandbox—and the honest boundaries around scanned PDFs and source chips."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Local RAG on Android',
-            path: '/blog/local-rag-pdf-android',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/local-rag-pdf-android" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/local-rag-pdf-android"
+      kicker="Documents"
+      muted="Local RAG:"
+      title=" ask your PDFs offline."
+      breadcrumb="Local RAG on Android"
+      lede="How PocketLLM Lite indexes PDF, TXT, Markdown, and CSV files inside your Android app sandbox—and the honest boundaries around scanned PDFs and source chips."
+      published="2026-11-30"
+      schemaTitle="Local RAG on Android: Ask your PDFs without uploading them"
+      schemaDescription="How PocketLLM Lite parses PDF, TXT, Markdown, and CSV files on-device with keyword, semantic, and hybrid search—and the limits on scanned PDFs."
+      relatedPaths={[
+        '/blog/airplane-mode-ai-android-2026',
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/local-openai-api-android',
+        '/blog/no-analytics-policy',
+      ]}
+      sources={[
+        { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
+        {
+          label: 'RAG service implementation',
+          href: `${GITHUB_REPO}/blob/main/lib/services/rag_service.dart`,
+        },
+      ]}
+      ctaTitle="Ask your own files offline."
+      ctaBody="Import PDFs, Markdown, or CSVs locally with zero cloud uploads and no account."
+    >
+      <Prose>
+        <p>
+          When a reply shows tappable source-passage chips, those chips show the
+          document passages retrieved and handed to the model—not mathematical
+          proof that the model quoted or interpreted them without error. Always
+          verify critical facts against the cited page.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="What source chips actually guarantee" tone="warn">
-            <p>
-              When a reply shows tappable source-passage chips, those chips
-              show the document passages retrieved and handed to the model—not
-              mathematical proof that the model quoted or interpreted them
-              without error. Always verify critical facts against the cited
-              page.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>Ingestion without broad storage access</h2>
+        <h2>Ingestion without broad storage access</h2>
             <p>
               PocketLLM Lite does not ask for Android&apos;s{' '}
               <code>MANAGE_EXTERNAL_STORAGE</code> permission. When you import a
@@ -1902,50 +1681,7 @@ export function LocalRagPdfPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Docs',
-                  title: 'Knowledge Base documentation',
-                  body: 'Supported formats, retrieval modes, and citation chips.',
-                  href: '/docs#knowledge',
-                },
-                {
-                  label: 'Use case',
-                  title: 'Private AI for journalists',
-                  body: 'Sensitive document workflows and sandbox limits.',
-                  href: '/use-cases/private-ai-for-journalists',
-                },
-                {
-                  label: 'Security',
-                  title: 'Where documents live',
-                  body: 'App sandbox isolation and encrypted .pllm backups.',
-                  href: '/security',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
-              {
-                label: 'RAG service implementation',
-                href: `${GITHUB_REPO}/blob/main/lib/services/rag_service.dart`,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Ask your own files offline."
-        body="Import PDFs, Markdown, or CSVs locally with zero cloud uploads and no account."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -1954,51 +1690,44 @@ export function LocalRagPdfPost() {
 /* ================================================================== */
 
 export function LocalOpenAiApiPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'Local OpenAI API on your phone: Use Android as a loopback LLM server',
-          description:
-            'How PocketLLM Lite’s embedded OpenAI-compatible server exposes /v1/models, /v1/chat/completions with SSE, and /v1/embeddings—with loopback defaults and LAN security caveats.',
-          path: '/blog/local-openai-api-android',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Developer"
-        muted="Local OpenAI API"
-        title=" on your phone."
-        lede="PocketLLM Lite can run an authenticated OpenAI-compatible HTTP server inside the Android app, letting other apps or tools on the same phone share one loaded model."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Local OpenAI API on Android',
-            path: '/blog/local-openai-api-android',
-          },
-        ]}
-      >
-        <PostMeta path="/blog/local-openai-api-android" published="2026-11-30" />
-      </PageHero>
+    <BlogArticle
+      path="/blog/local-openai-api-android"
+      kicker="Developer"
+      muted="Local OpenAI API"
+      title=" on your phone."
+      breadcrumb="Local OpenAI API on Android"
+      lede="PocketLLM Lite can run an authenticated OpenAI-compatible HTTP server inside the Android app, letting other apps or tools on the same phone share one loaded model."
+      published="2026-11-30"
+      schemaTitle="Local OpenAI API on your phone: Use Android as a loopback LLM server"
+      schemaDescription="How PocketLLM Lite’s embedded OpenAI-compatible server exposes /v1/models, /v1/chat/completions with SSE, and /v1/embeddings—with loopback defaults and LAN security caveats."
+      relatedPaths={[
+        '/blog/ollama-on-android-termux',
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/building-flutter-on-device-llm-app',
+        '/blog/audit-network-traffic-netguard',
+      ]}
+      sources={[
+        {
+          label: 'Embedded OpenAI server source',
+          href: `${GITHUB_REPO}/blob/main/lib/services/openai_server_service.dart`,
+        },
+        { label: 'Security policy (SECURITY.md)', href: SECURITY_URL },
+      ]}
+      ctaTitle="Run your own local endpoint."
+      ctaBody="Authenticated loopback API built into the Android app, with zero cloud dependency."
+    >
+      <Prose>
+        <p>
+          The embedded server binds to loopback (<code>127.0.0.1</code> and IPv6
+          loopback when available) on port <code>8080</code> by default,
+          requires a bearer API key stored in platform secure storage, and
+          checks <code>Host</code> and browser <code>Origin</code> headers.
+          There is no TLS: if you switch on LAN mode, traffic and the bearer
+          token travel over unencrypted HTTP on that network.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="Loopback by default, plaintext HTTP in LAN mode" tone="warn">
-            <p>
-              The embedded server binds to loopback (<code>127.0.0.1</code> and
-              IPv6 loopback when available) on port <code>8080</code> by
-              default, requires a bearer API key stored in platform secure
-              storage, and checks <code>Host</code> and browser{' '}
-              <code>Origin</code> headers. There is no TLS: if you switch on LAN
-              mode, traffic and the bearer token travel over unencrypted HTTP on
-              that network.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>Supported OpenAI-compatible endpoints</h2>
+        <h2>Supported OpenAI-compatible endpoints</h2>
             <p>
               In <code>lib/services/openai_server_service.dart</code>, the
               embedded server exposes three standard endpoints for your active
@@ -2071,50 +1800,7 @@ export function LocalOpenAiApiPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Security',
-                  title: 'Security & network boundary',
-                  body: 'Full breakdown of loopback, Strict Offline, and LAN warnings.',
-                  href: '/security',
-                },
-                {
-                  label: 'Docs',
-                  title: 'Documentation',
-                  body: 'Endpoints, models, backups, and settings.',
-                  href: '/docs',
-                },
-                {
-                  label: 'Terms',
-                  title: 'Local server risk disclosures',
-                  body: 'Read the responsibility notice for exposing ports on LAN.',
-                  href: '/terms',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'Embedded OpenAI server source',
-                href: `${GITHUB_REPO}/blob/main/lib/services/openai_server_service.dart`,
-              },
-              { label: 'Security policy (SECURITY.md)', href: SECURITY_URL },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Run your own local endpoint."
-        body="Authenticated loopback API built into the Android app, with zero cloud dependency."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -2123,52 +1809,43 @@ export function LocalOpenAiApiPost() {
 /* ================================================================== */
 
 export function BuildingFlutterLlmPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'Building a Flutter app that runs LLMs on-device: llama.cpp and Cactus',
-          description:
-            'How PocketLLM Lite pairs llama.cpp (llamadart) with archived Cactus 1.3 behind adapters, enforces SHA-256 checks, and falls back to 2,048 context on tight RAM.',
-          path: '/blog/building-flutter-on-device-llm-app',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Engineering"
-        muted="Building a Flutter"
-        title=" on-device LLM app."
-        lede="Architecture notes from maintaining PocketLLM Lite: isolating an archived inference SDK, adopting llama.cpp via llamadart, verifying multi-hundred-MB weights, and handling tight mobile RAM."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Flutter on-device LLM architecture',
-            path: '/blog/building-flutter-on-device-llm-app',
-          },
-        ]}
-      >
-        <PostMeta
-          path="/blog/building-flutter-on-device-llm-app"
-          published="2026-11-30"
-        />
-      </PageHero>
+    <BlogArticle
+      path="/blog/building-flutter-on-device-llm-app"
+      kicker="Engineering"
+      muted="Building a Flutter"
+      title=" on-device LLM app."
+      breadcrumb="Flutter on-device LLM architecture"
+      lede="Architecture notes from maintaining PocketLLM Lite: isolating an archived inference SDK, adopting llama.cpp via llamadart, verifying multi-hundred-MB weights, and handling tight mobile RAM."
+      published="2026-11-30"
+      schemaTitle="Building a Flutter app that runs LLMs on-device: llama.cpp and Cactus"
+      schemaDescription="How PocketLLM Lite pairs llama.cpp (llamadart) with archived Cactus 1.3 behind adapters, enforces SHA-256 checks, and falls back to 2,048 context on tight RAM."
+      relatedPaths={[
+        '/blog/gguf-vs-cactus-bundles',
+        '/blog/how-we-benchmark-on-real-phones',
+        '/blog/debug-signed-apks',
+        '/blog/pocketllm-lite-is-now-blorple',
+      ]}
+      sources={[
+        {
+          label: 'pubspec.yaml dependencies',
+          href: `${GITHUB_REPO}/blob/main/pubspec.yaml`,
+        },
+        { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
+      ]}
+      ctaTitle="Inspect the Flutter source."
+      ctaBody="MIT licensed, pinned CI toolchain, and automated privacy regression suites."
+    >
+      <Prose>
+        <p>
+          Mobile inference SDKs move fast and sometimes stop receiving upstream
+          updates. Isolating runtimes behind a common{' '}
+          <code>InferenceService</code> interface let Blorple switch primary
+          inference to <code>llama.cpp</code> (<code>llamadart</code> 0.21.0)
+          without breaking existing Cactus bundles or chat history.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="Why adapters matter in mobile AI" tone="good">
-            <p>
-              Mobile inference SDKs move fast and sometimes stop receiving
-              upstream updates. Isolating runtimes behind a common{' '}
-              <code>InferenceService</code> interface let PocketLLM Lite switch
-              primary inference to <code>llama.cpp</code> (<code>llamadart</code>{' '}
-              0.21.0) without breaking existing Cactus bundles or chat history.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>1. Surviving an upstream SDK archive</h2>
+        <h2>1. Surviving an upstream SDK archive</h2>
             <p>
               PocketLLM Lite initially shipped with Cactus Flutter 1.3, which was
               archived upstream in July 2026. Keeping Cactus isolated behind
@@ -2222,47 +1899,7 @@ export function BuildingFlutterLlmPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Architecture',
-                  title: 'GGUF vs Cactus bundles',
-                  body: 'Why standard GGUF models replaced proprietary bundles.',
-                  href: '/blog/gguf-vs-cactus-bundles',
-                },
-                {
-                  label: 'Download',
-                  title: 'Split-ABI APK matrix',
-                  body: 'Compare arm64-v8a, x86_64, and armeabi-v7a builds.',
-                  href: '/download',
-                },
-                {
-                  label: 'Docs',
-                  title: 'Contributing & build setup',
-                  body: 'Pinned Flutter 3.41.9 toolchain and test commands.',
-                  href: '/docs',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              { label: 'pubspec.yaml dependencies', href: `${GITHUB_REPO}/blob/main/pubspec.yaml` },
-              { label: 'Known limitations', href: KNOWN_LIMITATIONS_URL },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Inspect the Flutter source."
-        body="MIT licensed, pinned CI toolchain, and automated privacy regression suites."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -2271,52 +1908,50 @@ export function BuildingFlutterLlmPost() {
 /* ================================================================== */
 
 export function RealPhoneBenchmarksPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'How we benchmark local LLMs on real phones, not just emulators',
-          description:
-            'Inside integration_test/llama_bench_test.dart and tool/bench_report.py: 4 rounds, 160 tokens, 2,048 context, CPU-only thermal logging, and why emulator numbers mislead.',
-          path: '/blog/how-we-benchmark-on-real-phones',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Benchmarks"
-        muted="Real phones,"
-        title=" not desktop emulators."
-        lede="Desktop emulators run on workstation CPUs and hide thermal throttling and Android background pauses. Here is the exact integration test and report script behind our Pixel 10 numbers."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'How we benchmark on real phones',
-            path: '/blog/how-we-benchmark-on-real-phones',
-          },
-        ]}
-      >
-        <PostMeta
-          path="/blog/how-we-benchmark-on-real-phones"
-          published="2026-11-30"
-        />
-      </PageHero>
+    <BlogArticle
+      path="/blog/how-we-benchmark-on-real-phones"
+      kicker="Benchmarks"
+      muted="Real phones,"
+      title=" not desktop emulators."
+      breadcrumb="How we benchmark on real phones"
+      lede="Desktop emulators run on workstation CPUs and hide thermal throttling and Android background pauses. Here is the exact integration test and report script behind our Pixel 10 numbers."
+      published="2026-11-30"
+      schemaTitle="How we benchmark local LLMs on real phones, not just emulators"
+      schemaDescription="Inside integration_test/llama_bench_test.dart and tool/bench_report.py: 4 rounds, 160 tokens, 2,048 context, CPU-only thermal logging, and why emulator numbers mislead."
+      relatedPaths={[
+        '/blog/pixel-10-llama-cpp-benchmark',
+        '/blog/gguf-vs-cactus-bundles',
+        '/blog/building-flutter-on-device-llm-app',
+        '/blog/pocketllm-lite-is-now-blorple',
+      ]}
+      sources={[
+        {
+          label: 'Benchmark integration test',
+          href: `${GITHUB_REPO}/blob/main/integration_test/llama_bench_test.dart`,
+        },
+        {
+          label: 'Benchmark report generator',
+          href: `${GITHUB_REPO}/blob/main/tool/bench_report.py`,
+        },
+        {
+          label: 'Device compatibility record',
+          href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
+        },
+      ]}
+      ctaTitle="Measure your own hardware."
+      ctaBody="Run the built-in benchmark or integration test and contribute real numbers for your phone."
+    >
+      <Prose>
+        <p>
+          Only a physical Pixel 10 (Tensor G5, 12 GB RAM, Android 17, CPU only)
+          has been benchmarked across five models so far. An Android 14{' '}
+          <code>x86_64</code> emulator ran Qwen3 0.6B at roughly 12 tok/s on a
+          desktop CPU—which tells you nothing about phone thermals or memory
+          bandwidth.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="One measured phone so far" tone="neutral">
-            <p>
-              Only a physical Pixel 10 (Tensor G5, 12 GB RAM, Android 17, CPU
-              only) has been benchmarked across five models so far. An Android
-              14 <code>x86_64</code> emulator ran Qwen3 0.6B at roughly 12 tok/s
-              on a desktop CPU—which tells you nothing about phone thermals or
-              memory bandwidth.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>What integration_test/llama_bench_test.dart runs</h2>
+        <h2>What integration_test/llama_bench_test.dart runs</h2>
             <p>
               Instead of guessing tokens per second from upstream desktop
               tables, PocketLLM Lite ships an on-device Flutter integration test
@@ -2367,57 +2002,7 @@ flutter test integration_test/llama_bench_test.dart -d DEVICE \\
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Benchmarks',
-                  title: 'Full Pixel 10 benchmark table',
-                  body: 'All five measured models, TTFT, load times, and outliers.',
-                  href: '/benchmarks',
-                },
-                {
-                  label: 'Story',
-                  title: 'What 27.6 tokens per second feels like',
-                  body: 'Reading speed versus model speed and thermal realities.',
-                  href: '/blog/pixel-10-llama-cpp-benchmark',
-                },
-                {
-                  label: 'Docs',
-                  title: 'Quickstart guide',
-                  body: 'Pick a model that fits your device RAM.',
-                  href: '/docs/quickstart',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'Benchmark integration test',
-                href: `${GITHUB_REPO}/blob/main/integration_test/llama_bench_test.dart`,
-              },
-              {
-                label: 'Benchmark report generator',
-                href: `${GITHUB_REPO}/blob/main/tool/bench_report.py`,
-              },
-              {
-                label: 'Device compatibility record',
-                href: `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Measure your own hardware."
-        body="Run the built-in benchmark or integration test and contribute real numbers for your phone."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }
 
@@ -2426,52 +2011,46 @@ flutter test integration_test/llama_bench_test.dart -d DEVICE \\
 /* ================================================================== */
 
 export function AuditNetworkNetguardPost() {
-  const version = getLatestVersion();
   return (
-    <>
-      <JsonLd
-        data={articleSchema({
-          title: 'How to audit PocketLLM Lite’s network traffic with NetGuard',
-          description:
-            'Verify zero background telemetry yourself: combine Android NetGuard or PCAPdroid with PocketLLM Lite’s built-in session audit log and Strict Offline Mode.',
-          path: '/blog/audit-network-traffic-netguard',
-          datePublished: '2026-11-30',
-          dateModified: '2026-11-30',
-        })}
-      />
-      <PageHero
-        kicker="Verification"
-        muted="Verify it yourself"
-        title=" with NetGuard."
-        lede="Do not trust any privacy claim on faith—including ours. Here is how to pair Android’s NetGuard or PCAPdroid with PocketLLM Lite’s network audit log and CI regression tests."
-        trail={[
-          { name: 'Blog', path: '/blog' },
-          {
-            name: 'Audit traffic with NetGuard',
-            path: '/blog/audit-network-traffic-netguard',
-          },
-        ]}
-      >
-        <PostMeta
-          path="/blog/audit-network-traffic-netguard"
-          published="2026-11-30"
-        />
-      </PageHero>
+    <BlogArticle
+      path="/blog/audit-network-traffic-netguard"
+      kicker="Verification"
+      muted="Verify it yourself"
+      title=" with NetGuard."
+      breadcrumb="Audit traffic with NetGuard"
+      lede="Do not trust any privacy claim on faith—including ours. Here is how to pair Android’s NetGuard or PCAPdroid with PocketLLM Lite’s network audit log and CI regression tests."
+      published="2026-11-30"
+      schemaTitle="How to audit PocketLLM Lite’s network traffic with NetGuard"
+      schemaDescription="Verify zero background telemetry yourself: combine Android NetGuard or PCAPdroid with PocketLLM Lite’s built-in session audit log and Strict Offline Mode."
+      relatedPaths={[
+        '/blog/strict-offline-is-not-airplane-mode',
+        '/blog/no-analytics-policy',
+        '/blog/airplane-mode-ai-android-2026',
+        '/blog/local-openai-api-android',
+      ]}
+      sources={[
+        {
+          label: 'Network policy manifest',
+          href: `${GITHUB_REPO}/blob/main/assets/network_policy.json`,
+        },
+        {
+          label: 'No-ads / no-analytics regression test',
+          href: `${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`,
+        },
+      ]}
+      ctaTitle="Verify every request yourself."
+      ctaBody="Inspect the gateway source, run Strict Offline, and audit every connection in real time."
+    >
+      <Prose>
+        <p>
+          In the repository, automated regression tests block ad and analytics
+          SDKs and enforce per-hop redirect checks on the policy gateway, while
+          Playwright verifies zero third-party requests on the website. On your
+          own Android phone, you can independently watch OS-level sockets with
+          NetGuard or PCAPdroid.
+        </p>
 
-      <section className="section-tight">
-        <div className="shell narrow">
-          <Callout title="What we verified vs. what you should verify" tone="good">
-            <p>
-              In the repository, automated unit/regression tests block ad and
-              analytics SDKs and enforce per-hop redirect checks on the policy
-              gateway, while Playwright verifies zero third-party requests on
-              the website. On your own Android phone, you can independently
-              watch OS-level sockets with NetGuard or PCAPdroid.
-            </p>
-          </Callout>
-
-          <Prose>
-            <h2>Step 1: Inspect the app&apos;s own gateway &amp; audit log</h2>
+        <h2>Step 1: Inspect the app&apos;s own gateway &amp; audit log</h2>
             <p>
               Every app-managed HTTP request in PocketLLM Lite routes through{' '}
               <code>NetworkGateway</code> and <code>NetworkPolicyService</code>,
@@ -2522,52 +2101,6 @@ export function AuditNetworkNetguardPost() {
               everyone.
             </p>
           </Prose>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
-            <RelatedGrid
-              items={[
-                {
-                  label: 'Security',
-                  title: 'Strict Offline is not airplane mode',
-                  body: 'What the gateway blocks, what loopback allows, and edge cases.',
-                  href: '/blog/strict-offline-is-not-airplane-mode',
-                },
-                {
-                  label: 'Policy',
-                  title: 'Why this app has no analytics',
-                  body: 'The CI test that fails builds if telemetry packages appear.',
-                  href: '/blog/no-analytics-policy',
-                },
-                {
-                  label: 'Privacy',
-                  title: 'Full Privacy Policy',
-                  body: 'Complete permission table and data inventory.',
-                  href: '/privacy',
-                },
-              ]}
-            />
-          </div>
-
-          <Sources
-            items={[
-              {
-                label: 'Network policy manifest',
-                href: `${GITHUB_REPO}/blob/main/assets/network_policy.json`,
-              },
-              {
-                label: 'No-ads / no-analytics regression test',
-                href: `${GITHUB_REPO}/blob/main/test/regressions/no_ads_or_analytics_test.dart`,
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <CtaBand
-        title="Verify every request yourself."
-        body="Inspect the gateway source, run Strict Offline, and audit every connection in real time."
-        version={version}
-      />
-    </>
+    </BlogArticle>
   );
 }

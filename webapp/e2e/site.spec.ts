@@ -11,7 +11,7 @@ const CORE_ROUTES: [string, RegExp][] = [
   ['/faq', /^Frequently asked questions/],
   ['/security', /^Security and privacy model/],
   ['/compare', /^Compare local AI apps/],
-  ['/compare/pocketllm-vs-pocketpal-ai', /^Blorple \(formerly PocketLLM\) vs PocketPal AI/],
+  ['/compare/blorple-vs-pocketpal-ai', /^Blorple \(formerly PocketLLM\) vs PocketPal AI/],
   [
     '/compare/best-offline-ai-apps-android-2026',
     /^Best offline AI apps for Android in 2026/,
@@ -79,7 +79,7 @@ test('structured data JSON-LD is emitted on key pages', async ({ page }) => {
     '/',
     '/faq',
     '/blog/ollama-on-android-termux',
-    '/compare/pocketllm-vs-pocketpal-ai',
+    '/compare/blorple-vs-pocketpal-ai',
     '/privacy',
     '/terms',
   ]) {
@@ -125,8 +125,9 @@ test('permanent redirects resolve cleanly to canonical slugs', async ({
     ['/releases', '/download'],
     [
       '/compare/pocketllm-lite-vs-pocketpal-ai',
-      '/compare/pocketllm-vs-pocketpal-ai',
+      '/compare/blorple-vs-pocketpal-ai',
     ],
+    ['/compare/pocketllm-vs-ollama', '/compare/blorple-vs-ollama'],
     ['/privacy-policy', '/privacy'],
     ['/terms-of-service', '/terms'],
   ];

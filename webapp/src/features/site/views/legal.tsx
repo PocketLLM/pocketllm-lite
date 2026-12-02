@@ -8,7 +8,7 @@ import {
   SITE_URL,
   SUPPORT_EMAIL,
 } from '../config';
-import { Callout, PageHero, Prose, Sources } from '../page-parts';
+import { PageHero, Prose, Sources } from '../page-parts';
 import { JsonLd, webPageSchema } from '../structured-data';
 
 const DEVELOPER_GITHUB = 'https://github.com/Mr-Dark-debug';
@@ -41,18 +41,16 @@ export function PrivacyPage() {
       <section className="section-tight">
         <div className="shell narrow">
           <Prose>
-            <Callout title="Executive privacy summary" tone="good">
-              <p>
-                Blorple has no user accounts, no advertising SDK, no
-                behavioural analytics, and no remote crash-reporting SDK. Chats,
-                documents, vector indexes, memories, notes, personas, and
-                settings stay inside your Android application sandbox. The App
-                contacts external hosts only when you explicitly invoke an
-                optional network feature or configure a remote model provider,
-                and Strict Offline Mode blocks non-loopback app-managed traffic
-                before it leaves.
-              </p>
-            </Callout>
+            <p>
+              Blorple has no user accounts, no advertising SDK, no
+              behavioural analytics, and no remote crash-reporting SDK. Chats,
+              documents, vector indexes, memories, notes, personas, and
+              settings stay inside your Android application sandbox. The App
+              contacts external hosts only when you explicitly invoke an
+              optional network feature or configure a remote model provider,
+              and Strict Offline Mode blocks non-loopback app-managed traffic
+              before it leaves.
+            </p>
 
             <h2>At-a-glance data inventory</h2>
             <p>
@@ -686,17 +684,15 @@ export function TermsPage() {
       <section className="section-tight">
         <div className="shell narrow">
           <Prose>
-            <Callout title="Important open-source & risk notice" tone="warn">
-              <p>
-                Blorple is free, volunteer-maintained open-source
-                software released under the MIT Licence by an independent
-                developer (Prashant C). It is NOT a commercial SaaS product,
-                medical or legal advisor, or audited security appliance. You
-                download, configure, and run models, tools, third-party
-                endpoints, and the optional local HTTP server entirely at your
-                own risk.
-              </p>
-            </Callout>
+            <p>
+              Blorple is free, volunteer-maintained open-source
+              software released under the MIT Licence by an independent
+              developer (Prashant C). It is NOT a commercial SaaS product,
+              medical or legal advisor, or audited security appliance. You
+              download, configure, and run models, tools, third-party
+              endpoints, and the optional local HTTP server entirely at your
+              own risk.
+            </p>
 
             <h2>1. Scope &amp; binding acceptance</h2>
             <p>

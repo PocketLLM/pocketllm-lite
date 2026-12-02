@@ -9,7 +9,6 @@ import {
   SUPPORT_EMAIL,
 } from '../config';
 import {
-  Callout,
   CtaBand,
   DownloadButton,
   FaqList,
@@ -288,14 +287,12 @@ export function BenchmarksPage() {
                 thermal guard exist for that reason, though both are engineering
                 features with limited physical-device verification.
               </p>
-              <Callout title="A benchmark is not a buying guide" tone="warn">
-                <p>
-                  Model quality, memory pressure, prompt length, quantization
-                  and thermal state change the experience more than a single
-                  tokens-per-second figure. Try the smallest model that answers
-                  your question well, then move up only if your phone has room.
-                </p>
-              </Callout>
+              <p>
+                Model quality, memory pressure, prompt length, quantization
+                and thermal state change the experience more than a single
+                tokens-per-second figure. Try the smallest model that answers
+                your question well, then move up only if your phone has room.
+              </p>
             </Prose>
           </div>
 
@@ -607,13 +604,13 @@ export function SecurityPage() {
       <section className="section-tight">
         <div className="shell narrow">
           <Prose>
-            <Callout title="The shortest version" tone="good">
+            <p>
               On-device chat stays on the device. Optional network features are
               explicit actions, not background telemetry. Strict Offline blocks
               non-loopback app-managed requests before they are made. The app is
               not a device firewall, has not had an independent audit, and does
               not protect data on a compromised or unlocked phone.
-            </Callout>
+            </p>
 
             <h2>1. Where your data lives</h2>
             <p>

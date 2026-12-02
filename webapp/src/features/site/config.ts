@@ -7,7 +7,7 @@
 export const SITE_URL = 'https://www.blorple.app';
 export const SITE_NAME = 'Blorple';
 export const SITE_TAGLINE = 'Private AI that lives on your phone.';
-/** The app was renamed on RENAMED_ON; the note stays on the site for good. */
+/** Internal reference for legacy slugs and schema alternateName; never add a "Formerly" banner to the homepage. */
 export const FORMER_NAME = 'PocketLLM Lite';
 export const RENAMED_ON = '2026-12-02';
 export const GITHUB_REPO = 'https://github.com/blorpleapp/blorple';

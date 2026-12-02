@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T23:57:24.305Z",
+  "fetchedAt": "2026-12-02T01:15:06.519Z",
   "releases": [
     {
       "tag_name": "v1.0.61",
@@ -7,32 +7,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-30T23:57:14Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.61",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.61",
       "body": "## Faster, more focused replies\n\n- **No more tools on \"hello\":** each message is checked first. Greetings and small talk get a direct answer with no tools, no document search, no memory lookup and no thinking. Other messages are offered only the tools they ask for.\n- **Right answers for sums, timers and alarms:** these requests always go through their tool instead of the model guessing.\n- **Thinking that ends:** reasoning models (like Qwen3) think only for harder questions, within a 512-token budget, and are made to answer if they run over. A reply can no longer end inside its thoughts.\n- **The chat follows the reply:** it auto-scrolls while you are near the bottom, stays put when you scroll up to read, and the down-arrow button is gone.\n- **Lighter on the CPU:** the background shark freezes during conversations, and streaming redraws about 15 times a second instead of 50, leaving more power for the model.\n\n## What was and was not verified\n\n- Verified on an Android emulator with Qwen3 0.6B: \"hello\" answers directly; \"explain step by step why 91 is not prime\" thinks and then answers; \"what is 1234 * 56\" calls the calculator and answers 69,104 (the same model guessed 67,080 before this release). 635 Flutter tests pass.\n- Not tested on a physical phone. Signed with the production key and the same rotation proof as v1.0.60, so it installs over v1.0.58–v1.0.60.\n\nProduction certificate SHA-256: `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.61-arm64-v8a.apk",
           "size": 161114532,
           "digest": "sha256:4a3f3b3e48d9ae0c7918f259de53a24dc7892a9503099bacd65f87d840412343",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.61-armeabi-v7a.apk",
           "size": 54825884,
           "digest": "sha256:886e4d87afcc9a6b55dd04fc4e7cb5ad87f851ccb18a2b1683b21dd55f368083",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.61-x86_64.apk",
           "size": 152618661,
           "digest": "sha256:3dbd5b8cbe4cec637861964c6ee5bca7b076072a216b52165e601bc18bc963aa",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.61/PocketLLM-Lite-v1.0.61-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 308,
           "digest": "sha256:ec079b8e6576227d909a20d43e0f04083bb7ff96d8301c617cb61d12cd573356",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.61/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.61/SHA256SUMS.txt"
         }
       ]
     },
@@ -42,32 +42,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-30T20:10:32Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.60",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.60",
       "body": "## Please read: new signing key\n\n**v1.0.60 is the first release signed with the PocketLLM Lite production key.** Earlier releases used a debug certificate.\n\n- **Android 9 or newer:** install over your current version as usual. The APK carries a signed key-rotation proof from the old certificate, so Android treats it as an update and keeps your data.\n- **Android 7 or 8:** these versions still verify the old certificate, so the update also installs in place.\n\nProduction certificate SHA-256 (also in [SECURITY.md](https://github.com/PocketLLM/pocketllm-lite/blob/main/SECURITY.md)):\n`C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`\n\nCheck your download against `SHA256SUMS.txt` below and with `apksigner verify --print-certs`.\n\n## What's new since v1.0.58\n\n### Web search that works without a key (from v1.0.59)\n- Turn on web search from the **+** button and choose the search the model uses. DuckDuckGo, Wikipedia and arXiv need no key; Jina Reader reads pages without one.\n- Bring your own: Tavily, Brave Search, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, Browserbase, your own SearXNG or Crawl4AI server, or an MCP search server.\n- If a provider rejects the key, hits its limit or is down, the next one answers automatically.\n- New tools: read a web page, Wikipedia search and arXiv search.\n\n### Connectors\n- **Tools & Permissions is now Connectors**, with Tools and App permissions tabs, provider logos, a Test button for each provider and a test search that shows every fallback step.\n\n### Terms of Service & privacy\n- **Settings › Terms of Service** explains that the app is free, open source and provided as is, and who is responsible for models, providers and AI output.\n- The privacy policy (in the app and on the website) lists every web search provider and page reader.\n\n### Website\n- [pocketllm-lite.vercel.app](https://pocketllm-lite.vercel.app) now has download, features, privacy, terms, security, FAQ, docs, benchmarks, changelog, articles and comparison pages.\n\n## What was and was not verified\n\n- **Verified:** upgrading the published v1.0.58 APK to this v1.0.60 x86_64 APK on an Android 14 emulator installs as an update and keeps app data. Live keyless web search (DuckDuckGo) worked on an emulator. 600+ Flutter tests and the website's unit and Playwright tests pass.\n- **Not verified:** these APKs were not installed on a physical phone; the Android 7/8 upgrade path was not run; providers that need a key (Tavily, Brave, Exa and the rest), Crawl4AI and MCP servers were only tested with simulated responses.\n- There is still no Google Play listing.\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.60-arm64-v8a.apk",
           "size": 161048996,
           "digest": "sha256:f0ecbf3f6530aae317a2936c6a65fcc7404a5b4fe5c5ff3887b7f212bde1545e",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.60-armeabi-v7a.apk",
           "size": 54793116,
           "digest": "sha256:8266abac395d69d553b8e2ac783bf2abab85010bb9b69d4f68081dc3ae7d83d1",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.60-x86_64.apk",
           "size": 152553125,
           "digest": "sha256:e2c1ee1eeac9210dc0efd95589fea42bafc8dcff3bcbdb427fcf234e0e161719",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.60/PocketLLM-Lite-v1.0.60-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 308,
           "digest": "sha256:5ae2bae5a13cd97a55d3baf23eb3ca85a6710100192ba8f1eaa335a7ccdc285b",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.60/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.60/SHA256SUMS.txt"
         }
       ]
     },
@@ -77,32 +77,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-29T23:37:05Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.58",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.58",
       "body": "# PocketLLM Lite v1.0.58 - Cinematic 5-Act 3D Onboarding, Shark Dive & Interactive Chat Shark\n\nPocketLLM Lite v1.0.58 replaces the legacy onboarding flow with a 1,280-point 3D\nASCII & Bayer-halftone Bitmap morphing experience and brings an autonomous,\ntouch-reactive underwater ASCII shark and a 4-path Liquid Glass `\"Set up a model\"`\nsheet directly into Chat.\n\n## What changed\n\n- **Cinematic 5-Act 3D Morphing Onboarding:** Both existing users upgrading to\n  v1.0.58 and new installs experience the 5-act flow once (with completion saved\n  to local settings via `cinematic_onboarding_v1_completed`, and replayable any\n  time from Sidebar -> More -> `Replay Onboarding` or Settings):\n  1. *AI that lives on your phone.* — Rotating 3D Globe Core with pulsing silicon\n     nucleus and orbiting satellite.\n  2. *Private by architecture.* — Offline Padlock Vault with hollow keyhole and\n     rotating sealed scanner ring.\n  3. *Acts on your apps, with your say.* — Live-hand Alarm Clock, pulsing\n     Calendar sheet, and Checkmark ring linked by animated data bridges.\n  4. *Speak naturally. Shape personas.* — 19-column + 3-ribbon Voice Wave driven\n     by a 3D Perlin rainbow spectrum (tap silently shifts the spectrum).\n  5. *Your pocket engine is ready.* — Swimming ASCII Shark with inline\n     `Light | Dark` frosted glass theme toggle and progressive expanding pill CTA.\n- **Seamless Hydrodynamic 3D Shark Dive -> Interactive Chat Shark:** Tapping\n  `Get Started` or `Skip` plunges the 3D shark along an S-arc with wake droplets\n  and a 32-column pixel spread, handing off live swimming position, heading,\n  velocity, and tail phase directly into Chat with zero pause. Tap open water\n  for expanding ASCII ripples + shark attraction, or tap the shark directly for\n  a burst-dart and bubble spray. Smoothly dims to `13%` opacity once messages\n  start.\n- **4-Option Liquid Glass `\"Set up a model\"` Sheet & Live Download Strip:** Tap\n  the top-bar model pill for 1-tap verified `llama.cpp` starter GGUF downloads\n  (with a frosted live progress strip over the shark), Local Ollama endpoint\n  setup, OpenAI-Compatible `/v1` server linking, or local `.gguf` file import.\n- **Non-Blocking `\"What's New\"` Notification:** v1.0.58 announces release\n  highlights once via a sleek dismissible frosted notification banner beneath\n  the top bar instead of a full-screen blocking guided tour.\n- **Startup, Android Install & Localization Polish:** Fixed `+4000` Android\n  versionCode offset (`4058` for v1.0.58) to prevent downgrade install failures,\n  cached `AppTheme` and splash geometry for smoother startup, and completed\n  missing localization strings across Spanish, Hindi, Japanese, Korean, and\n  Chinese.\n\n## Verification\n\n- App version: `1.0.58+58` (Android `versionCode`: `4058`)\n- `flutter analyze`: passed with no issues\n- `flutter test`: passed across onboarding, chat, release tour, release truth,\n  and accessibility suites\n- Per-ABI Android release APKs: built (`arm64-v8a`, `armeabi-v7a`, `x86_64`)\n- SHA-256 checksums: included in `SHA256SUMS.txt`\n\n## Signing notice\n\nThese APKs are signed with the Android debug certificate, consistent with the\nv1.0.52 - v1.0.57 engineering builds, because no production signing key is\navailable in this checkout. They install as upgrades over those releases (same\ncertificate). They are not Play Store production artifacts.\n\nChoose the APK matching your device architecture - most modern Android phones\nuse `arm64-v8a`. Checksums are provided in `SHA256SUMS.txt`.\n\nSee `RELEASE_NOTES.md`, `CHANGELOG.md`, and `docs/RELEASE_SIGNING.md` for the\ncomplete record.\n",
       "assets": [
         {
           "name": "app-arm64-v8a-release.apk",
           "size": 160587216,
           "digest": "sha256:3a8dad43201400eb2828163ebb5a011ed8412d62c7cdfbec5edde030e579fa70",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.58/app-arm64-v8a-release.apk"
         },
         {
           "name": "app-armeabi-v7a-release.apk",
           "size": 54248700,
           "digest": "sha256:b9a93dc286d49389221916ee17c6aa0e0dcacf11f41757d325544b2b1e29c0cb",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/app-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.58/app-armeabi-v7a-release.apk"
         },
         {
           "name": "app-x86_64-release.apk",
           "size": 152089697,
           "digest": "sha256:3a8d5256d26f293374cf431edd93187f05b315e6ca9b5fb90b1bf0bcd6f2a648",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/app-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.58/app-x86_64-release.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 275,
           "digest": "sha256:c78251efcf3e1b0d51a8c84ce080612aceef0d3fc5d88144be985e1aeff269fb",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.58/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.58/SHA256SUMS.txt"
         }
       ]
     },
@@ -112,32 +112,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T13:16:50Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.57",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.57",
       "body": "# PocketLLM Lite v1.0.57 - Rock-Solid Sidebar Rendering\n\nPocketLLM Lite v1.0.57 fixes the crash that could hit when the docked workspace\nsidebar opened: `No Material widget found` followed by\n`A RenderFlex overflowed by 99813 pixels on the right`.\n\nThe sidebar panel is drawn beside the chat `Scaffold`, not inside it, so it had\nno `Material` ancestor. Bare ink widgets in the panel (the `Recent Chats` link,\nheader search/close buttons, and footer settings button) therefore failed to\nbuild and were replaced by the debug `ErrorWidget`, which then overflowed the\npanel. The panel now renders its content inside a transparent `Material`.\n\n## What changed\n\n- The docked Liquid Glass sidebar wraps its header, scrollable body, and footer\n  in `Material(type: MaterialType.transparency)`, so every `InkWell`,\n  `IconButton`, and `FilledButton` inside it has the ancestor Material Design\n  requires.\n- Frosted gradient, blurred scrim, parallax, drag-to-close physics, ink\n  splashes, tooltips, chat history search, and the `All` / `Pinned` filters are\n  unchanged.\n- Added a widget regression test that opens the sidebar with a bare `InkWell`\n  and `IconButton`, asserts a Material ancestor, taps through, and requires zero\n  exceptions.\n- CI and release workflows are pinned to Flutter `3.41.9`, the SDK this project\n  is developed and verified against, so newer stable SDKs no longer turn\n  `flutter analyze` red over the upstream `material_ui` deprecation.\n\n## Verification\n\n- App version: `1.0.57+57`\n- `flutter analyze`: passed with no issues\n- `flutter test`: 582 tests passed\n- Per-ABI Android release APKs: built\n- SHA-256 checksums: included in `SHA256SUMS.txt`\n\n## Signing notice\n\nThese APKs are signed with the Android debug certificate, consistent with the\nv1.0.52 - v1.0.56 engineering builds, because no production signing key is\navailable in this checkout. They install as upgrades over those releases (same\ncertificate). They are not Play Store production artifacts.\n\nChoose the APK matching your device architecture - most modern Android phones\nuse `arm64-v8a`. Checksums are provided in `SHA256SUMS.txt`.\n\nSee `RELEASE_NOTES.md`, `CHANGELOG.md`, and `docs/RELEASE_SIGNING.md` for the\ncomplete record.\n",
       "assets": [
         {
           "name": "app-arm64-v8a-release.apk",
           "size": 160390548,
           "digest": "sha256:4992666e523a63ab881d3665e83cf42940b8f9c144c26e05f2af6fe6df4f100c",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.57/app-arm64-v8a-release.apk"
         },
         {
           "name": "app-armeabi-v7a-release.apk",
           "size": 54052032,
           "digest": "sha256:da4210e954790e2730b04e64a805001d67fcb8af69712bce9105534678b0cbd6",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/app-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.57/app-armeabi-v7a-release.apk"
         },
         {
           "name": "app-x86_64-release.apk",
           "size": 151893029,
           "digest": "sha256:50f49705c1b9fd06c73c2490c4db81f3c4bb959c55fecc40150b1520549a7bab",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/app-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.57/app-x86_64-release.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 275,
           "digest": "sha256:3a9455919b5ae0fc419bbd443822fc8ec5037229f73c90aaca22ce7f64dec662",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.57/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.57/SHA256SUMS.txt"
         }
       ]
     },
@@ -147,32 +147,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T12:36:37Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.56",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.56",
       "body": "﻿## Highlights\n\n- **Tools Ready Out of the Box:** Native on-device tools (Calculator, Calendar, Contacts, Notes, Reminders, Device Telemetry, Local RAG, SMS & Email drafts) are now enabled automatically on startup and in every new chat while keeping Web Search opt-in and honoring all Strict Offline & confirmation rules.\n- **Smoother Local Model Tool Calling & Argument Normalization:**\n  - Extended `ToolCallingService.parseToolCalls` to support Llama 3.2 `parameters`, OpenAI `function` wrappers, JSON-stringified `arguments`, and zero-argument tool calls with omitted `arguments`.\n  - Added safe pre-validation argument normalization (numeric string/whole-double integer coercion, `minutes` -> `seconds` on timers, `start_iso`/`date` -> `start` on calendar events) and aligned `PocketCalendarPickerCard` to write `start`.\n  - Added a concise tool-use instruction for native-schema `llama.cpp` models so local GGUF models actively invoke available tools instead of claiming they lack device access.\n- **Unique Per-Version `\"What's New\"` Tours:** Every release version now has its own distinct spotlight tour (with an automated test guaranteeing future updates never repeat the previous release's tour).\n\n## Downloads\nChoose the APK matching your device architecture (most modern Android phones use `arm64-v8a`). Checksums are provided in `SHA256SUMS.txt`.\r\n",
       "assets": [
         {
           "name": "app-arm64-v8a-release.apk",
           "size": 160390548,
           "digest": "sha256:f0519ddbe0bf3003f4150759d40b653cb997574ae7e279f93c884a2c2b341f59",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.56/app-arm64-v8a-release.apk"
         },
         {
           "name": "app-armeabi-v7a-release.apk",
           "size": 54035648,
           "digest": "sha256:b074109ff3626916a340e07375eca85e223dabda803f581035497feecf49c3b1",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/app-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.56/app-armeabi-v7a-release.apk"
         },
         {
           "name": "app-x86_64-release.apk",
           "size": 151893029,
           "digest": "sha256:d011097b10bf574bd6380d975c66ff68e464cc3b4e30fcf9bf03dba76ad08d34",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/app-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.56/app-x86_64-release.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 276,
           "digest": "sha256:40f08de70e63357dc4f7da11a427ab2c0f46e82c970b62690436525e7e7f9f50",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.56/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.56/SHA256SUMS.txt"
         }
       ]
     },
@@ -182,32 +182,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T11:39:54Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.55",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.55",
       "body": "﻿## Highlights\n\n- **Reliable On-Device & Hugging Face GGUF Discovery + Loading:**\n  - Fixes a scan crash where a single `mmproj`-only or incomplete folder aborted `scanLocalModels()` and hid all installed models from the Chat top bar (`+ Set up a model` / `No model ready`).\n  - Excludes `mmproj*.gguf` vision projectors and secondary split shards from selectable Hugging Face download lists, enables recursive HF tree discovery, improves quantization detection (`Q4_K_M`, `Q4_K_S`, `IQ4_XS`, `BF16`, `F16`), and prefers mobile-friendly `Q4_K_M` first.\n  - Surfaces installed Hugging Face and locally imported GGUF models in `Model Store -> Installed`, adds direct `\"Use in Chat\"` on installed HF variants, and refreshes `modelManagerProvider` + `unifiedModelsProvider` immediately after download.\n  - Adds case-insensitive model ID resolution, automatic `2048`-context retry on low-memory GGUF loads, and broader prompt-tool fallback when a GGUF template rejects structured tools.\n- **Chat, Token Speed & Sidebar Polish:**\n  - Moved token speed (`tok/s`) out of the Chat AppBar and onto completed assistant messages alongside Copy, Speaker, Share, Report, and Save.\n  - Removed the redundant `Enhance` pill from the main composer bar (Prompt Improve remains in the `+` menu with full prism glow + `Accept`/`Reject` review).\n  - Updated the docked sidebar with the real PocketLLM app logo (`assets/logo.png`), replaced `Personas` with `Check for Updates`, made `Recent Chats` open full Chat History, and simplified the footer to show only your username and Settings.\n- **Unified Pocket Design System (`lib/core/design_system/`):**\n  - Rolled out `PocketDesignTokens` (Light & Dark), frosted pill `PocketGlassSegmentedControl`, `PocketPrecisionBarSlider`, `PocketOdometerScrubber`, `PocketDotStepSelector`, `PocketGlassPickerSheet`, and color-jacketed in-chat tool confirmation cards (`PocketToolJacketCard`, `PocketClockScrubberCard`, `PocketCalendarPickerCard`) across Appearance, Tools & Permissions, Prompt Lab, Chat Settings, Model Settings, Knowledge Base, and Tool Timelines.\n\n## Downloads\nChoose the APK matching your device architecture (most modern Android phones use `arm64-v8a`). Checksums are provided in `SHA256SUMS.txt`.\r\n",
       "assets": [
         {
           "name": "app-arm64-v8a-release.apk",
           "size": 160390920,
           "digest": "sha256:7a69e7316ddb2de4fbf5a69547e155b0f0a1c8b862c1c53d3ef893a88746c2e6",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.55/app-arm64-v8a-release.apk"
         },
         {
           "name": "app-armeabi-v7a-release.apk",
           "size": 54036020,
           "digest": "sha256:2397660ff0119dff5e30f71c98381fab8abd21767d39a35d2e51d4217fbbe6e6",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/app-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.55/app-armeabi-v7a-release.apk"
         },
         {
           "name": "app-x86_64-release.apk",
           "size": 151893401,
           "digest": "sha256:51ac8037d6587c1fca6cd3594434c393179ec781300b3ed14c1b24476b30ef23",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/app-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.55/app-x86_64-release.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 276,
           "digest": "sha256:c0790986601109ff2d342554c1c050c54e8295e9bf0e232d236c4fcff339a722",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.55/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.55/SHA256SUMS.txt"
         }
       ]
     },
@@ -217,32 +217,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T05:41:45Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.54",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.54",
       "body": "﻿# PocketLLM Lite v1.0.54 — Polished Liquid Glass Composer, Docked Sidebar & Animated Spotlight Tour\n\n## Highlights\n- **Crisp Liquid Glass Chat Composer:** Eliminates idle white edge haze with a 1px specular lip, coupled spring focus lift, auto-sleeping ticker, frosted local `Enhance` pill, and 3-layer prismatic optics that illuminate strictly while refining a prompt locally (`Accept` / `Reject`). Existing Send/Stop and Voice Conversation controls remain untouched.\n- **Anchored Tap-to-Focus User Bubble Actions:** Tap any sent message to blur the backdrop, inspect `Sent · <time> · Edited`, and tap `Star`, `Copy`, or inline `Edit` (`Cancel` / `Save`).\n- **Docked Left Frosted Workspace Drawer:** Smooth chat parallax scaling, swipe-left drag-to-close physics, collapsible header search, pinned/recent chats, real workspace routes, and live model/Strict Offline status.\n- **Animated `\"What's New\"` Spotlight Tour:** Smooth spotlight transitions with tip callouts on first launch after updating (replayable anytime via Sidebar -> More).\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.54-arm64-v8a.apk",
           "size": 160390256,
           "digest": "sha256:fb147c9619ac074232d0dbaa14730960a5568dab43bf3f33ba64f0da7edba8a7",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.54-armeabi-v7a.apk",
           "size": 53969820,
           "digest": "sha256:9cefe117c0a9f35230b3e72860856e27ec1bdd60dec8771e2c4dc131a6b52656",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.54-x86_64.apk",
           "size": 151827197,
           "digest": "sha256:ee2f379a0c96ba3fecfa844ece9bff287d57ac348503cecb1cf6ebe91cfcffa1",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.54/PocketLLM-Lite-v1.0.54-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 311,
           "digest": "sha256:01e5da6579fbd7d861604fdebb40d83f393fcdf1ca88f9a6bca591f17a0061a1",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.54/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.54/SHA256SUMS.txt"
         }
       ]
     },
@@ -252,32 +252,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T05:14:28Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.53",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.53",
       "body": "﻿# PocketLLM Lite v1.0.53 — Reliable In-App APK Installer & Auto-Resume Permissions\n\n## Highlights\n- **Fixes In-App Android APK Installation:** Replaces `ota_update` (which failed post-download due to a `FileProvider` authority mismatch and missing install launcher) with an audited streaming downloader (`NetworkGateway.getStream` + SHA-256 verification) and native Android `ApkInstallerHandler` launching the system Package Installer (`ACTION_VIEW` + `${applicationId}.fileProvider`).\n- **Automatic `\"Install unknown apps\"` Permission Resume:** Deep-links straight to PocketLLM Lite's `\"Allow from this source\"` settings screen (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`) and automatically resumes downloading or installing when you return to the app.\n- **Fast Retry & Inline Cancel:** Live MB progress and cancel (`X`) inside the download button, plus verified APK caching if permission is missing or Android's Package Installer is canceled (`Install Update` retries without re-downloading).\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.53-arm64-v8a.apk",
           "size": 160324932,
           "digest": "sha256:66fbb78ddeeb763325549af1117ef55c7d419b41e2f46ea5be27da5eec72cf5f",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.53-armeabi-v7a.apk",
           "size": 53937264,
           "digest": "sha256:327e263a834e1ea4573c53278ffdc211965c73cc2d32f68e0d1e41718a6354c7",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.53-x86_64.apk",
           "size": 151827413,
           "digest": "sha256:cb00281c231846733e386bd59be59ac39862fb586ad64582e7e54ed1aa1412ea",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.53/PocketLLM-Lite-v1.0.53-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 311,
           "digest": "sha256:3e688cf364ca8300bd7048d07a944038fdf316268ff213215b25a0ae5d0f1434",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.53/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.53/SHA256SUMS.txt"
         }
       ]
     },
@@ -287,32 +287,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T04:42:44Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.52",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.52",
       "body": "﻿# PocketLLM Lite v1.0.52 — Liquid Glass Experience, Inline Downloads & Reliable Updates\n\n## Highlights\n- **Liquid Glass Toggle Engine:** Zero-dependency 4-oscillator coupled physics switches with auto-sleeping tickers, diffused dome glow, convex track refraction, and Light/Dark theme integration replacing every standard switch across the app.\n- **Inline Download Progress Buttons:** Model Store, Model Catalog, and the OTA Update dialog now animate progress (`%`) and cancel controls directly inside the Download button.\n- **Floating Liquid Glass Chat UI & Local Prompt Enhancer:** Translucent composer shell with zero idle rim glare, 100% local Sparkles prompt refinement (`Keep` / `Revert`, Strict Offline safe), anchored `UserMessageFocusOverlay` (`Edit`, `Star`, `Copy`, with `Edited` badge), and docked left glass workspace sidebar (`PocketGlassSidebar`).\n- **GitHub Auto-Update Notifications & Split-ABI Matching:** Fixed dialog routing via `rootNavigatorKey`, automatic device-ABI APK selection, OS update notifications, and throttled lifecycle resume checks.\n- **Interactive \"What's New\" Tour:** Versioned first-launch spotlight tour (`ReleaseTourRegistry`), established in `AGENTS.md` Section 3.6.\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.52-arm64-v8a.apk",
           "size": 160324872,
           "digest": "sha256:983be716b61087f46699d27683f77b4439f37e21344fcb359a17c5dc3df99d33",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.52/PocketLLM-Lite-v1.0.52-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.52/PocketLLM-Lite-v1.0.52-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.52-armeabi-v7a.apk",
           "size": 53920820,
           "digest": "sha256:fa630ac0e204f504d45fdd7b9b2aeba47bf84881ee6e6c8d0734cdf090fbf3ea",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.52/PocketLLM-Lite-v1.0.52-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.52/PocketLLM-Lite-v1.0.52-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.52-x86_64.apk",
           "size": 151761817,
           "digest": "sha256:670e982319f56934f4b12fab13ca37041f9f5bfdb4a227612ebf6a1e3bb66036",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.52/PocketLLM-Lite-v1.0.52-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.52/PocketLLM-Lite-v1.0.52-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 311,
           "digest": "sha256:7605e89824c55e55f5c0b5c26a85b2e151c0aca133221f1a32fac2c2cd1e71af",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.52/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.52/SHA256SUMS.txt"
         }
       ]
     },
@@ -322,32 +322,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T03:28:23Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.51",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.51",
       "body": "Fixes first-turn local GGUF context overflow (Qwen3-1.7B, etc.), llamadart tool-schema Unsupported errors, duplicate tool prompt injection, and enables live streaming during tool-enabled chats.",
       "assets": [
         {
           "name": "pocketllm-lite-v1.0.51-arm64-v8a.apk",
           "size": 160322756,
           "digest": "sha256:3c3928523ba06e73dccccc4039147b76ea007e8f7670845599dd30b0329c9984",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/pocketllm-lite-v1.0.51-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.51/pocketllm-lite-v1.0.51-arm64-v8a.apk"
         },
         {
           "name": "pocketllm-lite-v1.0.51-armeabi-v7a.apk",
           "size": 53951472,
           "digest": "sha256:2b832e5e96f1d65575fa8ff365b3ae8690c98d0dead00fa6313f7a587a9f473b",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/pocketllm-lite-v1.0.51-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.51/pocketllm-lite-v1.0.51-armeabi-v7a.apk"
         },
         {
           "name": "pocketllm-lite-v1.0.51-x86_64.apk",
           "size": 151825237,
           "digest": "sha256:a928ed3ee2033112740dcdee5c53faf24cb773eff651356d4b9654ad1176816f",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/pocketllm-lite-v1.0.51-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.51/pocketllm-lite-v1.0.51-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 311,
           "digest": "sha256:6d880ef5d011e500f07bf2de0afe2ec603517b1dbbad8d9b0e97646691a0cd2e",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.51/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.51/SHA256SUMS.txt"
         }
       ]
     },
@@ -357,32 +357,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T03:03:06Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.50",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.50",
       "body": "# PocketLLM Lite v1.0.50 — Local App Connectors, Live Telemetry & Tool Timeline\n\n## Highlights\n\n- **Swipeable Tools & Permissions centre.** Switch between **Tools** and **App Permissions** with a tap or a swipe. Scope tools per persona, set execution policies (`Auto-run`, `Ask first`, `Disabled`), and see active tools alongside Strict Offline status at a glance.\n- **Real on-device app connectors.** PocketLLM detects your phone's actual Calendar, Messages, Clock, Contacts, Email, Maps, and Phone apps with their real icons and labels. Supports Calendar read/create, top-5 Contacts lookup, safe zero-permission SMS drafts, opt-in direct SMS (with a guided Android 13–16 Restricted Settings unlock flow), and foreground clipboard reads.\n- **Always-on date, time & live device telemetry.** Local models now know the current date, time, timezone, RAM, storage, battery, thermal status, and network mode via an ephemeral `[RUNTIME_CONTEXT]` turn header that preserves KV prefix caching, plus an on-demand `device_telemetry` tool.\n- **Integrated Tool Calls Timeline.** Thinking and tool calls live together in a collapsible summary header with overlapping app icons, a clean vertical timeline with real app logos, inline Confirm / Edit / Cancel cards, expandable parameter/result drawers, and persistent history across chats.\n\n## Downloads & Checksums\n\nVerify APK integrity with `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`):\n- `PocketLLM-Lite-v1.0.50-arm64-v8a.apk` — 64-bit ARM (most modern Android phones)\n- `PocketLLM-Lite-v1.0.50-armeabi-v7a.apk` — 32-bit ARM\n- `PocketLLM-Lite-v1.0.50-x86_64.apk` — 64-bit x86 emulators / tablets\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.50-arm64-v8a.apk",
           "size": 160322752,
           "digest": "sha256:fb0fddc2164ff5849f106c7754118625d28fc7d8244a25395dcc843c6b121f9e",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.50-armeabi-v7a.apk",
           "size": 53902320,
           "digest": "sha256:7cc3b6c76af72c3f24f3ee295a569178b06474c5c1fa7992b88ca1fca6e44665",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.50-x86_64.apk",
           "size": 151825237,
           "digest": "sha256:090fa9b9526d325ccb333a9c82e33438b32e555a9b0d15610b44ce1fd9740962",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.50/PocketLLM-Lite-v1.0.50-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 311,
           "digest": "sha256:e2acc49f4ef636fdf07ddb407118bfabc2d382cba4b8cd1c48b070d7281eedd2",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.50/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.50/SHA256SUMS.txt"
         }
       ]
     },
@@ -392,32 +392,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-11-28T00:36:06Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.48",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.48",
       "body": "## Highlights\n\n- **Answers from reasoning models arrive.** Qwen3 and other thinking models used to run out of room while still thinking and never write an answer. Replies can now use 1,536 tokens and the on-device context is 4,096 tokens. If a reply still ends mid-thought, a note under it says why.\n- **Thinking you can follow.** While a model reasons, a short headline names the current step and the newest thoughts stream beside a slim rail. When the answer starts it folds into **Show thinking ›**, which opens a **Steps** sheet.\n- **Detailed activity view.** Every thought and tool call as a row on a rail, with what was asked and what came back. Choose Automatic, Simple or Detailed in **Settings › Thinking & tools display**.\n- **Agent orbs.** Eight states and 15 looks of an animated dotted sphere: waiting, reasoning, searching, working, loading and more.\n- **Liquid glass.** Every bottom sheet and menu shares one frosted-glass look. The model picker is a floating glass card with company logos.\n- **Everything behind the plus.** Photos, files, templates, web search and the persona picker live in one sheet. \"Voice conversation\" left the 3-dot menu because the composer's voice button already opens it.\n- **Dictation Dune.** While you dictate, a mound of glyphs rises with your voice and carries each word into place.\n- **Since v1.0.43:** a botanical splash, an open chat layout with a blurred bloom on the empty chat, an illustrated avatar maker, a two-column Model Store with brand logos, and a redesigned voice conversation screen. \"All Recordings\" is a preview marked *Coming soon*.\n\n<img src=\"https://raw.githubusercontent.com/PocketLLM/pocketllm-lite/main/docs/screenshots/android/v1-0-48-live-thinking.png\" width=\"240\" alt=\"Live thinking\"> <img src=\"https://raw.githubusercontent.com/PocketLLM/pocketllm-lite/main/docs/screenshots/android/v1-0-48-steps-sheet.png\" width=\"240\" alt=\"Steps sheet\"> <img src=\"https://raw.githubusercontent.com/PocketLLM/pocketllm-lite/main/docs/screenshots/android/v1-0-48-model-sheet-glass.png\" width=\"240\" alt=\"Glass model picker\">\n\nEvery screenshot and demo video, with explanations: [docs/WHATS_NEW_1_0_48.md](https://github.com/PocketLLM/pocketllm-lite/blob/main/docs/WHATS_NEW_1_0_48.md).\n\n## Which file to download\n\n| File | For |\n| --- | --- |\n| `PocketLLM-Lite-v1.0.48-arm64-v8a.apk` | Most phones from 2017 onward. Contains the llama.cpp (GGUF) and Cactus on-device runtimes. |\n| `PocketLLM-Lite-v1.0.48-x86_64.apk` | Emulators and x86 devices. Contains llama.cpp, not Cactus. |\n| `PocketLLM-Lite-v1.0.48-armeabi-v7a.apk` | Older 32-bit phones. **No on-device model runtime**: remote servers (Ollama, OpenAI-compatible), OCR and documents only. |\n\nCompare the file against `SHA256SUMS.txt`. Android 7.0 (API 24) or newer.\n\n## Please read\n\n- These APKs are **debug-signed**, with the same signer as v1.0.13 to v1.0.40 (certificate SHA-256 `f11e9769…`), so they install over those versions. They are engineering builds, not production-signed releases. A debug certificate gives no publisher identity. See `docs/SIGNING_INCIDENT.md`.\n- **What was verified on a phone:** a Pixel 10 (Android 17) ran this version's code, as a debug build, through full chats with Qwen3 1.7B including its reasoning phase, and the screens in the linked screenshots. Five models were benchmarked on it (`docs/DEVICE_COMPATIBILITY.md`).\n- **What was not:** these exact release APKs have not been launched on a device yet. Only that one phone has been measured. Llama 3.2 3B, Qwen3 4B, Phi-4 mini and Gemma 3 4B have not been run. Dictation was tried in English on one phone. Reports with device and model details are welcome.\n- The larger 4,096-token context uses more memory; it has not been measured on phones with less than 8 GB of RAM.\n\nFull details: `CHANGELOG.md` and `docs/KNOWN_LIMITATIONS.md`.\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.48-arm64-v8a.apk",
           "size": 160041128,
           "digest": "sha256:f5e7740626208deb6582189aa43f7c8e27128c247486f6f6b82edc3fd89fe63d",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.48-armeabi-v7a.apk",
           "size": 53620692,
           "digest": "sha256:19605157e0bece6736dc5b6abfa428a9c0c816213eeca2d2814650d346f02f68",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.48-x86_64.apk",
           "size": 151543609,
           "digest": "sha256:d8816dfe90d1bbbf8bb9694251d53e015e118b86c04798e10b8da68371b04901",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.48/PocketLLM-Lite-v1.0.48-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 308,
           "digest": "sha256:3b358c5bfcc9fce0771b75f04af350ebe7c50ee031ed89956ad04ee6ffb6fba8",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.48/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.48/SHA256SUMS.txt"
         }
       ]
     },
@@ -427,32 +427,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-10-15T13:52:17Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.40",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.40",
       "body": "## Highlights\n\n- **Model download and load errors fixed.** Catalog models and the Whisper bundle were rejected after download because only GGUF layouts were accepted. On-device Cactus bundles are now recognised everywhere. GGUF files are explained instead of failing, with a copyable `ollama run` command for server use.\n- **Share to PocketLLM.** Send text, links, PDF, TXT, MD or CSV from any app, then Summarize, Ask a question, or Save to the knowledge base. Shared files stay in a private inbox, are size-capped, are never fetched automatically, and are deleted when you leave the screen.\n- First-model onboarding step, model chip and picker, Notes screen, language picker, opt-in compatibility report, hardened embedded API server, per-hop redirect policy, and a web edition that never fakes a reply.\n\n## Which file to download\n\n| File | For |\n| --- | --- |\n| `PocketLLM-Lite-v1.0.40-arm64-v8a.apk` | Most phones from 2017 onward. **Only this build contains the on-device model runtime.** |\n| `PocketLLM-Lite-v1.0.40-armeabi-v7a.apk` | Older 32-bit phones. Server-based models, OCR and documents only. |\n| `PocketLLM-Lite-v1.0.40-x86_64.apk` | Emulators and x86 devices. Server-based models, OCR and documents only. |\n\nCompare the file against `SHA256SUMS.txt`. Android 7.0 (API 24) or newer.\n\n## Please read\n\n- This APK is **debug-signed**, with the same signer as v1.0.13 to v1.0.38 (certificate SHA-256 `f11e9769…`), so it installs over those versions. It is an engineering build and not a production-signed release. A debug certificate gives no publisher identity. See `docs/SIGNING_INCIDENT.md`.\n- On-device token generation has **not** been verified on a physical phone. Download, install and model load were verified on an emulator. Reports with device and model details are welcome.\n- Share's Summarize and Ask were not exercised with a real model before this release.\n\nFull details: `CHANGELOG.md` and `docs/PHASE_3_EXECUTION_REPORT.md`.\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.40-arm64-v8a.apk",
           "size": 60479204,
           "digest": "sha256:1c7dc605dac53f8d89286855ee3dabca90a0d4a085a9f14a235bfca4f103c25e",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.40-armeabi-v7a.apk",
           "size": 46132893,
           "digest": "sha256:7f7d757ec51e86f38e95b9b3f30791727163287ceb696060a7588cee265227be",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.40-x86_64.apk",
           "size": 54893160,
           "digest": "sha256:ee5fe9846c3c2b893786faeb900c3c8c9d0979aa6bb186ac0f2a5f32485ecc65",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.40/PocketLLM-Lite-v1.0.40-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 308,
           "digest": "sha256:4d7d68900970c92fbfb93328ea8ef16e88ef47c7bb9142117000474ef132aca9",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.40/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.40/SHA256SUMS.txt"
         }
       ]
     },
@@ -462,7 +462,7 @@
       "prerelease": true,
       "draft": false,
       "published_at": "2026-10-04T17:29:16Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.39",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.39",
       "body": "## Highlights\nThe Web Edition no longer depends on any hosted AI service (Z AI removed).\n\n- Chat, titles, follow-ups, prompt enhancement and memory extraction run on the Ollama / OpenAI-compatible model you connect.\n- Web search runs in the browser (Wikipedia, or Tavily with your own key) and respects Strict Offline.\n- On-device speech-to-text with Whisper; a ~40 MB model downloads once, then works offline.\n- Existing web data migrates automatically (IndexedDB v2).\n- Fixed: the model selected in the picker / Lab is now actually used by Ollama and OpenAI-compatible runtimes; images are sent to OpenAI-compatible endpoints.\n\nThe Android app is unchanged in this release; no APK is attached. Full details in CHANGELOG.md.",
       "assets": []
     },
@@ -472,38 +472,38 @@
       "prerelease": true,
       "draft": false,
       "published_at": "2026-08-29T16:31:55Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.38",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.38",
       "body": "# PocketLLM Lite v1.0.38 - Guided Model Setup\n\nPocketLLM Lite v1.0.38 removes the missing-model dead end from Knowledge Base\nand audio workflows. When a required local model is absent, the app now explains\nwhich model is needed, where it comes from, its approximate size and known\nlicense, then offers **Download now**, **Choose another**, or **Not now**.\n\n## What changed\n\n- Successful prerequisite downloads automatically continue the document import\n  or audio transcription the user originally requested.\n- Model Store search now includes IDs, source, license, and capabilities.\n- On-device and speech catalogs fail independently, so one unavailable source\n  no longer hides the other.\n- Resumed downloads safely restart if a server ignores the HTTP Range request.\n- Managed archives reject unsafe paths and links, validate GGUF headers,\n  quarantine conflicting broken folders, and publish only complete installs.\n- Model readiness checks ignore staging/quarantine folders and invalid GGUF\n  files.\n- The guided dialog has compact-screen and large-text regression coverage.\n- The project is explicitly MIT licensed and now includes contribution guidance,\n  issue forms, a pull-request checklist, a code of conduct, and CI.\n\n## Verification\n\n- App version: `1.0.38+38`\n- `flutter analyze`: passed with no issues\n- `flutter test`: 144 tests passed\n- Universal and per-ABI Android APK builds: passed\n- APK Signature Scheme v2: verified for all four APKs\n- SHA-256 checksums: included in `SHA256SUMS.txt`\n\n## Important signing notice\n\nThese APKs are signed with the Android debug certificate because no production\nsigning key was available in the release checkout. This GitHub release is an\nengineering prerelease. It may not install over an APK signed with a different\nkey unless that build is uninstalled first.\n\nChoose the universal Android APK if you are unsure which ABI your phone uses.\nMost modern Android phones can use the smaller `arm64-v8a` APK.\n\nSee `RELEASE_NOTES.md`, `docs/V1_0_38_VERIFICATION.md`, and\n`docs/KNOWN_LIMITATIONS.md` for the complete capability, evidence, and\nlimitation record.\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.38-android.apk",
           "size": 123410783,
           "digest": "sha256:45c3c3b9ff205b0adb325a5d9263c815a0152643708291316570d5e66c0536c9",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-android.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-android.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.38-arm64-v8a.apk",
           "size": 58118680,
           "digest": "sha256:3bfb3d9cdc94c6d82426ba8d5b0043d252153d395ccdebcd27e77e54f08092c6",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.38-armeabi-v7a.apk",
           "size": 43330001,
           "digest": "sha256:90d34398b1c67f36474a5aefa9c91a54380fc98733775a2602f56b75f13d2fbc",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.38-x86_64.apk",
           "size": 52598172,
           "digest": "sha256:9dd42d0a28c9c3e37a46681e743fcacd02fb53c6b7e78c3beccb15c2194c6309",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.38/PocketLLM-Lite-v1.0.38-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 409,
           "digest": "sha256:e9e2c17e565bfb41392c7e53b4d8634c37e96ceae51f7c24361dbc652cb1699b",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.38/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.38/SHA256SUMS.txt"
         }
       ]
     },
@@ -513,38 +513,38 @@
       "prerelease": true,
       "draft": false,
       "published_at": "2026-08-25T22:28:32Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.37",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.37",
       "body": "# PocketLLM Lite v1.0.37 — Durable Local Workspaces\n\nPocketLLM Lite v1.0.37 turns local AI setup and document work into durable, inspectable workflows while preserving the app's privacy-first network controls.\n\n## Highlights\n\n- New Model Store with live, policy-gated Cactus catalog discovery, Hugging Face browsing, runtime filters, local installation detection, and explicit license disclosure.\n- Resumable model downloads with partial-file retention, range and validator checks, safe archive staging, integrity validation, cancellation, and durable task records.\n- Rebuilt Knowledge Base with Keyword, Semantic, and Hybrid retrieval modes, real BM25/cosine/MMR scoring, citations, staged indexing, model readiness, and clear failure guidance.\n- Real microphone recording and audio-file transcription workflow with pause/resume, playback, rename, language selection, persisted jobs, and Cactus Whisper model readiness.\n- Per-chat system prompts now persist by stable identity across switching, restart, import, and export.\n- Ollama screens now distinguish unreachable endpoints from valid empty model lists and show the configured destination with a retry path.\n- Settings and privacy navigation were reorganized for clearer Model Store, provider, knowledge, audio, network, and system boundaries.\n- Responsive small-screen and large-text improvements, including the 360dp regression path.\n\n## Reliability and release work\n\n- App version: `1.0.37+37`\n- `flutter analyze`: passed with no issues.\n- `flutter test`: 141 tests passed.\n- Universal and per-ABI Android APK builds completed successfully.\n- SHA-256 checksums are included in `SHA256SUMS.txt`.\n\n## Important signing notice\n\nThese APKs are signed with the Android debug certificate because no production signing key was available in the release checkout. This GitHub release is therefore marked as an engineering pre-release. It is not a production-key upgrade artifact and may not install over a differently signed build without uninstalling that build first.\n\nChoose the universal APK if you are unsure which ABI your device uses. The smaller `arm64-v8a` APK is appropriate for most modern Android phones.\n\nSee `RELEASE_NOTES.md` and `docs/KNOWN_LIMITATIONS.md` in the source tree for the complete capability and limitation record.\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.37-android.apk",
           "size": 123312407,
           "digest": "sha256:0333ee2524eddea66e890831ecd4036a45cb65bac28ca2b26b8dcc2b6bea587b",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-android.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-android.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.37-arm64-v8a.apk",
           "size": 58053076,
           "digest": "sha256:f2fa43211bf1e6fe3502348150c38ca98cf2fec754eb9ff0b47134a283d94f0e",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-arm64-v8a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-arm64-v8a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.37-armeabi-v7a.apk",
           "size": 43297165,
           "digest": "sha256:d23a77198551441d8191d5e1add0a0622c3c07f694b77feca5bba7a63af327f9",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-armeabi-v7a.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-armeabi-v7a.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.37-x86_64.apk",
           "size": 52598104,
           "digest": "sha256:0884c328b3cdf7b1b3526c24b4ab8546219c3810f88f8f8fa87aaf2799b0e8cf",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-x86_64.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.37/PocketLLM-Lite-v1.0.37-x86_64.apk"
         },
         {
           "name": "SHA256SUMS.txt",
           "size": 409,
           "digest": "sha256:7499558a34d0f35c69d6c3def726f5704347cf340fd6473004311c4b983637ce",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.37/SHA256SUMS.txt"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.37/SHA256SUMS.txt"
         }
       ]
     },
@@ -554,26 +554,26 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-08-04T07:04:08Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.35",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.35",
       "body": "# Release Notes - Version 1.0.35 (Agents, Audio Workspace & Ecosystem)\r\n\r\n## **Highlights: Typed Tool Calling, Skill Permissions, Audio Workspace & OpenAI Local API**\r\nThis release delivers Phase 4 of our product roadmap, introducing structured tool calling, skill permission manifests, an offline audio transcription workspace, prompt lab parameter engineering, a local OpenAI-compatible API server, and encrypted local backup migration:\r\n1. **Typed Tool-Calling Engine & JSON Schema Validation**: Structured tool execution parser (`TypedToolCallingService`) validating JSON payloads `{\"tool\": \"...\", \"arguments\": {...}}` with JSON Schema enforcement, execution timeouts, parameter rejection, and execution history tracking.\r\n2. **Skill Permission Manifest & Inspector**: Granular permission declaration system (`SkillPermissionManifest`) parsing SKILL.md YAML frontmatter permissions (`network`, `filesystem`, `device`, `risk`) with pre-installation risk warnings.\r\n3. **Agentic Mobile Action Engine**: Native device action scheduler (`MobileActionService`) supporting `scheduleReminder`, `createNote`, `draftEmail`, and `copyToClipboard` with user confirmation prompts.\r\n4. **Offline Audio Transcription Workspace (`/settings/audio-transcription`)**: Dedicated audio workspace (`AudioTranscriptionScreen` & `AudioTranscriptionService`) providing timestamped transcriptions, meeting summaries, task extractions, and `.txt`/`.md`/`.srt` export capabilities.\r\n5. **Prompt Lab Workspace (`/settings/prompt-lab`)**: Engineering environment (`PromptLabScreen`) for system prompt editing, dynamic variable replacements `{{variable}}`, sampling parameter sliders (Temperature, Top P, Top K, Repeat Penalty), and side-by-side prompt benchmarks.\r\n6. **Embedded OpenAI-Compatible Local Server**: Local HTTP server (`OpenAiServerService`) exposing `/v1/chat/completions`, `/v1/models`, and `/v1/embeddings` bound to `localhost` with bearer token security and live request audit logs.\r\n7. **Encrypted Local Backup & Data Migration**: Archive export and restore service (`BackupMigrationService`) generating password-protected `.pllm` JSON archives containing chats, settings, personas, skills, and memories with SHA-256 integrity verification.\r\n\r\n---\r\n\r\n## **Feature List**\r\n\r\n### **🔍 Tavily Web Search (New!)**\r\n*   **Real-time Web Search (`web_search` tool)**: Native integration with the Tavily Search API directly inside our `ToolCallingService` to query live web data.\r\n*   **Web Search Toggle**: Conveniently toggle live search on and off directly from the chat input toolbar (`Icons.language_rounded`).\r\n*   **API Key Verification**: Built-in verification dialog guiding the user to enter their Tavily API key in settings if they attempt to search without it.\r\n*   **Premium Shimmer Bubble**: Shows a beautiful, dynamic `🔍 Searching the web...` shimmering bubble while fetching internet resources, keeping the UI alive and responsive.\r\n*   **Inline Source Citations**: Conditions local LLMs to cite sources via standard, clickable inline markdown links `[Source Name](URL)` that launch automatically in external browsers.\r\n*   **Secure API Configuration**: Dedicated settings field under \"Web Search (Tavily)\" to easily and safely enter, preview, and persist Tavily API credentials.\r\n\r\n### **🧩 Agent Skills System (New!)**\r\n*   **SKILL.md Standard Format**: Follows the standard YAML frontmatter and Markdown body architecture for clean, organized, and powerful domain-specific skills.\r\n*   **GitHub Skill Installer**: Easily download, preview, and install custom skills from any standard or raw GitHub repository URL, with automatic blob link conversion.\r\n*   **Full CRUD & Status Toggles**: Create, read, update, and delete agent skills manually with sleek modal sheets. Easily toggle individual skills on or off using M3 switches.\r\n*   **Smart Autocomplete Suggester**: As you type `/` in the chat input, a horizontal M3 selection panel dynamically populates matching active skills.\r\n*   **In-Input Rich Highlights & Tap-Redirects**: Skill triggers inside the input field are highlighted in bold primary blue. Tapping on a highlighted skill word instantly redirects you to the detailed skill instructions page.\r\n*   **Inter-Bubble Clickable Badges**: preprocessed message content converts skill triggers into interactive markdown links in both user and assistant conversation bubbles. Tapping a badge takes you directly to the skill's instructions.\r\n*   **Dynamic LLM Skill Conditioning**: Complete automatic scanning of active skill triggers inside user queries. When a skill is detected, its markdown body is dynamically injected into the system instructions for that turn.\r\n\r\n### **🤖 AI Chat & Interaction**\r\n*   **Dynamic AI Personas**: Design custom AI experts with specific emoji avatars, custom system prompts, temperature overrides, and associated default local models.\r\n*   **Horizontal Persona Picker HUD**: Choose your helper instantly when starting a chat using a gorgeous horizontally scrollable card deck with native haptic selections.\r\n*   **Native Agentic Tools**: Toggle \"Native Agentic Tools\" in Chat Settings to let local models execute native code tools:\r\n    *   **Calculator**: Solves complex and basic mathematical equations.\r\n    *   **System Info**: Queries native platform parameter details, local dates, and local times.\r\n    *   **Knowledge Search**: Simulates general knowledge Wikipedia-style summaries offline.\r\n*   **Adaptive Tool UI Cards**: Beautiful custom cards rendered in the chat timeline to highlight tool calls, parameter arguments, and returning response data dynamically.\r\n*   **DeepSeek R1 Thinking**: Streaming support for `<think>` tags, rendered in a beautifully animated Material 3 collapsible accordion.\r\n*   **Knowledge Base RAG**: Toggle Retrieval-Augmented Generation (RAG) directly in the Chat Settings dialog to automatically query offline vector databases and augment prompts with local context.\r\n*   **Ollama Integration**: Seamlessly connect to local Ollama instances.\r\n*   **Model Management**: View, pull, and delete local LLM models directly from the app.\r\n*   **Real-time Streaming**: Enjoy fast, token-by-token response streaming.\r\n*   **Multimodal Support**: Attach images to your chats (Vision model compatible).\r\n*   **File Attachments**: Upload text files for the AI to analyze and discuss.\r\n*   **Chat History**: Auto-saves all your conversations locally.\r\n*   **Markdown Support**: Full rendering of code blocks, tables, and formatted text.\r\n*   **Prompt Enhancer**: Automatically optimize simple prompts into detailed instructions.\r\n\r\n### **🎙️ Audio & Voice Capabilities**\r\n*   **Offline Speech-to-Text (STT)**: Voice-type your prompts offline by holding the microphone toolbar button, sending speech directly to the text field with native pulsing animations.\r\n*   **Offline Text-to-Speech (TTS)**: Read any AI message aloud with a single tap of the \"Speak\" action chip in the focused long-press menu.\r\n\r\n### **📊 Performance Benchmarking**\r\n*   **Speed Profiler**: Run standard scenarios (Quick Test, Complex Reasoning, Custom) to measure Time to First Token (TTFT) latency and Generation Speed (tokens/sec).\r\n*   **Historical Logs**: Tracks past runs and shows percentage speed gains/losses compared to your device's average benchmarks.\r\n\r\n### **🎨 Customization & Appearance**\r\n*   **Live Preview**: See your changes instantly with a new interactive preview card.\r\n*   **Theme Presets**: One-tap application of curated themes (Ocean Breeze, Midnight Glow, Obsidian, etc.).\r\n*   **Granular Control**:\r\n    *   **Colors**: Pick custom colors for User and AI bubbles using a new advanced color picker.\r\n    *   **Typography**: Adjust font size with precise stepper controls.\r\n    *   **Layout**: Fine-tune chat padding and bubble corner radius (Sharp, Rounded, Pill).\r\n*   **Advanced Options**: Toggle sender avatars and set custom background colors.\r\n*   **Haptic Feedback**: Meaningful vibrations for interactions (can be toggled).\r\n\r\n### **🧠 System Prompt Library**\r\n*   **Dedicated Management Page**: A screen to organize all your system prompts.\r\n*   **CRUD Operations**: Create, Read, Update, and Delete system prompts with ease.\r\n*   **Usage**: Select saved prompts quickly when starting new chats to define AI behavior (e.g., \"Python Expert\", \"Creative Writer\").\r\n\r\n### **📚 Knowledge & Organization**\r\n*   **Document Manager**: Manage ingested text, PDF, and markdown files in the local vector DB for RAG.\r\n*   **Chat Archives**: Clean up your main list by archiving old conversations.\r\n*   **Starred Messages**: Bookmark important messages for quick access later.\r\n*   **Media Gallery**: Browse all images sent/received across all chats in one place.\r\n*   **Tags**: Organize chats with custom tags for easy filtering.\r\n*   **Full Text Search**: Search through your chat history to find specific information.\r\n\r\n### **⚙️ Core Features**\r\n*   **Privacy First & Ad-Free**: All monetization, Google Mobile Ads dependencies, banner widgets, and token limits are permanently removed.\r\n*   **Offline Capable**: Works completely offline.\r\n*   **Dark/Light Mode**: Full support for system, light, and dark themes.\r\n*   **Export/Import**: Backup your entire chat history and settings to a JSON file.\r\n*   **Onboarding**: Smooth introduction flow for new users.\r\n\r\n---\r\n\r\n## **Technical Improvements**\r\n*   **Agentic Pipelines**: Built-in regex stream splitter and recursive follow-up loop that invokes native code handlers and re-injects tool response parameters.\r\n*   **Performance**: Optimized stream parsing of custom tags and faster Hive read/write operations.\r\n*   **Code Quality**: Fixed build_runner generated types, removed redundant imports, and fixed BuildContext async usage.\r\n*   **Zero-Ad Cleanse**: Cleaned up the app settings and layout file footprints.\r\n\r\n---\r\n\r\n## **Release Build Command**\r\nTo build the signed, optimized release APK:\r\n```bash\r\nflutter build apk --split-per-abi --release\r\n```\r\n",
       "assets": [
         {
           "name": "app-arm64-v8a-release.apk",
           "size": 43749228,
           "digest": "sha256:85ee74ee7cb527fa8877e76466c4f573ffd9852e263b798d49e381962a7a6dec",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.35/app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.35/app-arm64-v8a-release.apk"
         },
         {
           "name": "app-armeabi-v7a-release.apk",
           "size": 33597219,
           "digest": "sha256:9c6828b6e93db6fe5e19823097778dcbdce97a51068364ccc738251ebc52a00d",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.35/app-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.35/app-armeabi-v7a-release.apk"
         },
         {
           "name": "app-x86_64-release.apk",
           "size": 37671671,
           "digest": "sha256:1a67b5e2e0fe44c6365cf1376c68c4893257d1fa79b94745b8cd2a9c856f3af1",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.35/app-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.35/app-x86_64-release.apk"
         }
       ]
     },
@@ -583,14 +583,14 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-08-03T11:03:59Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.34",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.34",
       "body": "# Release Notes - Version 1.0.34 (Memory & Document Workspace)\r\n\r\n## **Highlights: Local Long-Term Memory, Hybrid RAG & Offline OCR**\r\nThis release delivers Phase 3 of our product roadmap, equipping PocketLLM Lite with persistent local memory, transparent memory inspection, an enterprise-grade document workspace, hybrid search with page citations, and offline OCR:\r\n1. **Local Long-Term Memory & Sensitivity Shield**: Automatically extracts durable facts across 7 categories (*Personal Facts, Preferences, Projects, People, Goals, Writing Style, Reusable Instructions*) while suppressing sensitive credentials.\r\n2. **Local Memory Inspector (`/settings/memory-inspector`)**: Interactive panel allowing users to view, search, edit, delete, pin, toggle, or manually create long-term memories.\r\n3. **Hybrid Retrieval Engine & MMR**: Dense vector + BM25 hybrid search engine (`HybridRetrievalService`) with Maximum Marginal Relevance (MMR) deduplication preventing repetitive context injection.\r\n4. **Multi-Document Workspace & Semantic Chunker**: RAG workspace (`DocumentWorkspaceService`) preserving page numbers, heading hierarchies, code blocks, and formatting inline page citations `[DocName.pdf, Page X]`.\r\n5. **Offline Local OCR & Document Vision**: On-device text extraction service (`LocalOcrService`) for scanned PDFs, screenshots, whiteboards, forms, and receipts without external APIs.\r\n\r\n---\r\n\r\n## **Feature List**\r\n\r\n### **🔍 Tavily Web Search (New!)**\r\n*   **Real-time Web Search (`web_search` tool)**: Native integration with the Tavily Search API directly inside our `ToolCallingService` to query live web data.\r\n*   **Web Search Toggle**: Conveniently toggle live search on and off directly from the chat input toolbar (`Icons.language_rounded`).\r\n*   **API Key Verification**: Built-in verification dialog guiding the user to enter their Tavily API key in settings if they attempt to search without it.\r\n*   **Premium Shimmer Bubble**: Shows a beautiful, dynamic `🔍 Searching the web...` shimmering bubble while fetching internet resources, keeping the UI alive and responsive.\r\n*   **Inline Source Citations**: Conditions local LLMs to cite sources via standard, clickable inline markdown links `[Source Name](URL)` that launch automatically in external browsers.\r\n*   **Secure API Configuration**: Dedicated settings field under \"Web Search (Tavily)\" to easily and safely enter, preview, and persist Tavily API credentials.\r\n\r\n### **🧩 Agent Skills System (New!)**\r\n*   **SKILL.md Standard Format**: Follows the standard YAML frontmatter and Markdown body architecture for clean, organized, and powerful domain-specific skills.\r\n*   **GitHub Skill Installer**: Easily download, preview, and install custom skills from any standard or raw GitHub repository URL, with automatic blob link conversion.\r\n*   **Full CRUD & Status Toggles**: Create, read, update, and delete agent skills manually with sleek modal sheets. Easily toggle individual skills on or off using M3 switches.\r\n*   **Smart Autocomplete Suggester**: As you type `/` in the chat input, a horizontal M3 selection panel dynamically populates matching active skills.\r\n*   **In-Input Rich Highlights & Tap-Redirects**: Skill triggers inside the input field are highlighted in bold primary blue. Tapping on a highlighted skill word instantly redirects you to the detailed skill instructions page.\r\n*   **Inter-Bubble Clickable Badges**: preprocessed message content converts skill triggers into interactive markdown links in both user and assistant conversation bubbles. Tapping a badge takes you directly to the skill's instructions.\r\n*   **Dynamic LLM Skill Conditioning**: Complete automatic scanning of active skill triggers inside user queries. When a skill is detected, its markdown body is dynamically injected into the system instructions for that turn.\r\n\r\n### **🤖 AI Chat & Interaction**\r\n*   **Dynamic AI Personas**: Design custom AI experts with specific emoji avatars, custom system prompts, temperature overrides, and associated default local models.\r\n*   **Horizontal Persona Picker HUD**: Choose your helper instantly when starting a chat using a gorgeous horizontally scrollable card deck with native haptic selections.\r\n*   **Native Agentic Tools**: Toggle \"Native Agentic Tools\" in Chat Settings to let local models execute native code tools:\r\n    *   **Calculator**: Solves complex and basic mathematical equations.\r\n    *   **System Info**: Queries native platform parameter details, local dates, and local times.\r\n    *   **Knowledge Search**: Simulates general knowledge Wikipedia-style summaries offline.\r\n*   **Adaptive Tool UI Cards**: Beautiful custom cards rendered in the chat timeline to highlight tool calls, parameter arguments, and returning response data dynamically.\r\n*   **DeepSeek R1 Thinking**: Streaming support for `<think>` tags, rendered in a beautifully animated Material 3 collapsible accordion.\r\n*   **Knowledge Base RAG**: Toggle Retrieval-Augmented Generation (RAG) directly in the Chat Settings dialog to automatically query offline vector databases and augment prompts with local context.\r\n*   **Ollama Integration**: Seamlessly connect to local Ollama instances.\r\n*   **Model Management**: View, pull, and delete local LLM models directly from the app.\r\n*   **Real-time Streaming**: Enjoy fast, token-by-token response streaming.\r\n*   **Multimodal Support**: Attach images to your chats (Vision model compatible).\r\n*   **File Attachments**: Upload text files for the AI to analyze and discuss.\r\n*   **Chat History**: Auto-saves all your conversations locally.\r\n*   **Markdown Support**: Full rendering of code blocks, tables, and formatted text.\r\n*   **Prompt Enhancer**: Automatically optimize simple prompts into detailed instructions.\r\n\r\n### **🎙️ Audio & Voice Capabilities**\r\n*   **Offline Speech-to-Text (STT)**: Voice-type your prompts offline by holding the microphone toolbar button, sending speech directly to the text field with native pulsing animations.\r\n*   **Offline Text-to-Speech (TTS)**: Read any AI message aloud with a single tap of the \"Speak\" action chip in the focused long-press menu.\r\n\r\n### **📊 Performance Benchmarking**\r\n*   **Speed Profiler**: Run standard scenarios (Quick Test, Complex Reasoning, Custom) to measure Time to First Token (TTFT) latency and Generation Speed (tokens/sec).\r\n*   **Historical Logs**: Tracks past runs and shows percentage speed gains/losses compared to your device's average benchmarks.\r\n\r\n### **🎨 Customization & Appearance**\r\n*   **Live Preview**: See your changes instantly with a new interactive preview card.\r\n*   **Theme Presets**: One-tap application of curated themes (Ocean Breeze, Midnight Glow, Obsidian, etc.).\r\n*   **Granular Control**:\r\n    *   **Colors**: Pick custom colors for User and AI bubbles using a new advanced color picker.\r\n    *   **Typography**: Adjust font size with precise stepper controls.\r\n    *   **Layout**: Fine-tune chat padding and bubble corner radius (Sharp, Rounded, Pill).\r\n*   **Advanced Options**: Toggle sender avatars and set custom background colors.\r\n*   **Haptic Feedback**: Meaningful vibrations for interactions (can be toggled).\r\n\r\n### **🧠 System Prompt Library**\r\n*   **Dedicated Management Page**: A screen to organize all your system prompts.\r\n*   **CRUD Operations**: Create, Read, Update, and Delete system prompts with ease.\r\n*   **Usage**: Select saved prompts quickly when starting new chats to define AI behavior (e.g., \"Python Expert\", \"Creative Writer\").\r\n\r\n### **📚 Knowledge & Organization**\r\n*   **Document Manager**: Manage ingested text, PDF, and markdown files in the local vector DB for RAG.\r\n*   **Chat Archives**: Clean up your main list by archiving old conversations.\r\n*   **Starred Messages**: Bookmark important messages for quick access later.\r\n*   **Media Gallery**: Browse all images sent/received across all chats in one place.\r\n*   **Tags**: Organize chats with custom tags for easy filtering.\r\n*   **Full Text Search**: Search through your chat history to find specific information.\r\n\r\n### **⚙️ Core Features**\r\n*   **Privacy First & Ad-Free**: All monetization, Google Mobile Ads dependencies, banner widgets, and token limits are permanently removed.\r\n*   **Offline Capable**: Works completely offline.\r\n*   **Dark/Light Mode**: Full support for system, light, and dark themes.\r\n*   **Export/Import**: Backup your entire chat history and settings to a JSON file.\r\n*   **Onboarding**: Smooth introduction flow for new users.\r\n\r\n---\r\n\r\n## **Technical Improvements**\r\n*   **Agentic Pipelines**: Built-in regex stream splitter and recursive follow-up loop that invokes native code handlers and re-injects tool response parameters.\r\n*   **Performance**: Optimized stream parsing of custom tags and faster Hive read/write operations.\r\n*   **Code Quality**: Fixed build_runner generated types, removed redundant imports, and fixed BuildContext async usage.\r\n*   **Zero-Ad Cleanse**: Cleaned up the app settings and layout file footprints.\r\n\r\n---\r\n\r\n## **Release Build Command**\r\nTo build the signed, optimized release APK:\r\n```bash\r\nflutter build apk --split-per-abi --release\r\n```\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.34-app-arm64-v8a-release.apk",
           "size": 48026580,
           "digest": "sha256:cc9a493be5afe40b6abd37ced47951f0be5606a281f056fab06e325fab89e63c",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.34/PocketLLM-Lite-v1.0.34-app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.34/PocketLLM-Lite-v1.0.34-app-arm64-v8a-release.apk"
         }
       ]
     },
@@ -600,14 +600,14 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-08-03T10:13:16Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.33",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.33",
       "body": "# Release Notes - Version 1.0.33 (Better Local AI & Hardware Intelligence)\r\n\r\n## **Highlights: Device-Aware AI, Task Routing & Context Budgeting**\r\nThis release delivers Phase 2 of our product roadmap, bringing hardware-aware model recommendations, intelligent task routing, model profile sampling defaults, context budgeting, conversation branching, and side-by-side A/B model comparison:\r\n1. **Device-Aware Recommendation Engine**: Automatically profiles hardware RAM, CPU cores, GPU/NPU availability, and storage to score model fit using a multi-factor compatibility formula (`Recommended`, `Can run`, `Risk of crash`, `Too large for this device`).\r\n2. **Task-Based Model Router**: High-level task selector (`Fast Chat`, `Best Reasoning`, `Coding`, `Document Analysis`, `Creative Writing`, `Vision`, `Low Battery`, `Long Context`) that automatically routes queries to the optimal local model. Includes manual override controls.\r\n3. **Model Sampling Profile Registry**: Architectural registry maintaining tuned sampling parameters (temperature, topP, topK, repeatPenalty), chat templates, BOS/EOS tokens, thinking tags (`<think>`), and stop sequences per model family.\r\n4. **Context-Budget Manager**: Enforces dynamic token allocations (System: 10%, Recent chat: 40%, Memory: 15%, Document RAG: 25%, Response reservation: 10%) with automatic local conversation summarization on context boundaries.\r\n5. **Side-by-Side A/B Model Comparison**: Interactive benchmark screen (`ModelComparisonScreen`) running side-by-side prompt execution to measure Time to First Token (TTFT), generation speed (tokens/sec), peak RAM, and winner voting.\r\n6. **Chat Tree Branching & Swiping**: Branching engine (`ChatBranchService`) enabling message editing, conversation branching, and multi-version response swiping (`Response 1 of 2`).\r\n\r\n---\r\n\r\n## **Feature List**\r\n\r\n### **🔍 Tavily Web Search (New!)**\r\n*   **Real-time Web Search (`web_search` tool)**: Native integration with the Tavily Search API directly inside our `ToolCallingService` to query live web data.\r\n*   **Web Search Toggle**: Conveniently toggle live search on and off directly from the chat input toolbar (`Icons.language_rounded`).\r\n*   **API Key Verification**: Built-in verification dialog guiding the user to enter their Tavily API key in settings if they attempt to search without it.\r\n*   **Premium Shimmer Bubble**: Shows a beautiful, dynamic `🔍 Searching the web...` shimmering bubble while fetching internet resources, keeping the UI alive and responsive.\r\n*   **Inline Source Citations**: Conditions local LLMs to cite sources via standard, clickable inline markdown links `[Source Name](URL)` that launch automatically in external browsers.\r\n*   **Secure API Configuration**: Dedicated settings field under \"Web Search (Tavily)\" to easily and safely enter, preview, and persist Tavily API credentials.\r\n\r\n### **🧩 Agent Skills System (New!)**\r\n*   **SKILL.md Standard Format**: Follows the standard YAML frontmatter and Markdown body architecture for clean, organized, and powerful domain-specific skills.\r\n*   **GitHub Skill Installer**: Easily download, preview, and install custom skills from any standard or raw GitHub repository URL, with automatic blob link conversion.\r\n*   **Full CRUD & Status Toggles**: Create, read, update, and delete agent skills manually with sleek modal sheets. Easily toggle individual skills on or off using M3 switches.\r\n*   **Smart Autocomplete Suggester**: As you type `/` in the chat input, a horizontal M3 selection panel dynamically populates matching active skills.\r\n*   **In-Input Rich Highlights & Tap-Redirects**: Skill triggers inside the input field are highlighted in bold primary blue. Tapping on a highlighted skill word instantly redirects you to the detailed skill instructions page.\r\n*   **Inter-Bubble Clickable Badges**: preprocessed message content converts skill triggers into interactive markdown links in both user and assistant conversation bubbles. Tapping a badge takes you directly to the skill's instructions.\r\n*   **Dynamic LLM Skill Conditioning**: Complete automatic scanning of active skill triggers inside user queries. When a skill is detected, its markdown body is dynamically injected into the system instructions for that turn.\r\n\r\n### **🤖 AI Chat & Interaction**\r\n*   **Dynamic AI Personas**: Design custom AI experts with specific emoji avatars, custom system prompts, temperature overrides, and associated default local models.\r\n*   **Horizontal Persona Picker HUD**: Choose your helper instantly when starting a chat using a gorgeous horizontally scrollable card deck with native haptic selections.\r\n*   **Native Agentic Tools**: Toggle \"Native Agentic Tools\" in Chat Settings to let local models execute native code tools:\r\n    *   **Calculator**: Solves complex and basic mathematical equations.\r\n    *   **System Info**: Queries native platform parameter details, local dates, and local times.\r\n    *   **Knowledge Search**: Simulates general knowledge Wikipedia-style summaries offline.\r\n*   **Adaptive Tool UI Cards**: Beautiful custom cards rendered in the chat timeline to highlight tool calls, parameter arguments, and returning response data dynamically.\r\n*   **DeepSeek R1 Thinking**: Streaming support for `<think>` tags, rendered in a beautifully animated Material 3 collapsible accordion.\r\n*   **Knowledge Base RAG**: Toggle Retrieval-Augmented Generation (RAG) directly in the Chat Settings dialog to automatically query offline vector databases and augment prompts with local context.\r\n*   **Ollama Integration**: Seamlessly connect to local Ollama instances.\r\n*   **Model Management**: View, pull, and delete local LLM models directly from the app.\r\n*   **Real-time Streaming**: Enjoy fast, token-by-token response streaming.\r\n*   **Multimodal Support**: Attach images to your chats (Vision model compatible).\r\n*   **File Attachments**: Upload text files for the AI to analyze and discuss.\r\n*   **Chat History**: Auto-saves all your conversations locally.\r\n*   **Markdown Support**: Full rendering of code blocks, tables, and formatted text.\r\n*   **Prompt Enhancer**: Automatically optimize simple prompts into detailed instructions.\r\n\r\n### **🎙️ Audio & Voice Capabilities**\r\n*   **Offline Speech-to-Text (STT)**: Voice-type your prompts offline by holding the microphone toolbar button, sending speech directly to the text field with native pulsing animations.\r\n*   **Offline Text-to-Speech (TTS)**: Read any AI message aloud with a single tap of the \"Speak\" action chip in the focused long-press menu.\r\n\r\n### **📊 Performance Benchmarking**\r\n*   **Speed Profiler**: Run standard scenarios (Quick Test, Complex Reasoning, Custom) to measure Time to First Token (TTFT) latency and Generation Speed (tokens/sec).\r\n*   **Historical Logs**: Tracks past runs and shows percentage speed gains/losses compared to your device's average benchmarks.\r\n\r\n### **🎨 Customization & Appearance**\r\n*   **Live Preview**: See your changes instantly with a new interactive preview card.\r\n*   **Theme Presets**: One-tap application of curated themes (Ocean Breeze, Midnight Glow, Obsidian, etc.).\r\n*   **Granular Control**:\r\n    *   **Colors**: Pick custom colors for User and AI bubbles using a new advanced color picker.\r\n    *   **Typography**: Adjust font size with precise stepper controls.\r\n    *   **Layout**: Fine-tune chat padding and bubble corner radius (Sharp, Rounded, Pill).\r\n*   **Advanced Options**: Toggle sender avatars and set custom background colors.\r\n*   **Haptic Feedback**: Meaningful vibrations for interactions (can be toggled).\r\n\r\n### **🧠 System Prompt Library**\r\n*   **Dedicated Management Page**: A screen to organize all your system prompts.\r\n*   **CRUD Operations**: Create, Read, Update, and Delete system prompts with ease.\r\n*   **Usage**: Select saved prompts quickly when starting new chats to define AI behavior (e.g., \"Python Expert\", \"Creative Writer\").\r\n\r\n### **📚 Knowledge & Organization**\r\n*   **Document Manager**: Manage ingested text, PDF, and markdown files in the local vector DB for RAG.\r\n*   **Chat Archives**: Clean up your main list by archiving old conversations.\r\n*   **Starred Messages**: Bookmark important messages for quick access later.\r\n*   **Media Gallery**: Browse all images sent/received across all chats in one place.\r\n*   **Tags**: Organize chats with custom tags for easy filtering.\r\n*   **Full Text Search**: Search through your chat history to find specific information.\r\n\r\n### **⚙️ Core Features**\r\n*   **Privacy First & Ad-Free**: All monetization, Google Mobile Ads dependencies, banner widgets, and token limits are permanently removed.\r\n*   **Offline Capable**: Works completely offline.\r\n*   **Dark/Light Mode**: Full support for system, light, and dark themes.\r\n*   **Export/Import**: Backup your entire chat history and settings to a JSON file.\r\n*   **Onboarding**: Smooth introduction flow for new users.\r\n\r\n---\r\n\r\n## **Technical Improvements**\r\n*   **Agentic Pipelines**: Built-in regex stream splitter and recursive follow-up loop that invokes native code handlers and re-injects tool response parameters.\r\n*   **Performance**: Optimized stream parsing of custom tags and faster Hive read/write operations.\r\n*   **Code Quality**: Fixed build_runner generated types, removed redundant imports, and fixed BuildContext async usage.\r\n*   **Zero-Ad Cleanse**: Cleaned up the app settings and layout file footprints.\r\n\r\n---\r\n\r\n## **Release Build Command**\r\nTo build the signed, optimized release APK:\r\n```bash\r\nflutter build apk --split-per-abi --release\r\n```\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.33-app-arm64-v8a-release.apk",
           "size": 48026580,
           "digest": "sha256:6fe6aac4c669ec08c125ed8c3764cf32a87295242bf7e2cafe704285cfa3107f",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.33/PocketLLM-Lite-v1.0.33-app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.33/PocketLLM-Lite-v1.0.33-app-arm64-v8a-release.apk"
         }
       ]
     },
@@ -617,14 +617,14 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-07-04T22:14:17Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.30",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.30",
       "body": "# Release Notes - Version 1.0.30\r\n\r\n## **Highlights: Local LLama.cpp and gguf Model  support*\r\n\r\n<img width=\"1672\" height=\"941\" alt=\"image\" src=\"https://github.com/user-attachments/assets/329a6de7-48e6-413a-9f60-067b197bf8fb\" />\r\n\r\nHere is a comprehensive architectural guide detailing the offline local model installation system, directory structure, and GGUF loader pipeline in PocketLLM Lite.    \r\n\r\nPocketLLM Lite: Local Model Installation & GGUF Loader Architecture                                                                                                   \r\n                                                                                                                                                                         \r\nPocketLLM Lite features a privacy-first, 100% offline local inference engine that permits downloading, importing, caching, and loading GGUF (GGML) models on Android and iOS devices.                                                                                                                                                                                                                                                                        \r\n\r\n  ## 1. Local Storage Sandbox (Unified Directory)                                                                                                                        \r\n                                                                                                                                                                         \r\n  To prevent fragmentations across downloads and file Pickers, PocketLLM Lite unifies all local  .gguf  storage into a single directory sandbox:                                                                                                                                                                                          \r\n  • Location:  getApplicationDocumentsDirectory() + /models/  (via model_storage_service.dart).                                                                                     \r\n  • Catalog Downloads: Downloaded models (e.g., Gemma 3 270M) are saved directly here as  <model_id>.gguf .                                                              \r\n  • Custom Imports: Selected  .gguf  files imported via the System File Picker are either registered directly if already located inside this directory, or copied into it, ensuring they are accessible to the inference engine.                                                                                                                  \r\n\r\n## 2. GGUF Download Pipelines                                                                                                                                          \r\n                                                                                                                                                                         \r\nPocketLLM Lite supports two paths for downloading models:                                                                                                              \r\n                                                                                                                                                                         \r\n  1. Catalog Models (Cactus Edge API):                                                                                                                                   \r\n      • Queries model lists dynamically from Cactus metadata.                                                                                                            \r\n      • Downloads are orchestrated via  CactusLM().downloadModel(...) .                                                                                                  \r\n      • Built-in watchdog timer (45-second silence threshold) monitors progress stream callbacks; it automatically cleans up download state flags in case of connection drops or timeouts.     \r\n                                                                                                                                            \r\n  2. Custom Hugging Face Models (Dio Stream):                                                                                                                            \r\n      • Managed via model_download_service.dart.                                                                                                                                     \r\n      • Utilizes  Dio  streams to download any custom GGUF model via URL.                                                                                                \r\n      • Computes live download metrics, including progress percentages, download speed (MB/s), and Estimated Time of Arrival (ETA).                                      \r\n                                                                                                                                                       \r\n  ## 3. GGUF Memory Loading (RAM Loader)                                                                                                                                 \r\n                                                                                                                                                                         \r\n  Model initialization is managed by local_inference_service.dart:                                                                                                                    \r\n                                                                                                                                                                         \r\n  • On-Demand Auto-Loading: When a user selects a local downloaded model and sends a message, the  chatStream  method intercepts the request and automatically calls     \r\n  loadModel(modelId) .\r\n  • FFI Integration: Uses the Cactus SDK ( CactusLM ), which wraps a high-performance C++  llama.cpp  kernel compiled for mobile platforms (using  libcactus_lm.so  on   \r\n  Android).\r\n  • Memory Mapping: The GGUF file is mapped directly into the application's RAM heap space.\r\n  • RAM State Tracking: The active model ID is tracked via the  activeLoadedId  property on  ModelManagerNotifier . If the user switches to a different local model, the system automatically calls  unload()  on the previously active model to free up device RAM.\r\n\r\n  ## 4. Chat UI Integration\r\n\r\n  • Loading Feedback: While the  .gguf  file is being read and mapped to memory, the  isModelLoading state flag is set to  true . The message area displays an italicized loading bubble stating:\r\n  │ Loading model, please wait...\r\n  \r\n  • Token Delivery: Once the FFI bridge finishes loading weights and generates the first token,  isModelLoading  flips to  false  and the output begins streaming smoothly.\r\n\r\n\r\n---\r\n\r\n## **Feature List**\r\n\r\n### **🔍 Tavily Web Search (New!)**\r\n*   **Real-time Web Search (`web_search` tool)**: Native integration with the Tavily Search API directly inside our `ToolCallingService` to query live web data.\r\n*   **Web Search Toggle**: Conveniently toggle live search on and off directly from the chat input toolbar (`Icons.language_rounded`).\r\n*   **API Key Verification**: Built-in verification dialog guiding the user to enter their Tavily API key in settings if they attempt to search without it.\r\n*   **Premium Shimmer Bubble**: Shows a beautiful, dynamic `🔍 Searching the web...` shimmering bubble while fetching internet resources, keeping the UI alive and responsive.\r\n*   **Inline Source Citations**: Conditions local LLMs to cite sources via standard, clickable inline markdown links `[Source Name](URL)` that launch automatically in external browsers.\r\n*   **Secure API Configuration**: Dedicated settings field under \"Web Search (Tavily)\" to easily and safely enter, preview, and persist Tavily API credentials.\r\n\r\n### **🧩 Agent Skills System (New!)**\r\n*   **SKILL.md Standard Format**: Follows the standard YAML frontmatter and Markdown body architecture for clean, organized, and powerful domain-specific skills.\r\n*   **GitHub Skill Installer**: Easily download, preview, and install custom skills from any standard or raw GitHub repository URL, with automatic blob link conversion.\r\n*   **Full CRUD & Status Toggles**: Create, read, update, and delete agent skills manually with sleek modal sheets. Easily toggle individual skills on or off using M3 switches.\r\n*   **Smart Autocomplete Suggester**: As you type `/` in the chat input, a horizontal M3 selection panel dynamically populates matching active skills.\r\n*   **In-Input Rich Highlights & Tap-Redirects**: Skill triggers inside the input field are highlighted in bold primary blue. Tapping on a highlighted skill word instantly redirects you to the detailed skill instructions page.\r\n*   **Inter-Bubble Clickable Badges**: preprocessed message content converts skill triggers into interactive markdown links in both user and assistant conversation bubbles. Tapping a badge takes you directly to the skill's instructions.\r\n*   **Dynamic LLM Skill Conditioning**: Complete automatic scanning of active skill triggers inside user queries. When a skill is detected, its markdown body is dynamically injected into the system instructions for that turn.\r\n\r\n### **🤖 AI Chat & Interaction**\r\n*   **Dynamic AI Personas**: Design custom AI experts with specific emoji avatars, custom system prompts, temperature overrides, and associated default local models.\r\n*   **Horizontal Persona Picker HUD**: Choose your helper instantly when starting a chat using a gorgeous horizontally scrollable card deck with native haptic selections.\r\n*   **Native Agentic Tools**: Toggle \"Native Agentic Tools\" in Chat Settings to let local models execute native code tools:\r\n    *   **Calculator**: Solves complex and basic mathematical equations.\r\n    *   **System Info**: Queries native platform parameter details, local dates, and local times.\r\n    *   **Knowledge Search**: Simulates general knowledge Wikipedia-style summaries offline.\r\n*   **Adaptive Tool UI Cards**: Beautiful custom cards rendered in the chat timeline to highlight tool calls, parameter arguments, and returning response data dynamically.\r\n*   **DeepSeek R1 Thinking**: Streaming support for `<think>` tags, rendered in a beautifully animated Material 3 collapsible accordion.\r\n*   **Knowledge Base RAG**: Toggle Retrieval-Augmented Generation (RAG) directly in the Chat Settings dialog to automatically query offline vector databases and augment prompts with local context.\r\n*   **Ollama Integration**: Seamlessly connect to local Ollama instances.\r\n*   **Model Management**: View, pull, and delete local LLM models directly from the app.\r\n*   **Real-time Streaming**: Enjoy fast, token-by-token response streaming.\r\n*   **Multimodal Support**: Attach images to your chats (Vision model compatible).\r\n*   **File Attachments**: Upload text files for the AI to analyze and discuss.\r\n*   **Chat History**: Auto-saves all your conversations locally.\r\n*   **Markdown Support**: Full rendering of code blocks, tables, and formatted text.\r\n*   **Prompt Enhancer**: Automatically optimize simple prompts into detailed instructions.\r\n\r\n### **🎙️ Audio & Voice Capabilities**\r\n*   **Offline Speech-to-Text (STT)**: Voice-type your prompts offline by holding the microphone toolbar button, sending speech directly to the text field with native pulsing animations.\r\n*   **Offline Text-to-Speech (TTS)**: Read any AI message aloud with a single tap of the \"Speak\" action chip in the focused long-press menu.\r\n\r\n### **📊 Performance Benchmarking**\r\n*   **Speed Profiler**: Run standard scenarios (Quick Test, Complex Reasoning, Custom) to measure Time to First Token (TTFT) latency and Generation Speed (tokens/sec).\r\n*   **Historical Logs**: Tracks past runs and shows percentage speed gains/losses compared to your device's average benchmarks.\r\n\r\n### **🎨 Customization & Appearance**\r\n*   **Live Preview**: See your changes instantly with a new interactive preview card.\r\n*   **Theme Presets**: One-tap application of curated themes (Ocean Breeze, Midnight Glow, Obsidian, etc.).\r\n*   **Granular Control**:\r\n    *   **Colors**: Pick custom colors for User and AI bubbles using a new advanced color picker.\r\n    *   **Typography**: Adjust font size with precise stepper controls.\r\n    *   **Layout**: Fine-tune chat padding and bubble corner radius (Sharp, Rounded, Pill).\r\n*   **Advanced Options**: Toggle sender avatars and set custom background colors.\r\n*   **Haptic Feedback**: Meaningful vibrations for interactions (can be toggled).\r\n\r\n### **🧠 System Prompt Library**\r\n*   **Dedicated Management Page**: A screen to organize all your system prompts.\r\n*   **CRUD Operations**: Create, Read, Update, and Delete system prompts with ease.\r\n*   **Usage**: Select saved prompts quickly when starting new chats to define AI behavior (e.g., \"Python Expert\", \"Creative Writer\").\r\n\r\n### **📚 Knowledge & Organization**\r\n*   **Document Manager**: Manage ingested text, PDF, and markdown files in the local vector DB for RAG.\r\n*   **Chat Archives**: Clean up your main list by archiving old conversations.\r\n*   **Starred Messages**: Bookmark important messages for quick access later.\r\n*   **Media Gallery**: Browse all images sent/received across all chats in one place.\r\n*   **Tags**: Organize chats with custom tags for easy filtering.\r\n*   **Full Text Search**: Search through your chat history to find specific information.\r\n\r\n### **⚙️ Core Features**\r\n*   **Privacy First & Ad-Free**: All monetization, Google Mobile Ads dependencies, banner widgets, and token limits are permanently removed.\r\n*   **Offline Capable**: Works completely offline.\r\n*   **Dark/Light Mode**: Full support for system, light, and dark themes.\r\n*   **Export/Import**: Backup your entire chat history and settings to a JSON file.\r\n*   **Onboarding**: Smooth introduction flow for new users.\r\n\r\n---\r\n\r\n## **Technical Improvements**\r\n*   **Agentic Pipelines**: Built-in regex stream splitter and recursive follow-up loop that invokes native code handlers and re-injects tool response parameters.\r\n*   **Performance**: Optimized stream parsing of custom tags and faster Hive read/write operations.\r\n*   **Code Quality**: Fixed build_runner generated types, removed redundant imports, and fixed BuildContext async usage.\r\n*   **Zero-Ad Cleanse**: Cleaned up the app settings and layout file footprints.\r\n\r\n---\r\n\r\n## **Release Build Command**\r\nTo build the signed, optimized release APK:\r\n```bash\r\nflutter build apk --split-per-abi --release\r\n```\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.30-app-arm64-v8a-release.apk",
           "size": 43681866,
           "digest": "sha256:c3c612d18780473bb10c30095a51297cd653698196ec9593f88c9114e028d1d0",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.30/PocketLLM-Lite-v1.0.30-app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.30/PocketLLM-Lite-v1.0.30-app-arm64-v8a-release.apk"
         }
       ]
     },
@@ -634,44 +634,44 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-05-24T16:43:25Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.21",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.21",
       "body": "<img width=\"1672\" height=\"941\" alt=\"image\" src=\"https://github.com/user-attachments/assets/fb86e70b-2d3b-4feb-a48c-a75ac5658402\" />\r\n\r\n### **Highlights: Real-Time Web Search, Shimmer Loading, Markdown Citations, and Centered README Redesign**\r\nThis patch release introduces the highly anticipated **Tavily Web Search** integration! Users can now toggle real-time internet search capabilities directly from the chat toolbar. During web search queries, the UI displays a premium shimmering `🔍 Searching the web...` animation, which smoothly transitions back into our standard pulsing three-dots once the local model begins streaming its reply. The system automatically conditions local models to cite source references using clickable inline Markdown links that launch in external browsers. \r\n\r\nAdditionally, we added a secure **Tavily API Key** field in the Settings panel and fully polished our developer documentation, centering all header graphics, title tags, badges, and introductory descriptions at the top of the README.\r\n\r\n---\r\n\r\n### **Detailed Release Notes**\r\n\r\n#### **🔍 Tavily Web Search Tool Integration**\r\n*   **Dynamic Web Search Tool (`web_search`)**: Configured the native `ToolCallingService` to register a Tavily API search handler, executing HTTP queries to retrieve live internet references, titles, and snippets.\r\n*   **Prompt Injection & Inline Citations**: Automated system prompt conditioning to expose the `web_search` capabilities when enabled. The instructions successfully force the LLMs to construct clickable inline references under `[Source Name](URL)` format.\r\n\r\n#### **🎨 Premium UX & Shimmering Loaders**\r\n*   **Searching Shimmer Bubble**: Imported the native `shimmer` package inside `ChatBubble` to render a beautiful shimmering progress indicator during live Tavily searches.\r\n*   **Interactive Input Toggle**: Placed a Web Search Toggle icon button (`Icons.language_rounded`) in the bottom `ChatInput` toolbar next to the microphone icon.\r\n*   **API Key Validation Dialog**: Built-in verification triggers a modern Material 3 `AlertDialog` prompting the user to set up a Tavily API key first if they attempt to enable search with an empty key.\r\n\r\n#### **⚙️ Secure Key Configurations**\r\n*   **Settings Field**: Implemented a secure password-obscured Tavily API key TextField inside a dedicated **Web Search (Tavily)** card section in the main Settings panel, detailing instructions on how to fetch a free key from `tavily.com`.",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.21-app-arm64-v8a-release.apk",
           "size": 42940818,
           "digest": "sha256:9a8818c0ca8145d75ca72dc4a85cab3cc11a44935f644422bf0d9dc318f8091c",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-arm64-v8a-release.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.21-app-arm64-v8a-release.apk.sha1",
           "size": 40,
           "digest": "sha256:1c5926026582db47b2a769539769aa54d9840953cb405cc89ea28cda03a09cf9",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-arm64-v8a-release.apk.sha1"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-arm64-v8a-release.apk.sha1"
         },
         {
           "name": "PocketLLM-Lite-v1.0.21-app-armeabi-v7a-release.apk",
           "size": 32395589,
           "digest": "sha256:22c6ec5703c06e181fc02a57032f49d8e7209d2e810d98371bf6d9b2cc34825d",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-armeabi-v7a-release.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.21-app-armeabi-v7a-release.apk.sha1",
           "size": 40,
           "digest": "sha256:aa9bcaafd120f3fde22aef16ff5a566646a43897fb1d847c1e4ba69574417fc5",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-armeabi-v7a-release.apk.sha1"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-armeabi-v7a-release.apk.sha1"
         },
         {
           "name": "PocketLLM-Lite-v1.0.21-app-x86_64-release.apk",
           "size": 36863253,
           "digest": "sha256:f18547255f254331270665b4af9dd9697ac5b94a7483d981168389df0e6f5034",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-x86_64-release.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.21-app-x86_64-release.apk.sha1",
           "size": 40,
           "digest": "sha256:adfdb1962c5650efea82f2dda10c7f34ee2cf5f16bb8d65ebe1d66e4d397895a",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-x86_64-release.apk.sha1"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.21/PocketLLM-Lite-v1.0.21-app-x86_64-release.apk.sha1"
         }
       ]
     },
@@ -681,26 +681,26 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-05-24T14:19:22Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.20",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.20",
       "body": "# PocketLLM Lite - Version 1.0.20\r\n\r\nPocketLLM Lite version 1.0.20 introduces a powerful, open-standard **Agent Skills (SKILL.md) System**! You can now easily expand your offline AI assistant's domain knowledge, customize templates, and build complex turn-based workflows completely on-device.\r\n\r\n### 🧩 Premium Agent Skills System\r\n*   **One-Tap GitHub Installer**: Install expert agent skills directly by providing standard or raw GitHub repository URLs.\r\n*   **YAML Frontmatter & Markdown Parser**: Native runtime that fetches, parses frontmatter metadata (`---` to `---`), previews, and installs custom skills instantly.\r\n*   **Local Skill CRUD**: Seamlessly create, read, edit, and delete custom agent skills manually using Material 3 sheets and switches.\r\n*   **Smart Autocomplete Suggester**: As you type `/` in the chat input, a horizontal chip menu slides up recommending matching active skills.\r\n*   **In-Input Highlights & Taps**: Matches skill triggers and highlights them in bold primary blue inside the text field. Tapping a highlighted token opens the skill's instructions.\r\n*   **Interactive Bubble Links**: Preprocesses chat bubbles to display active skills as clickable blue badges for quick navigation to detail screens.\r\n*   **Dynamic LLM Conditioning**: Automatically scans messages for skill commands, reads their instructions, and appends them into system prompts to condition local models before they respond.\r\n\r\n### 🛠️ Core Engineering Improvements\r\n*   **NoSQL Storage Upgrades**: Registered the new binary `SkillAdapter` on local Hive databases with zero latency.\r\n*   **Static Type Analysis**: Solved all compilation warnings and deprecated parameters, bringing code rules to zero warnings/errors.\r\n*   **Code Sanitization**: Formatted 41 files using `dart format` for a clean code footprint.\r\n",
       "assets": [
         {
           "name": "PocketLLM-Lite-v1.0.20-arm64-v8a-release.apk",
           "size": 38994086,
           "digest": "sha256:df619b3d56b1f78bd3081ca44ed64acdfd954ad42319ee54a3c89d7f4e5b4193",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.20/PocketLLM-Lite-v1.0.20-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.20/PocketLLM-Lite-v1.0.20-arm64-v8a-release.apk"
         },
         {
           "name": "PocketLLM-Lite-v1.0.20-armeabi-v7a-release.apk",
           "size": 28448861,
           "digest": "sha256:ad460c101df6d68284fb001eb906f41740dc44990877937e5e08c2ea1574aea9",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.20/PocketLLM-Lite-v1.0.20-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.20/PocketLLM-Lite-v1.0.20-armeabi-v7a-release.apk"
         },
         {
           "name": "PocketLLM.Lite.v1.0.20-app.apk",
           "size": 118939925,
           "digest": "sha256:533b8e392713152ec42f5de709559ac11a286c247b44dc698ff43a66342e5e11",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.20/PocketLLM.Lite.v1.0.20-app.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.20/PocketLLM.Lite.v1.0.20-app.apk"
         }
       ]
     },
@@ -710,32 +710,32 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-05-18T15:27:36Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.19",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.19",
       "body": "# **PocketLLM Lite - Version 1.0.19**\r\n\r\nThis major update introduces premium user personalization, major visual feedback upgrades during offline generation, a cleaner app-bar layout, and crucial performance enhancements to guarantee robust, uninterrupted local LLM execution.\r\n\r\n---\r\n\r\n### **🌟 Highlights & Key Enhancements**\r\n\r\n#### **1. Gemini-Style Personalized Empty Chat State**\r\n* **Dynamic Welcome Heading**: welcomes you with a personalized *\"Hi [Name], what's on your mind?\"* header that reads dynamically from your Profile settings name, or falls back elegantly to *\"Hi, what's on your mind?\"* if unset.\r\n* **Premium Suggestion Cards**: Swapped out old wrap-style recommendation chips for sleek vertical suggestion card containers featuring custom high-contrast dark surface backgrounds and modern sparkle search action icons (`Icons.auto_awesome_rounded`).\r\n* **Haptic Autofill Focus**: Tapping a suggestion card triggers satisfying light haptic feedback, immediately prefills the text field, focuses the cursor, and positions it at the end for an exceptionally smooth user experience.\r\n\r\n#### **2. Instant Bouncing-Dots Typing Animation**\r\n* **Immediate Generation Visual Feedback**: The pulsing three-dot bouncing typing indicator bubble (`...`) is now displayed instantly when you hit send. This keeps you informed that the local model is starting up and processing context, rather than waiting for the first token stream to arrive.\r\n\r\n#### **3. Clean Model-Only AppBar Selector**\r\n* **Minimalist Dropdown Layout**: Purged the redundant robot smart-toy icons from the top app bar's active model indicator and dropdown menus. The app bar now displays a clean, elegant, text-only selector showing only the name of your active local LLM (e.g., `gemma2`).\r\n\r\n#### **4. Local LLM Connection & Load Stability**\r\n* **Increased Connection & Generation Timeouts**: Raised `apiConnectionTimeout` to **120 seconds** and `apiGenerationTimeout` to **180 seconds** inside `AppConstants`. This prevents the client-side HTTP socket from terminating early while heavy local LLMs (like Gemma or Llama) spin up, allocate memory layers, and offload weights to CUDA/CPU.\r\n* **CI/CD Compatibility Alignments**: Refactored the `intl` and `animations` package dependencies in `pubspec.yaml` to ensure 100% stable compatibility with older and newer Flutter Dart SDKs (`3.6.0` through `3.9.0`), resolving all compiler blockages in your GitHub Actions runner pipeline.",
       "assets": [
         {
           "name": "PocketLLMLite-Version-1.0.19-arm64-v8a-release.apk",
           "size": 40500910,
           "digest": "sha256:7b249484a4d68eafc861899d4c3929a64d998d8f1f7468c350039d8a672111bb",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-arm64-v8a-release.apk"
         },
         {
           "name": "PocketLLMLite-Version-1.0.19-armeabi-v7a-release.apk",
           "size": 30266981,
           "digest": "sha256:b0460032e259b122c9232ef48c81ac24c9a24e4a108d06179b8eb5f9bcf497c1",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-armeabi-v7a-release.apk"
         },
         {
           "name": "PocketLLMLite-Version-1.0.19-release.apk",
           "size": 88491328,
           "digest": "sha256:9890a615df976845fc45fea4954ce5f0f7e4008af2c84d9bb406fb15753eafb0",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-release.apk"
         },
         {
           "name": "PocketLLMLite-Version-1.0.19-x86_64-release.apk",
           "size": 34357813,
           "digest": "sha256:b9bfb0fd9d2abbc7167d8a2885b796ff2f20408c1dbe8889587e1a453063c2bc",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.19/PocketLLMLite-Version-1.0.19-x86_64-release.apk"
         }
       ]
     },
@@ -745,14 +745,14 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-05-18T11:24:17Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/v1.0.13",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.13",
       "body": "# 🚀 PocketLLM Lite v1.0.13\r\n\r\nWe’re excited to release a major update to PocketLLM Lite, featuring a fully redesigned Material 3 Expressive UI, a new AI Persona system, and enhanced on-device reasoning capabilities.\r\n\r\n## ✨ What’s New\r\n\r\n### 🎨 Premium UI & Design\r\n\r\n* **Capsule Chat Input** A sleek floating chat bar with rounded styling and high-contrast actions.\r\n* **Material 3 Expressive** Full Material 3 implementation across the entire app experience.\r\n* **Dynamic Personas HUD** Quickly switch between AI personas using the new horizontal persona picker.\r\n\r\n### 🤖 Advanced AI Features\r\n\r\n* **Persona System** Create custom AI assistants with unique avatars, system prompts, and temperature settings.\r\n* **Native Tool Calling** Local models can now recursively use built-in tools such as Calculator, System Info, and Knowledge Search.\r\n* **DeepSeek R1 Support** Beautiful rendering for collapsible reasoning/thought blocks using `<think>` tags.\r\n* **Offline RAG** Retrieval-augmented generation powered by local document ingestion.\r\n\r\n### 🎙️ Audio & Accessibility\r\n\r\n* **Neural TTS** High-quality offline text-to-speech for AI responses.\r\n* **Voice STT** Dictate prompts directly into the chat interface.\r\n\r\n### 🔒 Privacy & Performance\r\n\r\n* **Ad-Free Experience** Removed all legacy ad SDKs for a cleaner, fully private offline experience.\r\n* **Local Performance Benchmarker** Measure and visualize inference speed directly on your device (tokens/sec).\r\n\r\n---\r\n\r\n## 📦 Installation\r\n\r\n1. Download the attached `pocketllm-lite-v1.0.13.apk`\r\n2. If prompted, enable **Install from Unknown Sources** in Android settings\r\n3. Open the APK to install or update the app\r\n\r\n**Full Changelog:**\r\n[[v1.0.10 → v1.0.13 Comparison](https://github.com/PocketLLM/pocketllm-lite/compare/v1.0.10...v1.0.13)](https://github.com/PocketLLM/pocketllm-lite/compare/v1.0.10...v1.0.13)",
       "assets": [
         {
           "name": "pocketllm-lite-v1.0.13.apk",
           "size": 83461852,
           "digest": "sha256:3d0fafcec4b66e1754c697dad09862fb26ed5c8aed69985b92ef6954fcd52187",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/v1.0.13/pocketllm-lite-v1.0.13.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.13/pocketllm-lite-v1.0.13.apk"
         }
       ]
     },
@@ -762,26 +762,26 @@
       "prerelease": false,
       "draft": false,
       "published_at": "2026-02-17T10:47:26Z",
-      "html_url": "https://github.com/PocketLLM/pocketllm-lite/releases/tag/release-v1.0.10",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/release-v1.0.10",
       "body": "# Release Notes - Version 1.0.10\r\n\r\n## **Highlights: Material 3 Expressive Redesign & System Prompt Library**\r\nThis release brings a major visual overhaul to the application, adopting **Material 3 Expressive** design principles. We've introduced a stunning new **Chat Appearance** page with live previews, theme presets, and granular control over your chat interface. Additionally, we've launched a dedicated **System Prompt Library** for better management of your AI personas.\r\n\r\n---\r\n\r\n## **Feature List**\r\n\r\n### **🤖 AI Chat & Interaction**\r\n*   **Ollama Integration**: Seamlessly connect to local Ollama instances.\r\n*   **Model Management**: View, pull, and delete local LLM models directly from the app.\r\n*   **Real-time Streaming**: Enjoy fast, token-by-token response streaming.\r\n*   **Multimodal Support**: Attach images to your chats (Vision model compatible).\r\n*   **File Attachments**: Upload text files for the AI to analyze and discuss.\r\n*   **Chat History**: Auto-saves all your conversations locally.\r\n*   **Markdown Support**: Full rendering of code blocks, tables, and formatted text.\r\n*   **Prompt Enhancer**: Automatically optimize simple prompts into detailed instructions.\r\n\r\n### **🎨 Customization & Appearance (New!)**\r\n*   **Live Preview**: See your changes instantly with a new interactive preview card.\r\n*   **Theme Presets**: One-tap application of curated themes (Ocean Breeze, Midnight Glow, Obsidian, etc.).\r\n*   **Granular Control**:\r\n    *   **Colors**: Pick custom colors for User and AI bubbles using a new advanced color picker.\r\n    *   **Typography**: Adjust font size with precise stepper controls.\r\n    *   **Layout**: Fine-tune chat padding and bubble corner radius (Sharp, Rounded, Pill).\r\n*   **Advanced Options**: Toggle sender avatars and set custom background colors.\r\n*   **Haptic Feedback**: Meaningful vibrations for interactions (can be toggled).\r\n\r\n### **🧠 System Prompt Library (New!)**\r\n*   **Dedicated Management Page**: A new screen to organize all your system prompts.\r\n*   **CRUD Operations**: Create, Read, Update, and Delete system prompts with ease.\r\n*   **Usage**: Select saved prompts quickly when starting new chats to define AI behavior (e.g., \"Python Expert\", \"Creative Writer\").\r\n\r\n### **📚 Knowledge & Organization**\r\n*   **Chat Archives**: clean up your main list by archiving old conversations.\r\n*   **Starred Messages**: Bookmark important messages for quick access later.\r\n*   **Media Gallery**: Browse all images sent/received across all chats in one place.\r\n*   **Tags**: Organize chats with custom tags for easy filtering.\r\n*   **Full Text Search**: Search through your chat history to find specific information.\r\n\r\n### **📊 Activity & Insights**\r\n*   **Usage Statistics**: Visual charts showing daily message counts and token usage.\r\n*   **Activity Log**: detailed history of app actions (model pulls, deletions, settings changes).\r\n*   **Profile**: Manage your user profile details.\r\n\r\n### **⚙️ Core Features**\r\n*   **Privacy First**: All data is stored locally on your device using Hive.\r\n*   **Offline Capable**: Works completely offline (requires local Ollama instance).\r\n*   **Dark/Light Mode**: Full support for system, light, and dark themes.\r\n*   **Export/Import**: Backup your entire chat history and settings to a JSON file.\r\n*   **Onboarding**: Smooth introduction flow for new users.\r\n\r\n---\r\n\r\n## **Technical Improvements**\r\n*   **Performance**: Optimized list rendering for long chat histories.\r\n*   **UI Polish**: Fixed negative constraint layout issues in customization screen.\r\n*   **Dependencies**: Updated core packages for better stability.\r\n",
       "assets": [
         {
           "name": "pocket-llm-1.0.10-armeabi-v7a-release.apk",
           "size": 26724142,
           "digest": "sha256:7365c277cbe1ee2121d89271454d447f295d5f4da8941f339b914817343ae727",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/release-v1.0.10/pocket-llm-1.0.10-armeabi-v7a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/release-v1.0.10/pocket-llm-1.0.10-armeabi-v7a-release.apk"
         },
         {
           "name": "pocket-llm-1.0.10-x86_64-release.apk",
           "size": 30007151,
           "digest": "sha256:6ffb49d6e278a9d979b8111d99b0d2deae470dae7021dc5a5ba122cfa246fa55",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/release-v1.0.10/pocket-llm-1.0.10-x86_64-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/release-v1.0.10/pocket-llm-1.0.10-x86_64-release.apk"
         },
         {
           "name": "pocketllm-lite-1.0.10-arm64-v8a-release.apk",
           "size": 28834896,
           "digest": "sha256:df801a7cb85a8d7ec677b90ed38b957a14c8d2b5a223070b6816f90f0c939ddf",
-          "browser_download_url": "https://github.com/PocketLLM/pocketllm-lite/releases/download/release-v1.0.10/pocketllm-lite-1.0.10-arm64-v8a-release.apk"
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/release-v1.0.10/pocketllm-lite-1.0.10-arm64-v8a-release.apk"
         }
       ]
     }

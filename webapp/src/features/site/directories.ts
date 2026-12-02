@@ -141,7 +141,7 @@ export const LISTINGS: readonly Listing[] = [
   {
     id: "hashnode",
     label: "Hashnode",
-    href: "https://pocketllm-lite.hashnode.dev",
+    href: "https://blorple.hashnode.dev",
     group: "writeup",
   },
   {

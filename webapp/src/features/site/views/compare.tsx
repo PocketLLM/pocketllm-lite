@@ -7,7 +7,6 @@ import {
   SITE_NAME,
 } from '../config';
 import {
-  Callout,
   CtaBand,
   FaqList,
   PageHero,
@@ -152,25 +151,25 @@ const HUB_LINKS = [
     label: 'Comparison',
     title: 'Blorple (formerly PocketLLM) vs PocketPal AI',
     body: 'The strongest store app, compared honestly. PocketPal wins on distribution, iOS and voices; Blorple wins on documents and auditability.',
-    href: '/compare/pocketllm-vs-pocketpal-ai',
+    href: '/compare/blorple-vs-pocketpal-ai',
   },
   {
     label: 'Comparison',
     title: 'Blorple (formerly PocketLLM) vs Pocket LLM',
     body: 'Two MIT Android apps. Pocket LLM has LiteRT, OCR, a LAN web UI and a €2.99 Pro tier; Blorple is GGUF-first with document citations.',
-    href: '/compare/pocketllm-vs-pocket-llm',
+    href: '/compare/blorple-vs-pocket-llm',
   },
   {
     label: 'Comparison',
     title: 'Blorple (formerly PocketLLM) vs MLC LLM',
     body: 'A compiler and runtime compared with an end-user app. Different jobs, different install effort, different model formats.',
-    href: '/compare/pocketllm-vs-mlc-llm',
+    href: '/compare/blorple-vs-mlc-llm',
   },
   {
     label: 'Comparison',
     title: 'Blorple (formerly PocketLLM) vs Ollama',
     body: 'Ollama runs on your computer. Blorple runs on your phone and can use Ollama as a server. They work well together.',
-    href: '/compare/pocketllm-vs-ollama',
+    href: '/compare/blorple-vs-ollama',
   },
   {
     label: 'Roundup',
@@ -207,16 +206,7 @@ export function CompareHubPage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="We build one of these apps" tone="warn">
-            <p>
-              Blorple is this project. We try to compensate by stating
-              the other app&apos;s advantages first and linking to their own
-              documentation. We have not run a head-to-head speed or quality
-              test, so none of these pages claim one.
-            </p>
-          </Callout>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
+          <div className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
             <SectionHead
               eyebrow="The comparisons"
               title={
@@ -369,7 +359,7 @@ export function PocketPalComparison() {
           name: 'Blorple (formerly PocketLLM) vs PocketPal AI',
           description:
             'A factual comparison of Blorple and PocketPal AI: platforms, distribution, models, documents, voice, pricing, network controls and verification.',
-          path: '/compare/pocketllm-vs-pocketpal-ai',
+          path: '/compare/blorple-vs-pocketpal-ai',
         })}
       />
       <PageHero
@@ -381,7 +371,7 @@ export function PocketPalComparison() {
           { name: 'Compare', path: '/compare' },
           {
             name: 'vs PocketPal AI',
-            path: '/compare/pocketllm-vs-pocketpal-ai',
+            path: '/compare/blorple-vs-pocketpal-ai',
           },
         ]}
       >
@@ -394,7 +384,7 @@ export function PocketPalComparison() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="The short answer" tone="neutral">
+          <Prose>
             <p>
               If you want a polished app from the App Store or Play Store, with
               iOS support and on-device neural voices, PocketPal is the safer
@@ -403,7 +393,7 @@ export function PocketPalComparison() {
               blocks app traffic, Blorple is built for that. Neither is a
               drop-in replacement for the other.
             </p>
-          </Callout>
+          </Prose>
 
           <CompareTable
             them="PocketPal AI"
@@ -589,7 +579,7 @@ export function PocketPalComparison() {
 
           <ComparisonFaq
             items={POCKETPAL_FAQ}
-            path="/compare/pocketllm-vs-pocketpal-ai"
+            path="/compare/blorple-vs-pocketpal-ai"
           />
 
           <div className="section" style={{ paddingBottom: 0 }}>
@@ -694,7 +684,7 @@ export function PocketLlmComparison() {
           name: 'Blorple (formerly PocketLLM) vs Pocket LLM',
           description:
             'A factual comparison of two MIT Android local-AI apps: model formats, document tools, voice, LAN server, pricing and distribution.',
-          path: '/compare/pocketllm-vs-pocket-llm',
+          path: '/compare/blorple-vs-pocket-llm',
         })}
       />
       <PageHero
@@ -704,7 +694,7 @@ export function PocketLlmComparison() {
         lede="Pocket LLM bets on LiteRT and ONNX with a Play Store build and a Pro tier. Blorple bets on GGUF, pinned models and an auditable workspace. Both are MIT licensed. The names are similar; the products are not."
         trail={[
           { name: 'Compare', path: '/compare' },
-          { name: 'vs Pocket LLM', path: '/compare/pocketllm-vs-pocket-llm' },
+          { name: 'vs Pocket LLM', path: '/compare/blorple-vs-pocket-llm' },
         ]}
       >
         <div className="pill-row">
@@ -716,7 +706,7 @@ export function PocketLlmComparison() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="The short answer" tone="neutral">
+          <Prose>
             <p>
               Pocket LLM is the easier install and the broader toolkit: Play
               Store distribution, LiteRT/ONNX, scanned-PDF OCR, audio
@@ -728,7 +718,7 @@ export function PocketLlmComparison() {
               Pocket LLM is ahead. If you want to inspect the model path and the
               network boundary, keep reading.
             </p>
-          </Callout>
+          </Prose>
 
           <CompareTable
             them="Pocket LLM"
@@ -899,7 +889,7 @@ export function PocketLlmComparison() {
 
           <ComparisonFaq
             items={POCKET_LLM_FAQ}
-            path="/compare/pocketllm-vs-pocket-llm"
+            path="/compare/blorple-vs-pocket-llm"
           />
 
           <div className="section" style={{ paddingBottom: 0 }}>
@@ -1004,7 +994,7 @@ export function MlcComparison() {
           name: 'Blorple (formerly PocketLLM) vs MLC LLM',
           description:
             'MLC LLM is a compiler and runtime for pre-converted models. Blorple is an Android GGUF chat app. A comparison of purpose, install effort and trade-offs.',
-          path: '/compare/pocketllm-vs-mlc-llm',
+          path: '/compare/blorple-vs-mlc-llm',
         })}
       />
       <PageHero
@@ -1014,7 +1004,7 @@ export function MlcComparison() {
         lede="MLC LLM is a compiler, runtime and SDK for running models on many devices. Blorple is an Android chat workspace for GGUF files. Comparing them feature by feature misses the point, so this page compares the jobs they do."
         trail={[
           { name: 'Compare', path: '/compare' },
-          { name: 'vs MLC LLM', path: '/compare/pocketllm-vs-mlc-llm' },
+          { name: 'vs MLC LLM', path: '/compare/blorple-vs-mlc-llm' },
         ]}
       >
         <div className="pill-row">
@@ -1026,7 +1016,7 @@ export function MlcComparison() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="The short answer" tone="neutral">
+          <Prose>
             <p>
               If you are building or researching on-device inference and want a
               compiler, GPU-focused runtime and SDKs across Android, iOS, WebGPU
@@ -1035,7 +1025,7 @@ export function MlcComparison() {
               Blorple is the shorter path. MLC Chat is a demo of the
               runtime, not a general GGUF client.
             </p>
-          </Callout>
+          </Prose>
 
           <CompareTable
             them="MLC LLM"
@@ -1185,7 +1175,7 @@ export function MlcComparison() {
 
           <ComparisonFaq
             items={MLC_FAQ}
-            path="/compare/pocketllm-vs-mlc-llm"
+            path="/compare/blorple-vs-mlc-llm"
           />
 
           <div className="section" style={{ paddingBottom: 0 }}>
@@ -1289,7 +1279,7 @@ export function OllamaComparison() {
           name: 'Blorple (formerly PocketLLM) vs Ollama',
           description:
             'Ollama is a desktop and server runtime. Blorple is an Android client that can use Ollama over the network or run GGUF models on the phone itself.',
-          path: '/compare/pocketllm-vs-ollama',
+          path: '/compare/blorple-vs-ollama',
         })}
       />
       <PageHero
@@ -1299,7 +1289,7 @@ export function OllamaComparison() {
         lede="Ollama runs models on a computer. Blorple runs them on your phone and can also use Ollama as a server. They are complementary, not interchangeable. Here is when to use which, including the network setup that makes it work."
         trail={[
           { name: 'Compare', path: '/compare' },
-          { name: 'vs Ollama', path: '/compare/pocketllm-vs-ollama' },
+          { name: 'vs Ollama', path: '/compare/blorple-vs-ollama' },
         ]}
       >
         <div className="pill-row">
@@ -1311,7 +1301,7 @@ export function OllamaComparison() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="The short answer" tone="good">
+          <Prose>
             <p>
               If you have a laptop, desktop or homelab with the RAM to run a
               larger model, run Ollama there and point Blorple at it.
@@ -1319,7 +1309,7 @@ export function OllamaComparison() {
               computer, run a GGUF model on the phone instead. Blorple
               supports both; Ollama is the server half.
             </p>
-          </Callout>
+          </Prose>
 
           <CompareTable
             them="Ollama"
@@ -1476,7 +1466,7 @@ export function OllamaComparison() {
 
           <ComparisonFaq
             items={OLLAMA_FAQ}
-            path="/compare/pocketllm-vs-ollama"
+            path="/compare/blorple-vs-ollama"
           />
 
           <div className="section" style={{ paddingBottom: 0 }}>
@@ -1642,7 +1632,7 @@ export function BestOfflineAppsPage() {
         kicker="Roundup"
         muted="Four honest picks,"
         title=" one biased author."
-        lede="This is not a paid list. There are no affiliate links and no sponsored placements. We build one of these apps, so read the bias warning, then read the sources. The right choice depends on your phone, your models and your threat model."
+        lede="No affiliate links and no sponsored placements. Compare every option by your phone, your models and your threat model."
         trail={[
           { name: 'Compare', path: '/compare' },
           {
@@ -1660,16 +1650,7 @@ export function BestOfflineAppsPage() {
 
       <section className="section-tight">
         <div className="shell">
-          <Callout title="Bias warning" tone="warn">
-            <p>
-              Blorple is this project. We have tried to state where the
-              other apps are better, because a roundup that hides that is
-              useless. We have not tested every app on the same phone, and we do
-              not have a lab. Treat this as a map, not a verdict.
-            </p>
-          </Callout>
-
-          <div className="section" style={{ paddingBottom: 0 }}>
+          <div className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
             <SectionHead
               eyebrow="The picks"
               title={

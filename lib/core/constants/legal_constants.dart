@@ -59,6 +59,9 @@ While a model downloads or a long reply is generated, Android shows a notificati
 
 _Formerly PocketLLM Lite · renamed 2026-12-02. Same app, same MIT code, same developer._
 
+**Website:** https://www.blorple.app  
+**Source:** https://github.com/blorpleapp/blorple  
+
 **Developed By: Prashant Choudhary (Mr-Dark-debug on GitHub)**  
 **Developer Profile: https://github.com/Mr-Dark-debug**  
 
