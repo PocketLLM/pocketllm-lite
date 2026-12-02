@@ -40,6 +40,7 @@ We use a specific versioning pattern:
 
 - **LiteRT-LM models (Gemma 4) reloaded on the CPU on every message:** an unsupported thinking-budget option was mistaken for a GPU failure.
 - **Back from Code mode** returns to the chat instead of closing the app.
+- **Pairing links** no longer show a "Page Not Found" screen with the bridge token on it, and the pairing prompt is no longer lost when a link opens the app.
 - **The waiting orb** sits at the left, where the reply appears.
 - **Clearer errors:** cut-off steps and a stopped model engine now say what happened and what to do; declined, blocked and failed commands are labelled separately, and unfinished tool cards are no longer saved as running.
 
@@ -48,6 +49,10 @@ We use a specific versioning pattern:
 - `blorple://pair` links may only point at `127.0.0.1`, need a well-formed token and always ask before pairing or replacing a bridge.
 - Release builds write no debug output to logcat; R8 keep rules are narrowed; Android 12+ data extraction rules exclude everything from cloud backup and device transfer.
 - The Google Play build compiles out the APK self-installer and the direct SMS tools along with their permissions.
+- Official builds refuse to run if they were modified and signed again. Builds from source are not affected.
+- Plain `http://` now works only for this device and local network addresses (including Tailscale); anything else needs `https://`.
+- Google ML Kit (translation, text recognition, background removal) asks before its first use and can be turned off under Privacy & Network.
+- Website development dependencies updated to clear known advisories.
 
 ## [1.0.64]
 

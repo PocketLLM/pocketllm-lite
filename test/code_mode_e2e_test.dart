@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pocketllm_lite/core/widgets/context_window_packer.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/tool_call_record.dart';
@@ -12,6 +13,7 @@ import 'package:pocketllm_lite/features/chat/presentation/widgets/tool_calls_tim
 import 'package:pocketllm_lite/features/code/domain/code_models.dart';
 import 'package:pocketllm_lite/features/code/presentation/screens/code_docs_screen.dart';
 import 'package:pocketllm_lite/features/code/presentation/widgets/device_setup_sheet.dart';
+import 'package:pocketllm_lite/features/code/presentation/widgets/pairing_confirm_dialog.dart';
 import 'package:pocketllm_lite/features/code/presentation/widgets/permission_mode_sheet.dart';
 import 'package:pocketllm_lite/features/code/services/ansi_terminal_buffer.dart';
 import 'package:pocketllm_lite/features/code/services/bridge_client.dart';
@@ -220,6 +222,37 @@ void main() {
   });
 
   group('Pairing URI & ANSI VT100 terminal buffer', () {
+    testWidgets('pairing waits until the splash screen is gone',
+        (tester) async {
+      final router = GoRouter(
+        initialLocation: '/splash',
+        routes: [
+          GoRoute(path: '/splash', builder: (_, __) => const SizedBox()),
+          GoRoute(path: '/chat', builder: (_, __) => const SizedBox()),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      var ready = false;
+      unawaited(waitForStartup(router).then((_) => ready = true));
+      await tester.pumpAndSettle();
+      expect(ready, isFalse);
+
+      router.go('/chat');
+      await tester.pumpAndSettle();
+      expect(ready, isTrue);
+    });
+
+    test('Android keeps pairing links away from the router', () {
+      final manifest =
+          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(
+        manifest,
+        matches(
+            RegExp(r'flutter_deeplinking_enabled"\s+android:value="false"')),
+      );
+    });
+
     test('parses valid blorple://pair deep links and normalizes localhost', () {
       final parsed = BridgePairingPayload.tryParseUri(
         'blorple://pair?host=localhost&port=8765&token=blrp_abc123def456789&backend=termux&name=Pixel%2010',

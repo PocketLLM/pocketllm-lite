@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "Blorple is a free, open-source offline AI workspace for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device, chat with local PDFs, translate 59 languages offline, generate images, run 20+ tools and MCP servers, or connect Ollama — with no account and zero telemetry.",
+    "Blorple is a free, open-source offline AI workspace for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device, chat with local PDFs, translate 59 languages offline, generate images, run 20+ tools and MCP servers, or connect Ollama — with no account and no analytics of its own.",
   keywords: [
     "Blorple",
     "offline AI Android",
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     "local RAG PDF Android",
     "offline AI translator Android",
     "local OpenAI API server Android",
-    "open source AI app no telemetry",
+    "open source private AI app",
     "MCP Android AI",
   ],
   authors: [{ name: "Blorple contributors" }],

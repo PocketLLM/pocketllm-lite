@@ -115,3 +115,10 @@ node scripts/release/verify-apk-signature.mjs build/app/outputs/flutter-apk/*-re
 node scripts/release/checksums.mjs build/app/outputs/flutter-apk/SHA256SUMS.txt \
   build/app/outputs/flutter-apk/*-release.apk
 ```
+
+## Signature check
+
+Builds made with `-Prelease.requireSigning=true` run only when signed by a
+certificate listed in `android/app/src/main/kotlin/com/pocketllm/pocketllm_lite/SignatureGuard.kt`
+or when installed by Google Play. If you sign official builds with your own key,
+add its SHA-256 fingerprint there.

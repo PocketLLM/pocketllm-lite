@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/widgets/ml_kit_consent.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../services/local_ocr_service.dart';
 import '../../../../services/network_gateway.dart';
@@ -45,7 +46,17 @@ class _TranslatorScreenState extends ConsumerState<TranslatorScreen> {
   @override
   void initState() {
     super.initState();
-    _refreshPacks();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  /// Everything on this screen runs on Google ML Kit, so ask before using it.
+  Future<void> _start() async {
+    if (!mounted) return;
+    if (!await askMlKitConsent()) {
+      if (mounted && context.canPop()) context.pop();
+      return;
+    }
+    await _refreshPacks();
   }
 
   @override

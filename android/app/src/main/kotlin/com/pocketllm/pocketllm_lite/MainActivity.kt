@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import android.os.StatFs
 import com.google.mlkit.vision.common.InputImage
@@ -48,6 +49,13 @@ class MainActivity : FlutterActivity() {
     private var shareMethodChannel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private val shareHandler by lazy { ShareIntentHandler(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (BuildConfig.ENFORCE_SIGNATURE && !SignatureGuard.isTrusted(this)) {
+            SignatureGuard.block(this)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

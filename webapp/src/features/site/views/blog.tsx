@@ -520,7 +520,7 @@ export function NoAnalyticsPost() {
       lede="Blorple ships with zero advertising, analytics or crash-reporting SDKs. Every optional network destination is explicit and verifiable — here is the architecture, the CI regression test that enforces it, and how to audit it yourself."
       published="2026-11-30"
       schemaTitle="Why this app has no analytics"
-      schemaDescription="No ads, no analytics, no crash SDKs. What that costs the project, what still contacts the network, and how to verify the claim yourself."
+      schemaDescription="No ads, and no analytics or crash SDK of its own. What that costs the project, what still contacts the network, and how to verify the claim yourself."
       relatedPaths={[
         '/blog/strict-offline-is-not-airplane-mode',
         '/blog/audit-network-traffic-netguard',
@@ -569,7 +569,12 @@ export function NoAnalyticsPost() {
             <p>
               The point is not that the app is incapable of making a request.
               It is that the app does not carry a general-purpose measurement
-              SDK that reports how you use it.
+              SDK that reports how you use it. </p>
+            <p>
+              One library does report to its maker. Google ML Kit, used for
+              translation, text recognition and background removal, sends
+              Google diagnostic data. From version 1.0.65 the app asks before
+              it first uses ML Kit.
             </p>
 
             <h2>The rule is enforced by a test, not a promise</h2>

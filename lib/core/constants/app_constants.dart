@@ -63,6 +63,7 @@ class AppConstants {
   static const String strictOfflineModeKey = 'strict_offline_mode';
   static const String tavilySearchEnabledKey = 'tavily_search_enabled';
   static const String githubSkillsEnabledKey = 'github_skills_enabled';
+  static const String mlKitAllowedKey = 'mlkit_allowed';
   static const String autoMemoryExtractionKey = 'auto_memory_extraction';
   static const String networkAuditLogKey = 'network_audit_log_v1';
   static const String localMemoryRecordsKey = 'local_memory_records_v2';

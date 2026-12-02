@@ -936,7 +936,7 @@ export function DownloadPage() {
           <span className="pill">{version}</span>
           <span className="pill">{ANDROID_MIN}+</span>
           <span className="pill">No account</span>
-          <span className="pill">No analytics</span>
+          <span className="pill">No ads</span>
         </div>
       </PageHero>
 

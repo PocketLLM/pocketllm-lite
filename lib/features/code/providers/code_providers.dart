@@ -457,6 +457,7 @@ final bridgePairingCoordinatorProvider = Provider<void>((ref) {
   final channel = ref.watch(bridgePairingChannelProvider);
 
   Future<void> process(BridgePairingPayload payload) async {
+    await waitForStartup(ref.read(routerProvider));
     final replacing = ref
         .read(codeDevicesProvider)
         .devices

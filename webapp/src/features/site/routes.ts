@@ -35,7 +35,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/',
     title: 'Blorple — Private, offline AI workspace for Android',
     description:
-      'Blorple is a free, open-source offline AI app for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device, chat with local PDFs, translate 59 languages, generate images, run tools & MCP servers, or connect Ollama — with no account and zero telemetry.',
+      'Blorple is a free, open-source offline AI app for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device, chat with local PDFs, translate 59 languages, generate images, run tools & MCP servers, or connect Ollama — with no account and no analytics of its own.',
     kicker: 'Blorple',
     group: 'Product',
     priority: 1,
@@ -436,7 +436,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/blog/no-analytics-policy',
     title: 'Why this app has no analytics',
     description:
-      'No ads, no analytics, no crash SDKs. What that costs the project, what still contacts the network, and how to verify the claim yourself.',
+      'No ads, and no analytics or crash SDK of its own. What that costs the project, what still contacts the network, and how to verify the claim yourself.',
     kicker: 'Engineering',
     group: 'Blog',
     priority: 0.6,
@@ -492,7 +492,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/privacy',
     title: 'Privacy policy',
     description:
-      'How Blorple handles your data: local storage, optional network features, on-device voice, the local API server and zero analytics SDKs.',
+      'How Blorple handles your data: local storage, optional network features, on-device voice, the local API server and Google ML Kit.',
     kicker: 'Legal',
     group: 'Legal',
     priority: 0.4,

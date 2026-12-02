@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show InternetAddress, InternetAddressType;
 
 import 'package:http/http.dart' as http;
 
@@ -117,21 +116,7 @@ class McpToolServerConfig {
     if (uri == null || uri.host.isEmpty) return 'Enter a valid server URL.';
     if (uri.scheme == 'https') return null;
     if (uri.scheme != 'http') return 'Use an https:// address.';
-    var host = uri.host;
-    if (host == 'localhost' || host.endsWith('.local')) return null;
-    if (host.startsWith('[') && host.endsWith(']')) {
-      host = host.substring(1, host.length - 1);
-    }
-    final address = InternetAddress.tryParse(host);
-    if (address != null && address.type != InternetAddressType.unix) {
-      if (address.isLoopback || address.isLinkLocal) return null;
-      final octets = address.rawAddress;
-      final isPrivateV4 = address.type == InternetAddressType.IPv4 &&
-          (octets[0] == 10 ||
-              (octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31) ||
-              (octets[0] == 192 && octets[1] == 168));
-      if (isPrivateV4) return null;
-    }
+    if (NetworkPolicyService().isLocalNetwork(uri)) return null;
     return 'Plain http:// is only allowed on this device or your local network.';
   }
 

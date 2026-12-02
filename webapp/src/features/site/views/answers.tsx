@@ -584,7 +584,7 @@ export function SecurityPage() {
         trail={[{ name: 'Security', path: '/security' }]}
       >
         <div className="pill-row">
-          <span className="pill">No analytics SDKs</span>
+          <span className="pill">No ads</span>
           <span className="pill">AES-256-GCM backups</span>
           <span className="pill">Loopback by default</span>
           <span className="pill">MIT licensed</span>

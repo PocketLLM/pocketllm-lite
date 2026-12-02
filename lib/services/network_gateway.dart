@@ -175,6 +175,12 @@ class NetworkGateway {
     String trigger,
     String infoSent,
   ) {
+    if (uri.scheme == 'http' && !_policy.isLocalNetwork(uri)) {
+      throw const NetworkPolicyError(
+        'Plain http:// only works on this device or your local network. '
+        'Use https://.',
+      );
+    }
     final result = _policy.evaluateConnection(
       uri: uri,
       purpose: purpose,

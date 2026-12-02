@@ -158,7 +158,7 @@ export function PrivacyPage() {
 
             <h2>2. Zero developer collection &amp; CI enforcement</h2>
             <p>
-              Blorple is built on a strict zero-telemetry policy:
+              Blorple collects no usage data for its developer:
             </p>
             <ul>
               <li>
@@ -169,7 +169,7 @@ export function PrivacyPage() {
               <li>
                 <strong>No behavioural analytics or remote crash reporters:</strong>{' '}
                 the App does not include Firebase Analytics, Mixpanel, Sentry,
-                Crashlytics, or similar telemetry libraries.
+                Crashlytics, or similar analytics libraries. Google ML Kit is the exception described in section 5.
               </li>
               <li>
                 <strong>Automated regression enforcement:</strong> automated
@@ -462,7 +462,7 @@ export function PrivacyPage() {
               </table>
             </div>
             <p>
-              <strong>Google ML Kit.</strong> Translation, text recognition, language identification and background removal use Google&apos;s ML Kit SDKs. ML Kit sends Google diagnostic and usage data over HTTPS: device manufacturer, model and OS version, app package and version, a per-installation identifier, performance figures, input and output sizes, event types and error codes. Your text and images are processed on the device. Strict Offline mode does not control this SDK traffic. Details:{' '}
+              <strong>Google ML Kit.</strong> Translation, text recognition, language identification and background removal use Google&apos;s ML Kit SDKs. ML Kit sends Google diagnostic and usage data over HTTPS: device manufacturer, model and OS version, app package and version, a per-installation identifier, performance figures, input and output sizes, event types and error codes. Your text and images are processed on the device. From version 1.0.65 the app asks before it first uses ML Kit, and you can turn it off under Privacy &amp; Network. Strict Offline mode does not control this SDK traffic. Details:{' '}
               <a href="https://developers.google.com/ml-kit/android-data-disclosure">
                 Google&apos;s ML Kit data disclosure
               </a>

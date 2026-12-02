@@ -825,6 +825,15 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                               setState(() {});
                             },
                     ),
+                    LiquidGlassToggleListTile(
+                      secondary: const AppIcon(AppIcons.extensionRounded),
+                      title: const Text('Google ML Kit'),
+                      value: networkService.isMlKitAllowed,
+                      onChanged: (val) async {
+                        await networkService.setMlKitAllowed(val);
+                        if (mounted) setState(() {});
+                      },
+                    ),
                     ListTile(
                       leading: const AppIcon(AppIcons.fontDownloadOffRounded),
                       title: const Text('Bundled Local Fonts'),

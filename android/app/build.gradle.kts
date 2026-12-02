@@ -102,6 +102,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "ENFORCE_SIGNATURE", "false")
+        }
+        getByName("profile") {
+            buildConfigField("boolean", "ENFORCE_SIGNATURE", "false")
+        }
         release {
             // Signing config - using release keystore if available, fallback to debug for development
             // Without a release keystore (and without -Prelease.requireSigning)
@@ -116,6 +122,9 @@ android {
             // Enable ProGuard/R8 for shrinking, optimization, and obfuscation
             isMinifyEnabled = true
             isShrinkResources = true
+
+            // Official builds refuse to run once re-signed (SignatureGuard).
+            buildConfigField("boolean", "ENFORCE_SIGNATURE", requireReleaseSigning.toString())
             
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

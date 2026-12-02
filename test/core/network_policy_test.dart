@@ -50,6 +50,44 @@ void main() {
     expect(local.allowed, isTrue);
   });
 
+  test('plain http is limited to this device and private networks', () {
+    for (final host in [
+      '127.0.0.1',
+      'localhost',
+      '192.168.1.4',
+      '10.0.2.2',
+      '172.20.0.5',
+      '100.101.102.103',
+      '[fd00::1]',
+      'desktop',
+      'nas.local',
+      'box.tail1234.ts.net',
+    ]) {
+      expect(service.isLocalNetwork(Uri.parse('http://$host:11434')), isTrue,
+          reason: host);
+    }
+    for (final host in [
+      'example.com',
+      '8.8.8.8',
+      '172.32.0.1',
+      '100.128.0.1',
+      '134744072',
+      '0x08080808',
+      '0.0.0.0',
+      '[2001:db8::1]',
+      'localhost.evil.example',
+    ]) {
+      expect(service.isLocalNetwork(Uri.parse('http://$host:11434')), isFalse,
+          reason: host);
+    }
+  });
+
+  test('ML Kit stays off until the user allows it', () async {
+    expect(service.isMlKitAllowed, isFalse);
+    await service.setMlKitAllowed(true);
+    expect(service.isMlKitAllowed, isTrue);
+  });
+
   test('isLoopback correctly identifies local endpoints', () {
     expect(service.isLoopback(Uri.parse('http://127.0.0.1:11434')), isTrue);
     expect(service.isLoopback(Uri.parse('http://localhost:11434')), isTrue);

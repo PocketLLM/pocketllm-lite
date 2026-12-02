@@ -8,6 +8,8 @@
 - **Sidebar Background Tasks Monitor:** inspect Running and Finished shell jobs across sessions with live timers, full stdout logs, jump-to-terminal, and direct Stop controls.
 - **Five Permission Modes:** switch between **Manual**, **Accept edits**, **Plan**, **Build**, and red **Bypass all** (with warning confirmation and catastrophic command protection) directly in the composer toolbar or `+` menu, plus inline Approve / Edit / Deny shell cards and generated artifact previews.
 
+- **Harder to tamper with:** official builds refuse to run once re-signed, plain `http://` is limited to your own device and network, and Google ML Kit asks before its first use.
+
 ### Media
 
 `docs/videos/v1-0-65-code-mode.mp4` (also live with scroll animation at `https://www.blorple.app/code`).

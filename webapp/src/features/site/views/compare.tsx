@@ -283,7 +283,7 @@ export function CompareHubPage() {
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">A complete, free, zero-telemetry Android AI workspace</th>
+                    <th scope="row">A complete, free, ad-free Android AI workspace</th>
                     <td>Blorple</td>
                     <td>GGUF + LiteRT-LM, hybrid PDF RAG with citations, 59-language translator, Image Studio, Whisper + neural TTS, 20+ tools, MCP, /ui API server, Strict Offline, no paid tier.</td>
                   </tr>
@@ -346,7 +346,7 @@ const POCKETPAL_FAQ: Faq[] = [
   {
     question: 'Does Blorple paywall voice or the local API server?',
     answer:
-      'No. Blorple has zero ads, zero tracking SDKs, and zero paid Plus or Pro tier. Hands-free Whisper voice conversation, neural TTS, Image Studio, offline translation and the local OpenAI server + browser UI (/ui) are all free and open source.',
+      'No. Blorple has zero ads, no tracking SDK of its own, and zero paid Plus or Pro tier. Hands-free Whisper voice conversation, neural TTS, Image Studio, offline translation and the local OpenAI server + browser UI (/ui) are all free and open source.',
   },
 ];
 
@@ -462,7 +462,7 @@ export function PocketPalComparison() {
               },
               {
                 label: 'Network controls & Backups',
-                us: 'One-switch Strict Offline Mode, live session audit log, CI zero-telemetry tests and AES-256-GCM encrypted .pllm backups',
+                us: 'One-switch Strict Offline Mode, live session audit log, CI tests that block ad and analytics SDKs and AES-256-GCM encrypted .pllm backups',
                 them: 'Per-feature network triggers; no Strict Offline audit firewall or .pllm archive documented',
               },
               {
@@ -641,7 +641,7 @@ const POCKET_LLM_FAQ: Faq[] = [
   {
     question: 'Does Blorple work without Google Play?',
     answer:
-      'Yes. Production-signed GitHub APKs (with SHA-256 verification and v3 in-place upgrades on Android 9+) deliver the complete app with zero Play Store dependency and zero telemetry.',
+      'Yes. Production-signed GitHub APKs (with SHA-256 verification and v3 in-place upgrades on Android 9+) deliver the complete app with zero Play Store dependency and no analytics of its own.',
   },
 ];
 
@@ -1764,7 +1764,7 @@ export function BestOfflineAppsPage() {
             <Prose>
               <h2>&ldquo;I want the most complete offline AI app for free&rdquo;</h2>
               <p>
-                Blorple. Every feature is unlocked with zero ads, zero telemetry
+                Blorple. Every feature is unlocked with zero ads, no analytics of its own
                 and zero paid tier: dual GGUF + LiteRT-LM models, hybrid PDF RAG
                 with source citations, 59-language text &amp; camera translation,
                 Image Studio, Whisper + neural TTS, 20+ Android tools, MCP
@@ -1792,7 +1792,7 @@ export function BestOfflineAppsPage() {
               <p>
                 Blorple pins byte sizes and SHA-256 checksums for starter models,
                 ships production-signed APKs with published `SHA256SUMS.txt`,
-                enforces zero analytics SDKs in CI, and logs outbound requests in
+                blocks ad and analytics SDK dependencies in CI, and logs outbound requests in
                 Strict Offline Mode.
               </p>
 

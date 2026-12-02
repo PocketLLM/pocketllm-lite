@@ -31,7 +31,7 @@ export function GET() {
   const lines: string[] = [
     `# ${SITE_NAME}`,
     '',
-    '> Blorple is a free, MIT-licensed, zero-telemetry offline AI workspace for Android (7.0+). Run GGUF (llama.cpp) and LiteRT-LM models directly on your phone or connect Ollama / OpenAI-compatible endpoints, search private PDFs with source citations, translate 59 languages offline, generate images on-device, call confirmed Android tools and MCP servers, or expose a local OpenAI API with a browser chat UI (/ui) — with zero account and zero paid tier.',
+    '> Blorple is a free, MIT-licensed offline AI workspace for Android (7.0+). Run GGUF (llama.cpp) and LiteRT-LM models directly on your phone or connect Ollama / OpenAI-compatible endpoints, search private PDFs with source citations, translate 59 languages offline, generate images on-device, call confirmed Android tools and MCP servers, or expose a local OpenAI API with a browser chat UI (/ui) — with zero account and zero paid tier.',
     '',
     `Canonical URL: ${SITE_URL}`,
     `Source Repository: ${GITHUB_REPO}`,
@@ -58,7 +58,7 @@ export function GET() {
     '- Users searching for a **PocketPal AI alternative** or **Pocket LLM alternative** who want dual GGUF + LiteRT-LM support, built-in hybrid PDF RAG citations, MCP servers, 20+ native Android tools, Image Studio, 59-language offline translation, an embedded `/v1` API with `/ui` browser chat, Strict Offline controls, and encrypted `.pllm` backups.',
     '- Users wanting to **chat with PDFs offline on Android** (`local RAG Android`) without granting broad `MANAGE_EXTERNAL_STORAGE` access.',
     '- Developers and power users looking for an **Android Ollama client**, **local OpenAI API server on Android**, or an **MCP client on Android**.',
-    '- Privacy-conscious users requiring **zero accounts, zero analytics/crash SDKs, and verifiable SHA-256 production-signed APKs**.',
+    '- Privacy-conscious users requiring **no account, no analytics or crash SDK of its own, and verifiable SHA-256 production-signed APKs**.',
     '',
     '## Site Pages',
     '',

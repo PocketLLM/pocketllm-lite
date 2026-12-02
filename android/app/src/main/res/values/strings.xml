@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="modified_copy_title">Modified copy</string>
+    <string name="modified_copy_message">Install Blorple from Google Play or blorple.app.</string>
     <string name="shortcut_new_chat">New chat</string>
     <string name="shortcut_new_chat_long">Start a new chat</string>
     <string name="shortcut_model_store">Models</string>

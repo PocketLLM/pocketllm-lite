@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/navigation.dart';
@@ -8,17 +11,11 @@ import '../../services/bridge_pairing_service.dart';
 /// Asks the user before a `blorple://pair` link adds a bridge or replaces the
 /// token of one already paired. Any web page or installed app can open such a
 /// link, so pairing never happens silently.
-///
-/// Waits briefly for the first frame when the link opened the app.
 Future<bool> confirmBridgePairing(
   BridgePairingPayload payload, {
   required bool replacing,
 }) async {
-  BuildContext? context = rootNavigatorKey.currentContext;
-  for (var i = 0; context == null && i < 40; i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    context = rootNavigatorKey.currentContext;
-  }
+  final context = rootNavigatorKey.currentContext;
   if (context == null || !context.mounted) return false;
   return showGlassConfirmDialog(
     context: context,
@@ -27,4 +24,23 @@ Future<bool> confirmBridgePairing(
     message: '${payload.name}\n${payload.host}:${payload.port}',
     confirmLabel: replacing ? 'Replace' : 'Pair',
   );
+}
+
+/// Completes once the splash and onboarding pages are gone. A dialog opened over
+/// either is dismissed when that page is replaced, which would silently drop the
+/// link that opened the app.
+Future<void> waitForStartup(GoRouter router) async {
+  bool starting() => const {'', '/splash', '/onboarding'}
+      .contains(router.routerDelegate.currentConfiguration.uri.path);
+  if (!starting()) return;
+  final left = Completer<void>();
+  void check() {
+    if (!starting() && !left.isCompleted) left.complete();
+  }
+
+  router.routerDelegate.addListener(check);
+  await left.future;
+  router.routerDelegate.removeListener(check);
+  // The navigator swaps pages in the next frame.
+  await WidgetsBinding.instance.endOfFrame;
 }

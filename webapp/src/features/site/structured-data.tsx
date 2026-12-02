@@ -79,7 +79,7 @@ export function siteGraph(): Record<string, unknown> {
         memoryRequirements: '2 GB+ RAM (4 GB+ recommended for 1B-3B models)',
         softwareVersion: version?.replace(/^v/, '') ?? APP_VERSION,
         description:
-          'Free, MIT-licensed offline AI workspace for Android. Runs GGUF (llama.cpp) and LiteRT-LM models on-device alongside Ollama and OpenAI-compatible endpoints, with hybrid PDF RAG, 59-language offline translation, Stable Diffusion Image Studio, Whisper voice and neural TTS, 20+ tools, MCP servers, a local OpenAI API with browser UI (/ui), Strict Offline mode, encrypted .pllm backups and zero telemetry.',
+          'Free, MIT-licensed offline AI workspace for Android. Runs GGUF (llama.cpp) and LiteRT-LM models on-device alongside Ollama and OpenAI-compatible endpoints, with hybrid PDF RAG, 59-language offline translation, Stable Diffusion Image Studio, Whisper voice and neural TTS, 20+ tools, MCP servers, a local OpenAI API with browser UI (/ui), Strict Offline mode, encrypted .pllm backups and no analytics of its own.',
         url: SITE_URL,
         codeRepository: GITHUB_REPO,
         releaseNotes: absoluteUrl('/changelog'),
@@ -104,7 +104,7 @@ export function siteGraph(): Record<string, unknown> {
           'Ollama, LM Studio and vLLM client support',
           'Strict Offline application-level network boundary and session audit log',
           'Password-derived AES-256-GCM encrypted .pllm backups',
-          'Zero accounts, zero ads and zero analytics SDKs enforced in CI',
+          'No account and no ads; CI blocks ad and analytics SDK dependencies',
         ],
         screenshot: [
           absoluteUrl('/pocketllm-website/screens/onboarding-globe-light.webp'),

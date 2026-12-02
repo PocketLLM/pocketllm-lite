@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'local_ocr_service.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
+import '../core/widgets/ml_kit_consent.dart';
 
 /// Metadata for an on-device ML Kit offline translation language pack.
 class OfflineLanguage {
@@ -74,12 +75,15 @@ class MethodChannelOfflineTranslatorPlatform
   static const _channel = MethodChannel('pocketllm_lite/translate');
 
   @override
-  Future<String?> identifyLanguage(String text) {
+  Future<String?> identifyLanguage(String text) async {
+    await requireMlKitConsent();
     return _channel.invokeMethod<String>('identifyLanguage', {'text': text});
   }
 
   @override
   Future<List<String>> listDownloadedModels() async {
+    // Opening a screen must not start ML Kit or interrupt with a question.
+    if (!NetworkPolicyService().isMlKitAllowed) return const [];
     final result = await _channel.invokeListMethod<String>(
       'listDownloadedModels',
     );
@@ -87,7 +91,9 @@ class MethodChannelOfflineTranslatorPlatform
   }
 
   @override
-  Future<void> downloadModel(String languageCode, {bool wifiOnly = false}) {
+  Future<void> downloadModel(String languageCode,
+      {bool wifiOnly = false}) async {
+    await requireMlKitConsent();
     return _channel.invokeMethod<void>('downloadModel', {
       'language': languageCode,
       'wifiOnly': wifiOnly,
@@ -95,7 +101,8 @@ class MethodChannelOfflineTranslatorPlatform
   }
 
   @override
-  Future<void> deleteModel(String languageCode) {
+  Future<void> deleteModel(String languageCode) async {
+    await requireMlKitConsent();
     return _channel.invokeMethod<void>('deleteModel', {
       'language': languageCode,
     });
@@ -107,6 +114,7 @@ class MethodChannelOfflineTranslatorPlatform
     required String sourceLanguage,
     required String targetLanguage,
   }) async {
+    await requireMlKitConsent();
     final result = await _channel.invokeMethod<String>('translate', {
       'text': text,
       'source': sourceLanguage,

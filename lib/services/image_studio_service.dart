@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/providers.dart';
+import '../core/widgets/ml_kit_consent.dart';
 
 /// One local Stable Diffusion checkpoint or diffusion GGUF/Safetensors file
 /// discovered in the app's `image_models` directory.
@@ -209,6 +210,7 @@ class MethodChannelBackgroundRemovalPlatform
     required String inputPath,
     required String outputPath,
   }) async {
+    await requireMlKitConsent();
     final raw = await _channel.invokeMapMethod<String, dynamic>(
       'removeBackground',
       {'path': inputPath, 'outputPath': outputPath},

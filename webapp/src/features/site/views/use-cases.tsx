@@ -509,7 +509,7 @@ export function JournalistsPage() {
       >
         <div className="pill-row">
           <span className="pill">Local-first storage</span>
-          <span className="pill">No analytics SDKs</span>
+          <span className="pill">No ads</span>
           <span className="pill">No independent audit</span>
         </div>
       </PageHero>

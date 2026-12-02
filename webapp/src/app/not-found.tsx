@@ -34,7 +34,7 @@ export default function NotFound() {
               {
                 label: 'Home',
                 title: 'Blorple overview',
-                body: 'Offline AI chat for Android with on-device GGUF models and zero analytics.',
+                body: 'Offline AI chat for Android with on-device GGUF models and no analytics of its own.',
                 href: '/',
               },
               {

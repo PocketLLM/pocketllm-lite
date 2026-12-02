@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import '../core/widgets/ml_kit_consent.dart';
 
 class OcrError implements Exception {
   final String message;
@@ -28,6 +29,7 @@ class MethodChannelOcrPlatform implements OcrPlatform {
 
   @override
   Future<Map<String, dynamic>> recognize(String imagePath) async {
+    await requireMlKitConsent();
     final result = await _channel.invokeMapMethod<String, dynamic>(
       'recognizeText',
       {'path': imagePath},

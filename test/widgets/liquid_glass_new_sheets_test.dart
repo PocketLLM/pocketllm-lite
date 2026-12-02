@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamadart/llamadart.dart' show ImageGenerationCapabilities;
+import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/chat/presentation/widgets/increase_context_sheet.dart';
 import 'package:pocketllm_lite/features/media/presentation/screens/image_studio_screen.dart';
@@ -82,6 +83,12 @@ Widget _wrap(Widget child, {Brightness brightness = Brightness.dark}) {
   );
 }
 
+class _MlKitAllowedStorage extends StorageService {
+  @override
+  dynamic getSetting(String key, {dynamic defaultValue}) =>
+      key == AppConstants.mlKitAllowedKey ? true : defaultValue;
+}
+
 void main() {
   testWidgets('IncreaseContextSheet renders cleanly in Liquid Glass dark theme',
       (tester) async {
@@ -147,6 +154,8 @@ void main() {
   testWidgets(
       'TranslatorScreen renders in Liquid Glass dark theme and translates offline',
       (tester) async {
+    // The screen runs only once the user has allowed Google ML Kit.
+    NetworkPolicyService().init(_MlKitAllowedStorage());
     final service = OfflineTranslatorService(
       platform: _StubTranslatorPlatform(),
       networkPolicy: NetworkPolicyService.test(),
