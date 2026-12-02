@@ -1,6 +1,65 @@
 {
-  "fetchedAt": "2026-12-02T11:10:29.847Z",
+  "fetchedAt": "2026-12-02T21:56:37.074Z",
   "releases": [
+    {
+      "tag_name": "v1.0.66",
+      "name": "Blorple v1.0.66: Code Mode on your phone",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-12-02T21:56:17Z",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.66",
+      "body": "# Blorple v1.0.66: Code Mode on your phone\n\n## Highlights\n\n- **Code mode:** open **Code** from the sidebar and let a model write files and run commands in Termux, Android's Linux Terminal or your own bridge, over `127.0.0.1` only. One setup command pairs them.\n- **You approve each step:** Manual asks before every write and command. Accept edits, Plan, Build and Bypass all are one tap away, and destructive commands still ask.\n- **Terminals and background tasks:** open your own shells beside the agent's, share output back into the chat, and watch or stop running jobs from the sidebar.\n- **Tool calls reach their tools:** when a small model such as Gemma 4 writes the call inside its reasoning, the approval card now appears.\n- **Fixes:** the terminal is readable in dark theme, Back from Code mode returns to the chat, tool cards show full titles, the tokens-per-second figure is left out on tool turns, and the Translator box has one outline.\n- **Harder to tamper with:** official builds refuse to run once re-signed, plain `http://` is limited to your own device and network, and Google ML Kit asks before its first use.\n\n## Install notes\n\n- **New package name `app.blorple.android`.** This build installs as a new app and does not update v1.0.64 or earlier. Export a backup in the old app, import it in the new one, then remove the old app.\n- APKs are signed with the production certificate, SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.\n- Most phones need `arm64-v8a`.\n- Code mode needs Termux from F-Droid or GitHub. Setup guide: https://www.blorple.app/code\n\n## Media\n\nRecorded on a Pixel 10 with Gemma 4 E2B.\n\n- [Code mode run (video)](https://github.com/blorpleapp/blorple/blob/v1.0.66/docs/videos/v1-0-66-code-run.mp4)\n- [Approving a file](https://github.com/blorpleapp/blorple/blob/v1.0.66/docs/screenshots/android/v1-0-66-write-approval.png)\n- [Approving a command](https://github.com/blorpleapp/blorple/blob/v1.0.66/docs/screenshots/android/v1-0-66-code-approval.png)\n- [The reply](https://github.com/blorpleapp/blorple/blob/v1.0.66/docs/screenshots/android/v1-0-66-code-reply.png)\n- [Terminal](https://github.com/blorpleapp/blorple/blob/v1.0.66/docs/screenshots/android/v1-0-66-terminal-dark.png)\n- [Translator](https://github.com/blorpleapp/blorple/blob/v1.0.66/docs/screenshots/android/v1-0-66-translator.png)\n",
+      "assets": [
+        {
+          "name": "blorple-bridge-linux-amd64",
+          "size": 6385826,
+          "digest": "sha256:6d5e8eb20a0af8d314eb3a368d9527dcbff7aa346d6dd920b2bb569690b37fbe",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/blorple-bridge-linux-amd64"
+        },
+        {
+          "name": "blorple-bridge-linux-arm",
+          "size": 6226082,
+          "digest": "sha256:a694f3182cca224c7252b3132a5fd53f4fb7a9fe248fa925d975fb7d6ca00441",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/blorple-bridge-linux-arm"
+        },
+        {
+          "name": "blorple-bridge-linux-arm64",
+          "size": 5963938,
+          "digest": "sha256:17d46aa4e2083ebf06a37c8763bc4e39ce5973b8f973fd047e0fbb2f34279616",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/blorple-bridge-linux-arm64"
+        },
+        {
+          "name": "Blorple-v1.0.66-arm64-v8a.apk",
+          "size": 207172826,
+          "digest": "sha256:bea6fbb730b6fd599f569a1dc7d50823b8d18c33f798a4bf4e93fda0b86e1f24",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/Blorple-v1.0.66-arm64-v8a.apk"
+        },
+        {
+          "name": "Blorple-v1.0.66-armeabi-v7a.apk",
+          "size": 56505280,
+          "digest": "sha256:ab571b501e7bd32ddc3ffadc80f7bfcc6f1b62c1f6788ae44dca5fcd90bc2ef8",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/Blorple-v1.0.66-armeabi-v7a.apk"
+        },
+        {
+          "name": "Blorple-v1.0.66-x86_64.apk",
+          "size": 161221395,
+          "digest": "sha256:91c5d86027b236a96929ba8deafd087215d77756b05c59ed74676db03b84796a",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/Blorple-v1.0.66-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.bridge",
+          "size": 277,
+          "digest": "sha256:b48e9279518ae575bbaeae48af058bf055c5f4ced5ee4d3bf7dbc95d857c3eab",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/SHA256SUMS.bridge"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 287,
+          "digest": "sha256:858fb6ef0e41f8d992541d81899532ab2dc1f9d8cd2112ca5ef144b7569e4ed7",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.66/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.64",
       "name": "Blorple v1.0.64 — Cleaner screens",
