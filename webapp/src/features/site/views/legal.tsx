@@ -35,7 +35,7 @@ export function PrivacyPage() {
         kicker="Legal"
         muted="Your data stays"
         title=" on your phone."
-        lede="No developer telemetry and no accounts. Every optional network connection is listed here. Last updated December 2, 2026."
+        lede="No developer telemetry and no accounts. Every optional network connection is listed here. Last updated December 3, 2026."
         trail={[{ name: 'Privacy policy', path: '/privacy' }]}
       />
       <section className="section-tight">
@@ -505,6 +505,15 @@ export function PrivacyPage() {
                 browser workspace query invokes <code>/api/hf</code>, the
                 server-side route forwards only the search query to Hugging
                 Face without storing user profiles.
+              </li>
+              <li id="beta">
+                <strong>Beta sign-up:</strong> if you join the beta at{' '}
+                <a href="/beta">/beta</a>, the email you enter and the time
+                you entered it are stored in a Cloudflare D1 database. It is
+                used only to add you to the Google Play tester list and send
+                you the invite, never shared or sold. Email{' '}
+                <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> to
+                have it removed.
               </li>
             </ul>
 

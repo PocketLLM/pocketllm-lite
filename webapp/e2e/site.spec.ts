@@ -203,3 +203,22 @@ test('blog posts filter by category, topic and search', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(cards).toHaveCount(total);
 });
+
+test('the top bar leads to the beta sign-up', async ({ page, request }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Join the testers/ }).click();
+  await expect(page).toHaveURL(/\/beta$/);
+  await expect(page.getByRole('textbox', { name: 'Google account email' })).toBeVisible();
+
+  const bad = await request.post('/api/beta', {
+    headers: { origin: new URL(page.url()).origin },
+    data: { email: 'not-an-email' },
+  });
+  expect(bad.status()).toBe(400);
+
+  const foreign = await request.post('/api/beta', {
+    headers: { origin: 'https://evil.example' },
+    data: { email: 'me@example.com' },
+  });
+  expect(foreign.status()).toBe(403);
+});

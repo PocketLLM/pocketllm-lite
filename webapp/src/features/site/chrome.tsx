@@ -49,6 +49,13 @@ export function SiteHeader() {
         menuOpen ? ' menu-open' : ''
       }`}
     >
+      {pathname === '/beta' ? (
+        <p className="beta-bar">Blorple is in beta on Google Play</p>
+      ) : (
+        <Link className="beta-bar" href="/beta">
+          Blorple is in beta on Google Play. <b>Join the testers →</b>
+        </Link>
+      )}
       <div className="nav-bar">
         <Link className="brand" href="/" aria-label="Blorple home">
           <img src="/blorple-logo.png" alt="" width={26} height={26} />

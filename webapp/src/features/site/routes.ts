@@ -95,6 +95,18 @@ export const SITE_PAGES: SitePage[] = [
     keywords: ['Blorple APK', 'offline AI APK', 'local LLM APK', 'GGUF Android APK'],
   },
   {
+    path: '/beta',
+    title: 'Join the Blorple beta',
+    description:
+      'Test new Blorple builds on Google Play before they ship. Leave your Google account email and get the tester invite.',
+    kicker: 'Beta',
+    group: 'Product',
+    priority: 0.7,
+    changeFrequency: 'monthly',
+    lastModified: '2026-12-03',
+    keywords: ['Blorple beta', 'Blorple Google Play', 'Android AI app beta tester'],
+  },
+  {
     path: '/changelog',
     title: 'Changelog',
     description:
@@ -622,7 +634,7 @@ export const SITE_PAGES: SitePage[] = [
     group: 'Legal',
     priority: 0.4,
     changeFrequency: 'yearly',
-    lastModified: '2026-11-30',
+    lastModified: '2026-12-03',
   },
   {
     path: '/terms',

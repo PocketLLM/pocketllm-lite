@@ -5,6 +5,7 @@ const PAGES = [
   '/features',
   '/docs',
   '/download',
+  '/beta',
   '/compare',
   '/use-cases',
   '/blog',
