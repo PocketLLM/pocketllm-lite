@@ -177,6 +177,30 @@ const HUB_LINKS = [
     body: 'Ollama runs models on desktops and servers; Blorple runs models natively on Android and connects seamlessly to Ollama over loopback or LAN.',
     href: '/compare/blorple-vs-ollama',
   },
+  {
+    label: 'Roundup',
+    title: 'PocketPal AI alternatives for Android in 2026',
+    body: 'Seven Android alternatives compared: Blorple, Google AI Edge Gallery, AnythingLLM Mobile, ChatterUI, SmolChat, Layla and MLC Chat.',
+    href: '/compare/pocketpal-ai-alternatives',
+  },
+  {
+    label: 'Comparison',
+    title: 'Blorple vs Google AI Edge Gallery',
+    body: 'Google’s LiteRT showcase compared with Blorple’s dual GGUF + LiteRT-LM workspace, offline PDF RAG, translator, remote APIs and Termux Code mode.',
+    href: '/compare/blorple-vs-google-ai-edge-gallery',
+  },
+  {
+    label: 'Comparison',
+    title: 'AI coding agents in Termux on Android',
+    body: 'Blorple Code mode compared with Claude Code, Codex CLI, Gemini CLI, Aider and OpenCode across setup friction, model choice, approvals and offline use.',
+    href: '/compare/termux-ai-coding-agents-android',
+  },
+  {
+    label: 'Comparison',
+    title: 'Blorple vs Layla',
+    body: 'Free MIT open-source productivity workspace compared with a paid closed-source companion app for character roleplay and TTS voices.',
+    href: '/compare/blorple-vs-layla-ai',
+  },
 ];
 
 export function CompareHubPage() {
@@ -1829,6 +1853,46 @@ export function BestOfflineAppsPage() {
             path="/compare/best-offline-ai-apps-android-2026"
           />
 
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="More comparisons"
+              title={
+                <>
+                  <span className="display-muted">Compare specific</span> apps
+                  and coding tools.
+                </>
+              }
+            />
+            <RelatedGrid
+              items={[
+                {
+                  label: 'Roundup',
+                  title: 'PocketPal AI alternatives for Android in 2026',
+                  body: 'Seven alternatives ranked by runtime, offline tools, license and price.',
+                  href: '/compare/pocketpal-ai-alternatives',
+                },
+                {
+                  label: 'Comparison',
+                  title: 'Blorple vs Google AI Edge Gallery',
+                  body: 'LiteRT-LM showcase vs daily workspace with GGUF, PDF RAG and Termux Code mode.',
+                  href: '/compare/blorple-vs-google-ai-edge-gallery',
+                },
+                {
+                  label: 'Comparison',
+                  title: 'AI coding agents in Termux on Android',
+                  body: 'Blorple Code mode vs Claude Code, Codex CLI, Gemini CLI, Aider and OpenCode.',
+                  href: '/compare/termux-ai-coding-agents-android',
+                },
+                {
+                  label: 'Comparison',
+                  title: 'Blorple vs Layla',
+                  body: 'Free MIT productivity workspace vs paid closed-source companion app.',
+                  href: '/compare/blorple-vs-layla-ai',
+                },
+              ]}
+            />
+          </div>
+
           <Sources
             items={[
               {
@@ -1873,6 +1937,1441 @@ export function BestOfflineAppsPage() {
       <CtaBand
         title="Run private AI on your own terms."
         body="Free and open source. Download it or read the code on GitHub."
+        version={version}
+      />
+    </>
+  );
+}
+
+/* ================================================================== */
+/* PocketPal AI alternatives                                          */
+/* ================================================================== */
+
+const POCKETPAL_ALT_FAQ: Faq[] = [
+  {
+    question: 'What is the closest free open-source alternative to PocketPal AI on Android?',
+    answer:
+      'Blorple is the closest all-in-one free MIT alternative on Android. It runs GGUF models through llama.cpp like PocketPal AI, and adds LiteRT-LM models, offline PDF RAG with citations, offline voice, a 59-language offline translator, remote Ollama and OpenAI-compatible APIs, and Code mode paired with Termux.',
+  },
+  {
+    question: 'Which PocketPal AI alternative is best for offline document chat?',
+    answer:
+      'Blorple and AnythingLLM Mobile both focus on offline document RAG. Blorple indexes PDF, TXT, Markdown and CSV files with source-passage citations and requires no desktop companion. AnythingLLM Mobile adds Word and Excel support and pairs with AnythingLLM Desktop.',
+  },
+  {
+    question: 'Which alternative is best for character roleplay?',
+    answer:
+      'ChatterUI is the best free open-source choice for Character Card v2 roleplay and deep sampler controls on Android. Layla is a paid closed-source option with 100+ TTS voices, long-term memory and iOS support.',
+  },
+  {
+    question: 'Can I install Blorple through Google Play?',
+    answer:
+      'Blorple is available as production-signed GitHub APKs with published SHA-256 checksums, and its Google Play closed beta is open at /beta.',
+  },
+];
+
+const POCKETPAL_ALT_TABLE = [
+  {
+    name: 'Blorple',
+    runtime: 'llama.cpp (GGUF) + LiteRT-LM',
+    price: 'Free, MIT',
+    distribution: 'GitHub APK + Play beta',
+    extras: 'Offline PDF RAG, 59-language translator, voice, Termux Code mode',
+    remote: 'Ollama + OpenAI-compatible APIs',
+    best: 'All-in-one free Android workspace',
+  },
+  {
+    name: 'Google AI Edge Gallery',
+    runtime: 'LiteRT + LiteRT-LM',
+    price: 'Free, Apache-2.0',
+    distribution: 'Google Play, App Store, GitHub',
+    extras: 'Thinking Mode, Ask Image, Audio Scribe, CPU/GPU/NPU benchmarks',
+    remote: 'Local LiteRT showcase only',
+    best: 'LiteRT-LM testing and vision/audio demos',
+  },
+  {
+    name: 'AnythingLLM Mobile',
+    runtime: 'llama.cpp (GGUF)',
+    price: 'Free, MIT (umbrella repo)',
+    distribution: 'Google Play, GitHub',
+    extras: 'On-device vector DB for PDF, Word and Excel; photo analysis',
+    remote: 'AnythingLLM Desktop + Ollama over LAN',
+    best: 'Offline office docs and desktop workspace sync',
+  },
+  {
+    name: 'ChatterUI',
+    runtime: 'cui-llama.rn (GGUF)',
+    price: 'Free, AGPL-3.0',
+    distribution: 'GitHub APK',
+    extras: 'Character Card v2, granular samplers, external GGUF storage',
+    remote: 'Ollama, KoboldCPP, OpenAI, Claude, OpenRouter',
+    best: 'Free roleplay and custom sampler tuning',
+  },
+  {
+    name: 'SmolChat',
+    runtime: 'llama.cpp (GGUF)',
+    price: 'Free, Apache-2.0',
+    distribution: 'Google Play, GitHub',
+    extras: 'Chat folders, summarize/rewrite presets, sampling controls',
+    remote: 'Local GGUF only',
+    best: 'Minimal, lightweight Kotlin GGUF chat',
+  },
+  {
+    name: 'Layla',
+    runtime: 'GGUF + LiteRT',
+    price: 'Paid (~$19.99) + IAP tiers; closed source',
+    distribution: 'Google Play, App Store, website APK',
+    extras: '100+ TTS voices, companion memory, Stable Diffusion, Python agents',
+    remote: 'Optional Layla Cloud app',
+    best: 'Paid character roleplay and companion voices',
+  },
+  {
+    name: 'MLC Chat',
+    runtime: 'MLCEngine (compiled)',
+    price: 'Free, Apache-2.0',
+    distribution: 'GitHub APK, build from source',
+    extras: 'Vulkan/OpenCL GPU compilation and runtime SDK',
+    remote: 'Runtime demo',
+    best: 'Developers compiling GPU-targeted models',
+  },
+];
+
+export function PocketPalAlternativesPage() {
+  const version = getLatestVersion();
+  return (
+    <>
+      <JsonLd
+        data={webPageSchema({
+          name: 'PocketPal AI alternatives for Android in 2026',
+          description:
+            'Seven Android alternatives to PocketPal AI compared: Blorple, Google AI Edge Gallery, AnythingLLM Mobile, ChatterUI, SmolChat, Layla and MLC Chat.',
+          path: '/compare/pocketpal-ai-alternatives',
+          type: 'TechArticle',
+        })}
+      />
+      <PageHero
+        kicker="Roundup"
+        muted="PocketPal AI alternatives"
+        title=" for Android in 2026."
+        lede="Seven local AI apps ranked by what they add beyond basic GGUF chat, who each one fits, and where PocketPal still wins."
+        trail={[
+          { name: 'Compare', path: '/compare' },
+          {
+            name: 'PocketPal AI alternatives',
+            path: '/compare/pocketpal-ai-alternatives',
+          },
+        ]}
+      >
+        <div className="pill-row">
+          <span className="pill">7 Android alternatives</span>
+          <span className="pill">Checked 2026-12-03</span>
+          <span className="pill">No paid placement</span>
+        </div>
+      </PageHero>
+
+      <section className="section-tight">
+        <div className="shell">
+          <Prose>
+            <p>
+              PocketPal AI is MIT licensed, runs <code>llama.cpp</code> GGUF
+              models on Android and iOS, and has over 1,000,000 Google Play
+              installs and 8,000+ GitHub stars. It handles Hugging Face GGUF
+              downloads, custom system prompts, sampling controls and device
+              benchmarks well.
+            </p>
+            <p>
+              People look for a PocketPal alternative on Android when they need
+              LiteRT-LM models, built-in offline PDF RAG, offline translation,
+              Character Card v2 roleplay, remote Ollama or OpenAI API switching,
+              or a Termux coding agent. Here are seven real alternatives, ranked
+              for daily Android use.
+            </p>
+          </Prose>
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Ranked list"
+              title={
+                <>
+                  <span className="display-muted">Seven alternatives,</span> and
+                  who each one is best for.
+                </>
+              }
+            />
+            <div className="compare-grid">
+              <div className="compare-card">
+                <h2>1. Blorple</h2>
+                <p className="muted-note">
+                  Best for an all-in-one free MIT workspace and Termux coding.
+                </p>
+                <p>
+                  Free, MIT licensed and built for Android 7.0+. Blorple runs
+                  both GGUF (<code>llama.cpp</code>) and LiteRT-LM models on
+                  device. It includes offline PDF RAG with citations, offline
+                  Whisper voice, a 59-language offline translator, remote Ollama
+                  and OpenAI-compatible APIs, and{' '}
+                  <Link href="/code">Code mode</Link> paired with Termux,
+                  Android Linux Terminal or SSH. Install via signed GitHub APKs
+                  or join the{' '}
+                  <Link href="/beta">Google Play closed beta</Link>.
+                </p>
+                <p className="muted-note">
+                  Trade-off: Android only, with no iOS app.
+                </p>
+              </div>
+
+              <div className="compare-card">
+                <h2>2. Google AI Edge Gallery</h2>
+                <p className="muted-note">
+                  Best for LiteRT-LM benchmarks, vision and audio demos.
+                </p>
+                <p>
+                  Google&apos;s official Apache-2.0 app on Android and iOS, with
+                  25,600+ GitHub stars and 1,000,000+ Google Play downloads. It
+                  runs Gemma, Llama and Phi on LiteRT and LiteRT-LM with
+                  Thinking Mode, Ask Image, Audio Scribe, instant media search
+                  and TTFT/decode benchmarks across CPU, GPU and NPU.
+                </p>
+                <p className="muted-note">
+                  Trade-off: Built as a LiteRT showcase rather than a general
+                  GGUF, PDF RAG or remote Ollama client.
+                </p>
+              </div>
+
+              <div className="compare-card">
+                <h2>3. AnythingLLM Mobile</h2>
+                <p className="muted-note">
+                  Best for offline office document RAG and desktop sync.
+                </p>
+                <p>
+                  Free local-first agent from Mintplex Labs (MIT license on the
+                  umbrella repo with ~69,000 GitHub stars; 68,600+ Google Play
+                  downloads). Runs GGUF models offline through{' '}
+                  <code>llama.cpp</code> with an on-device vector database for
+                  PDF, Word and Excel files, photo analysis, optional web
+                  research, and pairing with AnythingLLM Desktop or Ollama over
+                  LAN.
+                </p>
+                <p className="muted-note">
+                  Trade-off: No LiteRT-LM runtime, offline translator or Termux
+                  coding mode.
+                </p>
+              </div>
+
+              <div className="compare-card">
+                <h2>4. ChatterUI</h2>
+                <p className="muted-note">
+                  Best for free Character Card v2 roleplay and sampler tuning.
+                </p>
+                <p>
+                  Free, AGPL-3.0 React Native Android frontend (~2,900 to 3,000
+                  GitHub stars) using <code>cui-llama.rn</code> for local GGUF
+                  models plus remote connections to Ollama, KoboldCPP,
+                  text-generation-webui, OpenAI, Claude and OpenRouter. Strong
+                  Character Card v2 templates and external GGUF storage.
+                </p>
+                <p className="muted-note">
+                  Trade-off: Distributed via GitHub APK (not on Google Play);
+                  not focused on PDF RAG or coding workflows.
+                </p>
+              </div>
+
+              <div className="compare-card">
+                <h2>5. SmolChat</h2>
+                <p className="muted-note">
+                  Best for lightweight, distraction-free GGUF chat.
+                </p>
+                <p>
+                  Free, Apache-2.0 Kotlin and Jetpack Compose app (900+ GitHub
+                  stars, available on Google Play and GitHub). Runs Hugging Face
+                  GGUF small language models via <code>llama.cpp</code> with
+                  chat folders, summarize and rewrite presets, sampling controls
+                  and zero network requirement after download.
+                </p>
+                <p className="muted-note">
+                  Trade-off: Intentionally minimal; no LiteRT-LM, PDF RAG, voice
+                  suite or remote API client.
+                </p>
+              </div>
+
+              <div className="compare-card">
+                <h2>6. Layla</h2>
+                <p className="muted-note">
+                  Best for paid companion roleplay and 100+ TTS voices.
+                </p>
+                <p>
+                  Paid, closed-source Android and iOS app (10,000+ paid Google
+                  Play downloads; around $19.99 upfront plus optional Monarch,
+                  Birdwing and Blue Morpho tiers, and a feature-limited free
+                  APK). Runs GGUF and LiteRT locally with long-term memory,
+                  custom personas, 100+ TTS voices, local Stable Diffusion,
+                  Python agents and an optional Layla Cloud app. Recommends 8
+                  GB+ RAM.
+                </p>
+                <p className="muted-note">
+                  Trade-off: Closed source and paid upfront with optional in-app
+                  tiers.
+                </p>
+              </div>
+
+              <div className="compare-card">
+                <h2>7. MLC Chat</h2>
+                <p className="muted-note">
+                  Best for developers compiling GPU-targeted mobile models.
+                </p>
+                <p>
+                  Free, Apache-2.0 companion app for MLC LLM (~23,000 GitHub
+                  stars on <code>mlc-ai/mlc-llm</code>). Uses{' '}
+                  <code>MLCEngine</code> to compile models for native Android
+                  Vulkan and OpenCL GPU acceleration.
+                </p>
+                <p className="muted-note">
+                  Trade-off: Sideloaded GitHub APK only; runs pre-compiled MLC
+                  weights instead of arbitrary GGUF files.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Side by side"
+              title={
+                <>
+                  <span className="display-muted">Seven alternatives</span> in
+                  one table.
+                </>
+              }
+            />
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption className="visually-hidden">
+                  Comparison of seven PocketPal AI alternatives for Android in
+                  2026 across runtime, license, price, distribution, offline
+                  features, remote APIs and best use case.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">App</th>
+                    <th scope="col">Runtime</th>
+                    <th scope="col">License &amp; price</th>
+                    <th scope="col">Distribution</th>
+                    <th scope="col">Offline features</th>
+                    <th scope="col">Remote APIs</th>
+                    <th scope="col">Best for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {POCKETPAL_ALT_TABLE.map((row) => (
+                    <tr key={row.name}>
+                      <th scope="row">{row.name}</th>
+                      <td>{row.runtime}</td>
+                      <td>{row.price}</td>
+                      <td>{row.distribution}</td>
+                      <td>{row.extras}</td>
+                      <td>{row.remote}</td>
+                      <td>{row.best}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <ChoiceCards
+            them="PocketPal AI"
+            themItems={[
+              'You want one MIT app across both iPhone/iPad and Android.',
+              'You want public App Store and Google Play auto-updates today.',
+              'You only need clean GGUF chat, custom prompts and built-in benchmarks.',
+            ]}
+            usItems={[
+              'You are on Android and want GGUF plus LiteRT-LM in one free MIT app.',
+              'You need offline PDF RAG with citations, offline voice and a 59-language translator.',
+              'You connect to Ollama or OpenAI-compatible servers alongside local models.',
+              'You want Code mode paired with Termux that asks before every file write and command.',
+            ]}
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <Verdict>
+              <p>
+                Stay with PocketPal AI if you need iOS parity or a simple GGUF
+                chat app. Pick Blorple for the broadest free MIT Android
+                workspace, Google AI Edge Gallery for LiteRT-LM benchmarking,
+                AnythingLLM Mobile for Word/Excel RAG with desktop sync,
+                ChatterUI for free roleplay, SmolChat for minimal GGUF chat,
+                Layla for a paid companion with 100+ voices, or MLC Chat for
+                compiled GPU runtimes.
+              </p>
+            </Verdict>
+          </div>
+
+          <ComparisonFaq
+            items={POCKETPAL_ALT_FAQ}
+            path="/compare/pocketpal-ai-alternatives"
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Keep reading"
+              title={
+                <>
+                  <span className="display-muted">Head-to-head</span> deep
+                  dives.
+                </>
+              }
+            />
+            <RelatedGrid
+              items={[
+                {
+                  label: 'Comparison',
+                  title: 'Blorple vs PocketPal AI',
+                  body: 'Full feature-by-feature table between Blorple and PocketPal AI.',
+                  href: '/compare/blorple-vs-pocketpal-ai',
+                },
+                {
+                  label: 'Comparison',
+                  title: 'Blorple vs Google AI Edge Gallery',
+                  body: 'How Blorple compares with Google’s LiteRT showcase.',
+                  href: '/compare/blorple-vs-google-ai-edge-gallery',
+                },
+                {
+                  label: 'Comparison',
+                  title: 'Blorple vs Layla',
+                  body: 'Free MIT workspace compared with a paid AI companion.',
+                  href: '/compare/blorple-vs-layla-ai',
+                },
+              ]}
+            />
+          </div>
+
+          <Sources
+            items={[
+              {
+                label: 'PocketPal AI repository',
+                href: 'https://github.com/a-ghorbani/pocketpal-ai',
+              },
+              {
+                label: 'PocketPal AI on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=com.pocketpalai',
+              },
+              {
+                label: 'Google AI Edge Gallery repository',
+                href: 'https://github.com/google-ai-edge/gallery',
+              },
+              {
+                label: 'Google AI Edge Gallery on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery',
+              },
+              {
+                label: 'AnythingLLM website',
+                href: 'https://anythingllm.com/',
+              },
+              {
+                label: 'AnythingLLM repository',
+                href: 'https://github.com/Mintplex-Labs/anything-llm',
+              },
+              {
+                label: 'AnythingLLM on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=com.anythingllm',
+              },
+              {
+                label: 'ChatterUI repository',
+                href: 'https://github.com/Vali-98/ChatterUI',
+              },
+              {
+                label: 'SmolChat repository',
+                href: 'https://github.com/shubham0204/SmolChat-Android',
+              },
+              {
+                label: 'SmolChat on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=io.shubham0204.smollmandroid',
+              },
+              {
+                label: 'Layla website',
+                href: 'https://www.layla-network.ai',
+              },
+              {
+                label: 'Layla on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=com.layla',
+              },
+              {
+                label: 'MLC LLM repository',
+                href: 'https://github.com/mlc-ai/mlc-llm',
+              },
+              {
+                label: 'MLC LLM Android documentation',
+                href: 'https://llm.mlc.ai/docs/deploy/android.html',
+              },
+              {
+                label: 'Blorple repository',
+                href: GITHUB_REPO,
+              },
+            ]}
+          />
+        </div>
+      </section>
+
+      <CtaBand
+        title="Try Blorple on Android."
+        body="Free, MIT licensed, with GitHub APKs and an open Google Play beta."
+        version={version}
+      />
+    </>
+  );
+}
+
+/* ================================================================== */
+/* vs Google AI Edge Gallery                                          */
+/* ================================================================== */
+
+const EDGE_GALLERY_FAQ: Faq[] = [
+  {
+    question: 'Does Blorple run LiteRT-LM models like Google AI Edge Gallery?',
+    answer:
+      'Yes. Blorple runs both LiteRT-LM models and GGUF models through llama.cpp on Android. Google AI Edge Gallery focuses on LiteRT and LiteRT-LM rather than arbitrary GGUF files.',
+  },
+  {
+    question: 'Where is Google AI Edge Gallery better than Blorple?',
+    answer:
+      'Google AI Edge Gallery is available on both iOS and Android, uses the Apache-2.0 license, ships directly on public Google Play and the Apple App Store, and includes built-in Thinking Mode, Ask Image, Audio Scribe, instant media search and CPU/GPU/NPU speed benchmarks.',
+  },
+  {
+    question: 'Can Google AI Edge Gallery connect to Ollama or chat with local PDFs?',
+    answer:
+      'Google AI Edge Gallery is built as an on-device LiteRT showcase. If you need offline PDF RAG with citations, a 59-language offline translator, remote Ollama or OpenAI-compatible API switching, or a Termux coding agent, Blorple includes those workflows.',
+  },
+  {
+    question: 'Are both apps free and open source?',
+    answer:
+      'Yes. Google AI Edge Gallery is free under the Apache-2.0 license. Blorple is free under the MIT license with no paid tiers.',
+  },
+];
+
+export function GoogleAiEdgeGalleryComparison() {
+  const version = getLatestVersion();
+  return (
+    <>
+      <JsonLd
+        data={webPageSchema({
+          name: 'Blorple vs Google AI Edge Gallery',
+          description:
+            'Compare Blorple and Google AI Edge Gallery on Android: LiteRT-LM plus GGUF support, offline PDF RAG, 59-language translator, Ollama/OpenAI APIs and Termux Code mode vs Google’s LiteRT showcase.',
+          path: '/compare/blorple-vs-google-ai-edge-gallery',
+        })}
+      />
+      <PageHero
+        kicker="Comparison"
+        muted="Blorple"
+        title=" vs Google AI Edge Gallery."
+        lede="Google’s official LiteRT showcase compared with an everyday Android AI workspace."
+        trail={[
+          { name: 'Compare', path: '/compare' },
+          {
+            name: 'vs Google AI Edge Gallery',
+            path: '/compare/blorple-vs-google-ai-edge-gallery',
+          },
+        ]}
+      >
+        <div className="pill-row">
+          <span className="pill">Both free &amp; open source</span>
+          <span className="pill">Both run LiteRT-LM</span>
+          <span className="pill">Blorple adds GGUF + Termux</span>
+        </div>
+      </PageHero>
+
+      <section className="section-tight">
+        <div className="shell">
+          <Prose>
+            <p>
+              Google AI Edge Gallery is Google&apos;s open-source on-device
+              GenAI showcase built on LiteRT and LiteRT-LM, with 25,600+ GitHub
+              stars, 1,000,000+ Google Play downloads and an Apple App Store
+              release. It is a fast way to test Gemma, Llama and Phi on CPU, GPU
+              and NPU with Thinking Mode, Ask Image, Audio Scribe and instant
+              media search.
+            </p>
+            <p>
+              Blorple runs LiteRT-LM too, and adds arbitrary GGUF models through{' '}
+              <code>llama.cpp</code>, offline PDF RAG, offline voice and a
+              59-language translator, remote Ollama and OpenAI-compatible APIs,
+              and <Link href="/code">Code mode</Link> paired with Termux. It is
+              free, MIT licensed for Android 7.0+, with GitHub APKs and a{' '}
+              <Link href="/beta">Google Play closed beta</Link>.
+            </p>
+          </Prose>
+
+          <CompareTable
+            them="Google AI Edge Gallery"
+            caption="Feature comparison between Blorple and Google AI Edge Gallery."
+            rows={[
+              {
+                label: 'Platforms',
+                us: 'Android 7.0+ (arm64, x86_64, armeabi-v7a)',
+                them: 'Android and iOS',
+              },
+              {
+                label: 'Distribution',
+                us: (
+                  <>
+                    Production-signed GitHub APKs and{' '}
+                    <Link href="/beta">Google Play closed beta</Link>
+                  </>
+                ),
+                them: 'Google Play, Apple App Store and GitHub',
+              },
+              {
+                label: 'License and price',
+                us: 'Free, MIT, zero paid tiers',
+                them: 'Free, Apache-2.0',
+              },
+              {
+                label: 'On-device runtimes',
+                us: 'GGUF (llama.cpp) + LiteRT-LM',
+                them: 'LiteRT and LiteRT-LM',
+              },
+              {
+                label: 'Models',
+                us: 'Pinned starter GGUFs, Hugging Face GGUF & LiteRT-LM search, local .gguf import',
+                them: 'Gemma, Llama and Phi models built for LiteRT-LM',
+              },
+              {
+                label: 'Hardware & benchmarks',
+                us: 'CPU baseline, Vulkan toggle, RAM/chip fit check and built-in benchmark',
+                them: 'CPU, GPU and NPU paths with TTFT and decode speed benchmarking',
+              },
+              {
+                label: 'Vision & audio',
+                us: 'Vision inputs, Whisper dictation/transcription, hands-free voice and neural TTS',
+                them: 'Ask Image, Audio Scribe and instant media search',
+              },
+              {
+                label: 'Offline PDF RAG',
+                us: 'Built in: PDF, TXT, Markdown and CSV with source-passage citations',
+                them: 'Not a built-in document RAG workflow',
+              },
+              {
+                label: 'Offline translator',
+                us: '59-language offline text and camera translator',
+                them: 'Not a built-in 59-language translator',
+              },
+              {
+                label: 'Remote Ollama & OpenAI APIs',
+                us: 'Connects to Ollama and any OpenAI-compatible API; also serves local /v1 and /ui',
+                them: 'Local LiteRT showcase; no remote Ollama or OpenAI client',
+              },
+              {
+                label: 'Termux coding agent',
+                us: (
+                  <>
+                    <Link href="/code">Code mode</Link> paired with Termux,
+                    Android Linux Terminal or SSH; asks before every file write
+                    and command by default
+                  </>
+                ),
+                them: 'None',
+              },
+              {
+                label: 'Network controls',
+                us: 'Strict Offline toggle, live session audit log and encrypted .pllm backups',
+                them: 'On-device execution; Apache-2.0 open source',
+              },
+            ]}
+          />
+
+          <ChoiceCards
+            them="Google AI Edge Gallery"
+            themItems={[
+              'You want Google’s official LiteRT and LiteRT-LM showcase app.',
+              'You want built-in TTFT and decode speed benchmarks across CPU, GPU and NPU.',
+              'You want Ask Image, Audio Scribe, Thinking Mode and instant media search in one demo app.',
+              'You use an iPhone or iPad, or prefer an Apache-2.0 license with an explicit patent grant.',
+            ]}
+            usItems={[
+              'You want arbitrary Hugging Face GGUF models alongside LiteRT-LM on Android.',
+              'You need offline PDF RAG with citations and a 59-language offline translator.',
+              'You switch between on-device models and remote Ollama or OpenAI-compatible APIs.',
+              'You want Code mode paired with Termux with approval prompts before every edit and command.',
+              'You want Strict Offline network blocking and encrypted local backups on Android 7.0+.',
+            ]}
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="The details"
+              title={
+                <>
+                  <span className="display-muted">Developer showcase</span> vs
+                  daily workspace.
+                </>
+              }
+            />
+            <Prose>
+              <h2>Where Google AI Edge Gallery excels</h2>
+              <p>
+                Google AI Edge Gallery is the cleanest way to try Google&apos;s
+                LiteRT stack on a phone. Its Thinking Mode, Ask Image, Audio
+                Scribe and instant media search work out of the box, and its
+                TTFT and decode speed readouts make hardware testing simple on
+                CPU, GPU and NPU. It also runs on iOS as well as Android.
+              </p>
+
+              <h2>Where Blorple goes further on Android</h2>
+              <p>
+                Most open-weight models released each week ship first as GGUF
+                files on Hugging Face. Blorple runs both GGUF via{' '}
+                <code>llama.cpp</code> and LiteRT-LM in the same app, and lets
+                you switch to a home Ollama box or any OpenAI-compatible API
+                when a phone model is too small.
+              </p>
+
+              <h2>Documents, translation and Termux</h2>
+              <p>
+                Blorple adds daily tools around the model: offline PDF RAG with
+                citations, a 59-language offline text and camera translator,
+                Strict Offline traffic controls, and{' '}
+                <Link href="/code">Code mode</Link> connected to Termux with
+                per-action approval prompts.
+              </p>
+            </Prose>
+
+            <Verdict>
+              <p>
+                Install Google AI Edge Gallery if you want Google&apos;s
+                official LiteRT-LM showcase, CPU/GPU/NPU speed benchmarks or iOS
+                support. Pick Blorple if you want a daily Android AI workspace
+                that combines GGUF and LiteRT-LM with offline PDF RAG, offline
+                translation, remote Ollama and OpenAI APIs, and Termux Code
+                mode.
+              </p>
+            </Verdict>
+          </div>
+
+          <ComparisonFaq
+            items={EDGE_GALLERY_FAQ}
+            path="/compare/blorple-vs-google-ai-edge-gallery"
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Keep reading"
+              title={
+                <>
+                  <span className="display-muted">More Android</span>{' '}
+                  comparisons.
+                </>
+              }
+            />
+            <RelatedGrid
+              items={[
+                {
+                  label: 'Roundup',
+                  title: 'PocketPal AI alternatives for Android in 2026',
+                  body: 'Seven offline Android apps ranked side by side.',
+                  href: '/compare/pocketpal-ai-alternatives',
+                },
+                {
+                  label: 'Code Mode',
+                  title: 'Blorple Code with Termux',
+                  body: 'Approval-gated file edits and shell commands on your phone.',
+                  href: '/code',
+                },
+                {
+                  label: 'Beta',
+                  title: 'Join the Google Play beta',
+                  body: 'Test Blorple on Google Play or verify the GitHub APK.',
+                  href: '/beta',
+                },
+              ]}
+            />
+          </div>
+
+          <Sources
+            items={[
+              {
+                label: 'Google AI Edge Gallery repository',
+                href: 'https://github.com/google-ai-edge/gallery',
+              },
+              {
+                label: 'Google AI Edge Gallery on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery',
+              },
+              {
+                label: 'Blorple repository',
+                href: GITHUB_REPO,
+              },
+              {
+                label: 'Blorple known limitations',
+                href: `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`,
+              },
+            ]}
+          />
+        </div>
+      </section>
+
+      <CtaBand
+        title="Run GGUF and LiteRT-LM in one app."
+        body="Free, MIT licensed, with GitHub APKs and an open Google Play beta."
+        version={version}
+      />
+    </>
+  );
+}
+
+/* ================================================================== */
+/* AI coding agents in Termux on Android                              */
+/* ================================================================== */
+
+const TERMUX_CODING_FAQ: Faq[] = [
+  {
+    question: 'Why do desktop AI coding CLIs often fail to install in Termux?',
+    answer:
+      'Android uses the Bionic libc and aarch64 paths that desktop npm and pip packages rarely test. Gemini CLI often hits node-gyp native build failures, Aider frequently breaks on missing aarch64 Python wheels such as numpy, scipy and multidict, and Codex CLI lacks an official Android binary.',
+  },
+  {
+    question: 'Does Blorple Code mode work offline in Termux?',
+    answer:
+      'Yes. Blorple runs GGUF (llama.cpp) and LiteRT-LM models directly on the phone and talks to Termux over 127.0.0.1 loopback. You can also switch to Ollama or any OpenAI-compatible API when you want a larger remote model.',
+  },
+  {
+    question: 'How does Blorple handle file writes and shell commands?',
+    answer:
+      'Blorple Code mode defaults to Manual mode, which asks for your approval before every file write and shell command. You can switch to Accept edits, Plan, Build or Bypass all modes when you want fewer prompts.',
+  },
+  {
+    question: 'Which terminal CLI is easiest to run directly inside Termux without proot?',
+    answer:
+      'OpenCode has a community native Termux Bionic port (guysoft/opencode-termux) that provides an aarch64 binary without proot-distro. Claude Code can also run through Termux Node.js, though many developers still fall back to proot-distro Ubuntu.',
+  },
+];
+
+const TERMUX_CODING_TABLE = [
+  {
+    name: 'Blorple Code mode',
+    setup:
+      'One setup command in Termux (127.0.0.1 loopback bridge). Also pairs with Android Linux Terminal or SSH.',
+    models:
+      'Free MIT app. On-device GGUF/LiteRT-LM, Ollama, or any OpenAI-compatible API.',
+    approvals:
+      'Native Android UI. Asks before every file write and command by default (5 permission modes).',
+    offline: 'Yes, using on-device GGUF or LiteRT-LM models.',
+  },
+  {
+    name: 'Claude Code',
+    setup:
+      'Termux Node.js or proot-distro Ubuntu (npm install -g @anthropic-ai/claude-code).',
+    models:
+      'Commercial Anthropic API billing or Claude subscription (or third-party routers like OpenRouter).',
+    approvals: 'Terminal CLI prompts inside Termux.',
+    offline: 'Cloud-dependent by default.',
+  },
+  {
+    name: 'OpenAI Codex CLI',
+    setup:
+      'No official Android binary; relies on community aarch64 builds such as @mmmbuto/codex-cli-termux or forks.',
+    models: 'Open-source CLI; requires OpenAI API or ChatGPT account billing.',
+    approvals: 'Terminal CLI prompts inside Termux.',
+    offline: 'Cloud-dependent.',
+  },
+  {
+    name: 'Google Gemini CLI',
+    setup:
+      'npm install -g @google/gemini-cli often hits node-gyp errors on Android; needs C++ toolchains, proot-distro or community scripts plus termux-open-url for OAuth.',
+    models: 'Open-source CLI; uses Google AI Studio or Gemini API tiers.',
+    approvals: 'Terminal CLI prompts inside Termux.',
+    offline: 'No, cloud-dependent.',
+  },
+  {
+    name: 'Aider',
+    setup:
+      'Python aider-chat frequently breaks in native Termux on missing aarch64 wheels (numpy, scipy, multidict), pushing users to proot-distro.',
+    models:
+      'Free open-source CLI; bring your own cloud API or local Ollama/OpenAI server.',
+    approvals: 'Git-integrated terminal workflow inside Termux.',
+    offline: 'Only if pointed at a separate local model server.',
+  },
+  {
+    name: 'OpenCode',
+    setup:
+      'Native Termux Bionic port (guysoft/opencode-termux) supplies an aarch64 binary without proot.',
+    models:
+      'Open-source terminal agent (anomalyco/opencode); bring your own API or local server.',
+    approvals: 'Terminal TUI inside Termux.',
+    offline: 'Only if pointed at a separate local model server.',
+  },
+];
+
+export function TermuxCodingAgentsComparison() {
+  const version = getLatestVersion();
+  return (
+    <>
+      <JsonLd
+        data={webPageSchema({
+          name: 'AI coding agents in Termux on Android',
+          description:
+            'Compare Blorple Code mode with Claude Code, Codex CLI, Gemini CLI, Aider and OpenCode in Termux on Android across setup friction, model choice, price, approvals and offline use.',
+          path: '/compare/termux-ai-coding-agents-android',
+          type: 'TechArticle',
+        })}
+      />
+      <PageHero
+        kicker="Comparison"
+        muted="AI coding agents"
+        title=" in Termux on Android."
+        lede="Blorple Code mode compared with Claude Code, Codex CLI, Gemini CLI, Aider and OpenCode on setup friction, model price, approvals and offline support."
+        trail={[
+          { name: 'Compare', path: '/compare' },
+          {
+            name: 'Termux AI coding agents',
+            path: '/compare/termux-ai-coding-agents-android',
+          },
+        ]}
+      >
+        <div className="pill-row">
+          <span className="pill">6 Termux coding setups</span>
+          <span className="pill">Checked 2026-12-03</span>
+          <span className="pill">Offline + remote models</span>
+        </div>
+      </PageHero>
+
+      <section className="section-tight">
+        <div className="shell">
+          <Prose>
+            <p>
+              Installing desktop AI coding CLIs in Termux is rarely smooth.
+              Gemini CLI often hits <code>node-gyp</code> native build failures,
+              Aider breaks on missing <code>aarch64</code> Python wheels, and
+              Codex CLI has no official Android binary. Many Android developers
+              either set up a full <code>proot-distro</code> Ubuntu environment
+              or pay for an Ubuntu container app like Cosyra just to get a
+              working shell agent.
+            </p>
+            <p>
+              <Link href="/code">Blorple Code mode</Link> takes a lighter path.
+              The UI and optional local model run natively in Blorple, while one
+              small Go bridge runs in Termux on <code>127.0.0.1</code>. It also
+              pairs with Android Linux Terminal or SSH, asks before every file
+              write and command by default, and works with local GGUF or
+              LiteRT-LM models, Ollama, or any OpenAI-compatible API.
+            </p>
+          </Prose>
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Side by side"
+              title={
+                <>
+                  <span className="display-muted">Six coding agents</span> on
+                  Android.
+                </>
+              }
+            />
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption className="visually-hidden">
+                  Comparison of Blorple Code mode, Claude Code, OpenAI Codex
+                  CLI, Google Gemini CLI, Aider and OpenCode in Termux on
+                  Android across setup friction, model choice and price,
+                  approvals and UI, and offline support.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Agent</th>
+                    <th scope="col">Termux setup friction</th>
+                    <th scope="col">Model choice &amp; price</th>
+                    <th scope="col">Approvals &amp; UI</th>
+                    <th scope="col">Works offline</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TERMUX_CODING_TABLE.map((row) => (
+                    <tr key={row.name}>
+                      <th scope="row">{row.name}</th>
+                      <td>{row.setup}</td>
+                      <td>{row.models}</td>
+                      <td>{row.approvals}</td>
+                      <td>{row.offline}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <ChoiceCards
+            them="a terminal CLI in Termux"
+            themItems={[
+              'You already pay for Claude, OpenAI or Gemini plans and want their exact CLI on Android.',
+              'You prefer a pure terminal TUI and Git-commit workflows like Aider or OpenCode.',
+              'You are comfortable maintaining proot-distro Ubuntu or community aarch64 builds.',
+              'You always have internet access and want frontier cloud models.',
+            ]}
+            usItems={[
+              'You want one Termux setup command with no node-gyp, wheel or proot troubleshooting.',
+              'You want touch-friendly approval cards before every file write and shell command.',
+              'You want true offline coding with on-device GGUF or LiteRT-LM models.',
+              'You want to switch between local phone models, Ollama and any OpenAI-compatible API in one free MIT app.',
+            ]}
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="The details"
+              title={
+                <>
+                  <span className="display-muted">Setup, cost, approvals</span>{' '}
+                  and offline reality.
+                </>
+              }
+            />
+            <Prose>
+              <h2>Setup friction in Termux</h2>
+              <p>
+                Use Termux from F-Droid or GitHub releases rather than the
+                deprecated Play Store build. From there, desktop CLIs vary
+                widely. Claude Code (~158,000 GitHub stars) installs via Node.js
+                or <code>proot-distro</code> Ubuntu. Codex CLI (~137,000 stars)
+                relies on unofficial community <code>aarch64</code> builds such
+                as <code>@mmmbuto/codex-cli-termux</code>. Gemini CLI (58,800+
+                stars) frequently trips over <code>node-gyp</code> builds and
+                browser OAuth via <code>termux-open-url</code>. Aider (~50,000
+                stars) hits missing <code>numpy</code>, <code>scipy</code> and{' '}
+                <code>multidict</code> wheels on native Termux. OpenCode
+                (~230,800 stars) avoids <code>proot</code> through the community
+                Bionic port at <code>guysoft/opencode-termux</code>.
+              </p>
+              <p>
+                Blorple Code mode skips Node and Python toolchains completely.
+                One command installs a ~6 MB Go bridge in Termux that verifies
+                its SHA-256 sum and listens only on <code>127.0.0.1</code>. You
+                can also pair Blorple with Android Linux Terminal or an SSH
+                host.
+              </p>
+
+              <h2>Model choice, price and offline use</h2>
+              <p>
+                Claude Code, Codex CLI and Gemini CLI are built around their
+                vendors&apos; cloud accounts or API tiers. Aider and OpenCode
+                are model-agnostic and free to install, so you can point them at
+                a cloud API or a separate local server. Blorple is free and MIT
+                licensed, runs GGUF and LiteRT-LM models inside the same app for
+                offline coding, and connects to Ollama or any OpenAI-compatible
+                server whenever you want a bigger model.
+              </p>
+
+              <h2>Approvals on a phone screen</h2>
+              <p>
+                Reading diffs inside a small terminal keyboard is tedious.
+                Blorple renders file writes and shell commands as native Android
+                approval cards. Manual mode is the default and asks before every
+                write and command. You can switch to Accept edits, Plan, Build
+                or Bypass all when you want more automation. See the full setup
+                on the <Link href="/code">Blorple Code page</Link> or join the{' '}
+                <Link href="/beta">Google Play closed beta</Link>.
+              </p>
+            </Prose>
+
+            <Verdict>
+              <p>
+                Use Claude Code, Codex CLI, Gemini CLI, Aider or OpenCode in
+                Termux if you want a pure terminal workflow and already rely on
+                their cloud plans or <code>proot</code> setup. Choose Blorple
+                Code mode if you want a one-command Termux bridge, native
+                Android approval prompts, zero subscription lock-in and the
+                option to code completely offline.
+              </p>
+            </Verdict>
+          </div>
+
+          <ComparisonFaq
+            items={TERMUX_CODING_FAQ}
+            path="/compare/termux-ai-coding-agents-android"
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Keep reading"
+              title={
+                <>
+                  <span className="display-muted">Set up coding</span> on
+                  Android.
+                </>
+              }
+            />
+            <RelatedGrid
+              items={[
+                {
+                  label: 'Code Mode',
+                  title: 'Blorple Code overview',
+                  body: 'Setup command, five permission modes and the 127.0.0.1 loopback bridge.',
+                  href: '/code',
+                },
+                {
+                  label: 'Guide',
+                  title: 'Run an AI coding agent with Termux',
+                  body: 'Step-by-step walkthrough from Termux install to your first approved command.',
+                  href: '/blog/ai-coding-agent-on-android-termux',
+                },
+                {
+                  label: 'Beta',
+                  title: 'Join the Google Play beta',
+                  body: 'Get Play Store test builds or download signed GitHub APKs.',
+                  href: '/beta',
+                },
+              ]}
+            />
+          </div>
+
+          <Sources
+            items={[
+              {
+                label: 'Claude Code repository',
+                href: 'https://github.com/anthropics/claude-code',
+              },
+              {
+                label: 'OpenAI Codex CLI repository',
+                href: 'https://github.com/openai/codex',
+              },
+              {
+                label: 'Google Gemini CLI repository',
+                href: 'https://github.com/google-gemini/gemini-cli',
+              },
+              {
+                label: 'Aider repository',
+                href: 'https://github.com/Aider-AI/aider',
+              },
+              {
+                label: 'OpenCode repository',
+                href: 'https://github.com/anomalyco/opencode',
+              },
+              {
+                label: 'OpenCode native Termux port',
+                href: 'https://github.com/guysoft/opencode-termux',
+              },
+              {
+                label: 'Cosyra',
+                href: 'https://cosyra.com',
+              },
+              {
+                label: 'Blorple repository',
+                href: GITHUB_REPO,
+              },
+            ]}
+          />
+        </div>
+      </section>
+
+      <CtaBand
+        title="Pair Blorple with Termux in one command."
+        body="Free, MIT licensed, with approval prompts on every edit and command."
+        version={version}
+      />
+    </>
+  );
+}
+
+/* ================================================================== */
+/* vs Layla                                                           */
+/* ================================================================== */
+
+const LAYLA_FAQ: Faq[] = [
+  {
+    question: 'Is Blorple a free open-source alternative to Layla?',
+    answer:
+      'Yes for everyday local AI productivity. Blorple is free and MIT open source on Android with GGUF and LiteRT-LM models, offline PDF RAG, offline voice, a 59-language translator, remote Ollama and OpenAI APIs, and Termux Code mode. Layla costs around $19.99 upfront plus optional in-app tiers and is closed source.',
+  },
+  {
+    question: 'Where is Layla better than Blorple?',
+    answer:
+      'Layla is built for character roleplay and AI companions, offering long-term companion memory, custom personas, 100+ TTS voices, built-in Python agents, iOS support alongside Android, and an optional Layla Cloud companion app.',
+  },
+  {
+    question: 'What is the best free alternative to Layla for character roleplay?',
+    answer:
+      'If Character Card v2 roleplay and custom chat templates are your main goal on Android, ChatterUI (free, AGPL-3.0, GitHub APK) is purpose-built for that workflow. Blorple focuses on productivity, documents, translation and coding.',
+  },
+  {
+    question: 'Do both apps run GGUF and LiteRT models offline?',
+    answer:
+      'Yes. Both Blorple and Layla support local GGUF and LiteRT inference on Android. Layla recommends 8 GB+ RAM; Blorple supports Android 7.0+ and checks model size against your phone’s RAM before loading.',
+  },
+];
+
+export function LaylaComparison() {
+  const version = getLatestVersion();
+  return (
+    <>
+      <JsonLd
+        data={webPageSchema({
+          name: 'Blorple vs Layla',
+          description:
+            'Compare Blorple and Layla on Android: a free MIT open-source offline AI workspace vs a paid closed-source AI companion app.',
+          path: '/compare/blorple-vs-layla-ai',
+        })}
+      />
+      <PageHero
+        kicker="Comparison"
+        muted="Blorple"
+        title=" vs Layla."
+        lede="A free MIT productivity workspace compared with a paid closed-source AI companion."
+        trail={[
+          { name: 'Compare', path: '/compare' },
+          { name: 'vs Layla', path: '/compare/blorple-vs-layla-ai' },
+        ]}
+      >
+        <div className="pill-row">
+          <span className="pill">Blorple: free &amp; MIT</span>
+          <span className="pill">Layla: paid &amp; closed source</span>
+          <span className="pill">Both run GGUF + LiteRT</span>
+        </div>
+      </PageHero>
+
+      <section className="section-tight">
+        <div className="shell">
+          <Prose>
+            <p>
+              Layla is a paid, closed-source offline AI companion for Android
+              and iOS with 10,000+ paid Google Play downloads. It costs around
+              $19.99 upfront with optional in-app tiers (Monarch, Birdwing and
+              Blue Morpho) and a feature-limited free APK. It stands out for
+              character roleplay, long-term memory, 100+ TTS voices, local
+              Stable Diffusion, Python agents and an optional Layla Cloud app.
+            </p>
+            <p>
+              Blorple is free and MIT open source on Android 7.0+ with no
+              upfront fee, no subscriptions and no paid tiers. It focuses on
+              daily utility: GGUF (<code>llama.cpp</code>) and LiteRT-LM models,
+              offline PDF RAG with citations, offline voice, a 59-language
+              offline translator, remote Ollama and OpenAI-compatible APIs, and{' '}
+              <Link href="/code">Code mode</Link> paired with Termux. Get signed
+              GitHub APKs or join the{' '}
+              <Link href="/beta">Google Play closed beta</Link>.
+            </p>
+          </Prose>
+
+          <CompareTable
+            them="Layla"
+            caption="Feature and pricing comparison between Blorple and Layla."
+            rows={[
+              {
+                label: 'Price',
+                us: 'Free; zero upfront fee, subscriptions or in-app tiers',
+                them: 'Paid (~$19.99 one-time) plus optional in-app tiers (Monarch, Birdwing, Blue Morpho); feature-limited free APK',
+              },
+              {
+                label: 'License & source',
+                us: 'Open source (MIT)',
+                them: 'Closed source',
+              },
+              {
+                label: 'Platforms & RAM',
+                us: 'Android 7.0+ with RAM/chip fit check',
+                them: 'Android and iOS; recommends 8 GB+ RAM',
+              },
+              {
+                label: 'Distribution',
+                us: (
+                  <>
+                    Production-signed GitHub APKs and{' '}
+                    <Link href="/beta">Google Play closed beta</Link>
+                  </>
+                ),
+                them: 'Google Play, Apple App Store and website APK',
+              },
+              {
+                label: 'On-device runtimes',
+                us: 'GGUF (llama.cpp) + LiteRT-LM',
+                them: 'GGUF and LiteRT',
+              },
+              {
+                label: 'Primary focus',
+                us: 'Documents, translation, remote APIs, tools and coding',
+                them: 'Character roleplay, custom personas and companion memory',
+              },
+              {
+                label: 'Offline PDF RAG',
+                us: 'Built in: PDF, TXT, Markdown and CSV with source-passage citations',
+                them: 'Focused on long-term companion memory rather than citation PDF RAG',
+              },
+              {
+                label: 'Voice & TTS',
+                us: 'Offline Whisper dictation/transcription, hands-free voice and neural TTS',
+                them: '100+ TTS voices for companion chat',
+              },
+              {
+                label: 'Offline translator',
+                us: 'Built-in 59-language offline text and camera translator',
+                them: 'Not a primary documented feature',
+              },
+              {
+                label: 'Image generation',
+                us: 'On-device Stable Diffusion Image Studio and background removal',
+                them: 'Local Stable Diffusion image generation',
+              },
+              {
+                label: 'Remote APIs & cloud',
+                us: 'Connects to Ollama and any OpenAI-compatible API; embedded /v1 + /ui server',
+                them: 'Optional separate Layla Cloud app',
+              },
+              {
+                label: 'Coding & agents',
+                us: (
+                  <>
+                    <Link href="/code">Code mode</Link> paired with Termux,
+                    Android Linux Terminal or SSH with approval prompts
+                  </>
+                ),
+                them: 'Built-in Python agents',
+              },
+              {
+                label: 'Privacy verification',
+                us: 'Readable MIT code, CI check blocking analytics SDKs, Strict Offline mode and audit log',
+                them: 'Offline local execution; closed source',
+              },
+            ]}
+          />
+
+          <ChoiceCards
+            them="Layla"
+            themItems={[
+              'You want an AI companion built around character roleplay and long-term memory.',
+              'You want 100+ TTS voices and built-in Python agents in one packaged app.',
+              'You use iOS alongside Android, or want the optional Layla Cloud app.',
+              'You are happy paying upfront and do not need open-source code.',
+            ]}
+            usItems={[
+              'You want a free, MIT open-source Android app with zero paywalls or in-app tiers.',
+              'You need offline PDF RAG with citations and a 59-language offline translator.',
+              'You connect to Ollama or OpenAI-compatible servers alongside local models.',
+              'You want Code mode paired with Termux with approval prompts before every file write and command.',
+              'You want auditable open-source privacy with Strict Offline controls and encrypted backups.',
+            ]}
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="The details"
+              title={
+                <>
+                  <span className="display-muted">Paid companion</span> vs free
+                  open-source toolkit.
+                </>
+              }
+            />
+            <Prose>
+              <h2>Price and open source</h2>
+              <p>
+                Layla is a commercial closed-source app priced around $19.99 on
+                Google Play, with optional Monarch, Birdwing and Blue Morpho
+                in-app tiers and a feature-limited free APK. Blorple is MIT
+                licensed and completely free: every runtime and feature ships in
+                the public codebase and builds, so you can inspect the source
+                and verify network behavior yourself.
+              </p>
+
+              <h2>Roleplay vs productivity</h2>
+              <p>
+                The two apps aim at different habits. Layla invests heavily in
+                character personas, long-term companion memory and 100+ TTS
+                voices. Blorple invests in practical phone workflows: searching
+                local PDFs with citations, translating 59 languages offline,
+                connecting to Ollama or OpenAI-compatible servers, and editing
+                code in Termux with{' '}
+                <Link href="/code">approval-gated Code mode</Link>.
+              </p>
+
+              <h2>Want free roleplay instead?</h2>
+              <p>
+                If Character Card v2 roleplay and deep sampler controls are the
+                main reason you looked at Layla, ChatterUI is a strong free
+                open-source (AGPL-3.0) Android alternative distributed via GitHub
+                APK.
+              </p>
+            </Prose>
+
+            <Verdict>
+              <p>
+                Choose Layla if you want a packaged character companion with
+                100+ TTS voices, long-term memory and iOS support, and do not
+                mind paying upfront for closed-source software. Choose Blorple
+                if you want a free, MIT open-source Android app for local GGUF
+                and LiteRT-LM models, offline PDF RAG, offline translation,
+                Ollama/OpenAI APIs and Termux Code mode. Choose ChatterUI if
+                free Character Card v2 roleplay is your priority.
+              </p>
+            </Verdict>
+          </div>
+
+          <ComparisonFaq
+            items={LAYLA_FAQ}
+            path="/compare/blorple-vs-layla-ai"
+          />
+
+          <div className="section" style={{ paddingBottom: 0 }}>
+            <SectionHead
+              eyebrow="Keep reading"
+              title={
+                <>
+                  <span className="display-muted">Explore more</span> Android
+                  options.
+                </>
+              }
+            />
+            <RelatedGrid
+              items={[
+                {
+                  label: 'Roundup',
+                  title: 'PocketPal AI alternatives for Android in 2026',
+                  body: 'Compare Blorple, ChatterUI, Layla, AnythingLLM Mobile and more.',
+                  href: '/compare/pocketpal-ai-alternatives',
+                },
+                {
+                  label: 'Code Mode',
+                  title: 'Blorple Code with Termux',
+                  body: 'Approval-gated local coding agent on Android.',
+                  href: '/code',
+                },
+                {
+                  label: 'Beta',
+                  title: 'Join the Google Play beta',
+                  body: 'Get Blorple on Google Play or verify the GitHub APK.',
+                  href: '/beta',
+                },
+              ]}
+            />
+          </div>
+
+          <Sources
+            items={[
+              {
+                label: 'Layla website',
+                href: 'https://www.layla-network.ai',
+              },
+              {
+                label: 'Layla on Google Play',
+                href: 'https://play.google.com/store/apps/details?id=com.layla',
+              },
+              {
+                label: 'ChatterUI repository',
+                href: 'https://github.com/Vali-98/ChatterUI',
+              },
+              {
+                label: 'Blorple repository',
+                href: GITHUB_REPO,
+              },
+              {
+                label: 'Blorple known limitations',
+                href: `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`,
+              },
+            ]}
+          />
+        </div>
+      </section>
+
+      <CtaBand
+        title="Run private AI with zero paywalls."
+        body="Free, MIT licensed, with GitHub APKs and an open Google Play beta."
         version={version}
       />
     </>
