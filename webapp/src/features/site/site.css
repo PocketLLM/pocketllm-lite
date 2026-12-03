@@ -86,7 +86,20 @@ html { scroll-behavior: smooth; }
 .site .beta-bar {
   display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
   min-height: 34px; margin: -14px -16px 14px; padding: 6px 16px;
+  position: relative; isolation: isolate; overflow: hidden;
   background: #111113; color: #fff; font-size: 13px; line-height: 1.35; text-align: center;
+}
+/* Same moving rainbow as the Meet Blorple pill: a bright line along the
+   bottom edge and a soft glow bleeding in from the sides. */
+.site .beta-bar::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(90deg, #ff5f9e, #ffb44f, #7bd88f, #5fb7ff, #a37bff, #ff5f9e);
+  background-size: 200% 100%;
+  animation: glow-slide 6s linear infinite;
+}
+.site .beta-bar::after {
+  content: ''; position: absolute; inset: 0 0 2px; z-index: -1;
+  background: radial-gradient(ellipse 60% 170% at 50% 50%, #111113 40%, rgba(17, 17, 19, 0.45) 100%);
 }
 .site a.beta-bar:hover b { text-decoration: underline; }
 .site .beta-bar b { font-weight: 600; }
@@ -877,7 +890,7 @@ html { scroll-behavior: smooth; }
   .site .marquee-set { flex-wrap: wrap; justify-content: center; row-gap: 10px; }
   .site .marquee-viewport { -webkit-mask-image: none; mask-image: none; }
   .site .reveal { opacity: 1; transform: none; transition: none; }
-  .site .btn-glow::before, .site .hero-kicker::before { animation: none; }
+  .site .btn-glow::before, .site .hero-kicker::before, .site .beta-bar::before { animation: none; }
   .site *, .site *::before, .site *::after { scroll-behavior: auto !important; }
 }
 
