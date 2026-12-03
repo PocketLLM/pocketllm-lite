@@ -53,4 +53,5 @@ export const BLOG_POSTS: Record<string, BlogPostMeta> = {
   '/blog/pixel-10-llama-cpp-benchmark': post('benchmarks', 6, 'models'),
   '/blog/debug-signed-apks': post('privacy', 5, 'verification'),
   '/blog/strict-offline-is-not-airplane-mode': post('privacy', 6, 'offline', 'verification'),
+  '/blog/millie-2-177b-iphone-local-llm': post('news', 7, 'models', 'servers'),
 };

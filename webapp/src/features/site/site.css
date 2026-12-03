@@ -502,6 +502,10 @@ html { scroll-behavior: smooth; }
   border-left: 2px solid var(--ink); padding: 4px 0 4px 22px;
   font-family: var(--serif); font-size: 24px; line-height: 1.35; color: var(--ink);
 }
+.site .prose blockquote cite {
+  display: block; margin-top: 10px; font-family: var(--sans); font-size: 14px;
+  font-style: normal; line-height: 1.4; color: var(--muted);
+}
 .site .prose hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
 .site .prose .table-wrap { margin: 26px 0; }
 

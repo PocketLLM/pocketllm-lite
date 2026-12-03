@@ -440,6 +440,30 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    path: '/blog/millie-2-177b-iphone-local-llm',
+    title: 'Run a 177B model on iPhone: how Millie 2 hits 10 tok/s',
+    description:
+      'Millie 2 runs a 177B model on an iPhone 18 Pro at 10 tok/s with 1M context. Real storage, battery and prefill limits, plus the phone vs home server debate.',
+    kicker: 'Community',
+    group: 'Blog',
+    priority: 0.8,
+    changeFrequency: 'monthly',
+    lastModified: '2026-12-03',
+    type: 'article',
+    publishedTime: '2026-12-03',
+    modifiedTime: '2026-12-03',
+    keywords: [
+      'run 177B model on iPhone',
+      'run large LLM on phone',
+      'local LLM on phone',
+      'MoE expert streaming',
+      '1M context on device',
+      'Millie 2 177B',
+      'phone vs home server LLM',
+      'local LLM Android',
+    ],
+  },
+  {
     path: '/blog/whisper-offline-voice-android',
     title: 'Offline Whisper transcription and voice dictation on Android',
     description:

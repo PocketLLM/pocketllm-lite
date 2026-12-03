@@ -12,6 +12,7 @@ import { BLOG_POSTS } from '../blog-posts';
 import {
   BreadcrumbNav,
   CtaBand,
+  FaqList,
   KeyValueTable,
   Prose,
   RelatedGrid,
@@ -22,6 +23,7 @@ import {
   JsonLd,
   articleSchema,
   breadcrumbs,
+  faqPage,
   webPageSchema,
 } from '../structured-data';
 import { getLatestVersion } from '../releases-server';
@@ -2826,6 +2828,379 @@ export function WhisperOfflineVoiceAndroidPost() {
           </li>
         </ul>
       </Prose>
+    </BlogArticle>
+  );
+}
+
+/* ================================================================== */
+/* Millie 2: a 177B model on an iPhone (r/LocalLLM community post)    */
+/* ================================================================== */
+
+const MILLIE_THREAD =
+  'https://www.reddit.com/r/LocalLLM/comments/1ybd0lu/i_got_a_177b_model_running_on_my_iphone_at_10/';
+const MILLIE_RUNTIME = 'https://github.com/llmsforall/millie-runtime#millie-2';
+const MILLIE_PAPER = 'https://arxiv.org/abs/2611.41874';
+
+function RedditUser({ name }: { name: string }) {
+  return (
+    <a href={`https://www.reddit.com/user/${name}/`} rel="noopener noreferrer">
+      u/{name}
+    </a>
+  );
+}
+
+function ThreadQuote({ by, children }: { by: string; children: ReactNode }) {
+  return (
+    <blockquote>
+      <p>{children}</p>
+      <cite>
+        <RedditUser name={by} /> on r/LocalLLM
+      </cite>
+    </blockquote>
+  );
+}
+
+const MILLIE_FAQ = [
+  {
+    question: 'Can you run a 100B+ model on a phone?',
+    answer:
+      'Yes, with MoE expert streaming and attention streaming. Millie 2 runs an adapted 177B model (Qwen 3.8 Flash Next) on a 12 GB RAM iPhone 18 Pro at 14 tok/s on short prompts and 10 tok/s at 1M context by keeping weights and an 8-bit KV cache on storage. Prefilling a new long document runs at about 60 tok/s.',
+  },
+  {
+    question: 'How much storage does Millie 2 need?',
+    answer:
+      'According to its author, 37 GB for the ternary build or 56 GB for the Q3 build, plus 13 GB for the attention cache when streaming at 1M context. That is about 50 GB or 69 GB in total.',
+  },
+  {
+    question: 'Does running an LLM on a phone drain the battery?',
+    answer:
+      'Yes. Continuous Millie 2 inference lasts about 3 hours on an iPhone 18 Pro. Battery drain is a big reason many people run large models on a home server and connect from their phone over LAN or Tailscale.',
+  },
+  {
+    question: 'Is it better to run models on the phone or on a home server?',
+    answer:
+      'A home server running Ollama or an OpenAI-compatible API saves phone storage and battery and handles large models when you have a connection. A smaller model in phone RAM works offline anywhere. Many people use one app that does both.',
+  },
+  {
+    question: 'Can I run a local LLM on Android?',
+    answer:
+      'Yes. Millie 2 ran on an iPhone, but on Android you can run GGUF (llama.cpp) and Gemma (LiteRT-LM) models offline with free MIT apps like Blorple, which also connects to Ollama or any OpenAI-compatible server.',
+  },
+];
+
+export function Millie2IphonePost() {
+  return (
+    <BlogArticle
+      path="/blog/millie-2-177b-iphone-local-llm"
+      kicker="Community"
+      muted="A 177B model on an iPhone at 10 tok/s, "
+      title="and the debate it started."
+      breadcrumb="Millie 2: 177B on an iPhone"
+      lede="Millie 2 streams a 177B model from storage on an iPhone 18 Pro with 1M tokens of context. Here is how it works, what it costs in storage and battery, and what r/LocalLLM thought."
+      published="2026-12-03"
+      schemaTitle="Run a 177B model on iPhone: how Millie 2 hits 10 tok/s"
+      schemaDescription="Millie 2 runs a 177B model on an iPhone 18 Pro at 10 tok/s with 1M context. Real storage, battery and prefill limits, plus the phone vs home server debate."
+      relatedPaths={[
+        '/blog/use-pc-ollama-lm-studio-from-android',
+        '/blog/best-local-llm-8gb-android',
+        '/blog/pixel-10-llama-cpp-benchmark',
+        '/blog/local-rag-pdf-android',
+      ]}
+      sources={[
+        { label: 'r/LocalLLM thread by u/vacuumdecay0', href: MILLIE_THREAD },
+        { label: 'millie-runtime: code, weights and setup', href: MILLIE_RUNTIME },
+        { label: 'Millie 2 methods paper (arXiv:2611.41874)', href: MILLIE_PAPER },
+      ]}
+      ctaTitle="Local AI on Android, offline or from your home server."
+      ctaBody="Run small models on the phone, or connect to Ollama and any OpenAI-compatible server from the same app. Free, MIT, no account."
+    >
+      <JsonLd data={faqPage(MILLIE_FAQ)} />
+      <Prose>
+        <p>
+          A 177-billion-parameter model answering a question from 900,000
+          tokens back in an FDA document is not what people expect from a
+          phone. That is what <RedditUser name="vacuumdecay0" /> shared in{' '}
+          <a href={MILLIE_THREAD} rel="noopener noreferrer">
+            this r/LocalLLM thread
+          </a>
+          : Millie 2, an adapted Qwen 3.8 Flash Next (177B) running on an
+          iPhone 18 Pro at 14 tok/s on a short prompt and 10 tok/s at 1M
+          context.
+        </p>
+        <p>
+          About 18 hours in, the thread had 405 upvotes and 111 comments. Some
+          people wanted to know how a model this size runs on a phone with 12
+          GB of RAM. Others questioned the idea itself: why spend up to 69 GB
+          of storage and a battery that lasts three hours instead of talking to
+          a home server?
+        </p>
+        <p>
+          All credit for the work goes to u/vacuumdecay0, who released the
+          weights, the code and the paper:
+        </p>
+        <ul>
+          <li>
+            Code, weights and setup:{' '}
+            <a href={MILLIE_RUNTIME} rel="noopener noreferrer">
+              github.com/llmsforall/millie-runtime
+            </a>
+          </li>
+          <li>
+            Methods paper:{' '}
+            <a href={MILLIE_PAPER} rel="noopener noreferrer">
+              arXiv:2611.41874
+            </a>
+          </li>
+        </ul>
+
+        <h2>How expert streaming and attention streaming work</h2>
+        <p>
+          A 177B model does not fit in phone RAM, even at 1-bit, as{' '}
+          <RedditUser name="MeetRepulsive6447" /> pointed out. The{' '}
+          <a href={MILLIE_PAPER} rel="noopener noreferrer">
+            methods paper
+          </a>{' '}
+          puts the compressed weights plus 1M-token attention data at about
+          69.5 GB, running on a phone with 12 GB of RAM. The trick is to keep
+          most of it on flash storage and read only what each token needs. The
+          author summed it up like this:
+        </p>
+        <ThreadQuote by="vacuumdecay0">
+          The short summary is, keep the model and attention kv on the disk,
+          only load what you need for each token, tweak the model so less
+          weights and attention kv needs to be loaded at each token (because
+          disk reads are slow), and train the model to recover from those
+          changes so that you still get strong performance.
+        </ThreadQuote>
+        <p>
+          The{' '}
+          <a href={MILLIE_RUNTIME} rel="noopener noreferrer">
+            millie-runtime
+          </a>{' '}
+          builds on <code>llama.cpp</code>. Four pieces do the work:
+        </p>
+        <ul>
+          <li>
+            <strong>Expert streaming.</strong> A Mixture-of-Experts model only
+            uses some of its weights per token. Millie 2 reuses experts already
+            in RAM and starts the other reads early, so most of the wait hides
+            behind compute.
+          </li>
+          <li>
+            <strong>Attention streaming.</strong> Instead of holding the whole
+            KV cache in RAM, it streams the blocks it needs from storage. The
+            paper calls this Residency-Biased Attention.
+          </li>
+          <li>
+            <strong>8-bit KV cache.</strong> When <RedditUser name="chyuhua" />{' '}
+            asked whether 1M context meant a 4-bit KV cache, the author said it
+            is 8-bit, because streaming from disk means it does not need heavy
+            compression.
+          </li>
+          <li>
+            <strong>Recovery training.</strong> After changing the model so it
+            reads less per token, it is trained to win back the accuracy.
+          </li>
+        </ul>
+
+        <h2>The numbers, and the real limits</h2>
+        <ul>
+          <li>
+            <strong>Speed:</strong> 14 tok/s on a short prompt and 10 tok/s at
+            1M context (14.1 and 9.9 in the paper).
+          </li>
+          <li>
+            <strong>Prefill at 1M context:</strong> about 60 tok/s. The demo
+            used a KV cache saved after prefilling on the phone.
+          </li>
+          <li>
+            <strong>Storage:</strong> 37 GB for the ternary build or 56 GB for
+            Q3, plus 13 GB of attention cache at 1M context, per the
+            author&apos;s reply to <RedditUser name="Same_Ad6521" />.{' '}
+            <RedditUser name="onebyamsey" /> was quick to spot the Q3 and
+            ternary builds.
+          </li>
+          <li>
+            <strong>Battery:</strong> about 3 hours of continuous running on an
+            iPhone 18 Pro, in reply to <RedditUser name="asimovreak" />.
+            Long-term battery wear was not measured.
+          </li>
+          <li>
+            <strong>Benchmark:</strong> on a 70-task WebArena Lite subset served
+            from the iPhone, Millie 2 finished 45 tasks, against 43 for the
+            parent model on a server.
+          </li>
+        </ul>
+
+        <h3>Long documents take a while to load</h3>
+        <p>
+          <RedditUser name="kr4ckhe4d" /> dared the author to fill the context
+          past 128K. The demo already used 1M tokens, but from a saved cache.
+          When <RedditUser name="Designer_Platypus_73" /> asked about the wait
+          before the first token, the author was frank:
+        </p>
+        <ThreadQuote by="vacuumdecay0">
+          It would make more sense if you had a large document you wanted to
+          reuse to answer lots of questions, or if you had a very long
+          conversation thread you wanted to maintain without resetting. A large
+          document per question wouldn&apos;t be so practical.
+        </ThreadQuote>
+
+        <h3>No audio input</h3>
+        <p>
+          Answering <RedditUser name="YouDue3062" />, the author said Millie 2
+          has vision but no audio encoder, because none was released with the
+          parent model. Speech output would need a small separate TTS model
+          next to it.
+        </p>
+
+        <h2>The debate: phone or home server?</h2>
+        <p>
+          People liked the engineering, but split on what makes a local model
+          useful on a phone.
+        </p>
+
+        <h3>Battery says: use a home server</h3>
+        <ThreadQuote by="WonderfulEagle7096">
+          It&apos;s a cool experiment, but even if you don&apos;t mind low tps,
+          you don&apos;t want to run LLMs on a small phone battery. A realistic
+          local LLM solution is a home server running a model and the phone (+
+          other devices) connecting to it via tailscale.
+        </ThreadQuote>
+        <p>
+          If you have a PC or GPU box at home, this keeps the phone cool and
+          saves 50 to 69 GB of storage.
+        </p>
+
+        <h3>A fast 30B MoE with tools instead</h3>
+        <ThreadQuote by="batmanButthole">
+          What I&apos;d want is a 30B ish Q4 MOE model generating 50tps, in a
+          real useful harness with lots of tools, within the confines of an iOS
+          app.
+        </ThreadQuote>
+        <p>
+          <RedditUser name="Dramatic-Air6027" /> doubted a phone can reach that
+          speed but said it was worth trying, especially with a reportedly
+          leaked Qwen 4 35B A3B. <RedditUser name="no1nu" /> suggested wiring
+          the model into native iOS tools, and joked it might replace Siri.
+        </p>
+
+        <h3>10 tok/s is fine for chat</h3>
+        <ThreadQuote by="myreala">
+          On a phone, you&apos;re not going to use the model for agentic
+          coding. Most likely it will be just response and chat, for which 10
+          tokens per second is actually pretty decent speed.
+        </ThreadQuote>
+        <p>
+          That was the most upvoted comment. Offline, more built-in knowledge
+          can matter more than raw speed.
+        </p>
+
+        <h3>Android users want in too</h3>
+        <ThreadQuote by="StartupTim">
+          If you created a release for both iPhones and Android, you might be
+          onto something big!
+        </ThreadQuote>
+      </Prose>
+
+      <Prose>
+        <h2>Three ways to run a model from your phone</h2>
+        <p>
+          Only the Millie 2 row uses numbers from the thread. The other two are
+          described in general terms.
+        </p>
+      </Prose>
+      <div className="table-wrap">
+        <table className="data-table">
+          <caption className="visually-hidden">
+            Millie 2 streaming compared with a small on-phone model and a phone
+            talking to a home server.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Approach</th>
+              <th scope="col">Speed</th>
+              <th scope="col">Phone storage</th>
+              <th scope="col">Battery</th>
+              <th scope="col">Best for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Millie 2 streaming on the phone</th>
+              <td>14 tok/s short, 10 tok/s at 1M, about 60 tok/s prefill</td>
+              <td>37 or 56 GB, plus 13 GB cache at 1M</td>
+              <td>About 3 hours continuous</td>
+              <td>One big cached document or a long thread, offline</td>
+            </tr>
+            <tr>
+              <th scope="row">Small model fully in phone RAM</th>
+              <td>Fast on small weights, quick to start</td>
+              <td>A few GB</td>
+              <td>Drains while generating</td>
+              <td>Everyday offline chat and PDF questions</td>
+            </tr>
+            <tr>
+              <th scope="row">Phone plus home server (LAN or Tailscale)</th>
+              <td>Depends on the server and network</td>
+              <td>Almost none</td>
+              <td>Low, the phone is only a client</td>
+              <td>Big models and fresh long documents when online</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <Prose>
+        <h2>Where Blorple fits on Android</h2>
+        <p>
+          To be clear up front: Blorple does not do Millie-style streaming of
+          177B models. It covers the other two rows of that table, which is
+          what most people in the thread were asking for, on Android 7.0 and
+          up.
+        </p>
+        <ul>
+          <li>
+            <strong>On-device models:</strong> GGUF through{' '}
+            <code>llama.cpp</code> and Gemma through LiteRT-LM, with a RAM and
+            chip fit check before a model loads.
+          </li>
+          <li>
+            <strong>Home server client:</strong> connect to Ollama on your LAN,
+            over Tailscale, or to any OpenAI-compatible API. See{' '}
+            <Link href="/blog/use-pc-ollama-lm-studio-from-android">
+              how to use your PC&apos;s Ollama or LM Studio from Android
+            </Link>
+            .
+          </li>
+          <li>
+            <strong>Offline PDF chat:</strong> ask questions about PDF, TXT,
+            Markdown and CSV files with source citations, without loading a
+            1M-token window.
+          </li>
+          <li>
+            <strong>Termux coding mode:</strong> the model writes files and
+            runs commands in Termux, and asks before every one by default. See
+            the{' '}
+            <Link href="/blog/ai-coding-agent-on-android-termux">
+              Termux coding guide
+            </Link>
+            .
+          </li>
+        </ul>
+        <p>
+          Blorple is free, MIT licensed, with no ads and no account. You can
+          join the <Link href="/beta">Google Play beta</Link> so you don&apos;t
+          have to sideload APKs, or get the APKs and source on{' '}
+          <a href={GITHUB_REPO} rel="noopener noreferrer">
+            GitHub
+          </a>
+          .
+        </p>
+
+        <h2>FAQ</h2>
+      </Prose>
+      <FaqList items={MILLIE_FAQ} />
     </BlogArticle>
   );
 }
