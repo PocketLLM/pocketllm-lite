@@ -15,6 +15,7 @@ import {
 } from '../data';
 import { FluidCard } from '../fluid-card';
 import { HandHero } from '../hand-hero';
+import { ScreensRail } from '../screens-rail';
 import { LogoMarquee } from '../logo-marquee';
 import { LoopVideo } from '../loop-video';
 import { DocsToc } from '../docs-toc';
@@ -167,7 +168,7 @@ export function HomePage() {
             the phone itself. No mock-ups.
           </p>
         </div>
-        <div className="screens-rail" role="list">
+        <ScreensRail>
           {SCREENS.map((screen) => (
             <figure className="screen-card" role="listitem" key={screen.src}>
               <Phone src={screen.src} alt={`${screen.title}: ${screen.body}`} />
@@ -177,7 +178,7 @@ export function HomePage() {
               </figcaption>
             </figure>
           ))}
-        </div>
+        </ScreensRail>
       </section>
 
       <section className="section" aria-labelledby="features-title">
