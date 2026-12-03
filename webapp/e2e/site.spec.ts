@@ -148,20 +148,20 @@ test('download page renders release cards from snapshot and filters search', asy
   await expect(page.getByText(/No releases match/)).toBeVisible();
 });
 
-test('the screens gallery is one row that scrolls with the arrow buttons', async ({
+test('the screens gallery is one moving row with no page overflow', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const rail = page.locator('.screens-rail');
+  const rail = page.locator('.screens-marquee');
   await expect(rail).toBeVisible();
   await expect(rail.getByText(/orbs/i)).toHaveCount(0);
   const firstTop = await rail.locator('.screen-card').first().evaluate((el) => el.getBoundingClientRect().top);
   const lastTop = await rail.locator('.screen-card').last().evaluate((el) => el.getBoundingClientRect().top);
   expect(lastTop).toBe(firstTop);
-  await expect(page.getByRole('button', { name: 'Previous screens' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Next screens' }).click();
-  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  const track = page.locator('.screens-track');
+  const start = await track.evaluate((el) => el.getBoundingClientRect().left);
+  await expect.poll(() => track.evaluate((el) => el.getBoundingClientRect().left)).toBeLessThan(start);
   const pageOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth
   );

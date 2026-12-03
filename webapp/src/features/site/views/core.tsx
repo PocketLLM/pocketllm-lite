@@ -15,7 +15,6 @@ import {
 } from '../data';
 import { FluidCard } from '../fluid-card';
 import { HandHero } from '../hand-hero';
-import { ScreensRail } from '../screens-rail';
 import { LogoMarquee } from '../logo-marquee';
 import { LoopVideo } from '../loop-video';
 import { DocsToc } from '../docs-toc';
@@ -168,17 +167,37 @@ export function HomePage() {
             the phone itself. No mock-ups.
           </p>
         </div>
-        <ScreensRail>
-          {SCREENS.map((screen) => (
-            <figure className="screen-card" role="listitem" key={screen.src}>
-              <Phone src={screen.src} alt={`${screen.title}: ${screen.body}`} />
-              <figcaption>
-                <strong>{screen.title}</strong>
-                <span>{screen.body}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </ScreensRail>
+        {/* Two identical sets slide left forever; the copy is hidden from
+            screen readers. Hover or focus pauses it. */}
+        <div className="screens-marquee" role="group" aria-label="Screenshots">
+          <div className="screens-track">
+            {[0, 1].map((set) => (
+              <div
+                className="screens-set"
+                key={set}
+                role={set ? undefined : 'list'}
+                aria-hidden={set ? true : undefined}
+              >
+                {SCREENS.map((screen) => (
+                  <figure
+                    className="screen-card"
+                    role={set ? undefined : 'listitem'}
+                    key={screen.src}
+                  >
+                    <Phone
+                      src={screen.src}
+                      alt={set ? '' : `${screen.title}: ${screen.body}`}
+                    />
+                    <figcaption>
+                      <strong>{screen.title}</strong>
+                      <span>{screen.body}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="section" aria-labelledby="features-title">
